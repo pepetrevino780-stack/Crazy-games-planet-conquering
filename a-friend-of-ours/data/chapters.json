@@ -1,0 +1,25 @@
+{
+ "chapters": [
+  {
+   "id": 1,
+   "year": 1972,
+   "title": { "en": "Chapter 1 · The Rise", "es": "Capítulo 1 · El ascenso" },
+   "beats": [
+    { "beat": 1, "title": { "en": "Where you start", "es": "De dónde vienes" }, "goal": { "en": "Someone is waiting in your office. Hear them out.", "es": "Alguien te espera en tu oficina. Escúchalo." } },
+    { "beat": 2, "title": { "en": "The family offer", "es": "La oferta de la familia" }, "goal": { "en": "Hustle and earn your first $100. The families are watching.", "es": "Muévete y gana tus primeros $100. Las familias te observan." } },
+    { "beat": 3, "title": { "en": "First job, first block", "es": "Primer trabajo, primera cuadra" }, "goal": { "en": "Take your first block on the City map.", "es": "Toma tu primera cuadra en el mapa de la ciudad." } },
+    { "beat": 4, "title": { "en": "Officer Doyle", "es": "El oficial Doyle" }, "goal": { "en": "Keep earning. The precinct has noticed you.", "es": "Sigue ganando. La comisaría ya se fijó en ti." } },
+    { "beat": 5, "title": { "en": "The sponsor", "es": "El padrino" }, "goal": { "en": "Grow the operation to $3,000 earned. A capo is watching your work.", "es": "Haz crecer el negocio hasta $3,000 ganados. Un capo vigila tu trabajo." } },
+    { "beat": 6, "title": { "en": "First skirmish", "es": "Primera escaramuza" }, "goal": { "en": "Hold three blocks in the Flats. Someone will test you.", "es": "Mantén tres cuadras en Los Bajos. Alguien te pondrá a prueba." } },
+    { "beat": 7, "title": { "en": "The ceremony", "es": "La ceremonia" }, "goal": { "en": "Earn the family's trust: 150 Respect and $50K earned.", "es": "Gánate la confianza de la familia: 150 de respeto y $50K ganados." } },
+    { "beat": 8, "title": { "en": "The skimmer", "es": "El que se queda con la lana" }, "goal": { "en": "Run your crew. Somebody's count is short.", "es": "Maneja a tu gente. A alguien no le cuadran las cuentas." } },
+    { "beat": 9, "title": { "en": "The rival push", "es": "La embestida rival" }, "goal": { "en": "The Varelas want the Flats. Be ready.", "es": "Los Varela quieren Los Bajos. Prepárate." } },
+    { "beat": 10, "title": { "en": "The big raid", "es": "La gran redada" }, "goal": { "en": "Survive the heat. Rise to capo: 600 Respect, $2M earned, 4 blocks.", "es": "Aguanta la presión. Llega a capo: 600 de respeto, $2M ganados, 4 cuadras." } },
+    { "beat": 11, "title": { "en": "The sit-down", "es": "La reunión" }, "goal": { "en": "Matter enough for a seat at the table: 10 blocks and $250M earned.", "es": "Pesa lo suficiente para sentarte a la mesa: 10 cuadras y $250M ganados." } },
+    { "beat": 12, "title": { "en": "The hook", "es": "El anzuelo" }, "goal": { "en": "Read the evening paper.", "es": "Lee el periódico de la tarde." } }
+   ]
+  },
+  { "id": 2, "year": 1975, "title": { "en": "Chapter 2 · The Life (coming soon)", "es": "Capítulo 2 · La buena vida (próximamente)" }, "beats": [] },
+  { "id": 3, "year": 1977, "title": { "en": "Chapter 3 · The Reckoning (coming soon)", "es": "Capítulo 3 · El ajuste de cuentas (próximamente)" }, "beats": [] }
+ ]
+}

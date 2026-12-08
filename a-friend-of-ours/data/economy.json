@@ -1,0 +1,421 @@
+{
+ "costGrowth": 1.15,
+ "upgrade": {
+  "thresholds": [
+   1,
+   10,
+   25,
+   50
+  ],
+  "baseCostMult": 12,
+  "costGrowthPerUpgrade": 6,
+  "incomeMult": 2
+ },
+ "lotsPerBlock": 12,
+ "offline": {
+  "capHours": 8,
+  "efficiency": 0.5,
+  "minSeconds": 60,
+  "anxietyDropPct": 0.2
+ },
+ "dayLengthMs": 120000,
+ "calendarStart": "1972-03-06",
+ "click": {
+  "flat": 1,
+  "upgrades": [
+   {
+    "id": "better_shoes",
+    "name": {
+     "en": "Better shoes",
+     "es": "Mejores zapatos"
+    },
+    "cost": 400,
+    "effect": {
+     "flat": 1
+    }
+   },
+   {
+    "id": "know_the_beat",
+    "name": {
+     "en": "Know the beat",
+     "es": "Conocer la calle"
+    },
+    "cost": 2500,
+    "effect": {
+     "pct": 0.01
+    }
+   },
+   {
+    "id": "street_rep",
+    "name": {
+     "en": "Street rep",
+     "es": "Fama en la calle"
+    },
+    "cost": 60000,
+    "effect": {
+     "pct": 0.01
+    }
+   },
+   {
+    "id": "silver_tongue",
+    "name": {
+     "en": "Silver tongue",
+     "es": "Labia de oro"
+    },
+    "cost": 1500000,
+    "effect": {
+     "pct": 0.02
+    }
+   }
+  ],
+  "respectPerClick": 0.02,
+  "respectFromClicksCap": 30
+ },
+ "businesses": [
+  {
+   "id": "protection",
+   "name": {
+    "en": "Protection route",
+    "es": "Ruta de protección"
+   },
+   "baseCost": 15,
+   "baseIncome": 0.1,
+   "lots": 1,
+   "unlock": {
+    "rank": 0
+   },
+   "pressure": {
+    "cops": 0.5
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "street": true
+  },
+  {
+   "id": "numbers",
+   "name": {
+    "en": "Numbers spot",
+    "es": "Punto de lotería clandestina"
+   },
+   "baseCost": 120,
+   "baseIncome": 0.9,
+   "lots": 1,
+   "unlock": {
+    "rank": 0
+   },
+   "pressure": {
+    "cops": 0.6,
+    "vice": 0.8
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "street": true
+  },
+  {
+   "id": "bar",
+   "name": {
+    "en": "Bar & grill",
+    "es": "Bar y parrilla"
+   },
+   "baseCost": 1500,
+   "baseIncome": 9,
+   "lots": 1,
+   "unlock": {
+    "rank": 0
+   },
+   "pressure": {
+    "cops": 0.2,
+    "vice": 0.4
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "street": true,
+   "nightlife": true
+  },
+  {
+   "id": "social_club",
+   "name": {
+    "en": "Social club",
+    "es": "Club social"
+   },
+   "baseCost": 18000,
+   "baseIncome": 55,
+   "lots": 2,
+   "unlock": {
+    "rank": 1
+   },
+   "pressure": {
+    "vice": 1.5,
+    "da": 0.5
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ]
+  },
+  {
+   "id": "nightclub",
+   "name": {
+    "en": "Nightclub",
+    "es": "Club nocturno"
+   },
+   "baseCost": 250000,
+   "baseIncome": 400,
+   "lots": 3,
+   "unlock": {
+    "rank": 2
+   },
+   "pressure": {
+    "cops": 1,
+    "vice": 4,
+    "da": 2
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "nightlife": true
+  },
+  {
+   "id": "casino_hotel",
+   "name": {
+    "en": "Casino hotel",
+    "es": "Hotel casino"
+   },
+   "baseCost": 4000000,
+   "baseIncome": 2600,
+   "lots": 5,
+   "unlock": {
+    "chapter": 2
+   },
+   "pressure": {
+    "vice": 8,
+    "da": 6,
+    "feds": 4
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ]
+  },
+  {
+   "id": "counterfeit",
+   "name": {
+    "en": "Counterfeit press",
+    "es": "Imprenta de billetes falsos"
+   },
+   "baseCost": 60000,
+   "baseIncome": 900,
+   "lots": 2,
+   "unlock": {
+    "flag": "forbidden_accepted"
+   },
+   "pressure": {
+    "da": 1,
+    "feds": 6
+   },
+   "forbidden": true,
+   "fedsSource": "secret_service",
+   "profiles": [
+    "portal12"
+   ]
+  },
+  {
+   "id": "narcotics",
+   "name": {
+    "en": "The white stuff",
+    "es": "La mercancía blanca"
+   },
+   "baseCost": 60000,
+   "baseIncome": 900,
+   "lots": 2,
+   "unlock": {
+    "flag": "forbidden_accepted"
+   },
+   "pressure": {
+    "da": 1,
+    "feds": 6
+   },
+   "forbidden": true,
+   "fedsSource": "narcotics",
+   "profiles": [
+    "mature"
+   ]
+  },
+  {
+   "id": "laundromat",
+   "name": {
+    "en": "Laundromat (front)",
+    "es": "Lavandería (fachada)"
+   },
+   "baseCost": 5000,
+   "baseIncome": 5,
+   "lots": 1,
+   "unlock": {
+    "rank": 1
+   },
+   "pressure": {
+    "feds": -1.5
+   },
+   "front": true,
+   "profiles": [
+    "portal12",
+    "mature"
+   ]
+  },
+  {
+   "id": "restaurant",
+   "name": {
+    "en": "Family restaurant (front)",
+    "es": "Restaurante familiar (fachada)"
+   },
+   "baseCost": 40000,
+   "baseIncome": 30,
+   "lots": 2,
+   "unlock": {
+    "rank": 2
+   },
+   "pressure": {
+    "da": -2
+   },
+   "front": true,
+   "profiles": [
+    "portal12",
+    "mature"
+   ]
+  },
+  {
+   "id": "union_local",
+   "name": {
+    "en": "Union local",
+    "es": "Sindicato local"
+   },
+   "baseCost": 20000,
+   "baseIncome": 70,
+   "lots": 1,
+   "unlock": {
+    "rank": 1,
+    "faction": "ferro"
+   },
+   "pressure": {
+    "da": 2
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ]
+  },
+  {
+   "id": "cargo_hijacking",
+   "name": {
+    "en": "Cargo hijacking crew",
+    "es": "Banda de asalto a cargamentos"
+   },
+   "baseCost": 30000,
+   "baseIncome": 120,
+   "lots": 1,
+   "unlock": {
+    "rank": 1,
+    "faction": "bellini"
+   },
+   "pressure": {
+    "cops": 3,
+    "da": 1
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ]
+  },
+  {
+   "id": "border_run",
+   "name": {
+    "en": "Border run",
+    "es": "Ruta de la frontera"
+   },
+   "baseCost": 25000,
+   "baseIncome": 160,
+   "lots": 1,
+   "unlock": {
+    "rank": 1,
+    "faction": "varela"
+   },
+   "pressure": {
+    "feds": 5
+   },
+   "fedsSource": "customs",
+   "profiles": [
+    "portal12",
+    "mature"
+   ]
+  },
+  {
+   "id": "gun_running",
+   "name": {
+    "en": "Gun-running",
+    "es": "Tráfico de armas"
+   },
+   "baseCost": 22000,
+   "baseIncome": 120,
+   "lots": 1,
+   "unlock": {
+    "rank": 1,
+    "faction": "saints"
+   },
+   "pressure": {
+    "cops": 1,
+    "feds": 4
+   },
+   "fedsSource": "atf",
+   "profiles": [
+    "portal12",
+    "mature"
+   ]
+  }
+ ],
+ "wageScaling": {
+  "divisor": 2000000,
+  "exponent": 0.4
+ },
+ "soldiers": {
+  "baseCost": 300,
+  "growthDivisor": 20,
+  "exponent": 1.3
+ },
+ "safehouseCost": 5000,
+ "visits": {
+  "minGapMs": 90000,
+  "maxGapMs": 150000,
+  "storyDelayMs": 10000,
+  "retryMs": 60000,
+  "waitMs": 180000,
+  "defaultIgnoreRespect": -3,
+  "samePoolMult": 0.25,
+  "sameSpeakerMult": 0.3,
+  "noteIgnorePatience": -15
+ },
+ "rewarded": {
+  "hotStreak": {
+   "mult": 2,
+   "minutes": 10,
+   "cooldownMinutes": 15,
+   "cashIncomeMinutes": 20
+  },
+  "favor": {
+   "perDay": 3,
+   "cashIncomeMinutes": 2
+  },
+  "bail": {
+   "cashIncomeMinutes": 5
+  },
+  "minCash": 100
+ },
+ "midgameGuardMinutes": 3,
+ "autosaveMs": 15000
+}

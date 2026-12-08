@@ -1,0 +1,357 @@
+{
+ "npcs": [
+  {
+   "id": "shepherd",
+   "name": "Don Achille Ferro",
+   "nickname": "The Shepherd",
+   "role": "rival_boss",
+   "faction": "ferro",
+   "traits": [
+    "Patient",
+    "Old-School"
+   ],
+   "baseLoyalty": 50,
+   "portrait": "portrait_shepherd_hands",
+   "visitStyle": "note",
+   "voice": "Short, polite, biblical. Never threatens directly. Signs notes '— A.'"
+  },
+  {
+   "id": "velvet",
+   "name": "Rocco Bellini",
+   "nickname": "Velvet",
+   "role": "rival_boss",
+   "faction": "bellini",
+   "traits": [
+    "Showman",
+    "Reckless"
+   ],
+   "baseLoyalty": 40,
+   "portrait": "portrait_velvet",
+   "visitStyle": "entourage",
+   "voice": "Loud, charming, bored by rules. Talks about suits, cars and the papers."
+  },
+  {
+   "id": "sunny",
+   "name": "Nico Varela",
+   "nickname": "Sunny",
+   "role": "rival_boss",
+   "faction": "varela",
+   "traits": [
+    "Charming",
+    "Greedy"
+   ],
+   "baseLoyalty": 45,
+   "portrait": "portrait_sunny",
+   "visitStyle": "brings_food",
+   "voice": "Warm, joking, always offering food. Never raises his voice. The smile never reaches his eyes."
+  },
+  {
+   "id": "preacher",
+   "name": "Walt Hollis",
+   "nickname": "Preacher",
+   "role": "rival_boss",
+   "faction": "saints",
+   "traits": [
+    "Loyal",
+    "Old-School"
+   ],
+   "baseLoyalty": 50,
+   "portrait": "portrait_preacher",
+   "visitStyle": "visit",
+   "voice": "War veteran. Slow, plain words. Club first, always."
+  },
+  {
+   "id": "doyle",
+   "name": "Officer Pat Doyle",
+   "role": "cop",
+   "faction": null,
+   "traits": [
+    "Greedy",
+    "Cautious"
+   ],
+   "baseLoyalty": 40,
+   "portrait": "portrait_doyle",
+   "visitStyle": "visit",
+   "voice": "Friendly-menacing beat cop. 'Be a shame if...' Calls everyone 'pal'."
+  },
+  {
+   "id": "sal",
+   "name": "Salvatore Vescovi",
+   "role": "capo",
+   "faction": "ferro",
+   "traits": [
+    "Loyal",
+    "Family man"
+   ],
+   "baseLoyalty": 65,
+   "portrait": "portrait_sal",
+   "visitStyle": "visit",
+   "voice": "Your father's old friend. Gruff, protective, hates disrespect. Calls you 'kid' no matter what.",
+   "nickname": "Sal"
+  },
+  {
+   "id": "tommy",
+   "name": "Tommy Rizzo",
+   "role": "underboss",
+   "faction": "ferro",
+   "traits": [
+    "Cautious",
+    "Smart"
+   ],
+   "baseLoyalty": 50,
+   "portrait": "portrait_tommy",
+   "visitStyle": "visit",
+   "voice": "Accountant brain behind thick glasses. Speaks in numbers and percentages."
+  },
+  {
+   "id": "lou_driver",
+   "name": "Lou Marchetti",
+   "nickname": "Lou the Driver",
+   "role": "crew",
+   "faction": "bellini",
+   "traits": [
+    "Loyal",
+    "Loudmouth"
+   ],
+   "baseLoyalty": 60,
+   "portrait": "portrait_lou",
+   "visitStyle": "visit",
+   "voice": "Your first friend in the crew. Talks too much, means well, knows everyone."
+  },
+  {
+   "id": "frankie",
+   "name": "Frankie Bellini",
+   "role": "capo",
+   "faction": "bellini",
+   "traits": [
+    "Hothead",
+    "Ambitious"
+   ],
+   "baseLoyalty": 35,
+   "portrait": "portrait_frankie",
+   "visitStyle": "visit",
+   "voice": "Velvet's nephew and favorite. Funny until he isn't. Tests you constantly. Thinks the family should be his one day."
+  },
+  {
+   "id": "kid_driver",
+   "name": "Tyrell Banks",
+   "nickname": "Kid",
+   "role": "crew",
+   "faction": null,
+   "traits": [
+    "Smart",
+    "Loyal"
+   ],
+   "baseLoyalty": 55,
+   "portrait": "portrait_kid_driver",
+   "visitStyle": "visit",
+   "voice": "Young, sharp, half amused by the Exile's old-fashioned ways. Explains 1972 to him."
+  },
+  {
+   "id": "whitaker",
+   "name": "Frank Whitaker",
+   "nickname": "Mayor Whitaker",
+   "role": "politician",
+   "faction": null,
+   "traits": [
+    "Ambitious",
+    "Cautious"
+   ],
+   "baseLoyalty": 35,
+   "portrait": "portrait_whitaker",
+   "visitStyle": "visit",
+   "voice": "Mayor of Port Haven. Handshake like a campaign poster. Never says yes, never says no, always says November."
+  },
+  {
+   "id": "dr_weiss",
+   "name": "Dr. Ada Weiss",
+   "role": "civilian",
+   "faction": null,
+   "traits": [
+    "Smart",
+    "Cautious"
+   ],
+   "baseLoyalty": 50,
+   "portrait": "portrait_weiss",
+   "visitStyle": "visit",
+   "voice": "Therapist. Calm, sees through you, refuses to hear details of crimes."
+  },
+  {
+   "id": "mama",
+   "name": "Your mother",
+   "role": "family",
+   "faction": null,
+   "traits": [
+    "Family man",
+    "Superstitious"
+   ],
+   "baseLoyalty": 70,
+   "portrait": "portrait_mama",
+   "visitStyle": "visit",
+   "voice": "Loving, guilt-tripping, sharper than she lets on. Sunday dinner is not optional."
+  },
+  {
+   "id": "reporter_hal",
+   "name": "Hal Brenner",
+   "role": "civilian",
+   "faction": null,
+   "traits": [
+    "Ambitious",
+    "Loudmouth"
+   ],
+   "baseLoyalty": 30,
+   "portrait": "portrait_hal",
+   "visitStyle": "visit",
+   "voice": "Crime reporter for the Port Haven Ledger. Fast talker, wants the big story."
+  },
+  {
+   "id": "kid_tony",
+   "name": "Tony Russo",
+   "role": "civilian",
+   "faction": null,
+   "traits": [
+    "Ambitious",
+    "Loyal"
+   ],
+   "baseLoyalty": 60,
+   "portrait": "portrait_kid_tony",
+   "visitStyle": "visit",
+   "voice": "Neighborhood kid, 18, wants in. A mirror of who you were."
+  },
+  {
+   "id": "capitan_rios",
+   "name": "Ezequiel Ríos",
+   "nickname": "El Capitán",
+   "role": "enforcer",
+   "faction": "varela",
+   "traits": [
+    "Cautious",
+    "Ambitious"
+   ],
+   "baseLoyalty": 40,
+   "portrait": "portrait_rios",
+   "visitStyle": "visit",
+   "voice": "Ex-army. Few words. Respects competence, not titles."
+  },
+  {
+   "id": "marisol",
+   "name": "Marisol Duarte",
+   "role": "bookkeeper",
+   "faction": "varela",
+   "traits": [
+    "Smart",
+    "Cautious"
+   ],
+   "baseLoyalty": 45,
+   "portrait": "portrait_marisol",
+   "visitStyle": "visit",
+   "voice": "Keeps Sunny's books. Knows where every dollar sleeps."
+  },
+  {
+   "id": "boone",
+   "name": "Boone",
+   "role": "enforcer",
+   "faction": "saints",
+   "traits": [
+    "Hothead",
+    "Loyal"
+   ],
+   "baseLoyalty": 50,
+   "portrait": "portrait_boone",
+   "visitStyle": "visit",
+   "voice": "Sergeant-at-arms. Big, blunt, surprisingly gentle with dogs."
+  },
+  {
+   "id": "dottie",
+   "name": "Dottie Mae",
+   "role": "civilian",
+   "faction": "saints",
+   "traits": [
+    "Cautious",
+    "Family man"
+   ],
+   "baseLoyalty": 55,
+   "portrait": "portrait_dottie",
+   "visitStyle": "visit",
+   "voice": "Owns the Route 9 roadhouse. Keeps the peace with a shotgun under the counter."
+  },
+  {
+   "id": "courier",
+   "name": "The courier",
+   "role": "civilian",
+   "faction": "ferro",
+   "traits": [
+    "Cautious"
+   ],
+   "baseLoyalty": 50,
+   "portrait": "portrait_courier",
+   "visitStyle": "silent",
+   "voice": "Never speaks. Drops the note, leaves."
+  },
+  {
+   "id": "the_fed",
+   "name": "The Fed",
+   "nickname": null,
+   "role": "agent",
+   "faction": null,
+   "traits": [
+    "Cautious",
+    "Ambitious"
+   ],
+   "baseLoyalty": 20,
+   "portrait": "portrait_the_fed",
+   "visitStyle": "visit",
+   "voice": "Justice Department. Never gives his name, so Port Haven just calls him the Fed. Polite, patient, writes everything down."
+  }
+ ],
+ "generated": {
+  "witness": {
+   "namePool": [
+    "Mr. Kowalski",
+    "Mrs. Albright",
+    "Mr. Fenwick",
+    "Miss Duval",
+    "Mr. Okafor",
+    "Mrs. Lindqvist"
+   ],
+   "role": "civilian",
+   "portrait": "portrait_civilian_generic"
+  },
+  "contact": {
+   "namePool": [
+    "Councilman Pruitt",
+    "Mr. Abernathy",
+    "Deputy Clerk Moss",
+    "Alderman Grady"
+   ],
+   "role": "civilian",
+   "portrait": "portrait_official_generic"
+  },
+  "neighbor": {
+   "namePool": [
+    "Mr. Haskell",
+    "Mrs. Bianchi",
+    "Mr. Pruett",
+    "Mrs. Novak"
+   ],
+   "role": "civilian",
+   "portrait": "portrait_civilian_generic"
+  },
+  "crew_member": {
+   "namePool": [],
+   "useCrewNamePools": true,
+   "role": "crew",
+   "portrait": "portrait_crew_generic"
+  },
+  "fed_agent": {
+   "namePool": [
+    "Agent Halloran",
+    "Agent Kessler",
+    "Agent Doucette",
+    "Agent Marsh"
+   ],
+   "role": "agent",
+   "portrait": "portrait_fed_generic"
+  }
+ }
+}

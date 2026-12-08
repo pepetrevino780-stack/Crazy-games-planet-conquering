@@ -1,0 +1,239 @@
+{
+ "note": "Music: Kevin MacLeod (incompetech.com), CC BY 4.0, credit required. SFX: CC0 only. Files are downloaded by tools/fetch_music.py into assets/audio/.",
+ "license": {
+  "music": "CC BY 4.0",
+  "sfx": "CC0"
+ },
+ "music": [
+  {
+   "key": "music_title",
+   "use": "Title screen and main theme",
+   "title": "Night on the Docks - Sax",
+   "artist": "Kevin MacLeod",
+   "length": "2:54",
+   "isrc": "USUAN1100137",
+   "file": "audio/music/music_title.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20on%20the%20Docks%20-%20Sax.mp3",
+   "launch": true
+  },
+  {
+   "key": "music_office",
+   "use": "The office, default loop",
+   "title": "Hard Boiled",
+   "artist": "Kevin MacLeod",
+   "length": "3:01",
+   "isrc": "USUAN1700076",
+   "file": "audio/music/music_office.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hard%20Boiled.mp3",
+   "launch": true
+  },
+  {
+   "key": "music_city",
+   "use": "City map (the open city)",
+   "title": "Style Funk",
+   "artist": "Kevin MacLeod",
+   "length": "5:07",
+   "isrc": "USUAN1100058",
+   "file": "audio/music/music_city.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/StyleFunk.mp3",
+   "launch": true
+  },
+  {
+   "key": "music_club",
+   "use": "Midtown, the Starlight Room, club nights",
+   "title": "Stringed Disco",
+   "artist": "Kevin MacLeod",
+   "length": "2:55",
+   "isrc": "USUAN1100059",
+   "file": "audio/music/music_club.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Stringed%20Disco.mp3",
+   "launch": true
+  },
+  {
+   "key": "music_sitdown",
+   "use": "Story visits, sit-downs, rival bosses",
+   "title": "I Knew a Guy",
+   "artist": "Kevin MacLeod",
+   "length": "2:47",
+   "isrc": "USUAN1100199",
+   "file": "audio/music/music_sitdown.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/I%20Knew%20a%20Guy.mp3",
+   "launch": true
+  },
+  {
+   "key": "music_war",
+   "use": "Turf wars and raids",
+   "title": "Faster Does It",
+   "artist": "Kevin MacLeod",
+   "length": "3:02",
+   "isrc": "USUAN1100794",
+   "file": "audio/music/music_war.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Faster%20Does%20It.mp3",
+   "launch": true
+  },
+  {
+   "key": "music_sad",
+   "use": "Therapy, losses, end of chapter",
+   "title": "Night on the Docks - Piano",
+   "artist": "Kevin MacLeod",
+   "length": "2:54",
+   "isrc": "USUAN1100135",
+   "file": "audio/music/music_sad.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20on%20the%20Docks.mp3",
+   "launch": true
+  },
+  {
+   "key": "music_office_alt",
+   "use": "The office at night (alternate)",
+   "title": "Groove Grove",
+   "artist": "Kevin MacLeod",
+   "length": "3:26",
+   "isrc": "USUAN1200054",
+   "file": "audio/music/music_office_alt.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Groove%20Grove.mp3",
+   "launch": false
+  },
+  {
+   "key": "music_heat",
+   "use": "Any suspicion meter at 50 or more",
+   "title": "On the Cool Side",
+   "artist": "Kevin MacLeod",
+   "length": "1:42",
+   "isrc": "USUAN1100124",
+   "file": "audio/music/music_heat.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/On%20the%20Cool%20Side.mp3",
+   "launch": false
+  },
+  {
+   "key": "music_shepherd",
+   "use": "The Shepherd's notes and The Silence",
+   "title": "Bass Walker",
+   "artist": "Kevin MacLeod",
+   "length": "2:42",
+   "isrc": "USUAN1200071",
+   "file": "audio/music/music_shepherd.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bass%20Walker.mp3",
+   "launch": false
+  },
+  {
+   "key": "music_streak",
+   "use": "Hot streak boost (short loop)",
+   "title": "Funk Game Loop",
+   "artist": "Kevin MacLeod",
+   "length": "0:57",
+   "isrc": "USUAN1100839",
+   "file": "audio/music/music_streak.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funk%20Game%20Loop.mp3",
+   "launch": false
+  },
+  {
+   "key": "music_rankup",
+   "use": "Rank-ups and celebrations",
+   "title": "Funkorama",
+   "artist": "Kevin MacLeod",
+   "length": "3:21",
+   "isrc": "USUAN1100474",
+   "file": "audio/music/music_rankup.mp3",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3",
+   "launch": false
+  }
+ ],
+ "sfx": [
+  {
+   "key": "sfx_click",
+   "use": "Buttons, tabs",
+   "suggested": "Kenney Interface Sounds or UI Audio",
+   "page": "https://kenney.nl/assets/interface-sounds",
+   "file": "audio/sfx/sfx_click.ogg"
+  },
+  {
+   "key": "sfx_coin",
+   "use": "Hustle click, income tick",
+   "suggested": "Kenney Interface Sounds (confirmation) or freesound CC0 'coin'",
+   "page": "https://kenney.nl/assets/interface-sounds",
+   "file": "audio/sfx/sfx_coin.ogg"
+  },
+  {
+   "key": "sfx_buy",
+   "use": "Buying a business",
+   "suggested": "Kenney UI Audio (switch/confirm)",
+   "page": "https://kenney.nl/assets/ui-audio",
+   "file": "audio/sfx/sfx_buy.ogg"
+  },
+  {
+   "key": "sfx_door",
+   "use": "Visitor walks in / out",
+   "suggested": "freesound.org, CC0 filter: 'door open wood'",
+   "page": "https://freesound.org",
+   "file": "audio/sfx/sfx_door.ogg"
+  },
+  {
+   "key": "sfx_paper",
+   "use": "Notes, news, cards",
+   "suggested": "freesound.org, CC0 filter: 'paper rustle'",
+   "page": "https://freesound.org",
+   "file": "audio/sfx/sfx_paper.ogg"
+  },
+  {
+   "key": "sfx_stamp",
+   "use": "Rank-up stamp, CLOSED board",
+   "suggested": "freesound.org, CC0 filter: 'rubber stamp'",
+   "page": "https://freesound.org",
+   "file": "audio/sfx/sfx_stamp.ogg"
+  },
+  {
+   "key": "sfx_siren",
+   "use": "Raids",
+   "suggested": "freesound.org, CC0 filter: 'police siren 1970s' (mechanical wail)",
+   "page": "https://freesound.org",
+   "file": "audio/sfx/sfx_siren.ogg"
+  },
+  {
+   "key": "sfx_phone",
+   "use": "Phone visits",
+   "suggested": "freesound.org, CC0 filter: 'rotary phone ring'",
+   "page": "https://freesound.org",
+   "file": "audio/sfx/sfx_phone.ogg"
+  },
+  {
+   "key": "sfx_typewriter",
+   "use": "Headlines",
+   "suggested": "freesound.org, CC0 filter: 'typewriter'",
+   "page": "https://freesound.org",
+   "file": "audio/sfx/sfx_typewriter.ogg"
+  },
+  {
+   "key": "sfx_crowd",
+   "use": "Club, ballpark ambience",
+   "suggested": "freesound.org, CC0 filter: 'crowd murmur bar'",
+   "page": "https://freesound.org",
+   "file": "audio/sfx/sfx_crowd.ogg"
+  },
+  {
+   "key": "sfx_thud",
+   "use": "Turf war hits (no gunshots needed)",
+   "suggested": "Kenney Impact Sounds",
+   "page": "https://kenney.nl/assets/impact-sounds",
+   "file": "audio/sfx/sfx_thud.ogg"
+  }
+ ],
+ "moments": {
+  "title": "music_title",
+  "office": "music_office",
+  "office_night": "music_office_alt",
+  "city": "music_city",
+  "place:starlight_room": "music_club",
+  "activity:club_night": "music_club",
+  "visit:story": "music_sitdown",
+  "visit:rival": "music_sitdown",
+  "suspicion>=50": "music_heat",
+  "war": "music_war",
+  "raid": "music_war",
+  "note:shepherd": "music_shepherd",
+  "silence": "music_shepherd",
+  "boost:hot_streak": "music_streak",
+  "rankup": "music_rankup",
+  "activity:therapist": "music_sad",
+  "chapter_end": "music_sad"
+ }
+}

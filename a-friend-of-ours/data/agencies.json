@@ -1,0 +1,191 @@
+{
+ "movementPerSecond": 0.01,
+ "thresholds": {
+  "warning": 50,
+  "raid": 75,
+  "crisis": 99.5
+ },
+ "thresholdCooldownMinutes": 4,
+ "raid": {
+  "closeCopiesPct": 0.1,
+  "minCopies": 1,
+  "closeMinutes": 5,
+  "cashLossPct": 0.05,
+  "relief": 10
+ },
+ "agencies": [
+  {
+   "id": "cops",
+   "name": {
+    "en": "Precinct cops",
+    "es": "Policía del distrito"
+   },
+   "halfPoint": 40,
+   "watches": [
+    "protection",
+    "numbers",
+    "bar",
+    "cargo_hijacking",
+    "turf_wars"
+   ],
+   "bribe": {
+    "base": 200,
+    "reductionPerLevel": 0.15,
+    "maxLevel": 3
+   },
+   "crisis": {
+    "id": "cops_crackdown",
+    "effect": "closeStreetRackets",
+    "minutes": 3
+   }
+  },
+  {
+   "id": "vice",
+   "name": {
+    "en": "Vice Squad",
+    "es": "Brigada Antivicio"
+   },
+   "halfPoint": 30,
+   "watches": [
+    "numbers",
+    "bar",
+    "social_club",
+    "nightclub",
+    "casino_hotel"
+   ],
+   "bribe": {
+    "base": 500,
+    "reductionPerLevel": 0.15,
+    "maxLevel": 3
+   },
+   "crisis": {
+    "id": "vice_ban",
+    "effect": "closeBusinessType",
+    "minutes": 10
+   }
+  },
+  {
+   "id": "da",
+   "name": {
+    "en": "District Attorney",
+    "es": "Fiscalía"
+   },
+   "halfPoint": 60,
+   "watches": [
+    "social_club",
+    "nightclub",
+    "union_local",
+    "public_violence"
+   ],
+   "bribe": {
+    "base": 2000,
+    "reductionPerLevel": 0.15,
+    "maxLevel": 3
+   },
+   "crisis": {
+    "id": "da_grand_jury",
+    "effect": "jailCrewMember",
+    "days": 5
+   }
+  },
+  {
+   "id": "feds",
+   "name": {
+    "en": "The Feds",
+    "es": "Los federales"
+   },
+   "halfPoint": 80,
+   "watches": [
+    "counterfeit",
+    "narcotics",
+    "border_run",
+    "gun_running",
+    "casino_hotel",
+    "luxury"
+   ],
+   "bribe": null,
+   "subSources": {
+    "treasury": {
+     "en": "Treasury agents",
+     "es": "Agentes del Tesoro"
+    },
+    "secret_service": {
+     "en": "Secret Service",
+     "es": "Servicio Secreto"
+    },
+    "narcotics": {
+     "en": "Federal narcotics agents (BNDD, the DEA from July 1973)",
+     "es": "Agentes federales de narcóticos (BNDD; la DEA desde julio de 1973)"
+    },
+    "customs": {
+     "en": "Customs",
+     "es": "Aduanas"
+    },
+    "atf": {
+     "en": "ATF agents",
+     "es": "Agentes de la ATF"
+    },
+    "fbi": {
+     "en": "FBI",
+     "es": "FBI",
+     "dormantUntilChapter": 3
+    }
+   },
+   "crisis": {
+    "id": "feds_seizure",
+    "effect": "seizeCashAndTopBusiness",
+    "cashPct": 0.2
+   }
+  }
+ ],
+ "meters": {
+  "greed": {
+   "bonuses": [
+    {
+     "at": 25,
+     "unlockPool": "opportunity"
+    },
+    {
+     "at": 50,
+     "incomeMult": 1.15
+    },
+    {
+     "at": 75,
+     "unlockPool": "exclusive",
+     "soldierCostMult": 0.8
+    }
+   ],
+   "betrayalMultPer100": 1.0,
+   "fedsHalfPointReductionPer250": 1.0
+  },
+  "anxiety": {
+   "perMinute": {
+    "perTenSuspicionOver30": 0.6,
+    "perActiveThreat": 2,
+    "calmWhenBelow30": -0.5
+   },
+   "thresholds": {
+    "paranoid": 50,
+    "penalty": 75,
+    "breakdown": 100
+   },
+   "penaltyIncomeMult": 0.9,
+   "penaltyLoyaltyPerDay": -0.5,
+   "toleranceBase": 0.7,
+   "toleranceWindowMinutes": 20
+  },
+  "fear": {
+   "decayPerMinute": 0.2,
+   "restingValue": 30,
+   "lowCrisis": 10,
+   "highCrisis": 90
+  }
+ },
+ "crisisRelief": 30,
+ "bribe": {
+  "weekDays": 7,
+  "missedSpike": 10,
+  "lifetimeDivisor": 1000000,
+  "exponent": 0.5
+ }
+}

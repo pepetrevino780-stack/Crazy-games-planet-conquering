@@ -1,0 +1,821 @@
+{
+ "sheet": "sprites.png",
+ "scale": "native map pixels (map shown x2)",
+ "notes": "Cars face their direction (e/w/n/s); the faint cone ahead is the headlight beam. Lanes are 2 px: eastbound/southbound cars use the lane right of the dash. police_* loop 2 frames (light bar). fx_muzzle_flash plays once per shot (scatter a few on a block at war); fx_fire + fx_smoke for arson; marker_player_ring: draw the player's portrait (scaled to 10 x 10) under the ring.",
+ "sprites": {
+  "car_black_e": {
+   "frames": [
+    [
+     133,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    3
+   ]
+  },
+  "car_black_w": {
+   "frames": [
+    [
+     145,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    7,
+    3
+   ]
+  },
+  "car_black_n": {
+   "frames": [
+    [
+     146,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    7
+   ]
+  },
+  "car_black_s": {
+   "frames": [
+    [
+     153,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    2,
+    3
+   ]
+  },
+  "car_red_e": {
+   "frames": [
+    [
+     0,
+     39,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    3
+   ]
+  },
+  "car_red_w": {
+   "frames": [
+    [
+     12,
+     39,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    7,
+    3
+   ]
+  },
+  "car_red_n": {
+   "frames": [
+    [
+     216,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    7
+   ]
+  },
+  "car_red_s": {
+   "frames": [
+    [
+     223,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    2,
+    3
+   ]
+  },
+  "car_blue_e": {
+   "frames": [
+    [
+     157,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    3
+   ]
+  },
+  "car_blue_w": {
+   "frames": [
+    [
+     169,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    7,
+    3
+   ]
+  },
+  "car_blue_n": {
+   "frames": [
+    [
+     160,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    7
+   ]
+  },
+  "car_blue_s": {
+   "frames": [
+    [
+     167,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    2,
+    3
+   ]
+  },
+  "car_green_e": {
+   "frames": [
+    [
+     229,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    3
+   ]
+  },
+  "car_green_w": {
+   "frames": [
+    [
+     241,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    7,
+    3
+   ]
+  },
+  "car_green_n": {
+   "frames": [
+    [
+     202,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    7
+   ]
+  },
+  "car_green_s": {
+   "frames": [
+    [
+     209,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    2,
+    3
+   ]
+  },
+  "car_cream_e": {
+   "frames": [
+    [
+     205,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    3
+   ]
+  },
+  "car_cream_w": {
+   "frames": [
+    [
+     217,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    7,
+    3
+   ]
+  },
+  "car_cream_n": {
+   "frames": [
+    [
+     188,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    7
+   ]
+  },
+  "car_cream_s": {
+   "frames": [
+    [
+     195,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    2,
+    3
+   ]
+  },
+  "car_silver_e": {
+   "frames": [
+    [
+     24,
+     39,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    3
+   ]
+  },
+  "car_silver_w": {
+   "frames": [
+    [
+     36,
+     39,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    7,
+    3
+   ]
+  },
+  "car_silver_n": {
+   "frames": [
+    [
+     230,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    7
+   ]
+  },
+  "car_silver_s": {
+   "frames": [
+    [
+     237,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    2,
+    3
+   ]
+  },
+  "car_brown_e": {
+   "frames": [
+    [
+     181,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    3
+   ]
+  },
+  "car_brown_w": {
+   "frames": [
+    [
+     193,
+     27,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    7,
+    3
+   ]
+  },
+  "car_brown_n": {
+   "frames": [
+    [
+     174,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    7
+   ]
+  },
+  "car_brown_s": {
+   "frames": [
+    [
+     181,
+     0,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    2,
+    3
+   ]
+  },
+  "taxi_e": {
+   "frames": [
+    [
+     96,
+     39,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    3
+   ]
+  },
+  "taxi_w": {
+   "frames": [
+    [
+     108,
+     39,
+     11,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    7,
+    3
+   ]
+  },
+  "taxi_n": {
+   "frames": [
+    [
+     21,
+     27,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    7
+   ]
+  },
+  "taxi_s": {
+   "frames": [
+    [
+     28,
+     27,
+     6,
+     11
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    2,
+    3
+   ]
+  },
+  "truck_e": {
+   "frames": [
+    [
+     120,
+     39,
+     14,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    4,
+    3
+   ]
+  },
+  "truck_w": {
+   "frames": [
+    [
+     135,
+     39,
+     14,
+     6
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    9,
+    3
+   ]
+  },
+  "truck_n": {
+   "frames": [
+    [
+     132,
+     0,
+     6,
+     14
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    3,
+    9
+   ]
+  },
+  "truck_s": {
+   "frames": [
+    [
+     139,
+     0,
+     6,
+     14
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    2,
+    4
+   ]
+  },
+  "police_e": {
+   "frames": [
+    [
+     48,
+     39,
+     11,
+     6
+    ],
+    [
+     60,
+     39,
+     11,
+     6
+    ]
+   ],
+   "fps": 4,
+   "loop": true,
+   "anchor": [
+    3,
+    3
+   ]
+  },
+  "police_w": {
+   "frames": [
+    [
+     72,
+     39,
+     11,
+     6
+    ],
+    [
+     84,
+     39,
+     11,
+     6
+    ]
+   ],
+   "fps": 4,
+   "loop": true,
+   "anchor": [
+    7,
+    3
+   ]
+  },
+  "police_n": {
+   "frames": [
+    [
+     244,
+     0,
+     6,
+     11
+    ],
+    [
+     0,
+     27,
+     6,
+     11
+    ]
+   ],
+   "fps": 4,
+   "loop": true,
+   "anchor": [
+    3,
+    7
+   ]
+  },
+  "police_s": {
+   "frames": [
+    [
+     7,
+     27,
+     6,
+     11
+    ],
+    [
+     14,
+     27,
+     6,
+     11
+    ]
+   ],
+   "fps": 4,
+   "loop": true,
+   "anchor": [
+    2,
+    3
+   ]
+  },
+  "boat_patrol_e": {
+   "frames": [
+    [
+     65,
+     27,
+     16,
+     7
+    ],
+    [
+     82,
+     27,
+     16,
+     7
+    ]
+   ],
+   "fps": 3,
+   "loop": true,
+   "anchor": [
+    8,
+    3
+   ]
+  },
+  "boat_patrol_w": {
+   "frames": [
+    [
+     99,
+     27,
+     16,
+     7
+    ],
+    [
+     116,
+     27,
+     16,
+     7
+    ]
+   ],
+   "fps": 3,
+   "loop": true,
+   "anchor": [
+    8,
+    3
+   ]
+  },
+  "fx_muzzle_flash": {
+   "frames": [
+    [
+     35,
+     27,
+     9,
+     9
+    ],
+    [
+     45,
+     27,
+     9,
+     9
+    ],
+    [
+     55,
+     27,
+     9,
+     9
+    ]
+   ],
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    4,
+    4
+   ]
+  },
+  "fx_fire": {
+   "frames": [
+    [
+     93,
+     0,
+     12,
+     14
+    ],
+    [
+     106,
+     0,
+     12,
+     14
+    ],
+    [
+     119,
+     0,
+     12,
+     14
+    ]
+   ],
+   "fps": 8,
+   "loop": true,
+   "anchor": [
+    6,
+    7
+   ]
+  },
+  "fx_smoke": {
+   "frames": [
+    [
+     0,
+     0,
+     18,
+     26
+    ],
+    [
+     19,
+     0,
+     18,
+     26
+    ],
+    [
+     38,
+     0,
+     18,
+     26
+    ],
+    [
+     57,
+     0,
+     18,
+     26
+    ]
+   ],
+   "fps": 5,
+   "loop": true,
+   "anchor": [
+    9,
+    13
+   ]
+  },
+  "marker_player_ring": {
+   "frames": [
+    [
+     76,
+     0,
+     16,
+     16
+    ]
+   ],
+   "fps": 0,
+   "loop": true,
+   "anchor": [
+    8,
+    8
+   ]
+  }
+ }
+}

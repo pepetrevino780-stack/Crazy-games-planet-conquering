@@ -1,0 +1,177 @@
+// npm run validate — zod schemas + cross-references + banned words for everything in data/ (SPEC §21).
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { z } from 'zod';
+import { BANNED_PORTAL, CardFile, Chapters, City, Economy, Endings, LABEL_LIMIT, Npcs, RESULT_LIMIT, Strings, TEXT_LIMIT } from '../src/content/schemas';
+import { rawData } from '../src/content/raw';
+import type { Card, Condition, Effect } from '../src/content/types';
+
+const DATA = join(import.meta.dirname, '..', 'data');
+const errors: string[] = [];
+const warnings: string[] = [];
+const err = (m: string) => errors.push(m);
+const warn = (m: string) => warnings.push(m);
+
+function readJson(rel: string): unknown {
+  return JSON.parse(readFileSync(join(DATA, rel), 'utf8'));
+}
+
+function check<T>(rel: string, schema: z.ZodType<T>): void {
+  const r = schema.safeParse(readJson(rel));
+  if (!r.success) for (const i of r.error.issues.slice(0, 12)) err(`${rel}: ${i.path.join('.')} ${i.message}`);
+}
+
+// ---------- 1. schemas ----------
+check('economy.json', Economy);
+check('npcs.json', Npcs);
+check('city.json', City);
+check('chapters.json', Chapters);
+check('endings.json', Endings);
+check('strings/en.json', Strings);
+check('strings/es.json', Strings);
+const cardFiles = readdirSync(join(DATA, 'cards')).filter((f) => f.endsWith('.json'));
+for (const f of cardFiles) check(`cards/${f}`, CardFile);
+
+// ---------- 2. cross-references ----------
+const raw = rawData();
+const ids = {
+  npc: new Set(raw.npcs.npcs.map((n) => n.id)),
+  generated: new Set(Object.keys(raw.npcs.generated)),
+  rival: new Set(raw.factions.rivals.map((r) => r.id)),
+  faction: new Set(raw.factions.factions.map((f) => f.id as string).concat(raw.factions.rivals.map((r) => r.factionId))),
+  business: new Set(raw.economy.businesses.map((b) => b.id)),
+  place: new Set(raw.city.places.map((p) => p.id)),
+  origin: new Set(raw.origins.origins.map((o) => o.id)),
+  item: new Set([...raw.lifestyle.officeItems.map((i) => i.id), ...raw.lifestyle.luxury.map((l) => l.id)]),
+  pet: new Set(raw.lifestyle.pets.map((p) => p.id)),
+  tattoo: new Set(raw.lifestyle.appearance.storyTattoos),
+  scar: new Set(raw.lifestyle.appearance.scars),
+  ending: new Set(raw.endings.endings.map((e) => e.id)),
+  unlock: new Set([
+    ...raw.economy.businesses.map((b) => b.id),
+    ...Object.keys(raw.lifestyle.appearance.outfitParts),
+    ...Object.keys(raw.lifestyle.appearance.accessories),
+    ...raw.lifestyle.luxury.flatMap((l) => l.unlocks ?? []),
+  ]),
+};
+const STATS = new Set(['cash', 'income', 'lifetime', 'respect', 'greed', 'anxiety', 'fear', 'soldiers', 'day', 'crewSize', 'blocks', 'rank']);
+const ADD_KEYS = new Set(['cash', 'respect', 'greed', 'anxiety', 'fear', 'soldiers', 'suspicion.cops', 'suspicion.vice', 'suspicion.da', 'suspicion.feds']);
+
+const cards: { card: Card; file: string }[] = [];
+for (const f of cardFiles) {
+  const data = readJson(`cards/${f}`) as { cards?: Card[] };
+  for (const card of data.cards ?? []) cards.push({ card, file: f });
+}
+const cardIds = new Set<string>();
+for (const { card, file } of cards) {
+  if (cardIds.has(card.id)) err(`${file}: duplicate card id ${card.id}`);
+  cardIds.add(card.id);
+}
+
+function ref(kind: keyof typeof ids, id: string, where: string): void {
+  if (!ids[kind].has(id)) err(`${where}: unknown ${kind} "${id}"`);
+}
+
+function walkCondition(c: Condition | undefined, where: string): void {
+  if (!c) return;
+  const o = c as Record<string, unknown>;
+  if ('all' in o || 'any' in o) return ((o.all ?? o.any) as Condition[]).forEach((x) => walkCondition(x, where));
+  if ('not' in o) return walkCondition(o.not as Condition, where);
+  if ('rival' in o) return ref('rival', o.rival as string, where);
+  if ('npc' in o) return ref('npc', o.npc as string, where);
+  if ('owns' in o) return ref('business', o.owns as string, where);
+  if ('faction' in o) return (o.faction as string[]).forEach((f) => ref('faction', f, where));
+  if ('origin' in o) return (o.origin as string[]).forEach((f) => ref('origin', f, where));
+  if ('hasItem' in o) return ref('item', o.hasItem as string, where);
+  if ('hasPet' in o) return ref('pet', o.hasPet as string, where);
+  if ('stat' in o && !(o.stat as string).startsWith('suspicion.') && !STATS.has(o.stat as string)) err(`${where}: unknown stat "${o.stat}"`);
+}
+
+const beatsSet = new Set<number>();
+function walkEffects(list: readonly Effect[] | undefined, where: string): void {
+  for (const e of list ?? []) {
+    const o = e as Record<string, unknown>;
+    if ('chance' in o) {
+      walkEffects(o.then as Effect[], where);
+      walkEffects(o.else as Effect[] | undefined, where);
+      continue;
+    }
+    if ('add' in o) for (const k of Object.keys(o.add as object)) if (!ADD_KEYS.has(k)) err(`${where}: unknown add key "${k}"`);
+    if ('npc' in o) ref('npc', o.npc as string, where);
+    if ('rival' in o) ref('rival', o.rival as string, where);
+    if ('business' in o) ref('business', o.business as string, where);
+    if ('unlock' in o) ref('unlock', o.unlock as string, where);
+    if ('followUp' in o) {
+      const id = (o.followUp as { card: string }).card;
+      if (!cardIds.has(id)) err(`${where}: followUp to unknown card "${id}"`);
+    }
+    if ('setFaction' in o) ref('faction', o.setFaction as string, where);
+    if ('unlockTattoo' in o) ref('tattoo', o.unlockTattoo as string, where);
+    if ('addScar' in o) ref('scar', o.addScar as string, where);
+    if ('ending' in o) ref('ending', o.ending as string, where);
+    if ('beat' in o) beatsSet.add(o.beat as number);
+    if ('news' in o) textChecks((o.news as { en: string; es?: string }), `${where} news`, 80, true);
+  }
+}
+
+let portalCard = true;
+function textChecks(t: { en: string; es?: string } | undefined, where: string, limit: number, portal = portalCard): void {
+  if (!t) return;
+  if (t.en.length > limit) warn(`${where}: en text is ${t.en.length} chars (limit ${limit})`);
+  if (!t.es) warn(`${where}: missing es`);
+  if (portal) {
+    for (const w of BANNED_PORTAL) {
+      const re = new RegExp(`\\b${w}`, 'i');
+      if (re.test(t.en) || (t.es && re.test(t.es))) err(`${where}: banned word "${w}" in portal12 text`);
+    }
+  }
+}
+
+for (const { card, file } of cards) {
+  const where = `${file}:${card.id}`;
+  portalCard = card.profiles.includes('portal12');
+  if (card.speaker.startsWith('generic:')) ref('generated', card.speaker.slice(8), where);
+  else ref('npc', card.speaker, where);
+  if (card.place) ref('place', card.place, where);
+  if (card.pool === 'place' && !card.place) warn(`${where}: place pool card without a place`);
+  walkCondition(card.when, where);
+  textChecks(card.text, where, TEXT_LIMIT);
+  if (/\{name\}/.test(card.text.en) && !card.speaker.startsWith('generic:')) warn(`${where}: {name} with a named speaker`);
+  card.options.forEach((o, i) => {
+    const w = `${where} option ${i + 1}`;
+    const seen = o.effects.map((e) => JSON.stringify(e));
+    if (new Set(seen).size !== seen.length) err(`${w}: duplicate effect`);
+    if (o.effects.filter((e) => 'beat' in (e as object)).length > 1) err(`${w}: sets the beat twice`);
+    walkCondition(o.requires, w);
+    walkCondition(o.visibleWhen, w);
+    walkEffects(o.effects, w);
+    textChecks(o.label, w, LABEL_LIMIT);
+    textChecks(o.result, w, RESULT_LIMIT);
+  });
+  walkEffects(card.onIgnore, `${where} onIgnore`);
+  if (card.priority > 0 && card.options.every((o) => o.requires)) err(`${where}: story card where every option has a requirement`);
+}
+
+for (const o of raw.origins.origins) if (!cardIds.has(o.firstCard)) err(`origins.json: ${o.id} firstCard "${o.firstCard}" missing`);
+for (const e of raw.endings.endings) walkCondition(e.when, `endings.json:${e.id}`);
+for (const g of raw.factions.rankGates) if (g.storyCard && !cardIds.has(g.storyCard)) err(`factions.json: rank gate storyCard "${g.storyCard}" missing`);
+
+// Every Chapter 1 beat must be reachable from a story effect (no dead ends).
+const ch1 = raw.chapters.chapters.find((c) => c.id === 1);
+for (const b of ch1?.beats ?? []) if (b.beat > 1 && !beatsSet.has(b.beat)) err(`chapters.json: beat ${b.beat} is never reached by a card effect`);
+for (const c of raw.chapters.chapters) for (const b of c.beats) textChecks(b.goal, `chapters.json ch${c.id} beat ${b.beat}`, 120, true);
+
+// Strings: every English key needs a Spanish one.
+for (const k of Object.keys(raw.strings.en)) if (!(k in raw.strings.es)) warn(`strings/es.json: missing "${k}"`);
+for (const [k, v] of Object.entries(raw.strings.en)) for (const w of BANNED_PORTAL) if (new RegExp(`\\b${w}`, 'i').test(v)) err(`strings/en.json ${k}: banned word "${w}"`);
+
+// ---------- report ----------
+const portalCount = cards.filter((c) => c.card.profiles.includes('portal12')).length;
+console.log(`validate: ${cards.length} cards (${portalCount} portal12) in ${cardFiles.length} files`);
+for (const w of warnings) console.log(`  warn  ${w}`);
+for (const e of errors) console.log(`  ERROR ${e}`);
+if (errors.length) {
+  console.log(`validate: ${errors.length} error(s), ${warnings.length} warning(s)`);
+  process.exit(1);
+}
+console.log(`validate: OK (${warnings.length} warning(s))`);

@@ -1,0 +1,276 @@
+{
+ "roles": [
+  {
+   "id": "muscle",
+   "name": {
+    "en": "Muscle",
+    "es": "Músculo"
+   },
+   "hireCost": 500,
+   "wagePerDay": 40,
+   "effect": {
+    "soldiers": 3,
+    "blocksRivalRaidVisits": true
+   },
+   "unlock": {
+    "rank": 0
+   }
+  },
+  {
+   "id": "earner",
+   "name": {
+    "en": "Earner",
+    "es": "Generador"
+   },
+   "hireCost": 2000,
+   "wagePerDay": 150,
+   "effect": {
+    "assignBusinessIncomeMult": 1.25
+   },
+   "unlock": {
+    "rank": 0
+   }
+  },
+  {
+   "id": "bookkeeper",
+   "name": {
+    "en": "Bookkeeper",
+    "es": "Contador"
+   },
+   "hireCost": 10000,
+   "wagePerDay": 600,
+   "effect": {
+    "pressureMult": {
+     "feds": 0.7
+    }
+   },
+   "unlock": {
+    "rank": 1
+   }
+  },
+  {
+   "id": "lawyer",
+   "name": {
+    "en": "Lawyer",
+    "es": "Abogado"
+   },
+   "hireCost": 50000,
+   "wagePerDay": 2500,
+   "effect": {
+    "pressureMult": {
+     "da": 0.7
+    },
+    "jailDays": 1
+   },
+   "unlock": {
+    "rank": 1
+   }
+  },
+  {
+   "id": "capo",
+   "name": {
+    "en": "Capo",
+    "es": "Capo"
+   },
+   "hireCost": 0,
+   "promoteFrom": [
+    "muscle",
+    "earner"
+   ],
+   "wagePerDay": 1500,
+   "effect": {
+    "districtIncomeMult": 1.15,
+    "districtDefenseMult": 1.25
+   },
+   "unlock": {
+    "rank": 1
+   },
+   "slotsByRank": {
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4
+   }
+  }
+ ],
+ "loyalty": {
+  "driftPerDay": 1,
+  "paidBonusPerDay": 0.5,
+  "unpaidPenaltyPerDay": -5,
+  "skimBelow": 40,
+  "skimPct": 0.1,
+  "snitchBelow": 25,
+  "snitchChancePerDay": 0.03,
+  "snitchDaSpike": 10,
+  "defectBelow": 25,
+  "defectChancePerDay": 0.02,
+  "baseLoyaltyGenerated": 50,
+  "highFearRatMult": 1.5
+ },
+ "traits": [
+  {
+   "id": "Greedy",
+   "name": {
+    "en": "Greedy",
+    "es": "Codicioso"
+   },
+   "loyaltyBase": -10,
+   "skimMult": 1.5
+  },
+  {
+   "id": "Loyal",
+   "name": {
+    "en": "Loyal",
+    "es": "Leal"
+   },
+   "loyaltyBase": 15,
+   "defectMult": 0.3
+  },
+  {
+   "id": "Hothead",
+   "name": {
+    "en": "Hothead",
+    "es": "Impulsivo"
+   },
+   "warStrengthMult": 1.15,
+   "publicViolenceChance": 0.05
+  },
+  {
+   "id": "Cautious",
+   "name": {
+    "en": "Cautious",
+    "es": "Cauteloso"
+   },
+   "pressureMult": 0.95,
+   "warStrengthMult": 0.9
+  },
+  {
+   "id": "Loudmouth",
+   "name": {
+    "en": "Loudmouth",
+    "es": "Bocón"
+   },
+   "secretLeakChance": 0.15,
+   "daPressureAdd": 0.5
+  },
+  {
+   "id": "Family man",
+   "name": {
+    "en": "Family man",
+    "es": "Hombre de familia"
+   },
+   "loyaltyBase": 5,
+   "unpaidPenaltyMult": 1.5
+  },
+  {
+   "id": "Ambitious",
+   "name": {
+    "en": "Ambitious",
+    "es": "Ambicioso"
+   },
+   "incomeMult": 1.1,
+   "defectMult": 1.5
+  },
+  {
+   "id": "Superstitious",
+   "name": {
+    "en": "Superstitious",
+    "es": "Supersticioso"
+   },
+   "unlocksPool": "superstition"
+  },
+  {
+   "id": "Sharp dresser",
+   "name": {
+    "en": "Sharp dresser",
+    "es": "Elegante"
+   },
+   "respectGainMult": 1.05,
+   "wageMult": 1.1
+  },
+  {
+   "id": "Old-School",
+   "name": {
+    "en": "Old-school",
+    "es": "Vieja escuela"
+   },
+   "loyaltyBase": 5,
+   "forbiddenRacketLoyaltyHit": -20
+  },
+  {
+   "id": "Smart",
+   "name": {
+    "en": "Smart",
+    "es": "Listo"
+   },
+   "incomeMult": 1.05
+  }
+ ],
+ "namePools": {
+  "first": [
+   "Sal",
+   "Vinnie",
+   "Joey",
+   "Carmine",
+   "Eddie",
+   "Benny",
+   "Rocco",
+   "Ray",
+   "Mickey",
+   "Sonny",
+   "Paulie",
+   "Gus",
+   "Nicky",
+   "Tito",
+   "Lenny",
+   "Dom",
+   "Artie",
+   "Mae",
+   "Rosa",
+   "Connie",
+   "Lucia",
+   "Hector",
+   "Manny",
+   "Otis",
+   "Clyde"
+  ],
+  "last": [
+   "Abbate",
+   "Benedetto",
+   "Cicero",
+   "DeLuca",
+   "Esposito",
+   "Ferrante",
+   "Gallo",
+   "Iacono",
+   "Lombardi",
+   "Mancuso",
+   "Napoli",
+   "Orsini",
+   "Pagano",
+   "Quinn",
+   "Rinaldi",
+   "Santoro",
+   "Testa",
+   "Valenti",
+   "Walsh",
+   "Zappa",
+   "Herrera",
+   "Molina",
+   "Brody",
+   "Kaplan"
+  ],
+  "nicknames": [
+   "the Ear",
+   "Two Coats",
+   "Meatball",
+   "the Clock",
+   "Lucky",
+   "Fingers",
+   "the Priest",
+   "Shoes",
+   "Big Ray",
+   "the Tailor"
+  ]
+ }
+}

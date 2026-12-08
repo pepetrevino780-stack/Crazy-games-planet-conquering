@@ -1,0 +1,196 @@
+// Content schemas (SPEC §8.1, §21). Dev/test only: imported by scripts/validate.ts and unit tests,
+// never by the game bundle.
+import { z } from 'zod';
+
+export const Profile = z.enum(['portal12', 'mature']);
+export const Localized = z.object({ en: z.string().min(1), es: z.string().optional() });
+export const AgencyId = z.enum(['cops', 'vice', 'da', 'feds']);
+
+const NumOp = {
+  eq: z.number().optional(),
+  gte: z.number().optional(),
+  gt: z.number().optional(),
+  lte: z.number().optional(),
+  lt: z.number().optional(),
+};
+const NumOpObj = z.strictObject(NumOp);
+
+export type ConditionT = unknown;
+export const Condition: z.ZodType<ConditionT> = z.lazy(() =>
+  z.union([
+    z.strictObject({ all: z.array(Condition) }),
+    z.strictObject({ any: z.array(Condition) }),
+    z.strictObject({ not: Condition }),
+    z.strictObject({ stat: z.string(), ...NumOp }),
+    z.strictObject({ flag: z.string(), ...NumOp, eq: z.union([z.boolean(), z.number()]).optional() }),
+    z.strictObject({ rank: NumOpObj }),
+    z.strictObject({ chapter: z.union([z.number(), NumOpObj]) }),
+    z.strictObject({ beat: NumOpObj }),
+    z.strictObject({ blocks: NumOpObj }),
+    z.strictObject({ faction: z.array(z.string()) }),
+    z.strictObject({ origin: z.array(z.string()) }),
+    z.strictObject({ owns: z.string(), ...NumOp }),
+    z.strictObject({ hasItem: z.string() }),
+    z.strictObject({ hasPet: z.string() }),
+    z.strictObject({ chance: z.number().min(0).max(1) }),
+    z.strictObject({ profile: Profile }),
+    z.strictObject({ rival: z.string(), stat: z.string().optional(), phase: z.string().optional(), ...NumOp }),
+    z.strictObject({
+      npc: z.string(),
+      loyalty: NumOpObj.optional(),
+      hasTag: z.string().optional(),
+      status: z.string().optional(),
+      inCrew: z.boolean().optional(),
+    }),
+  ]),
+);
+
+export type EffectT = unknown;
+const hidden = { hidden: z.boolean().optional() };
+export const Effect: z.ZodType<EffectT> = z.lazy(() =>
+  z.union([
+    z.strictObject({ chance: z.number().min(0).max(1), then: z.array(Effect), else: z.array(Effect).optional(), ...hidden }),
+    z.strictObject({ add: z.record(z.string(), z.number()), ...hidden }),
+    z.strictObject({ addPct: z.record(z.string(), z.number()), ...hidden }),
+    z.strictObject({ flag: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])) }),
+    z.strictObject({
+      npc: z.string(),
+      addTag: z.string().optional(),
+      removeTag: z.string().optional(),
+      tagDays: z.number().optional(),
+      loyalty: z.number().optional(),
+      status: z.enum(['active', 'jailed', 'gone', 'defected']).optional(),
+      days: z.number().optional(),
+      join: z.string().optional(),
+      ...hidden,
+    }),
+    z.strictObject({ rival: z.string(), stat: z.string().optional(), add: z.number().optional(), phase: z.string().optional(), ...hidden }),
+    z.strictObject({
+      business: z.string(),
+      close: z.strictObject({ minutes: z.number().positive(), copies: z.union([z.number(), z.string().regex(/^\d+%$/)]) }).optional(),
+      remove: z.number().optional(),
+    }),
+    z.strictObject({ unlock: z.string() }),
+    z.strictObject({ boost: z.strictObject({ id: z.string(), mult: z.number().positive(), minutes: z.number().positive() }) }),
+    z.strictObject({ followUp: z.strictObject({ card: z.string(), inDays: z.number().min(0) }) }),
+    z.strictObject({ news: Localized }),
+    z.strictObject({ war: z.strictObject({ target: z.enum(['adjacent_rival_block', 'adjacent_block']) }) }),
+    z.strictObject({ setFaction: z.string() }),
+    z.strictObject({ rankUp: z.literal(true) }),
+    z.strictObject({ bribe: z.strictObject({ agency: AgencyId, setLevel: z.number().int().min(0).max(3) }) }),
+    z.strictObject({ unlockTattoo: z.string() }),
+    z.strictObject({ addScar: z.string() }),
+    z.strictObject({ beat: z.number().int().min(1) }),
+    z.strictObject({ endChapter: z.number().int().min(1) }),
+    z.strictObject({ ending: z.string() }),
+  ]),
+);
+
+export const POOLS = [
+  'police',
+  'crew',
+  'rival',
+  'family',
+  'street',
+  'story',
+  'note',
+  'lifestyle',
+  'opportunity',
+  'exclusive',
+  'paranoid',
+  'disrespect',
+  'superstition',
+  'place',
+  'rival_encounter',
+  'contact',
+  'war',
+] as const;
+
+export const TEXT_LIMIT = 360;
+export const LABEL_LIMIT = 48;
+export const RESULT_LIMIT = 240;
+
+export const CardOption = z.strictObject({
+  label: Localized,
+  requires: Condition.optional(),
+  visibleWhen: Condition.optional(),
+  effects: z.array(Effect),
+  result: Localized,
+});
+
+export const Card = z.strictObject({
+  id: z.string().regex(/^ch\d+_[a-z0-9_]+$/),
+  pool: z.enum(POOLS),
+  place: z.string().optional(),
+  chapter: z.number().int().min(1),
+  speaker: z.string().min(1),
+  kind: z.enum(['visit', 'note', 'phone', 'scene']),
+  profiles: z.array(Profile).min(1),
+  priority: z.number().min(0),
+  once: z.boolean(),
+  weight: z.number().min(0),
+  cooldownDays: z.number().min(0),
+  when: Condition,
+  text: Localized,
+  options: z.array(CardOption).min(1).max(4),
+  onIgnore: z.array(Effect).optional(),
+  scene: z.string().optional(),
+  draft: z.boolean().optional(),
+  note: z.string().optional(),
+});
+
+export const CardFile = z.object({ note: z.string().optional(), cards: z.array(Card) });
+
+// Data files: the shapes the game reads. Looser than cards (loose objects) because they carry notes.
+export const BusinessDef = z.looseObject({
+  id: z.string(),
+  name: Localized,
+  baseCost: z.number().positive(),
+  baseIncome: z.number().positive(),
+  lots: z.number().int().min(1),
+  unlock: z.looseObject({}),
+  profiles: z.array(Profile).optional(),
+});
+export const Economy = z.looseObject({
+  businesses: z.array(BusinessDef).min(1),
+  dayLengthMs: z.number().positive(),
+  offline: z.looseObject({ capHours: z.number(), efficiency: z.number(), minSeconds: z.number(), anxietyDropPct: z.number() }),
+  visits: z.looseObject({ minGapMs: z.number(), maxGapMs: z.number(), waitMs: z.number() }),
+  rewarded: z.looseObject({ minCash: z.number() }),
+});
+export const Npcs = z.looseObject({
+  npcs: z.array(z.looseObject({ id: z.string(), name: z.string(), traits: z.array(z.string()) })),
+  generated: z.record(z.string(), z.looseObject({ namePool: z.array(z.string()) })),
+});
+export const City = z.looseObject({
+  blocks: z.array(z.looseObject({ id: z.string(), district: z.string(), neighbors: z.array(z.string()), startOwner: z.string() })),
+  districts: z.array(z.looseObject({ id: z.string() })),
+  places: z.array(z.looseObject({ id: z.string(), block: z.string(), actions: z.array(z.looseObject({ type: z.string() })) })),
+});
+export const Chapters = z.looseObject({
+  chapters: z.array(z.looseObject({ id: z.number(), year: z.number(), title: Localized, beats: z.array(z.looseObject({ beat: z.number(), title: Localized, goal: Localized })) })),
+});
+export const Endings = z.looseObject({
+  endings: z.array(z.looseObject({ id: z.string(), priority: z.number(), when: Condition, title: Localized, epilogue: Localized })),
+});
+export const Strings = z.record(z.string(), z.string());
+
+/** Words that must never appear in portal12 text (SPEC §21): drug names, drinking, smoking, gambling. */
+export const BANNED_PORTAL = [
+  'cocaine',
+  'heroin',
+  'marijuana',
+  'narcotic',
+  'dope',
+  'booze',
+  'whiskey',
+  'whisky',
+  'bourbon',
+  'cigar',
+  'cigarette',
+  'blackjack',
+  'roulette',
+  'poker',
+  'blood',
+  'corpse',
+];
