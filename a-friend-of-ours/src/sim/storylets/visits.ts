@@ -22,7 +22,13 @@ export function speakerContext(s: GameState, data: GameData, card: Card): Record
   return { name: pick(s, tpl.namePool) };
 }
 
-function makeVisit(s: GameState, data: GameData, card: Card, extra?: Record<string, string>, place?: string): VisitState {
+function makeVisit(
+  s: GameState,
+  data: GameData,
+  card: Card,
+  extra?: Record<string, string>,
+  place?: string,
+): VisitState {
   const context = { ...speakerContext(s, data, card), ...(extra ?? {}) };
   return {
     cardId: card.id,
@@ -45,19 +51,47 @@ function markShown(s: GameState, card: Card): void {
   s.visits.recentSpeakers.length = Math.min(s.visits.recentSpeakers.length, 3);
 }
 
-export function startOfficeVisit(s: GameState, ctx: SimContext, card: Card, context?: Record<string, string>): void {
+export function startOfficeVisit(
+  s: GameState,
+  ctx: SimContext,
+  card: Card,
+  context?: Record<string, string>,
+): void {
   s.visits.current = makeVisit(s, ctx.data, card, context);
   markShown(s, card);
-  ctx.events.push({ type: 'visitStarted', cardId: card.id, speakerId: card.speaker, kind: card.kind, target: 'office' });
+  ctx.events.push({
+    type: 'visitStarted',
+    cardId: card.id,
+    speakerId: card.speaker,
+    kind: card.kind,
+    target: 'office',
+  });
 }
 
-export function startEncounter(s: GameState, ctx: SimContext, card: Card, place: string | null, context?: Record<string, string>): void {
+export function startEncounter(
+  s: GameState,
+  ctx: SimContext,
+  card: Card,
+  place: string | null,
+  context?: Record<string, string>,
+): void {
   s.places.encounter = makeVisit(s, ctx.data, card, context, place ?? undefined);
   markShown(s, card);
-  ctx.events.push({ type: 'visitStarted', cardId: card.id, speakerId: card.speaker, kind: card.kind, target: 'encounter' });
+  ctx.events.push({
+    type: 'visitStarted',
+    cardId: card.id,
+    speakerId: card.speaker,
+    kind: card.kind,
+    target: 'encounter',
+  });
 }
 
-export function startEncounterFromPool(s: GameState, ctx: SimContext, pool: string, place: string | null): boolean {
+export function startEncounterFromPool(
+  s: GameState,
+  ctx: SimContext,
+  pool: string,
+  place: string | null,
+): boolean {
   if (s.places.encounter) return false;
   const card = pickFromPool(s, ctx, pool, null);
   if (!card) return false;
@@ -148,7 +182,10 @@ export function rerollVisit(s: GameState, ctx: SimContext): boolean {
 }
 
 /** Due follow-ups whose conditions pass jump ahead of everything (§8.4). */
-function takeDueFollowUp(s: GameState, ctx: SimContext): { card: Card; context?: Record<string, string> } | null {
+function takeDueFollowUp(
+  s: GameState,
+  ctx: SimContext,
+): { card: Card; context?: Record<string, string> } | null {
   const day = s.clock.day;
   s.queue = s.queue.filter((q) => q.dueDay + 30 >= day && ctx.data.card.has(q.cardId));
   for (let i = 0; i < s.queue.length; i++) {
@@ -173,7 +210,8 @@ export function tickVisits(s: GameState, ctx: SimContext): void {
   const cur = s.visits.current;
   if (cur) {
     const card = ctx.data.card.get(cur.cardId);
-    if (cur.stage === 'waiting' && card && card.priority <= 0 && t - cur.startedMs >= V.waitMs) ignoreVisit(s, ctx, 'office');
+    if (cur.stage === 'waiting' && card && card.priority <= 0 && t - cur.startedMs >= V.waitMs)
+      ignoreVisit(s, ctx, 'office');
     return;
   }
   const due = takeDueFollowUp(s, ctx);
@@ -182,7 +220,11 @@ export function tickVisits(s: GameState, ctx: SimContext): void {
     return;
   }
   // A story visitor arrives within storyDelayMs of becoming eligible, but never on the heels of the last one.
-  if (readyStoryCard(s, ctx)) s.visits.nextAtMs = Math.min(s.visits.nextAtMs, Math.max(t + 3000, s.visits.storyCheckAtMs + V.storyDelayMs));
+  if (readyStoryCard(s, ctx))
+    s.visits.nextAtMs = Math.min(
+      s.visits.nextAtMs,
+      Math.max(t + 3000, s.visits.storyCheckAtMs + V.storyDelayMs),
+    );
   else s.visits.storyCheckAtMs = t;
   if (t < s.visits.nextAtMs) return;
   const card = pickOfficeCard(s, ctx);
@@ -219,10 +261,22 @@ export function visitPlace(s: GameState, ctx: SimContext, placeId: string): Plac
     return 'card';
   }
   addRespect(s, data, data.city.placeRules.emptyVisit.respect);
-  s.places.encounter = { cardId: '', speakerId: '', startedMs: now(s), stage: 'result', place: placeId, empty: true };
+  s.places.encounter = {
+    cardId: '',
+    speakerId: '',
+    startedMs: now(s),
+    stage: 'result',
+    place: placeId,
+    empty: true,
+  };
   return 'empty';
 }
 
 export function storyVisitPending(s: GameState, ctx: SimContext): boolean {
-  return !!readyStoryCard(s, ctx) || s.queue.some((q) => q.dueDay <= s.clock.day && cardEligible(s, ctx.data, ctx.data.card.get(q.cardId)!, false));
+  return (
+    !!readyStoryCard(s, ctx) ||
+    s.queue.some(
+      (q) => q.dueDay <= s.clock.day && cardEligible(s, ctx.data, ctx.data.card.get(q.cardId)!, false),
+    )
+  );
 }

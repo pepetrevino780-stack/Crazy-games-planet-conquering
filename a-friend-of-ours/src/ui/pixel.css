@@ -310,9 +310,65 @@ input {
   gap: 4px;
 }
 [data-layout='portrait'] .topbar .line {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  gap: 6px;
+}
+/* Phone portrait: four meters per row, the segments stretch to fill whatever width there is. */
+[data-layout='portrait'] .topbar .group,
+[data-layout='short'] .topbar .group {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+[data-layout='portrait'] .meter,
+[data-layout='short'] .meter {
+  gap: 2px;
+  padding: 0;
+  min-width: 0;
+}
+[data-layout='portrait'] .meter .segs,
+[data-layout='short'] .meter .segs {
+  flex: 1;
+  min-width: 0;
+}
+[data-layout='portrait'] .meter .seg,
+[data-layout='short'] .meter .seg {
+  flex: 1;
+  width: auto;
+  min-width: 2px;
+}
+[data-layout='short'] .topbar {
+  min-height: 44px;
+  padding-top: calc(2px + var(--safe-t));
+  padding-bottom: 2px;
+}
+[data-layout='short'] .topbar .grow {
+  display: none;
+}
+.rival-mini {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  padding: 1px;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+.rival-mini img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  display: block;
+}
+.rival-mini img.gone {
+  filter: grayscale(1);
+  opacity: 0.35;
 }
 [data-layout='portrait'] .topbar .brand,
 [data-layout='short'] .topbar .brand {
@@ -377,6 +433,14 @@ input {
   overflow-y: auto;
   padding: 4px;
   gap: 4px;
+}
+/* Portrait scrolls the whole page, never a squeezed inner list (nested scrollers are unreachable on phones). */
+[data-layout='portrait'] .main > * {
+  flex-shrink: 0 !important;
+  min-height: auto !important;
+}
+[data-layout='portrait'] .main .biz-list {
+  overflow: visible;
 }
 .stage {
   position: relative;
@@ -565,6 +629,20 @@ input {
   padding: 2px 6px;
   min-height: 48px;
 }
+/* Rows sit in a fixed-height scrolling column: never let flex squash them into each other. */
+.biz,
+.card {
+  flex: none;
+}
+.biz > .grow {
+  min-width: 0;
+}
+[data-layout='short'] .biz .name,
+[data-layout='short'] .biz .meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* ---------- visit dialogue ---------- */
 .visit {
@@ -677,7 +755,8 @@ input {
   align-items: center;
   justify-content: center;
   z-index: 50;
-  padding: calc(10px + var(--safe-t)) calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l));
+  padding: calc(10px + var(--safe-t)) calc(10px + var(--safe-r)) calc(10px + var(--safe-b))
+    calc(10px + var(--safe-l));
 }
 .modal {
   width: min(560px, 100%);
@@ -833,6 +912,13 @@ input {
   justify-content: space-between;
   padding: calc(8vh + var(--safe-t)) 16px calc(6vh + var(--safe-b));
 }
+.title-ui .logo-box {
+  /* Explicit height: the canvas inside would otherwise stretch an aspect-ratio box. */
+  width: min(92vw, 760px);
+  height: calc(min(92vw, 760px) * 23 / 314);
+  flex: none;
+  overflow: hidden;
+}
 .title-ui .logo {
   max-width: min(90vw, 720px);
   image-rendering: pixelated;
@@ -891,6 +977,12 @@ input {
 }
 .setup .foot .px-btn {
   min-width: 160px;
+}
+[data-layout='portrait'] .setup .foot .px-btn {
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+  padding-right: 4px;
 }
 .creator {
   display: grid;
@@ -999,6 +1091,17 @@ input {
   pointer-events: none;
   width: min(440px, 92vw);
 }
+/* In landscape, centre toasts over the office so they never cover the cash readout in the right column. */
+[data-layout='portrait'] .toasts {
+  top: auto;
+  bottom: calc(64px + var(--safe-b));
+}
+[data-layout='landscape'] .toasts,
+[data-layout='short'] .toasts {
+  --rc: clamp(300px, 36vw, 480px);
+  left: calc((100vw - var(--rc)) / 2);
+  width: min(440px, calc(100vw - var(--rc) - 40px));
+}
 .toast {
   padding: 8px 12px;
   font-size: 1.2rem;
@@ -1100,4 +1203,9 @@ input {
 }
 .reduced-motion * {
   animation: none !important;
+}
+
+/* Phone on its side: a little more room for the right column, where the visit dialogue also opens. */
+[data-layout='short'] .right-col {
+  width: clamp(300px, 42%, 440px);
 }

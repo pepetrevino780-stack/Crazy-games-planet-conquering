@@ -10,7 +10,11 @@ export function layoutFor(w: number, h: number): Layout {
 }
 
 export const layout = signal<Layout>(layoutFor(window.innerWidth, window.innerHeight));
-export const viewport = signal({ w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio || 1 });
+export const viewport = signal({
+  w: window.innerWidth,
+  h: window.innerHeight,
+  dpr: window.devicePixelRatio || 1,
+});
 
 function apply(): void {
   const w = window.innerWidth;

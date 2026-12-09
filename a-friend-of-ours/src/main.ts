@@ -3,7 +3,22 @@ import { effect } from '@preact/signals';
 import { render, h } from 'preact';
 import './ui/pixel.css';
 import { initPlatform, loadingStart, loadingStop, adPlaying, setMidgameGuardMinutes } from './platform';
-import { data, hasGame, initPrefs, installLifecycle, pauseReasons, prefs, S, screen, setPaused, startLoop, tab, awayReport } from './store';
+import { continueGame } from './ui/screens';
+import {
+  data,
+  hasGame,
+  hasSave,
+  initPrefs,
+  installLifecycle,
+  pauseReasons,
+  prefs,
+  S,
+  screen,
+  setPaused,
+  startLoop,
+  tab,
+  awayReport,
+} from './store';
 import { installLayout } from './ui/layout';
 import { App } from './ui/app';
 import { installEventHandlers } from './ui/events';
@@ -73,7 +88,8 @@ async function boot(): Promise<void> {
   installEventHandlers();
   installLifecycle();
 
-  const debugAllowed = import.meta.env.VITE_DEBUG === '1' || new URLSearchParams(location.search).has('debug');
+  const debugAllowed =
+    import.meta.env.VITE_DEBUG === '1' || new URLSearchParams(location.search).has('debug');
   if (debugAllowed && new URLSearchParams(location.search).get('debug') !== '0') {
     showDebug.value = new URLSearchParams(location.search).has('debug');
     window.addEventListener('keydown', (e) => {
@@ -93,11 +109,14 @@ async function boot(): Promise<void> {
   setInterval(() => audioOn && playMood(pickMood()), 1000);
 
   document.getElementById('boot')?.remove();
-  screen.value = 'title';
+  // Returning players on CrazyGames land straight in their game (SPEC §23); elsewhere the title greets them.
+  if (!(env === 'crazygames' && hasSave() && continueGame())) screen.value = 'title';
   render(h(App, {}), document.getElementById('app')!);
   startLoop();
   loadingStop();
-  console.info(`[afoo] ${data.profile} · ${import.meta.env.VITE_PLATFORM} (${env}) · ads ${import.meta.env.VITE_ADS}`);
+  console.info(
+    `[afoo] ${data.profile} · ${import.meta.env.VITE_PLATFORM} (${env}) · ads ${import.meta.env.VITE_ADS}`,
+  );
 }
 
 void boot();

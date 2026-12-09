@@ -2,7 +2,16 @@ import type { GameData, Owner } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState, RivalState } from './state';
 import * as F from './formulas';
-import { activeCrew, addRespect, blocksOwned, bossRivalId, clamp, dayLength, pushNews, spend } from './helpers';
+import {
+  activeCrew,
+  addRespect,
+  blocksOwned,
+  bossRivalId,
+  clamp,
+  dayLength,
+  pushNews,
+  spend,
+} from './helpers';
 import { closeCopies } from './economy';
 import { pick, rand } from './rng';
 import { rivalAttack } from './turf';
@@ -31,7 +40,13 @@ export function playerStrength(s: GameState): number {
 }
 
 /** Clamped stat change; the Shepherd's patience running out starts The Silence (§10). */
-export function addRivalStat(s: GameState, ctx: SimContext, rivalId: string, stat: string, delta: number): void {
+export function addRivalStat(
+  s: GameState,
+  ctx: SimContext,
+  rivalId: string,
+  stat: string,
+  delta: number,
+): void {
   const r = s.rivals[rivalId];
   if (!r || !delta) return;
   const before = r.stats[stat] ?? 0;
@@ -53,7 +68,10 @@ export function startSilence(s: GameState, ctx: SimContext): void {
   }
   s.silence = { untilDay: s.clock.day + cfg.days, closedId };
   s.flags.silence_active = true;
-  pushNews(s, ctx, { en: 'SUPPLIERS IN THE FLATS SUDDENLY "OUT OF STOCK"', es: 'PROVEEDORES DE LOS BAJOS DE PRONTO "SIN EXISTENCIAS"' });
+  pushNews(s, ctx, {
+    en: 'SUPPLIERS IN THE FLATS SUDDENLY "OUT OF STOCK"',
+    es: 'PROVEEDORES DE LOS BAJOS DE PRONTO "SIN EXISTENCIAS"',
+  });
   ctx.events.push({ type: 'silence', on: true });
 }
 
@@ -104,7 +122,14 @@ export function updatePhases(s: GameState, data: GameData): void {
     r.strength = factionStrength(s, r.factionId);
     if (r.startBlocks === 0) continue;
     const ratio = blocks / r.startBlocks;
-    r.phase = blocks === 0 ? 'gone' : ratio >= A.phaseRisingRatio ? 'rising' : ratio <= A.phaseFallingRatio ? 'falling' : 'stable';
+    r.phase =
+      blocks === 0
+        ? 'gone'
+        : ratio >= A.phaseRisingRatio
+          ? 'rising'
+          : ratio <= A.phaseFallingRatio
+            ? 'falling'
+            : 'stable';
   }
 }
 
@@ -127,7 +152,9 @@ export function dailyRivals(s: GameState, ctx: SimContext): void {
     for (const r of Object.values(s.rivals)) {
       if (rand(s) >= A.expandChancePerDay) continue;
       const own = factionBlocks(s, r.factionId);
-      const targets = own.flatMap((id) => data.block.get(id)?.neighbors ?? []).filter((n) => s.blocks[n]?.owner === 'neutral');
+      const targets = own
+        .flatMap((id) => data.block.get(id)?.neighbors ?? [])
+        .filter((n) => s.blocks[n]?.owner === 'neutral');
       if (!targets.length) continue;
       const t = pick(s, [...new Set(targets)].sort());
       s.blocks[t] = { owner: r.factionId, defenders: 3, safehouse: false };
@@ -140,9 +167,16 @@ export function dailyRivals(s: GameState, ctx: SimContext): void {
       if (r.id === boss || r.factionId === s.player.factionId) continue;
       const def = data.rival.get(r.id);
       if (!def) continue;
-      const targets = blocksOwned(s).filter((id) => data.block.get(id)?.neighbors.some((n) => s.blocks[n]?.owner === r.factionId));
+      const targets = blocksOwned(s).filter((id) =>
+        data.block.get(id)?.neighbors.some((n) => s.blocks[n]?.owner === r.factionId),
+      );
       if (!targets.length) continue;
-      const aggression = F.rivalAggression(def.baseAggression, traitAggression(data, r), ps, Math.max(1, factionStrength(s, r.factionId)));
+      const aggression = F.rivalAggression(
+        def.baseAggression,
+        traitAggression(data, r),
+        ps,
+        Math.max(1, factionStrength(s, r.factionId)),
+      );
       const chance = Math.min(A.maxAttackChancePerDay, aggression * A.attackChanceMult);
       if (rand(s) < chance) {
         rivalAttack(s, ctx, r.factionId, pick(s, targets.sort()));

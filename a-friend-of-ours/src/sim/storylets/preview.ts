@@ -19,7 +19,12 @@ const UP_GOOD: Record<string, boolean | null> = {
   da: false,
   feds: false,
 };
-const RIVAL_UP_GOOD: Record<string, boolean | null> = { patience: true, debt: false, evidence: true, grudge: false };
+const RIVAL_UP_GOOD: Record<string, boolean | null> = {
+  patience: true,
+  debt: false,
+  evidence: true,
+  grudge: false,
+};
 
 function push(out: PreviewArrow[], key: string, delta: number, upGood: boolean | null): void {
   if (!delta || out.some((a) => a.key === key)) return;
@@ -36,13 +41,14 @@ export function previewEffects(effects: readonly Effect[], out: PreviewArrow[] =
       previewEffects(o.then as Effect[], out);
       continue;
     }
-    if ('add' in o) {
+    if ('add' in o && typeof o.add === 'object') {
       for (const [k, v] of Object.entries(o.add as Record<string, number>)) {
         const key = k.startsWith('suspicion.') ? k.slice(10) : k;
         push(out, key, v, UP_GOOD[key] ?? null);
       }
     } else if ('addPct' in o) {
-      for (const [k, v] of Object.entries(o.addPct as Record<string, number>)) push(out, k, v, UP_GOOD[k] ?? null);
+      for (const [k, v] of Object.entries(o.addPct as Record<string, number>))
+        push(out, k, v, UP_GOOD[k] ?? null);
     } else if ('rival' in o && typeof o.add === 'number' && o.stat) {
       push(out, `rival:${o.rival}`, o.add, RIVAL_UP_GOOD[o.stat as string] ?? null);
     } else if ('npc' in o && typeof o.loyalty === 'number') {

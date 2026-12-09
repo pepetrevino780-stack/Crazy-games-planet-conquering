@@ -13,9 +13,20 @@ function RivalTags({ compact }: { compact?: boolean }) {
   const s = S();
   const list = Object.values(s.rivals).filter((r) => r.factionId !== s.player.factionId);
   if (compact) {
+    // Four tiny faces in one square button; the full list opens in a sheet.
     return (
-      <button class="px-btn navy" style={{ minHeight: '36px', padding: '2px 8px' }} onClick={() => openModal({ kind: 'rival', rivalId: '' })}>
-        {t('ui.rivals')}
+      <button
+        class="rival-mini"
+        title={t('ui.rivals')}
+        aria-label={t('ui.rivals')}
+        onClick={() => openModal({ kind: 'rival', rivalId: '' })}
+      >
+        {list.slice(0, 4).map((r) => {
+          const def = data.rival.get(r.id);
+          const npc = def ? data.npc.get(def.npc) : undefined;
+          const url = npc ? assetUrl(npc.portrait) : null;
+          return url ? <img class={r.phase} src={url} alt="" draggable={false} /> : <span />;
+        })}
       </button>
     );
   }
@@ -44,7 +55,13 @@ function RivalTags({ compact }: { compact?: boolean }) {
 
 function Gear() {
   return (
-    <button class="px-btn navy" style={{ minHeight: '40px', minWidth: '40px', padding: 0 }} aria-label={t('ui.settings')} title={t('ui.settings')} onClick={() => openModal({ kind: 'settings' })}>
+    <button
+      class="px-btn navy"
+      style={{ minHeight: '40px', minWidth: '40px', padding: 0 }}
+      aria-label={t('ui.settings')}
+      title={t('ui.settings')}
+      onClick={() => openModal({ kind: 'settings' })}
+    >
       ⚙
     </button>
   );
@@ -57,29 +74,56 @@ export function TopBar() {
   const lo = layout.value;
   const meters = (
     <div class="group">
-      <Meter id="fear" value={s.meters.fear} label={t('meter.fear')} onClick={() => openModal({ kind: 'meter', id: 'fear' })} />
-      <Meter id="respect" value={respectLevel} label={`${t('meter.respect')} ${Math.floor(s.respect)}`} onClick={() => openModal({ kind: 'meter', id: 'respect' })} />
-      <Meter id="greed" value={s.meters.greed} label={t('meter.greed')} onClick={() => openModal({ kind: 'meter', id: 'greed' })} />
-      <Meter id="anxiety" value={s.meters.anxiety} label={t('meter.anxiety')} warnAt={data.agencies.meters.anxiety.thresholds.paranoid} onClick={() => openModal({ kind: 'meter', id: 'anxiety' })} />
+      <Meter
+        id="fear"
+        value={s.meters.fear}
+        label={t('meter.fear')}
+        onClick={() => openModal({ kind: 'meter', id: 'fear' })}
+      />
+      <Meter
+        id="respect"
+        value={respectLevel}
+        label={`${t('meter.respect')} ${Math.floor(s.respect)}`}
+        onClick={() => openModal({ kind: 'meter', id: 'respect' })}
+      />
+      <Meter
+        id="greed"
+        value={s.meters.greed}
+        label={t('meter.greed')}
+        onClick={() => openModal({ kind: 'meter', id: 'greed' })}
+      />
+      <Meter
+        id="anxiety"
+        value={s.meters.anxiety}
+        label={t('meter.anxiety')}
+        warnAt={data.agencies.meters.anxiety.thresholds.paranoid}
+        onClick={() => openModal({ kind: 'meter', id: 'anxiety' })}
+      />
     </div>
   );
   const police = (
     <div class="group">
       {AGENCIES.map((a) => (
-        <Meter id={a} value={s.suspicion[a]} label={L(data.agency.get(a)?.name)} warnAt={data.agencies.thresholds.raid} onClick={() => openModal({ kind: 'meter', id: a })} />
+        <Meter
+          id={a}
+          value={s.suspicion[a]}
+          label={L(data.agency.get(a)?.name)}
+          warnAt={data.agencies.thresholds.raid}
+          onClick={() => openModal({ kind: 'meter', id: a })}
+        />
       ))}
     </div>
   );
   if (lo === 'portrait') {
     return (
       <header class="topbar">
-        <div class="line">{meters}</div>
+        <div class="line">
+          {meters}
+          <Gear />
+        </div>
         <div class="line">
           {police}
-          <div class="row">
-            <RivalTags />
-            <Gear />
-          </div>
+          <RivalTags compact />
         </div>
       </header>
     );

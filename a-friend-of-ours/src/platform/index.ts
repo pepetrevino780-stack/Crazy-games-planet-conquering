@@ -16,8 +16,14 @@ interface CgSdk {
     settings?: { muteAudio?: boolean };
     addSettingsChangeListener?(cb: (s: { muteAudio?: boolean }) => void): void;
   };
-  ad: { requestAd(type: AdKind, cb: { adStarted(): void; adFinished(): void; adError(e: unknown): void }): void };
-  data?: { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
+  ad: {
+    requestAd(type: AdKind, cb: { adStarted(): void; adFinished(): void; adError(e: unknown): void }): void;
+  };
+  data?: {
+    getItem(k: string): string | null;
+    setItem(k: string, v: string): void;
+    removeItem(k: string): void;
+  };
 }
 
 declare global {
@@ -26,7 +32,9 @@ declare global {
   }
 }
 
-const AD_START_TIMEOUT = 4000;
+// How long to wait for an ad to start before carrying on. Rewarded videos get longer: the player asked for
+// one, and giving up early would let a late video play with no reward at the end.
+const AD_START_TIMEOUT: Record<AdKind, number> = { midgame: 4000, rewarded: 12000 };
 const SDK_SCRIPT_WAIT = 2500;
 const SDK_INIT_WAIT = 3000;
 
@@ -175,10 +183,11 @@ function sdkRequest(kind: AdKind): Promise<boolean> {
         settled = true;
         resolve(false);
       }
-    }, AD_START_TIMEOUT);
+    }, AD_START_TIMEOUT[kind]);
     try {
       sdk.ad.requestAd(kind, {
         adStarted: () => {
+          // Even an ad that starts after we stopped waiting pauses and mutes the game while it plays.
           started = true;
           adPlaying.value = true;
           gameplayStop();

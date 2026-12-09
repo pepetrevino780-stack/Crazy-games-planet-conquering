@@ -38,26 +38,31 @@ export function applyEffect(s: GameState, ctx: SimContext, e: Effect): void {
   const data = ctx.data;
   const o = e as Record<string, unknown>;
   if ('chance' in o && 'then' in o) {
-    const branch = rand(s) < (o.chance as number) ? (o.then as Effect[]) : ((o.else as Effect[] | undefined) ?? []);
+    const branch =
+      rand(s) < (o.chance as number) ? (o.then as Effect[]) : ((o.else as Effect[] | undefined) ?? []);
     applyEffects(s, ctx, branch);
     return;
   }
-  if ('add' in o) {
+  // `add` is also a number inside rival effects ({ rival, stat, add }): only the object form is a stat bag.
+  if ('add' in o && typeof o.add === 'object' && !('rival' in o)) {
     for (const [k, v] of Object.entries(o.add as Record<string, number>)) addStat(s, ctx, k, v);
     return;
   }
   if ('addPct' in o) {
-    for (const [k, v] of Object.entries(o.addPct as Record<string, number>)) if (k === 'cash') addStat(s, ctx, 'cash', s.cash * v);
+    for (const [k, v] of Object.entries(o.addPct as Record<string, number>))
+      if (k === 'cash') addStat(s, ctx, 'cash', s.cash * v);
     return;
   }
   if ('flag' in o && typeof o.flag === 'object') {
-    for (const [k, v] of Object.entries(o.flag as Record<string, boolean | number | string>)) setFlag(s, k, v);
+    for (const [k, v] of Object.entries(o.flag as Record<string, boolean | number | string>))
+      setFlag(s, k, v);
     return;
   }
   if ('npc' in o) {
     const npc = s.npcs[o.npc as string];
     if (!npc) return;
-    if (o.addTag) addTag(npc, o.addTag as string, o.tagDays ? s.clock.day + (o.tagDays as number) : undefined);
+    if (o.addTag)
+      addTag(npc, o.addTag as string, o.tagDays ? s.clock.day + (o.tagDays as number) : undefined);
     if (o.removeTag) npc.tags = npc.tags.filter((t) => t.tag !== o.removeTag);
     if (typeof o.loyalty === 'number') npc.loyalty = Math.max(0, Math.min(100, npc.loyalty + o.loyalty));
     if (o.status === 'jailed') jailCrewMember(s, ctx, npc.id, (o.days as number) ?? 5);

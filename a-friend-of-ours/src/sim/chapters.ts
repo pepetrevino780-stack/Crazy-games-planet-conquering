@@ -27,9 +27,16 @@ export interface ChapterSummary {
 export function chapterSummary(s: GameState): ChapterSummary {
   const npcs = Object.values(s.npcs).filter((n) => !n.generated);
   const crossed = npcs
-    .filter((n) => n.status === 'defected' || n.loyalty <= 25 || n.tags.some((t) => t.tag === 'crossed' || t.tag === 'ignored_me'))
+    .filter(
+      (n) =>
+        n.status === 'defected' ||
+        n.loyalty <= 25 ||
+        n.tags.some((t) => t.tag === 'crossed' || t.tag === 'ignored_me'),
+    )
     .map((n) => n.id);
-  const trusted = npcs.filter((n) => n.status === 'active' && n.loyalty >= 70 && !crossed.includes(n.id)).map((n) => n.id);
+  const trusted = npcs
+    .filter((n) => n.status === 'active' && n.loyalty >= 70 && !crossed.includes(n.id))
+    .map((n) => n.id);
   return {
     chapter: s.chapter.id,
     days: s.clock.day,
@@ -52,10 +59,39 @@ export function evaluateEnding(s: GameState, data: GameData): EndingDef | null {
 }
 
 const MONTHS = {
-  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+  en: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+  es: [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ],
 };
-const WEEKDAYS = { en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'] };
+const WEEKDAYS = {
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
+};
 
 /** Day 1 of Chapter 1 is Monday, March 6, 1972 (§19). Pure date math, no clock. */
 export function calendarDate(day: number, year: number, lang: 'en' | 'es'): string {

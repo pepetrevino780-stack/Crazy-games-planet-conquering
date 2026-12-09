@@ -52,10 +52,10 @@ const urls = import.meta.glob('../assets/{art,audio}/**/*.{png,mp3,ogg}', {
   import: 'default',
 }) as Record<string, string>;
 
-const sceneMeta = import.meta.glob('../assets/art/scenes/*.json', { eager: true, import: 'default' }) as Record<
-  string,
-  { w: number; h: number; headline?: [number, number, number, number] }
->;
+const sceneMeta = import.meta.glob('../assets/art/scenes/*.json', {
+  eager: true,
+  import: 'default',
+}) as Record<string, { w: number; h: number; headline?: [number, number, number, number] }>;
 
 const entries = new Map<string, ManifestEntry>((manifest.assets as ManifestEntry[]).map((a) => [a.key, a]));
 

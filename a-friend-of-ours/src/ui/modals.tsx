@@ -131,15 +131,38 @@ function WarResultModal({ m }: { m: Extract<ModalSpec, { kind: 'war' }> }) {
   const block = data.block.get(r.blockId)?.name ?? r.blockId;
   const enemy = r.playerAttacked ? r.defender : r.attacker;
   return (
-    <Modal title={r.won ? t('war.won') : t('war.lost')} onClose={() => close()} foot={<Btn class="gold" onClick={() => close()}>{t('ui.continue')}</Btn>}>
+    <Modal
+      title={r.won ? t('war.won') : t('war.lost')}
+      onClose={() => close()}
+      foot={
+        <Btn class="gold" onClick={() => close()}>
+          {t('ui.continue')}
+        </Btn>
+      }
+    >
       <div style={{ aspectRatio: '256 / 144', width: '100%' }}>
         <PixelImage k="scene_war" w={256} h={144} fill="#0b0b0b" />
       </div>
-      <div>{t(r.playerAttacked ? (r.won ? 'war.text_took' : 'war.text_failed') : r.won ? 'war.text_held' : 'war.text_lost', { block, family: ownerName(enemy) })}</div>
+      <div>
+        {t(
+          r.playerAttacked
+            ? r.won
+              ? 'war.text_took'
+              : 'war.text_failed'
+            : r.won
+              ? 'war.text_held'
+              : 'war.text_lost',
+          { block, family: ownerName(enemy) },
+        )}
+      </div>
       <div class="row wrap">
         <span class="tag">{t('war.losses_you', { n: r.lossesPlayer })}</span>
         <span class="tag">{t('war.losses_them', { n: r.lossesEnemy })}</span>
-        {r.respect > 0 && <span class="tag good">+{Math.round(r.respect)} {t('meter.respect')}</span>}
+        {r.respect > 0 && (
+          <span class="tag good">
+            +{Math.round(r.respect)} {t('meter.respect')}
+          </span>
+        )}
         {r.won && r.playerAttacked && <span class="tag">{t('war.garrison', { n: r.garrison })}</span>}
       </div>
     </Modal>
@@ -149,7 +172,15 @@ function WarResultModal({ m }: { m: Extract<ModalSpec, { kind: 'war' }> }) {
 function WeekModal({ m }: { m: Extract<ModalSpec, { kind: 'week' }> }) {
   const w = m.summary;
   return (
-    <Modal title={t('week.title', { n: w.week })} onClose={() => close()} foot={<Btn class="gold" onClick={() => close()}>{t('ui.continue')}</Btn>}>
+    <Modal
+      title={t('week.title', { n: w.week })}
+      onClose={() => close()}
+      foot={
+        <Btn class="gold" onClick={() => close()}>
+          {t('ui.continue')}
+        </Btn>
+      }
+    >
       <div class="row wrap">
         <span class="tag good">{t('week.earned', { amount: money(w.earned) })}</span>
         <span class="tag">{t('week.wages', { amount: money(w.wages) })}</span>
@@ -180,7 +211,16 @@ function ChapterEnd() {
   const s = S();
   const sum = chapterSummary(s);
   return (
-    <Modal title={L(data.chapters.chapters.find((c) => c.id === sum.chapter)?.title)} wide onClose={() => close()} foot={<Btn class="gold" onClick={() => close()}>{t('chapter.keep_playing')}</Btn>}>
+    <Modal
+      title={L(data.chapters.chapters.find((c) => c.id === sum.chapter)?.title)}
+      wide
+      onClose={() => close()}
+      foot={
+        <Btn class="gold" onClick={() => close()}>
+          {t('chapter.keep_playing')}
+        </Btn>
+      }
+    >
       <div style={{ aspectRatio: '256 / 144', width: '100%' }}>
         <PixelImage k="scene_chapter_end" w={256} h={144} fill="#0b0b0b" />
       </div>
@@ -198,13 +238,21 @@ function ChapterEnd() {
       {sum.trusted.length > 0 && (
         <>
           <div class="h-title">{t('chapter.trusted')}</div>
-          <div class="row wrap">{sum.trusted.map((id) => <NpcFace id={id} />)}</div>
+          <div class="row wrap">
+            {sum.trusted.map((id) => (
+              <NpcFace id={id} />
+            ))}
+          </div>
         </>
       )}
       {sum.crossed.length > 0 && (
         <>
           <div class="h-title">{t('chapter.crossed')}</div>
-          <div class="row wrap">{sum.crossed.map((id) => <NpcFace id={id} />)}</div>
+          <div class="row wrap">
+            {sum.crossed.map((id) => (
+              <NpcFace id={id} />
+            ))}
+          </div>
         </>
       )}
       <div class="px-panel cream" style={{ padding: '10px', textAlign: 'center' }}>
@@ -226,13 +274,25 @@ function Silence() {
       <div>{t('silence.text', { day: s.silence?.untilDay ?? s.clock.day })}</div>
       {s.silence && (
         <div class="col" style={{ gap: '4px' }}>
-          <Btn class="gold block" disabled={s.cash < cost} onClick={() => dispatch({ type: 'payTribute', kind: 'cash' }) && close()}>
+          <Btn
+            class="gold block"
+            disabled={s.cash < cost}
+            onClick={() => dispatch({ type: 'payTribute', kind: 'cash' }) && close()}
+          >
             {t('silence.pay', { amount: money(cost) })}
           </Btn>
-          <Btn class="navy block" disabled={blocksOwned(s).length <= 1} onClick={() => dispatch({ type: 'payTribute', kind: 'block' }) && close()}>
+          <Btn
+            class="navy block"
+            disabled={blocksOwned(s).length <= 1}
+            onClick={() => dispatch({ type: 'payTribute', kind: 'block' }) && close()}
+          >
             {t('silence.block')}
           </Btn>
-          <Btn class="navy block" disabled={!hasCapo} onClick={() => dispatch({ type: 'payTribute', kind: 'capo' }) && close()}>
+          <Btn
+            class="navy block"
+            disabled={!hasCapo}
+            onClick={() => dispatch({ type: 'payTribute', kind: 'capo' }) && close()}
+          >
             {t('silence.capo')}
           </Btn>
           <Btn class="red block" onClick={() => close()}>
@@ -247,7 +307,11 @@ function Silence() {
 function MeterHelp({ id }: { id: string }) {
   const s = S();
   const agency = data.agency.get(id as 'cops');
-  const value = agency ? s.suspicion[agency.id] : id === 'respect' ? s.respect : (s.meters as Record<string, number>)[id];
+  const value = agency
+    ? s.suspicion[agency.id]
+    : id === 'respect'
+      ? s.respect
+      : (s.meters as Record<string, number>)[id];
   return (
     <Modal title={agency ? L(agency.name) : t(`meter.${id}`)} onClose={() => close()}>
       <div class="row">
@@ -257,7 +321,10 @@ function MeterHelp({ id }: { id: string }) {
       <div>{t(`meter.${id}.help`)}</div>
       {id === 'respect' && <div class="dim">{L(rankTitle(s, data))}</div>}
       {agency?.bribe && (
-        <Btn class="navy" onClick={() => (close(false), openModal({ kind: 'bribes', agencies: [agency.id] }))}>
+        <Btn
+          class="navy"
+          onClick={() => (close(false), openModal({ kind: 'bribes', agencies: [agency.id] }))}
+        >
           {t('place.bribe')}
         </Btn>
       )}
@@ -279,7 +346,14 @@ function RivalInfo({ id }: { id: string }) {
         const blocks = Object.values(s.blocks).filter((b) => b.owner === r.factionId).length;
         return (
           <div class="row" style={{ alignItems: 'flex-start' }}>
-            <div style={{ width: '64px', height: '64px', border: `3px solid ${fac?.color ?? '#0b0b0b'}`, flex: 'none' }}>
+            <div
+              style={{
+                width: '64px',
+                height: '64px',
+                border: `3px solid ${fac?.color ?? '#0b0b0b'}`,
+                flex: 'none',
+              }}
+            >
               <PixelImage k={npc?.portrait ?? 'portrait_civilian_generic'} w={64} h={64} fill="#16352a" />
             </div>
             <div class="col" style={{ gap: '2px' }}>
@@ -290,7 +364,8 @@ function RivalInfo({ id }: { id: string }) {
                 {L(fac?.name)} · {t(`rival.phase.${r.phase}`)}
               </div>
               <div class="dim">
-                {t('rival.blocks', { n: blocks })} · {t(`rival.stat.${def.stat}`)}: {Math.round(r.stats[def.stat] ?? 0)}
+                {t('rival.blocks', { n: blocks })} · {t(`rival.stat.${def.stat}`)}:{' '}
+                {Math.round(r.stats[def.stat] ?? 0)}
               </div>
               <div class="dim">{L(fac?.feel)}</div>
             </div>
@@ -314,7 +389,9 @@ function NpcInfo({ id }: { id: string }) {
         </div>
         <div class="col" style={{ gap: '4px' }}>
           <div>{roleName(n.role) || def?.role}</div>
-          <div class="dim">{t('crew.loyalty')}: {Math.round(n.loyalty)}</div>
+          <div class="dim">
+            {t('crew.loyalty')}: {Math.round(n.loyalty)}
+          </div>
           {def?.voice && <div class="dim">{def.voice}</div>}
         </div>
       </div>
@@ -365,7 +442,15 @@ export function ModalHost() {
     case 'rankUp': {
       const s = S();
       return (
-        <Modal title={t('rank.title')} onClose={() => close()} foot={<Btn class="gold" onClick={() => close()}>{t('ui.continue')}</Btn>}>
+        <Modal
+          title={t('rank.title')}
+          onClose={() => close()}
+          foot={
+            <Btn class="gold" onClick={() => close()}>
+              {t('ui.continue')}
+            </Btn>
+          }
+        >
           <div class="stamp-big" style={{ alignSelf: 'center', margin: '16px 0' }}>
             {L(rankTitle(s, data))}
           </div>
@@ -375,13 +460,25 @@ export function ModalHost() {
     }
     case 'raid':
       return (
-        <Modal title={t('raid.title', { agency: L(data.agency.get(m.agency)?.name) })} onClose={() => close()} foot={<Btn class="gold" onClick={() => close()}>{t('ui.continue')}</Btn>}>
+        <Modal
+          title={t('raid.title', { agency: L(data.agency.get(m.agency)?.name) })}
+          onClose={() => close()}
+          foot={
+            <Btn class="gold" onClick={() => close()}>
+              {t('ui.continue')}
+            </Btn>
+          }
+        >
           <div style={{ aspectRatio: '256 / 144', width: '100%' }}>
             <PixelImage k="scene_raid" w={256} h={144} fill="#0b0b0b" />
           </div>
           <div>
             {m.businessId
-              ? t('raid.text', { business: L(data.business.get(m.businessId)?.name), n: m.copies, cash: money(m.cashLost) })
+              ? t('raid.text', {
+                  business: L(data.business.get(m.businessId)?.name),
+                  n: m.copies,
+                  cash: money(m.cashLost),
+                })
               : t('raid.text_cash', { cash: money(m.cashLost) })}
           </div>
           <div class="dim">{t('raid.tip')}</div>
@@ -389,8 +486,20 @@ export function ModalHost() {
       );
     case 'crisis':
       return (
-        <Modal title={t(`crisis.${m.crisisId}.title`)} onClose={() => close()} foot={<Btn class="gold" onClick={() => close()}>{t('ui.continue')}</Btn>}>
-          <div>{t(`crisis.${m.crisisId}.text`, { detail: m.detail ? (L(data.business.get(m.detail)?.name) || npcNameSafe(m.detail)) : '' })}</div>
+        <Modal
+          title={t(`crisis.${m.crisisId}.title`)}
+          onClose={() => close()}
+          foot={
+            <Btn class="gold" onClick={() => close()}>
+              {t('ui.continue')}
+            </Btn>
+          }
+        >
+          <div>
+            {t(`crisis.${m.crisisId}.text`, {
+              detail: m.detail ? L(data.business.get(m.detail)?.name) || npcNameSafe(m.detail) : '',
+            })}
+          </div>
         </Modal>
       );
     case 'news':
@@ -448,4 +557,3 @@ export function ModalHost() {
 function npcNameSafe(id: string): string {
   return hasGame() ? npcName(S(), data, id) : id;
 }
-

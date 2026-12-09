@@ -133,7 +133,13 @@ export function wipeSave(): void {
 // ---------- preferences (settings that also apply on the title screen, before any game exists) ----------
 export type Prefs = GameState['settings'];
 const PREFS_KEY = 'afoo.prefs';
-export const prefs = signal<Prefs>({ lang: defaultLang(), music: 0.6, sfx: 0.8, reducedMotion: false, textScale: 1 });
+export const prefs = signal<Prefs>({
+  lang: defaultLang(),
+  music: 0.6,
+  sfx: 0.8,
+  reducedMotion: false,
+  textScale: 1,
+});
 
 export function initPrefs(): void {
   try {
@@ -243,6 +249,12 @@ export function installLifecycle(): void {
   });
   window.addEventListener('pagehide', () => save());
   onSimEvent((e) => {
-    if (e.type === 'save' || e.type === 'rankUp' || e.type === 'beat' || (e.type === 'purchase' && e.cost >= 10000)) save();
+    if (
+      e.type === 'save' ||
+      e.type === 'rankUp' ||
+      e.type === 'beat' ||
+      (e.type === 'purchase' && e.cost >= 10000)
+    )
+      save();
   });
 }

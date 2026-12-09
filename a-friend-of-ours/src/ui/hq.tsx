@@ -18,20 +18,32 @@ function OfficePage() {
   const picks = Object.entries(data.lifestyle.officeSlots).filter(([, v]) => v.pick);
   return (
     <>
-      <div class="stage" style={{ aspectRatio: '384 / 280', maxHeight: layout.value === 'portrait' ? undefined : '46vh', flex: 'none' }}>
+      <div
+        class="stage"
+        style={{
+          aspectRatio: '384 / 280',
+          maxHeight: layout.value === 'portrait' ? undefined : '46vh',
+          flex: 'none',
+        }}
+      >
         <Stage which="office" />
       </div>
       {picks.map(([slot]) => {
         const owned = [
           ...s.lifestyle.officeItems.filter((id) => data.item.get(id)?.office?.slot === slot),
-          ...Object.keys(s.lifestyle.pets).filter((id) => data.pet.get(id)?.office.slot === slot || data.pet.get(id)?.office.grown?.slot === slot),
+          ...Object.keys(s.lifestyle.pets).filter(
+            (id) => data.pet.get(id)?.office.slot === slot || data.pet.get(id)?.office.grown?.slot === slot,
+          ),
         ];
         if (owned.length < 2) return null;
         return (
           <div class="row wrap">
             <span>{t(`slot.${slot}`)}</span>
             {owned.map((id) => (
-              <Btn class={s.lifestyle.picks[slot] === id ? 'gold' : 'navy'} onClick={() => dispatch({ type: 'setOfficePick', slot, id })}>
+              <Btn
+                class={s.lifestyle.picks[slot] === id ? 'gold' : 'navy'}
+                onClick={() => dispatch({ type: 'setOfficePick', slot, id })}
+              >
                 {L(data.item.get(id)?.name ?? data.pet.get(id)?.name)}
               </Btn>
             ))}
@@ -52,7 +64,11 @@ function OfficePage() {
                   {it.upkeepPerDay ? ` · ${t('item.upkeep', { amount: money(it.upkeepPerDay) })}` : ''}
                 </div>
               </div>
-              <button class="px-btn buy gold" disabled={owned || s.cash < cost} onClick={() => dispatch({ type: 'buyOfficeItem', id: it.id })}>
+              <button
+                class="px-btn buy gold"
+                disabled={owned || s.cash < cost}
+                onClick={() => dispatch({ type: 'buyOfficeItem', id: it.id })}
+              >
                 {owned ? t('ui.owned') : money(cost)}
               </button>
             </div>
@@ -78,9 +94,15 @@ export function LuxuryList({ items }: { items?: string[] }) {
               <Icon k={l.icon} />
               <div class="grow">
                 <div class="name">{L(l.name)}</div>
-                <div class="meta">{later ? t('lock.chapter', { chapter: l.chapter }) : t(`lux.${l.id}.desc`)}</div>
+                <div class="meta">
+                  {later ? t('lock.chapter', { chapter: l.chapter }) : t(`lux.${l.id}.desc`)}
+                </div>
               </div>
-              <button class="px-btn buy gold" disabled={owned || later || s.cash < cost} onClick={() => dispatch({ type: 'buyLuxury', id: l.id })}>
+              <button
+                class="px-btn buy gold"
+                disabled={owned || later || s.cash < cost}
+                onClick={() => dispatch({ type: 'buyLuxury', id: l.id })}
+              >
                 {owned ? t('ui.owned') : later ? t('ui.locked') : money(cost)}
               </button>
             </div>
@@ -116,7 +138,11 @@ export function PetList({ items }: { items?: string[] }) {
                   {st && st.unfedDays > 0 && <span class="closed"> · {t('pets.hungry')}</span>}
                 </div>
               </div>
-              <button class="px-btn buy gold" disabled={!!st || s.cash < cost} onClick={() => dispatch({ type: 'buyPet', id: p.id })}>
+              <button
+                class="px-btn buy gold"
+                disabled={!!st || s.cash < cost}
+                onClick={() => dispatch({ type: 'buyPet', id: p.id })}
+              >
                 {st ? t('ui.owned') : money(cost)}
               </button>
             </div>
@@ -132,7 +158,14 @@ function WardrobePage() {
   const accessories = Object.keys(data.lifestyle.appearance.accessories)
     .filter((k) => k !== 'default' && s.unlocked[k])
     .map((id) => ({ id, on: s.player.appearance.accessories.includes(id) }));
-  return <LookEditor value={s.player.appearance} outfits={outfits} accessories={accessories} onChange={(a) => dispatch({ type: 'setAppearance', appearance: a })} />;
+  return (
+    <LookEditor
+      value={s.player.appearance}
+      outfits={outfits}
+      accessories={accessories}
+      onChange={(a) => dispatch({ type: 'setAppearance', appearance: a })}
+    />
+  );
 }
 
 export function BribeTable({ agencies }: { agencies?: AgencyId[] }) {
@@ -162,9 +195,15 @@ export function BribeTable({ agencies }: { agencies?: AgencyId[] }) {
                 {Array.from({ length: def.bribe.maxLevel }, (_, i) => i + 1).map((lv) => {
                   const cost = bribeCost(s, data, a, lv);
                   return (
-                    <Btn class={b.level === lv ? 'gold' : 'navy'} disabled={!open || b.level === lv || s.cash < cost} onClick={() => dispatch({ type: 'payBribe', agency: a, level: lv })}>
+                    <Btn
+                      class={b.level === lv ? 'gold' : 'navy'}
+                      disabled={!open || b.level === lv || s.cash < cost}
+                      onClick={() => dispatch({ type: 'payBribe', agency: a, level: lv })}
+                    >
                       {t('bribe.level', { n: lv, pct: Math.round(def.bribe!.reductionPerLevel * lv * 100) })}
-                      <span class="sub">{money(cost)}/{t('bribe.week')}</span>
+                      <span class="sub">
+                        {money(cost)}/{t('bribe.week')}
+                      </span>
                     </Btn>
                   );
                 })}

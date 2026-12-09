@@ -34,7 +34,12 @@ export const Condition: z.ZodType<ConditionT> = z.lazy(() =>
     z.strictObject({ hasPet: z.string() }),
     z.strictObject({ chance: z.number().min(0).max(1) }),
     z.strictObject({ profile: Profile }),
-    z.strictObject({ rival: z.string(), stat: z.string().optional(), phase: z.string().optional(), ...NumOp }),
+    z.strictObject({
+      rival: z.string(),
+      stat: z.string().optional(),
+      phase: z.string().optional(),
+      ...NumOp,
+    }),
     z.strictObject({
       npc: z.string(),
       loyalty: NumOpObj.optional(),
@@ -49,7 +54,12 @@ export type EffectT = unknown;
 const hidden = { hidden: z.boolean().optional() };
 export const Effect: z.ZodType<EffectT> = z.lazy(() =>
   z.union([
-    z.strictObject({ chance: z.number().min(0).max(1), then: z.array(Effect), else: z.array(Effect).optional(), ...hidden }),
+    z.strictObject({
+      chance: z.number().min(0).max(1),
+      then: z.array(Effect),
+      else: z.array(Effect).optional(),
+      ...hidden,
+    }),
     z.strictObject({ add: z.record(z.string(), z.number()), ...hidden }),
     z.strictObject({ addPct: z.record(z.string(), z.number()), ...hidden }),
     z.strictObject({ flag: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])) }),
@@ -64,14 +74,27 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
       join: z.string().optional(),
       ...hidden,
     }),
-    z.strictObject({ rival: z.string(), stat: z.string().optional(), add: z.number().optional(), phase: z.string().optional(), ...hidden }),
+    z.strictObject({
+      rival: z.string(),
+      stat: z.string().optional(),
+      add: z.number().optional(),
+      phase: z.string().optional(),
+      ...hidden,
+    }),
     z.strictObject({
       business: z.string(),
-      close: z.strictObject({ minutes: z.number().positive(), copies: z.union([z.number(), z.string().regex(/^\d+%$/)]) }).optional(),
+      close: z
+        .strictObject({
+          minutes: z.number().positive(),
+          copies: z.union([z.number(), z.string().regex(/^\d+%$/)]),
+        })
+        .optional(),
       remove: z.number().optional(),
     }),
     z.strictObject({ unlock: z.string() }),
-    z.strictObject({ boost: z.strictObject({ id: z.string(), mult: z.number().positive(), minutes: z.number().positive() }) }),
+    z.strictObject({
+      boost: z.strictObject({ id: z.string(), mult: z.number().positive(), minutes: z.number().positive() }),
+    }),
     z.strictObject({ followUp: z.strictObject({ card: z.string(), inDays: z.number().min(0) }) }),
     z.strictObject({ news: Localized }),
     z.strictObject({ war: z.strictObject({ target: z.enum(['adjacent_rival_block', 'adjacent_block']) }) }),
@@ -154,7 +177,12 @@ export const BusinessDef = z.looseObject({
 export const Economy = z.looseObject({
   businesses: z.array(BusinessDef).min(1),
   dayLengthMs: z.number().positive(),
-  offline: z.looseObject({ capHours: z.number(), efficiency: z.number(), minSeconds: z.number(), anxietyDropPct: z.number() }),
+  offline: z.looseObject({
+    capHours: z.number(),
+    efficiency: z.number(),
+    minSeconds: z.number(),
+    anxietyDropPct: z.number(),
+  }),
   visits: z.looseObject({ minGapMs: z.number(), maxGapMs: z.number(), waitMs: z.number() }),
   rewarded: z.looseObject({ minCash: z.number() }),
 });
@@ -163,15 +191,43 @@ export const Npcs = z.looseObject({
   generated: z.record(z.string(), z.looseObject({ namePool: z.array(z.string()) })),
 });
 export const City = z.looseObject({
-  blocks: z.array(z.looseObject({ id: z.string(), district: z.string(), neighbors: z.array(z.string()), startOwner: z.string() })),
+  blocks: z.array(
+    z.looseObject({
+      id: z.string(),
+      district: z.string(),
+      neighbors: z.array(z.string()),
+      startOwner: z.string(),
+    }),
+  ),
   districts: z.array(z.looseObject({ id: z.string() })),
-  places: z.array(z.looseObject({ id: z.string(), block: z.string(), actions: z.array(z.looseObject({ type: z.string() })) })),
+  places: z.array(
+    z.looseObject({
+      id: z.string(),
+      block: z.string(),
+      actions: z.array(z.looseObject({ type: z.string() })),
+    }),
+  ),
 });
 export const Chapters = z.looseObject({
-  chapters: z.array(z.looseObject({ id: z.number(), year: z.number(), title: Localized, beats: z.array(z.looseObject({ beat: z.number(), title: Localized, goal: Localized })) })),
+  chapters: z.array(
+    z.looseObject({
+      id: z.number(),
+      year: z.number(),
+      title: Localized,
+      beats: z.array(z.looseObject({ beat: z.number(), title: Localized, goal: Localized })),
+    }),
+  ),
 });
 export const Endings = z.looseObject({
-  endings: z.array(z.looseObject({ id: z.string(), priority: z.number(), when: Condition, title: Localized, epilogue: Localized })),
+  endings: z.array(
+    z.looseObject({
+      id: z.string(),
+      priority: z.number(),
+      when: Condition,
+      title: Localized,
+      epilogue: Localized,
+    }),
+  ),
 });
 export const Strings = z.record(z.string(), z.string());
 

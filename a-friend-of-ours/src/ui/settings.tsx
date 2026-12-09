@@ -8,7 +8,15 @@ import { Btn, Modal } from './components';
 import { openModal, toast } from './uistate';
 import { resetHints } from './hints';
 
-function Seg<T extends string | number | boolean>({ value, options, onPick }: { value: T; options: { v: T; label: string }[]; onPick: (v: T) => void }) {
+function Seg<T extends string | number | boolean>({
+  value,
+  options,
+  onPick,
+}: {
+  value: T;
+  options: { v: T; label: string }[];
+  onPick: (v: T) => void;
+}) {
   return (
     <div class="row wrap" style={{ gap: '4px' }}>
       {options.map((o) => (
@@ -26,7 +34,14 @@ function Slider({ label, value, onChange }: { label: string; value: number; onCh
       <span>
         {label}: {Math.round(value * 100)}%
       </span>
-      <input type="range" min={0} max={100} value={Math.round(value * 100)} onInput={(e) => onChange(Number((e.target as HTMLInputElement).value) / 100)} style={{ width: '100%', minHeight: '44px', accentColor: '#d4a64a' }} />
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={Math.round(value * 100)}
+        onInput={(e) => onChange(Number((e.target as HTMLInputElement).value) / 100)}
+        style={{ width: '100%', minHeight: '44px', accentColor: '#d4a64a' }}
+      />
     </label>
   );
 }
@@ -73,7 +88,15 @@ function SaveSection() {
         onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
         rows={3}
         placeholder={t('settings.paste')}
-        style={{ width: '100%', fontFamily: 'var(--body)', fontSize: '1rem', background: '#efe3c2', color: '#0b0b0b', border: '4px solid #0b0b0b', userSelect: 'text' }}
+        style={{
+          width: '100%',
+          fontFamily: 'var(--body)',
+          fontSize: '1rem',
+          background: '#efe3c2',
+          color: '#0b0b0b',
+          border: '4px solid #0b0b0b',
+          userSelect: 'text',
+        }}
       />
       <Btn
         class="red"
@@ -112,13 +135,31 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={t('ui.settings')} onClose={onClose}>
       <div class="h-title">{t('settings.language')}</div>
-      <Seg value={p.lang} options={[{ v: 'en', label: 'English' }, { v: 'es', label: 'Español' }]} onPick={(v) => setPrefs({ lang: v })} />
+      <Seg
+        value={p.lang}
+        options={[
+          { v: 'en', label: 'English' },
+          { v: 'es', label: 'Español' },
+        ]}
+        onPick={(v) => setPrefs({ lang: v })}
+      />
       <Slider label={t('settings.music')} value={p.music} onChange={(v) => setPrefs({ music: v })} />
       <Slider label={t('settings.sfx')} value={p.sfx} onChange={(v) => setPrefs({ sfx: v })} />
       <div class="h-title">{t('settings.text')}</div>
-      <Seg value={p.textScale} options={[1, 1.25, 1.5].map((v) => ({ v, label: `${Math.round(v * 100)}%` }))} onPick={(v) => setPrefs({ textScale: v })} />
+      <Seg
+        value={p.textScale}
+        options={[1, 1.25, 1.5].map((v) => ({ v, label: `${Math.round(v * 100)}%` }))}
+        onPick={(v) => setPrefs({ textScale: v })}
+      />
       <div class="h-title">{t('settings.motion')}</div>
-      <Seg value={p.reducedMotion} options={[{ v: false, label: t('ui.off') }, { v: true, label: t('ui.on') }]} onPick={(v) => setPrefs({ reducedMotion: v })} />
+      <Seg
+        value={p.reducedMotion}
+        options={[
+          { v: false, label: t('ui.off') },
+          { v: true, label: t('ui.on') },
+        ]}
+        onPick={(v) => setPrefs({ reducedMotion: v })}
+      />
       {hasGame() && screen.value === 'game' && <SaveSection />}
       {hasGame() && screen.value === 'game' && (
         <Btn

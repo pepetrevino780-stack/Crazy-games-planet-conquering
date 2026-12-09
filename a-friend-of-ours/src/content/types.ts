@@ -24,7 +24,7 @@ export type Condition =
   | { beat: NumOp }
   | { faction: FactionId[] }
   | { origin: string[] }
-  | ({ npc: string; loyalty?: NumOp; hasTag?: string; status?: string; inCrew?: boolean })
+  | { npc: string; loyalty?: NumOp; hasTag?: string; status?: string; inCrew?: boolean }
   | ({ owns: string } & NumOp)
   | { blocks: NumOp }
   | ({ rival: string; stat?: string; phase?: string } & NumOp)
@@ -171,7 +171,13 @@ export interface AgenciesData {
   movementPerSecond: number;
   thresholds: { warning: number; raid: number; crisis: number };
   thresholdCooldownMinutes: number;
-  raid: { closeCopiesPct: number; minCopies: number; closeMinutes: number; cashLossPct: number; relief: number };
+  raid: {
+    closeCopiesPct: number;
+    minCopies: number;
+    closeMinutes: number;
+    cashLossPct: number;
+    relief: number;
+  };
   crisisRelief: number;
   bribe: { weekDays: number; missedSpike: number; lifetimeDivisor: number; exponent: number };
   agencies: AgencyDef[];
@@ -486,8 +492,20 @@ export interface PetDef {
   name: LocalizedText;
   cost: number;
   upkeepPerDay: number;
-  effects: { ambushChanceMult?: number; fearInVisits?: number; anxietyRelief?: number; respectWithRivals?: number; greed?: number };
-  risks: { unfedDays?: number; card?: string; growsAfterDays?: number; repeatsSecretsChance?: number; suspicion?: Partial<Record<AgencyId, number>> };
+  effects: {
+    ambushChanceMult?: number;
+    fearInVisits?: number;
+    anxietyRelief?: number;
+    respectWithRivals?: number;
+    greed?: number;
+  };
+  risks: {
+    unfedDays?: number;
+    card?: string;
+    growsAfterDays?: number;
+    repeatsSecretsChance?: number;
+    suspicion?: Partial<Record<AgencyId, number>>;
+  };
   icon: string;
   office: { sprite: string; slot: string; grown?: { sprite: string; slot: string } };
 }

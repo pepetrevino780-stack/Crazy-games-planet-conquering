@@ -15,7 +15,12 @@ export function activityUnlocked(s: GameState, data: GameData, a: ActivityDef): 
 }
 
 export function activityPrice(s: GameState, data: GameData, a: ActivityDef, netPerSec: number): number {
-  return F.activityCost(netPerSec, a.cost.incomeSeconds, a.cost.min, factionPerk(s, data, 'lifestyleCostMult', 1));
+  return F.activityCost(
+    netPerSec,
+    a.cost.incomeSeconds,
+    a.cost.min,
+    factionPerk(s, data, 'lifestyleCostMult', 1),
+  );
 }
 
 export function recentUses(s: GameState, data: GameData, id: string): number {
@@ -32,7 +37,12 @@ export function activityCooldown(s: GameState, a: ActivityDef): { ms?: number; d
   return null;
 }
 
-export function activityBlockReason(s: GameState, data: GameData, id: string, netPerSec: number): string | null {
+export function activityBlockReason(
+  s: GameState,
+  data: GameData,
+  id: string,
+  netPerSec: number,
+): string | null {
   const a = data.activity.get(id);
   if (!a) return 'unknown';
   if (!activityUnlocked(s, data, a)) return 'locked';
@@ -56,14 +66,17 @@ export function doActivity(s: GameState, ctx: SimContext, id: string, netPerSec:
     ? { day: s.clock.day + a.cooldownDays }
     : { ms: now(s) + (a.cooldownMinutes ?? 0) * 60000 };
   const side = a.side;
-  if (side.suspicion) for (const [ag, v] of Object.entries(side.suspicion)) addSuspicion(s, ag as never, v as number);
+  if (side.suspicion)
+    for (const [ag, v] of Object.entries(side.suspicion)) addSuspicion(s, ag as never, v as number);
   if (side.greed) addMeter(s, 'greed', side.greed);
-  if (side.incomeMult && side.minutes) s.boosts.push({ id: `activity_${id}`, mult: side.incomeMult, untilMs: now(s) + side.minutes * 60000 });
+  if (side.incomeMult && side.minutes)
+    s.boosts.push({ id: `activity_${id}`, mult: side.incomeMult, untilMs: now(s) + side.minutes * 60000 });
   if (side.leakCardIfTrait && crewHasTrait(s, side.leakCardIfTrait) && rand(s) < (side.leakChance ?? 0)) {
     s.flags.therapy_leaked = true;
   }
   ctx.events.push({ type: 'activity', id, anxiety: delta });
-  if (side.cardPool && side.cardChance && rand(s) < side.cardChance) startEncounterFromPool(s, ctx, side.cardPool, null);
+  if (side.cardPool && side.cardChance && rand(s) < side.cardChance)
+    startEncounterFromPool(s, ctx, side.cardPool, null);
   return true;
 }
 
@@ -182,7 +195,8 @@ export function officeLayout(s: GameState, data: GameData): OfficeLayout {
   for (const id of Object.keys(s.lifestyle.pets)) {
     const p = data.pet.get(id);
     if (!p) continue;
-    if (p.office.grown && s.flags.lion_grown && !s.flags.lion_donated) add(p.office.grown.slot, id, p.office.grown.sprite);
+    if (p.office.grown && s.flags.lion_grown && !s.flags.lion_donated)
+      add(p.office.grown.slot, id, p.office.grown.sprite);
     else if (!(p.office.grown && s.flags.lion_donated)) add(p.office.slot, id, p.office.sprite);
   }
   const sprites: string[] = [];
@@ -195,6 +209,10 @@ export function officeLayout(s: GameState, data: GameData): OfficeLayout {
   return { fg, sprites };
 }
 
-export function hasCondition(s: GameState, data: GameData, cond: Parameters<typeof evalCondition>[2]): boolean {
+export function hasCondition(
+  s: GameState,
+  data: GameData,
+  cond: Parameters<typeof evalCondition>[2],
+): boolean {
   return evalCondition(s, data, cond, { roll: false });
 }

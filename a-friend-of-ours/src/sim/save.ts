@@ -12,7 +12,11 @@ export const migrations: Record<number, (old: Json) => Json> = {
   // 0 → 1: pre-release saves had no offers.awayEarned.
   0: (old) => {
     const offers = (old.offers as Json | undefined) ?? {};
-    return { ...old, version: 1, offers: { hotStreakReadyAtMs: 0, favorsDay: 1, favorsUsed: 0, ...offers, awayEarned: 0 } };
+    return {
+      ...old,
+      version: 1,
+      offers: { hotStreakReadyAtMs: 0, favorsDay: 1, favorsUsed: 0, ...offers, awayEarned: 0 },
+    };
   },
 };
 
@@ -44,7 +48,18 @@ export function deserialize(raw: string): GameState {
     obj = m(obj);
     v += 1;
   }
-  const required = ['player', 'clock', 'meters', 'suspicion', 'businesses', 'blocks', 'visits', 'chapter', 'npcs', 'rivals'];
+  const required = [
+    'player',
+    'clock',
+    'meters',
+    'suspicion',
+    'businesses',
+    'blocks',
+    'visits',
+    'chapter',
+    'npcs',
+    'rivals',
+  ];
   for (const k of required) if (!isObj(obj[k])) throw new SaveError(`missing ${k}`);
   if (typeof obj.cash !== 'number' || !Number.isFinite(obj.cash)) throw new SaveError('bad cash');
   if (typeof obj.rngState !== 'number') throw new SaveError('bad rng');

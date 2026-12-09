@@ -73,7 +73,11 @@ function FavorButton() {
           <VideoTag /> {t('offer.watch')}
         </Btn>
       )}
-      <Btn class="navy" disabled={s.cash < cost} onClick={() => dispatch({ type: 'acceptOffer', offer: 'favor', viaAd: false })}>
+      <Btn
+        class="navy"
+        disabled={s.cash < cost}
+        onClick={() => dispatch({ type: 'acceptOffer', offer: 'favor', viaAd: false })}
+      >
         {money(cost)}
       </Btn>
     </div>
@@ -89,7 +93,10 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
   if (!card) return null;
   const params = visitParams(s, v);
   const label = kindLabel(card);
-  const waitLeft = card.priority <= 0 && target === 'office' ? 1 - (s.clock.activeMs - v.startedMs) / data.economy.visits.waitMs : null;
+  const waitLeft =
+    card.priority <= 0 && target === 'office'
+      ? 1 - (s.clock.activeMs - v.startedMs) / data.economy.visits.waitMs
+      : null;
   let n = 0;
   return (
     <div class={`visit px-panel${overlay ? ' visit-overlay' : ''}`} id="visit">
@@ -151,7 +158,11 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
       ) : (
         <>
           <div class="result">{L(card.options[v.chosen ?? 0]?.result, params)}</div>
-          <Btn class="gold block" id="visit-continue" onClick={() => dispatch({ type: 'dismissVisit', target })}>
+          <Btn
+            class="gold block"
+            id="visit-continue"
+            onClick={() => dispatch({ type: 'dismissVisit', target })}
+          >
             {t('ui.continue')}
           </Btn>
         </>
@@ -197,7 +208,9 @@ export function SceneVisit({ target }: { target: VisitTarget }) {
 
 /** Keyboard 1–4 picks the matching visible option of whichever visit is open (§15.5). */
 export function chooseByNumber(num: number): boolean {
-  const el = document.querySelector<HTMLButtonElement>(`#visit button[data-opt="${num}"], .story button[data-opt="${num}"]`);
+  const el = document.querySelector<HTMLButtonElement>(
+    `#visit button[data-opt="${num}"], .story button[data-opt="${num}"]`,
+  );
   if (el && !el.disabled) {
     el.click();
     return true;

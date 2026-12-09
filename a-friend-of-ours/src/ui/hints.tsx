@@ -21,8 +21,20 @@ interface HintDef {
 }
 
 const HINTS: HintDef[] = [
-  { id: 'visit', target: 'visit', tab: 'desk', when: (s) => !!s.visits.current && s.stats.visitsAnswered === 0, done: (s) => s.stats.visitsAnswered > 0 },
-  { id: 'hustle', target: 'stage-office', tab: 'desk', when: (s) => !s.visits.current || s.stats.visitsAnswered > 0, done: (s) => s.stats.clicks >= 8 },
+  {
+    id: 'visit',
+    target: 'visit',
+    tab: 'desk',
+    when: (s) => !!s.visits.current && s.stats.visitsAnswered === 0,
+    done: (s) => s.stats.visitsAnswered > 0,
+  },
+  {
+    id: 'hustle',
+    target: 'stage-office',
+    tab: 'desk',
+    when: (s) => !s.visits.current || s.stats.visitsAnswered > 0,
+    done: (s) => s.stats.clicks >= 8,
+  },
   {
     id: 'buy',
     target: 'biz-protection',
@@ -30,14 +42,24 @@ const HINTS: HintDef[] = [
     when: (s) => !quoteBuy(s, data, 'protection', 1).reason,
     done: (s) => (s.businesses.protection?.owned ?? 0) > 0,
   },
-  { id: 'cops', target: 'meter-cops', when: (s) => s.suspicion.cops >= 25, done: (s) => s.suspicion.cops >= 45 || s.clock.day >= 20 },
+  {
+    id: 'cops',
+    target: 'meter-cops',
+    when: (s) => s.suspicion.cops >= 25,
+    done: (s) => s.suspicion.cops >= 45 || s.clock.day >= 20,
+  },
   {
     id: 'muscle',
     target: 'tab-crew',
     when: (s) => s.chapter.beat >= 3 && s.cash >= (data.role.get('muscle')?.hireCost ?? 500),
     done: (s) => s.crew.length > (data.origin.get(s.player.originId)?.start.crew.length ?? 0),
   },
-  { id: 'block', target: 'tab-city', when: (s) => !!s.flags.city_unlocked, done: (s) => s.stats.blocksTaken > 0 },
+  {
+    id: 'block',
+    target: 'tab-city',
+    when: (s) => !!s.flags.city_unlocked,
+    done: (s) => s.stats.blocksTaken > 0,
+  },
   { id: 'crew', target: 'tab-crew', when: (s) => s.chapter.beat >= 5, done: () => tab.value === 'crew' },
 ];
 
@@ -101,7 +123,12 @@ export function HintLayer() {
   if (h.target.startsWith('tab-')) top = r.top - (layout.value === 'portrait' ? 86 : 78);
   const left = Math.max(8, Math.min(vw - W - 8, r.left + r.width / 2 - W / 2));
   return (
-    <div class="hint-bubble" style={{ position: 'fixed', top: `${top}px`, left: `${left}px`, width: `${W}px`, zIndex: 40 }} onClick={() => markDone(h.id)} role="status">
+    <div
+      class="hint-bubble"
+      style={{ position: 'fixed', top: `${top}px`, left: `${left}px`, width: `${W}px`, zIndex: 40 }}
+      onClick={() => markDone(h.id)}
+      role="status"
+    >
       {t(`hint.${h.id}`)}
     </div>
   );

@@ -30,7 +30,10 @@ export function t(key: string, params?: Record<string, string | number | undefin
 }
 
 /** Content text object { en, es } with English fallback. */
-export function L(text: LocalizedText | null | undefined, params?: Record<string, string | number | undefined>): string {
+export function L(
+  text: LocalizedText | null | undefined,
+  params?: Record<string, string | number | undefined>,
+): string {
   if (!text) return '';
   return fill((lang.value === 'es' ? text.es : undefined) ?? text.en, params);
 }

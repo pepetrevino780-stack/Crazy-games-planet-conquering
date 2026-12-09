@@ -11,7 +11,13 @@ export type OfferId = 'hotStreak' | 'favor' | 'bail' | 'double';
 export function offerCashCost(s: GameState, ctx: SimContext, offer: OfferId): number {
   const R = ctx.data.economy.rewarded;
   const minutes =
-    offer === 'hotStreak' ? R.hotStreak.cashIncomeMinutes : offer === 'favor' ? R.favor.cashIncomeMinutes : offer === 'bail' ? R.bail.cashIncomeMinutes : 0;
+    offer === 'hotStreak'
+      ? R.hotStreak.cashIncomeMinutes
+      : offer === 'favor'
+        ? R.favor.cashIncomeMinutes
+        : offer === 'bail'
+          ? R.bail.cashIncomeMinutes
+          : 0;
   if (!minutes) return 0;
   const net = Math.max(0, computeEconomy(s, ctx.data).netPerSec);
   return Math.max(R.minCash, Math.ceil(net * minutes * 60));
@@ -25,7 +31,9 @@ export function offerAvailable(s: GameState, ctx: SimContext, offer: OfferId, np
     case 'favor': {
       const v = s.visits.current;
       const card = v ? ctx.data.card.get(v.cardId) : undefined;
-      return !!v && v.stage === 'waiting' && !!card && card.priority <= 0 && s.offers.favorsUsed < R.favor.perDay;
+      return (
+        !!v && v.stage === 'waiting' && !!card && card.priority <= 0 && s.offers.favorsUsed < R.favor.perDay
+      );
     }
     case 'bail':
       return !!npcId && s.npcs[npcId]?.status === 'jailed' && s.crew.includes(npcId);
@@ -35,7 +43,13 @@ export function offerAvailable(s: GameState, ctx: SimContext, offer: OfferId, np
 }
 
 /** viaAd is only ever true after the platform reported adFinished. */
-export function acceptOffer(s: GameState, ctx: SimContext, offer: OfferId, viaAd: boolean, npcId?: string): boolean {
+export function acceptOffer(
+  s: GameState,
+  ctx: SimContext,
+  offer: OfferId,
+  viaAd: boolean,
+  npcId?: string,
+): boolean {
   if (!offerAvailable(s, ctx, offer, npcId)) return false;
   if (offer === 'double') {
     if (viaAd) addCash(s, s.offers.awayEarned);
@@ -47,7 +61,11 @@ export function acceptOffer(s: GameState, ctx: SimContext, offer: OfferId, viaAd
   const R = ctx.data.economy.rewarded;
   if (offer === 'hotStreak') {
     spend(s, cost);
-    s.boosts.push({ id: 'hot_streak', untilMs: now(s) + R.hotStreak.minutes * 60000, mult: R.hotStreak.mult });
+    s.boosts.push({
+      id: 'hot_streak',
+      untilMs: now(s) + R.hotStreak.minutes * 60000,
+      mult: R.hotStreak.mult,
+    });
     ctx.events.push({ type: 'boost', id: 'hot_streak', on: true });
     return true;
   }

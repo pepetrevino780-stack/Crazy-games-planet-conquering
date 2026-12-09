@@ -47,7 +47,8 @@ function expireBoosts(s: GameState, ctx: SimContext): void {
   const t = now(s);
   for (const b of s.boosts) {
     if (b.untilMs > t) continue;
-    if (b.id === 'hot_streak') s.offers.hotStreakReadyAtMs = t + ctx.data.economy.rewarded.hotStreak.cooldownMinutes * 60000;
+    if (b.id === 'hot_streak')
+      s.offers.hotStreakReadyAtMs = t + ctx.data.economy.rewarded.hotStreak.cooldownMinutes * 60000;
     ctx.events.push({ type: 'boost', id: b.id, on: false });
   }
   s.boosts = s.boosts.filter((b) => b.untilMs > t);

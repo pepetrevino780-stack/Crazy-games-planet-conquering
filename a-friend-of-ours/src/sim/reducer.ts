@@ -10,7 +10,14 @@ import { crisis, payBribe, raid } from './meters';
 import { payTribute, rivalForFaction } from './rivals';
 import { buildSafehouse, garrison, recruitSoldiers, rivalAttack, startAttack } from './turf';
 import { acceptOffer, type OfferId } from './offers';
-import { chooseOption, dismissVisit, ignoreVisit, startOfficeVisit, visitPlace, type VisitTarget } from './storylets/visits';
+import {
+  chooseOption,
+  dismissVisit,
+  ignoreVisit,
+  startOfficeVisit,
+  visitPlace,
+  type VisitTarget,
+} from './storylets/visits';
 import { addCash, blocksOwned, clamp } from './helpers';
 import { pick } from './rng';
 
@@ -113,8 +120,13 @@ function runDebug(s: GameState, ctx: SimContext, d: DebugOp): boolean {
       const owned = blocksOwned(s);
       if (!owned.length) return false;
       const target = pick(s, owned.sort());
-      const nb = ctx.data.block.get(target)?.neighbors.map((n) => s.blocks[n]?.owner).find((o) => o && o !== 'player' && o !== 'neutral');
-      const attacker = (nb ?? Object.values(s.rivals).find((r) => r.factionId !== s.player.factionId)?.factionId) as Owner | undefined;
+      const nb = ctx.data.block
+        .get(target)
+        ?.neighbors.map((n) => s.blocks[n]?.owner)
+        .find((o) => o && o !== 'player' && o !== 'neutral');
+      const attacker = (nb ??
+        Object.values(s.rivals).find((r) => r.factionId !== s.player.factionId)?.factionId) as
+        Owner | undefined;
       if (!attacker || !rivalForFaction(s, ctx.data, attacker)) return false;
       return !!rivalAttack(s, ctx, attacker, target);
     }
@@ -161,7 +173,8 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
     case 'visitPlace':
       return ['card', 'rival', 'empty'].includes(visitPlace(s, ctx, a.placeId));
     case 'leavePlace':
-      if (s.places.encounter && s.places.encounter.stage === 'waiting' && !s.places.encounter.empty) return false;
+      if (s.places.encounter && s.places.encounter.stage === 'waiting' && !s.places.encounter.empty)
+        return false;
       s.places.encounter = null;
       s.places.current = null;
       return true;
@@ -170,7 +183,9 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
     case 'fireCrew':
       return fireCrew(s, ctx, a.npcId);
     case 'assignCapo':
-      return s.npcs[a.npcId]?.role === 'capo' ? assignCrew(s, data, a.npcId, a.districtId) : promoteCapo(s, ctx, a.npcId, a.districtId);
+      return s.npcs[a.npcId]?.role === 'capo'
+        ? assignCrew(s, data, a.npcId, a.districtId)
+        : promoteCapo(s, ctx, a.npcId, a.districtId);
     case 'assignCrew':
       return assignCrew(s, data, a.npcId, a.target);
     case 'payBribe':

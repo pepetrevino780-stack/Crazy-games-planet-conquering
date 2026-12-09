@@ -2,7 +2,17 @@
 import { useEffect, useState } from 'preact/hooks';
 import { L, t } from '../i18n';
 import { DEFAULT_APPEARANCE, type Appearance } from '../sim/state';
-import { data, hasSave, loadSave, adoptState, screen, startNewGame, catchUp, awayReport, wipeSave } from '../store';
+import {
+  data,
+  hasSave,
+  loadSave,
+  adoptState,
+  screen,
+  startNewGame,
+  catchUp,
+  awayReport,
+  wipeSave,
+} from '../store';
 import { playMood, sfx, unlockAudio } from '../audio';
 import { Btn } from './components';
 import { PixelImage } from './gfx';
@@ -12,22 +22,25 @@ import { openModal, story, toast } from './uistate';
 import { midgameAd } from '../platform';
 import { cleanName } from './names';
 
+/** Loads the save and lands in the game, with the away report if time passed. False when the save is unusable. */
+export function continueGame(): boolean {
+  const st = loadSave();
+  if (!st) return false;
+  const away = st.clock.lastSavedAt ? Date.now() - st.clock.lastSavedAt : 0;
+  adoptState(st);
+  screen.value = 'game';
+  const r = away > 0 ? catchUp(away) : null;
+  if (r) awayReport.value = r;
+  return true;
+}
+
 export function Title() {
   useEffect(() => playMood('title'), []);
   const portrait = layout.value === 'portrait';
   const saved = hasSave();
   const cont = () => {
     unlockAudio();
-    const st = loadSave();
-    if (!st) {
-      toast(t('title.save_broken'), 'bad');
-      return;
-    }
-    const away = st.clock.lastSavedAt ? Date.now() - st.clock.lastSavedAt : 0;
-    adoptState(st);
-    screen.value = 'game';
-    const r = away > 0 ? catchUp(away) : null;
-    if (r) awayReport.value = r;
+    if (!continueGame()) toast(t('title.save_broken'), 'bad');
   };
   const fresh = () => {
     unlockAudio();
@@ -48,10 +61,16 @@ export function Title() {
   return (
     <div class="screen">
       <div class="bg">
-        <PixelImage k={portrait ? 'ui_title_bg_portrait' : 'ui_title_bg'} w={portrait ? 320 : 640} h={portrait ? 640 : 360} fit="cover" fill="#0b0b0b" />
+        <PixelImage
+          k={portrait ? 'ui_title_bg_portrait' : 'ui_title_bg'}
+          w={portrait ? 320 : 640}
+          h={portrait ? 640 : 360}
+          fit="cover"
+          fill="#0b0b0b"
+        />
       </div>
       <div class="title-ui">
-        <div style={{ width: 'min(92vw, 760px)', aspectRatio: '314 / 23' }}>
+        <div class="logo-box">
           <PixelImage k="ui_logo" w={314} h={23} fill="rgba(0,0,0,0)" />
         </div>
         <div class="sub">{t('title.tagline')}</div>
@@ -76,7 +95,11 @@ export function Title() {
 }
 
 // The creator keeps its draft between the two setup screens.
-let draft: { name: string; look: Appearance; origin: string } = { name: '', look: { ...DEFAULT_APPEARANCE }, origin: 'kid' };
+let draft: { name: string; look: Appearance; origin: string } = {
+  name: '',
+  look: { ...DEFAULT_APPEARANCE },
+  origin: 'kid',
+};
 
 export function Creator() {
   const [name, setName] = useState(draft.name);
@@ -137,7 +160,11 @@ export function OriginPicker() {
       panels: origin.introPanels,
       done: () => void midgameAd(performance.now()),
     };
-    draft = { name: '', look: randomLook(Math.random, data.lifestyle.appearance.startOutfits), origin: 'kid' };
+    draft = {
+      name: '',
+      look: randomLook(Math.random, data.lifestyle.appearance.startOutfits),
+      origin: 'kid',
+    };
   };
   return (
     <div class="setup">
@@ -147,7 +174,11 @@ export function OriginPicker() {
         </h1>
         <div class="origins">
           {data.origins.origins.map((o) => (
-            <button class={`origin px-panel${pick === o.id ? ' on' : ''}`} id={`origin-${o.id}`} onClick={() => (sfx('click'), setPick(o.id))}>
+            <button
+              class={`origin px-panel${pick === o.id ? ' on' : ''}`}
+              id={`origin-${o.id}`}
+              onClick={() => (sfx('click'), setPick(o.id))}
+            >
               <div class="h-title" style={{ margin: 0 }}>
                 {L(o.name)}
               </div>

@@ -21,7 +21,10 @@ function onEvent(e: SimEvent): void {
     case 'visitStarted': {
       if (e.target !== 'office') return;
       sfx(e.kind === 'phone' ? 'phone' : e.kind === 'note' ? 'paper' : 'door');
-      if (tab.value !== 'desk') toast(e.kind === 'note' ? t('toast.note') : e.kind === 'phone' ? t('toast.phone') : t('toast.visitor'));
+      if (tab.value !== 'desk')
+        toast(
+          e.kind === 'note' ? t('toast.note') : e.kind === 'phone' ? t('toast.phone') : t('toast.visitor'),
+        );
       return;
     }
     case 'visitResolved':
@@ -46,11 +49,22 @@ function onEvent(e: SimEvent): void {
       sfx('siren');
       doFlash('red');
       if (e.businessId) markRow(e.businessId, 'raid');
-      if (s.stats.raids <= 1) openModal({ kind: 'raid', agency: e.agency, businessId: e.businessId, copies: e.copies, cashLost: e.cashLost });
+      if (s.stats.raids <= 1)
+        openModal({
+          kind: 'raid',
+          agency: e.agency,
+          businessId: e.businessId,
+          copies: e.copies,
+          cashLost: e.cashLost,
+        });
       else
         toast(
           e.businessId
-            ? t('toast.raid', { agency: agencyName(e.agency), business: L(data.business.get(e.businessId)?.name), cash: money(e.cashLost) })
+            ? t('toast.raid', {
+                agency: agencyName(e.agency),
+                business: L(data.business.get(e.businessId)?.name),
+                cash: money(e.cashLost),
+              })
             : t('toast.raid_cash', { agency: agencyName(e.agency), cash: money(e.cashLost) }),
           'bad',
           5000,
@@ -107,7 +121,10 @@ function onEvent(e: SimEvent): void {
       return;
     }
     case 'pet':
-      toast(t(`toast.pet.${e.kind}`, { pet: L(data.pet.get(e.petId)?.name) }), e.kind === 'unfed' ? 'bad' : undefined);
+      toast(
+        t(`toast.pet.${e.kind}`, { pet: L(data.pet.get(e.petId)?.name) }),
+        e.kind === 'unfed' ? 'bad' : undefined,
+      );
       return;
     case 'silence':
       if (e.on) {
@@ -125,10 +142,14 @@ function onEvent(e: SimEvent): void {
       return;
     }
     case 'activity':
-      toast(t('toast.activity', { name: L(data.activity.get(e.id)?.name), n: Math.round(-e.anxiety) }), 'good');
+      toast(
+        t('toast.activity', { name: L(data.activity.get(e.id)?.name), n: Math.round(-e.anxiety) }),
+        'good',
+      );
       return;
     case 'boost':
-      if (e.id === 'hot_streak') toast(e.on ? t('toast.hot_on') : t('toast.hot_off'), e.on ? 'good' : undefined);
+      if (e.id === 'hot_streak')
+        toast(e.on ? t('toast.hot_on') : t('toast.hot_off'), e.on ? 'good' : undefined);
       return;
     default:
       return;

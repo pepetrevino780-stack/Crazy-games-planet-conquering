@@ -1,7 +1,8 @@
 import type { GameData, Profile, RawData } from './types';
 import { rawData } from './raw';
 
-const allowed = (profiles: Profile[] | undefined, profile: Profile) => !profiles || profiles.includes(profile);
+const allowed = (profiles: Profile[] | undefined, profile: Profile) =>
+  !profiles || profiles.includes(profile);
 
 // Filters content by edition profile (SPEC §24): portal builds never see mature-only content.
 export function buildGameData(raw: RawData, profile: Profile): GameData {

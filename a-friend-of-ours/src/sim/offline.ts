@@ -28,7 +28,8 @@ export function applyOffline(s: GameState, ctx: SimContext, elapsedMs: number): 
   if (earned >= 0) addCash(s, earned);
   else s.cash = Math.max(0, s.cash + earned);
   const rate = ctx.data.agencies.movementPerSecond;
-  for (const a of AGENCIES) s.suspicion[a] = F.suspicionAfter(s.suspicion[a], target(s, ctx.data, a), rate, seconds);
+  for (const a of AGENCIES)
+    s.suspicion[a] = F.suspicionAfter(s.suspicion[a], target(s, ctx.data, a), rate, seconds);
   s.meters.anxiety = Math.max(0, s.meters.anxiety * (1 - O.anxietyDropPct));
   const ids = Array.from({ length: AWAY_HEADLINES }, (_, i) => `away.headline.${i + 1}`);
   const headlines = pickN(s, ids, seconds > 3600 ? 3 : seconds > 600 ? 2 : 1);

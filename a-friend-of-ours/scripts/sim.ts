@@ -27,16 +27,27 @@ export interface SimReport {
   final: { cash: number; lifetime: number; respect: number; blocks: number; netPerSec: number; day: number };
 }
 
-export function runSim(opts: { hours: number; origin: string; seed: number; cps: number; faction: 'ferro' | 'bellini'; quiet?: boolean }): SimReport {
+export function runSim(opts: {
+  hours: number;
+  origin: string;
+  seed: number;
+  cps: number;
+  faction: 'ferro' | 'bellini';
+  quiet?: boolean;
+}): SimReport {
   const data = loadGameData('portal12');
   const ctx = makeContext(data);
-  const s: GameState = createInitialState({ name: 'Bot', appearance: DEFAULT_APPEARANCE, originId: opts.origin }, data, opts.seed);
+  const s: GameState = createInitialState(
+    { name: 'Bot', appearance: DEFAULT_APPEARANCE, originId: opts.origin },
+    data,
+    opts.seed,
+  );
   const act = (a: Action) => reduce(s, ctx, a);
   const milestones: Record<string, number> = {};
   const beats: Record<number, number> = { 1: 0 };
   let visits = 0;
   let botRng = opts.seed * 7919 + 13;
-  const botRand = () => ((botRng = (botRng * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const botRand = () => (botRng = (botRng * 1103515245 + 12345) % 2147483648) / 2147483648;
   const totalSteps = Math.floor((opts.hours * 3600000) / STEP_MS);
   let clickDebt = 0;
   const log: string[] = [];
@@ -73,7 +84,10 @@ export function runSim(opts: { hours: number; origin: string; seed: number; cps:
       else if (v.stage === 'waiting' && age > 6000) {
         const card = data.card.get(v.cardId)!;
         const allowed = card.options.map((_, k) => k).filter((k) => optionAllowed(s, data, card, k));
-        const pick = allowed.length > 1 && botRand() < 0.35 ? allowed[1 + Math.floor(botRand() * (allowed.length - 1))] : allowed[0];
+        const pick =
+          allowed.length > 1 && botRand() < 0.35
+            ? allowed[1 + Math.floor(botRand() * (allowed.length - 1))]
+            : allowed[0];
         if (pick !== undefined) act({ type: 'chooseOption', target, index: pick });
       } else if (v.stage === 'result' && age > 9000) act({ type: 'dismissVisit', target });
     }
@@ -85,12 +99,19 @@ export function runSim(opts: { hours: number; origin: string; seed: number; cps:
         if (!row.unlocked) continue;
         const q = quoteBuy(s, data, row.def.id, 1);
         const per = row.def.baseIncome * Math.pow(2, row.upgrades) * row.mult;
-        if (q.count > 0 || q.reason === 'cash') opts2.push({ ratio: q.cost / per, cost: q.cost, a: { type: 'buyBusiness', id: row.def.id, mode: 1 } });
+        if (q.count > 0 || q.reason === 'cash')
+          opts2.push({
+            ratio: q.cost / per,
+            cost: q.cost,
+            a: { type: 'buyBusiness', id: row.def.id, mode: 1 },
+          });
         const uc = nextUpgradeCost(s, data, row.def.id);
-        if (uc !== null && row.gross > 0) opts2.push({ ratio: uc / row.gross, cost: uc, a: { type: 'buyUpgrade', id: row.def.id } });
+        if (uc !== null && row.gross > 0)
+          opts2.push({ ratio: uc / row.gross, cost: uc, a: { type: 'buyUpgrade', id: row.def.id } });
       }
       for (const u of data.economy.click.upgrades) {
-        if (!s.unlocked[`click:${u.id}`] && u.cost < s.cash * 0.25) opts2.push({ ratio: 0, cost: u.cost, a: { type: 'buyClickUpgrade', id: u.id } });
+        if (!s.unlocked[`click:${u.id}`] && u.cost < s.cash * 0.25)
+          opts2.push({ ratio: 0, cost: u.cost, a: { type: 'buyClickUpgrade', id: u.id } });
       }
       if (!opts2.length) break;
       opts2.sort((a, b) => a.ratio - b.ratio);
@@ -111,21 +132,31 @@ export function runSim(opts: { hours: number; origin: string; seed: number; cps:
         while (need < 200 && attackOdds(s, data, t, need).pWin < 0.75) need++;
         if (s.soldiers < need) {
           const price = soldierPrice(s, data);
-          if (price * (need - s.soldiers) < s.cash * 0.5) act({ type: 'recruitSoldiers', count: need - s.soldiers });
+          if (price * (need - s.soldiers) < s.cash * 0.5)
+            act({ type: 'recruitSoldiers', count: need - s.soldiers });
         }
         if (s.soldiers >= need) act({ type: 'startAttack', blockId: t, soldiers: need });
       }
     }
     // Bribes and crew: simple thresholds.
     for (const a of ['cops', 'vice', 'da'] as const) {
-      if (s.suspicion[a] > 45 && s.bribes[a].level < 2 && bribeCost(s, data, a, s.bribes[a].level + 1) < s.cash * 0.2) {
+      if (
+        s.suspicion[a] > 45 &&
+        s.bribes[a].level < 2 &&
+        bribeCost(s, data, a, s.bribes[a].level + 1) < s.cash * 0.2
+      ) {
         act({ type: 'payBribe', agency: a, level: s.bribes[a].level + 1 });
       }
     }
     const crewCap = 2 + s.player.rankIndex * 2 + blocksOwned(s).length / 4;
     for (const role of ['earner', 'muscle']) {
       const r = data.role.get(role)!;
-      if (s.crew.length < crewCap && roleUnlocked(s, data, role) && r.hireCost < s.cash * 0.1 && r.wagePerDay * 3 < econ.netPerSec * 120) {
+      if (
+        s.crew.length < crewCap &&
+        roleUnlocked(s, data, role) &&
+        r.hireCost < s.cash * 0.1 &&
+        r.wagePerDay * 3 < econ.netPerSec * 120
+      ) {
         act({ type: 'hireCrew', roleId: role });
       }
     }
@@ -133,10 +164,24 @@ export function runSim(opts: { hours: number; origin: string; seed: number; cps:
 
     if (i % (10 * 60 * Number(arg('every', '20'))) === 0 && !opts.quiet) {
       log.push(
-        `${mins().toFixed(0).padStart(4)} min  day ${String(s.clock.day).padStart(3)}  beat ${String(s.chapter.beat).padStart(2)}  rank ${s.player.rankIndex}  net ${formatMoney(econ.netPerSec).padStart(7)}/s  cash ${formatMoney(s.cash).padStart(7)}  life ${formatMoney(s.lifetimeEarnings).padStart(7)}  resp ${Math.floor(s.respect).toString().padStart(5)}  blocks ${blocksOwned(s).length}  sold ${s.soldiers}  crew ${s.crew.length}  susp ${Object.values(s.suspicion).map((x) => Math.round(x)).join('/')}  anx ${Math.round(s.meters.anxiety)}  gm ${econ.globalMult.toFixed(2)}  gross ${formatMoney(econ.gross)}  owned ${econ.rows.filter((r) => r.owned).map((r) => `${r.def.id.slice(0, 4)}:${r.owned}/${r.upgrades}`).join(' ')}  greed ${Math.round(s.meters.greed)}`,
+        `${mins().toFixed(0).padStart(4)} min  day ${String(s.clock.day).padStart(3)}  beat ${String(s.chapter.beat).padStart(2)}  rank ${s.player.rankIndex}  net ${formatMoney(econ.netPerSec).padStart(7)}/s  cash ${formatMoney(s.cash).padStart(7)}  life ${formatMoney(s.lifetimeEarnings).padStart(7)}  resp ${Math.floor(s.respect).toString().padStart(5)}  blocks ${blocksOwned(s).length}  sold ${s.soldiers}  crew ${s.crew.length}  susp ${Object.values(
+          s.suspicion,
+        )
+          .map((x) => Math.round(x))
+          .join(
+            '/',
+          )}  anx ${Math.round(s.meters.anxiety)}  gm ${econ.globalMult.toFixed(2)}  gross ${formatMoney(econ.gross)}  owned ${econ.rows
+          .filter((r) => r.owned)
+          .map((r) => `${r.def.id.slice(0, 4)}:${r.owned}/${r.upgrades}`)
+          .join(' ')}  greed ${Math.round(s.meters.greed)}`,
       );
     }
-    if (s.chapter.completed && milestones['chapter end'] !== undefined && mins() > milestones['chapter end'] + 1) break;
+    if (
+      s.chapter.completed &&
+      milestones['chapter end'] !== undefined &&
+      mins() > milestones['chapter end'] + 1
+    )
+      break;
   }
   const econ = computeEconomy(s, data);
   if (!opts.quiet) console.log(log.join('\n'));
@@ -146,19 +191,36 @@ export function runSim(opts: { hours: number; origin: string; seed: number; cps:
     visits,
     wars: s.stats.warsWon + s.stats.warsLost,
     raids: s.stats.raids,
-    final: { cash: s.cash, lifetime: s.lifetimeEarnings, respect: s.respect, blocks: blocksOwned(s).length, netPerSec: econ.netPerSec, day: s.clock.day },
+    final: {
+      cash: s.cash,
+      lifetime: s.lifetimeEarnings,
+      respect: s.respect,
+      blocks: blocksOwned(s).length,
+      netPerSec: econ.netPerSec,
+      day: s.clock.day,
+    },
   };
 }
 
 if (process.argv[1]?.includes('sim')) {
   const hours = Number(arg('hours', '4'));
   const origin = arg('origin', 'heir');
-  const r = runSim({ hours, origin, seed: Number(arg('seed', '7')), cps: Number(arg('cps', '3')), faction: arg('faction', 'ferro') as 'ferro' });
+  const r = runSim({
+    hours,
+    origin,
+    seed: Number(arg('seed', '7')),
+    cps: Number(arg('cps', '3')),
+    faction: arg('faction', 'ferro') as 'ferro',
+  });
   console.log('\nMilestones (active minutes):');
   for (const [k, v] of Object.entries(r.milestones)) console.log(`  ${k.padEnd(22)} ${v}`);
   console.log('Beats reached (minute):', JSON.stringify(r.beats));
   console.log(`Visits: ${r.visits}  wars: ${r.wars}  raids: ${r.raids}`);
   const f = r.final;
-  console.log(`Final: day ${f.day}, cash ${formatMoney(f.cash)}, lifetime ${formatMoney(f.lifetime)}, respect ${Math.floor(f.respect)}, blocks ${f.blocks}, net ${formatMoney(f.netPerSec)}/s`);
-  console.log('\nTargets (SPEC §5.10): protection <10 s · numbers <1 min · bar 5–8 min · made 25–40 min · capo 80–110 min · chapter 3–4 h · 60–90 visits');
+  console.log(
+    `Final: day ${f.day}, cash ${formatMoney(f.cash)}, lifetime ${formatMoney(f.lifetime)}, respect ${Math.floor(f.respect)}, blocks ${f.blocks}, net ${formatMoney(f.netPerSec)}/s`,
+  );
+  console.log(
+    '\nTargets (SPEC §5.10): protection <10 s · numbers <1 min · bar 5–8 min · made 25–40 min · capo 80–110 min · chapter 3–4 h · 60–90 visits',
+  );
 }

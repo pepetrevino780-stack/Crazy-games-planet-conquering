@@ -10,7 +10,9 @@ function Tree({ e, depth = 0 }: { e: Explanation; depth?: number }) {
   return (
     <div style={{ paddingLeft: `${depth * 8}px`, color: e.pass ? '#5fbf6a' : '#e0573f' }}>
       {e.pass ? '✓' : '✗'} {e.text}
-      {e.children?.map((c) => <Tree e={c} depth={depth + 1} />)}
+      {e.children?.map((c) => (
+        <Tree e={c} depth={depth + 1} />
+      ))}
     </div>
   );
 }
@@ -68,20 +70,42 @@ export function DebugPanel() {
         )}
       </div>
       <div class="row wrap" style={{ gap: '2px' }}>
-        {(['fear', 'greed', 'anxiety'] as const).map((m) => [0, 50, 95].map((v) => b(`${m} ${v}`, () => dispatch({ type: 'debug', debug: { op: 'meter', id: m, value: v } }))))}
+        {(['fear', 'greed', 'anxiety'] as const).map((m) =>
+          [0, 50, 95].map((v) =>
+            b(`${m} ${v}`, () => dispatch({ type: 'debug', debug: { op: 'meter', id: m, value: v } })),
+          ),
+        )}
       </div>
       <div class="row wrap" style={{ gap: '2px' }}>
-        {AGENCIES.map((a) => [0, 80].map((v) => b(`${a} ${v}`, () => dispatch({ type: 'debug', debug: { op: 'suspicion', agency: a, value: v } }))))}
-        {AGENCIES.map((a) => b(`raid ${a}`, () => dispatch({ type: 'debug', debug: { op: 'raid', agency: a } })))}
+        {AGENCIES.map((a) =>
+          [0, 80].map((v) =>
+            b(`${a} ${v}`, () =>
+              dispatch({ type: 'debug', debug: { op: 'suspicion', agency: a, value: v } }),
+            ),
+          ),
+        )}
+        {AGENCIES.map((a) =>
+          b(`raid ${a}`, () => dispatch({ type: 'debug', debug: { op: 'raid', agency: a } })),
+        )}
       </div>
       <div class="row wrap" style={{ gap: '2px' }}>
-        {[0, 1, 2].map((r) => b(`rank ${r}`, () => dispatch({ type: 'debug', debug: { op: 'rank', value: r } })))}
-        {[2, 3, 5, 7, 9, 11].map((v) => b(`beat ${v}`, () => dispatch({ type: 'debug', debug: { op: 'beat', value: v } })))}
-        {b('respect +500', () => dispatch({ type: 'debug', debug: { op: 'respect', value: s.respect + 500 } }))}
+        {[0, 1, 2].map((r) =>
+          b(`rank ${r}`, () => dispatch({ type: 'debug', debug: { op: 'rank', value: r } })),
+        )}
+        {[2, 3, 5, 7, 9, 11].map((v) =>
+          b(`beat ${v}`, () => dispatch({ type: 'debug', debug: { op: 'beat', value: v } })),
+        )}
+        {b('respect +500', () =>
+          dispatch({ type: 'debug', debug: { op: 'respect', value: s.respect + 500 } }),
+        )}
         {b('rival attack', () => dispatch({ type: 'debug', debug: { op: 'rivalAttack' } }))}
       </div>
       <div class="row" style={{ gap: '2px' }}>
-        <select value={cardId} onChange={(e) => setCardId((e.target as HTMLSelectElement).value)} style={{ flex: 1, minHeight: '32px' }}>
+        <select
+          value={cardId}
+          onChange={(e) => setCardId((e.target as HTMLSelectElement).value)}
+          style={{ flex: 1, minHeight: '32px' }}
+        >
           <option value="">— card —</option>
           {cards.map((c) => (
             <option value={c.id}>{c.id}</option>

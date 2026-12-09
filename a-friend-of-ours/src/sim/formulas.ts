@@ -13,9 +13,11 @@ export function bulkCost(base: number, owned: number, k: number, growth = 1.15):
 export function maxAffordable(cash: number, base: number, owned: number, growth = 1.15): number {
   if (cash <= 0) return 0;
   const first = base * Math.pow(growth, owned);
-  const k = Math.floor(Math.log((cash * (growth - 1)) / first + 1) / Math.log(growth));
-  // Guard against floating error at the boundary.
-  if (k > 0 && bulkCost(base, owned, k, growth) > cash * (1 + 1e-9)) return k - 1;
+  let k = Math.floor(Math.log((cash * (growth - 1)) / first + 1) / Math.log(growth));
+  // Floating error at the boundary can land one off either way: exactly enough cash must buy exactly k.
+  const fits = (n: number) => bulkCost(base, owned, n, growth) <= cash * (1 + 1e-9);
+  if (k > 0 && !fits(k)) k -= 1;
+  else if (fits(k + 1)) k += 1;
   return Math.max(0, k);
 }
 
@@ -28,12 +30,23 @@ export function upgradesAvailable(owned: number, thresholds: readonly number[]):
   return thresholds.filter((t) => owned >= t).length;
 }
 
-export function businessIncome(ownedActive: number, baseIncome: number, upgrades: number, mult = 1, incomeMult = 2): number {
+export function businessIncome(
+  ownedActive: number,
+  baseIncome: number,
+  upgrades: number,
+  mult = 1,
+  incomeMult = 2,
+): number {
   return Math.max(0, ownedActive) * baseIncome * Math.pow(incomeMult, upgrades) * mult;
 }
 
 // ---------- §5.3 hustle ----------
-export function clickValue(clickFlat: number, clickMult: number, grossIncome: number, clickPct: number): number {
+export function clickValue(
+  clickFlat: number,
+  clickMult: number,
+  grossIncome: number,
+  clickPct: number,
+): number {
   return (1 + clickFlat) * clickMult + grossIncome * clickPct;
 }
 
@@ -81,12 +94,22 @@ export function suspicionTarget(pressure: number, halfPoint: number): number {
   return (100 * p) / (p + Math.max(1e-6, halfPoint));
 }
 
-export function suspicionStep(current: number, target: number, ratePerSecond: number, dtSeconds: number): number {
+export function suspicionStep(
+  current: number,
+  target: number,
+  ratePerSecond: number,
+  dtSeconds: number,
+): number {
   return current + (target - current) * Math.min(1, ratePerSecond * dtSeconds);
 }
 
 /** Closed-form relaxation over a long gap (offline): S → T geometrically. */
-export function suspicionAfter(current: number, target: number, ratePerSecond: number, seconds: number): number {
+export function suspicionAfter(
+  current: number,
+  target: number,
+  ratePerSecond: number,
+  seconds: number,
+): number {
   return target + (current - target) * Math.pow(1 - ratePerSecond, seconds);
 }
 
@@ -96,7 +119,14 @@ export function raidCopies(owned: number, pct: number, minCopies: number): numbe
 }
 
 // ---------- §6.2 bribes ----------
-export function bribeWeeklyCost(base: number, level: number, lifetime: number, divisor = 1e6, exponent = 0.5, mult = 1): number {
+export function bribeWeeklyCost(
+  base: number,
+  level: number,
+  lifetime: number,
+  divisor = 1e6,
+  exponent = 0.5,
+  mult = 1,
+): number {
   if (level <= 0) return 0;
   return base * (1 + level) * Math.pow(1 + lifetime / divisor, exponent) * mult;
 }
@@ -149,16 +179,33 @@ export function loyaltyDrift(loyalty: number, base: number, perDay: number): num
 }
 
 // ---------- §10 rivals ----------
-export function rivalAggression(base: number, traitMod: number, playerStrength: number, rivalStrength: number): number {
+export function rivalAggression(
+  base: number,
+  traitMod: number,
+  playerStrength: number,
+  rivalStrength: number,
+): number {
   return base * traitMod * (1 + playerStrength / Math.max(1, rivalStrength) - 1);
 }
 
 // ---------- §11 turf wars ----------
-export function soldierCost(soldiers: number, base = 300, growthDivisor = 20, exponent = 1.3, mult = 1): number {
+export function soldierCost(
+  soldiers: number,
+  base = 300,
+  growthDivisor = 20,
+  exponent = 1.3,
+  mult = 1,
+): number {
   return base * Math.pow(1 + soldiers / growthDivisor, exponent) * mult;
 }
 
-export function attackStrength(sent: number, fear: number, factionMod = 1, capoInDistrict = false, traitMult = 1): number {
+export function attackStrength(
+  sent: number,
+  fear: number,
+  factionMod = 1,
+  capoInDistrict = false,
+  traitMult = 1,
+): number {
   return sent * (1 + fear / 200) * factionMod * (capoInDistrict ? 1.1 : 1) * traitMult;
 }
 
@@ -193,6 +240,11 @@ export function offlineEarnings(netPerSecond: number, seconds: number, efficienc
 }
 
 // ---------- §12 lifestyle ----------
-export function activityCost(netIncomePerSecond: number, incomeSeconds: number, min: number, mult = 1): number {
+export function activityCost(
+  netIncomePerSecond: number,
+  incomeSeconds: number,
+  min: number,
+  mult = 1,
+): number {
   return Math.max(min, Math.max(0, netIncomePerSecond) * incomeSeconds) * mult;
 }

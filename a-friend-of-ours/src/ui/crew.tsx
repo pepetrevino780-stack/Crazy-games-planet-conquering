@@ -51,7 +51,11 @@ function BailOffer({ npcId }: { npcId: string }) {
           <VideoTag /> {t('offer.watch')}
         </Btn>
       )}
-      <Btn class="navy" disabled={s.cash < cost} onClick={() => dispatch({ type: 'acceptOffer', offer: 'bail', viaAd: false, npcId })}>
+      <Btn
+        class="navy"
+        disabled={s.cash < cost}
+        onClick={() => dispatch({ type: 'acceptOffer', offer: 'bail', viaAd: false, npcId })}
+      >
         {money(cost)}
       </Btn>
     </div>
@@ -63,11 +67,24 @@ function CrewCard({ n }: { n: NpcState }) {
   const name = npcName(s, data, n.id);
   const capoRole = data.role.get('capo');
   const capos = activeCrew(s).filter((x) => x.role === 'capo').length;
-  const canPromote = n.status === 'active' && !!capoRole?.promoteFrom?.includes(n.role ?? '') && capos < capoSlots(s, data);
+  const canPromote =
+    n.status === 'active' && !!capoRole?.promoteFrom?.includes(n.role ?? '') && capos < capoSlots(s, data);
   return (
     <div class="px-panel card">
       <div class="row" style={{ alignItems: 'flex-start' }}>
-        <button style={{ width: '64px', height: '64px', border: '3px solid #0b0b0b', padding: 0, background: 'none', cursor: 'pointer', flex: 'none' }} aria-label={name} onClick={() => openModal({ kind: 'npc', npcId: n.id })}>
+        <button
+          style={{
+            width: '64px',
+            height: '64px',
+            border: '3px solid #0b0b0b',
+            padding: 0,
+            background: 'none',
+            cursor: 'pointer',
+            flex: 'none',
+          }}
+          aria-label={name}
+          onClick={() => openModal({ kind: 'npc', npcId: n.id })}
+        >
           <PixelImage k={npcPortrait(n)} w={64} h={64} fill="#16352a" />
         </button>
         <div class="grow col" style={{ gap: '2px' }}>
@@ -86,7 +103,12 @@ function CrewCard({ n }: { n: NpcState }) {
       <div class="row">
         <span style={{ width: '90px' }}>{t('crew.loyalty')}</span>
         <div class="bar grow">
-          <div style={{ width: `${n.loyalty}%`, background: n.loyalty < 25 ? '#c9583c' : n.loyalty < 40 ? '#e0c070' : '#5fbf6a' }} />
+          <div
+            style={{
+              width: `${n.loyalty}%`,
+              background: n.loyalty < 25 ? '#c9583c' : n.loyalty < 40 ? '#e0c070' : '#5fbf6a',
+            }}
+          />
         </div>
         <span style={{ width: '80px', textAlign: 'right' }}>{loyaltyWord(n.loyalty)}</span>
       </div>
@@ -100,7 +122,14 @@ function CrewCard({ n }: { n: NpcState }) {
       {n.role === 'earner' && n.status === 'active' && (
         <label class="row">
           <span>{t('crew.works')}</span>
-          <select class="px-btn navy grow" style={{ textTransform: 'none', fontFamily: 'var(--body)', fontSize: '1.1rem' }} value={n.assignment} onChange={(e) => dispatch({ type: 'assignCrew', npcId: n.id, target: (e.target as HTMLSelectElement).value })}>
+          <select
+            class="px-btn navy grow"
+            style={{ textTransform: 'none', fontFamily: 'var(--body)', fontSize: '1.1rem' }}
+            value={n.assignment}
+            onChange={(e) =>
+              dispatch({ type: 'assignCrew', npcId: n.id, target: (e.target as HTMLSelectElement).value })
+            }
+          >
             {computeEconomy(s, data)
               .rows.filter((r) => r.owned > 0)
               .map((r) => (
@@ -132,7 +161,14 @@ function CrewCard({ n }: { n: NpcState }) {
         <Btn
           class="red"
           onClick={() =>
-            openModal({ kind: 'confirm', title: t('crew.fire'), text: t('crew.fire_confirm', { name }), yes: t('crew.fire'), danger: true, onYes: () => dispatch({ type: 'fireCrew', npcId: n.id }) })
+            openModal({
+              kind: 'confirm',
+              title: t('crew.fire'),
+              text: t('crew.fire_confirm', { name }),
+              yes: t('crew.fire'),
+              danger: true,
+              onYes: () => dispatch({ type: 'fireCrew', npcId: n.id }),
+            })
           }
         >
           {t('crew.fire')}
@@ -151,14 +187,29 @@ export function HireList({ roles }: { roles?: string[] }) {
         const open = roleUnlocked(s, data, r.id);
         return (
           <div class={`biz${open ? '' : ' locked'}`}>
-            <Icon k={r.id === 'muscle' ? 'meter_fear' : r.id === 'earner' ? 'meter_cash' : r.id === 'lawyer' ? 'meter_da' : 'meter_feds'} />
+            <Icon
+              k={
+                r.id === 'muscle'
+                  ? 'meter_fear'
+                  : r.id === 'earner'
+                    ? 'meter_cash'
+                    : r.id === 'lawyer'
+                      ? 'meter_da'
+                      : 'meter_feds'
+              }
+            />
             <div class="grow">
               <div class="name">{L(r.name)}</div>
               <div class="meta">
                 {t(`role.${r.id}.desc`)} · {t('crew.wage', { amount: money(r.wagePerDay) })}
               </div>
             </div>
-            <button class="px-btn buy gold" id={`hire-${r.id}`} disabled={!open || s.cash < r.hireCost} onClick={() => dispatch({ type: 'hireCrew', roleId: r.id })}>
+            <button
+              class="px-btn buy gold"
+              id={`hire-${r.id}`}
+              disabled={!open || s.cash < r.hireCost}
+              onClick={() => dispatch({ type: 'hireCrew', roleId: r.id })}
+            >
               {open ? money(r.hireCost) : t('ui.locked')}
             </button>
           </div>
@@ -171,7 +222,9 @@ export function HireList({ roles }: { roles?: string[] }) {
 export function Crew() {
   const s = S();
   const econ = computeEconomy(s, data);
-  const crew = s.crew.map((id) => s.npcs[id]).filter((n): n is NpcState => !!n && n.status !== 'gone' && n.status !== 'defected');
+  const crew = s.crew
+    .map((id) => s.npcs[id])
+    .filter((n): n is NpcState => !!n && n.status !== 'gone' && n.status !== 'defected');
   return (
     <div class="main">
       <div class="page scroll">
@@ -180,7 +233,12 @@ export function Crew() {
           <div>
             {t('crew.summary', { n: crew.length, wages: money(econ.wagesPerDay), soldiers: s.soldiers })}
           </div>
-          <div class="dim">{t('crew.capos', { used: crew.filter((n) => n.role === 'capo').length, slots: capoSlots(s, data) })}</div>
+          <div class="dim">
+            {t('crew.capos', {
+              used: crew.filter((n) => n.role === 'capo').length,
+              slots: capoSlots(s, data),
+            })}
+          </div>
         </div>
         <div class="cards">
           {crew.map((n) => (

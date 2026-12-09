@@ -24,12 +24,28 @@ function crazySdk(mode: string): Plugin {
   };
 }
 
+// data/audio.json keeps the download URLs for tools/fetch_music.py. The game never reads them, and a
+// portal build should not carry outside addresses, so they are dropped from shipped builds.
+const DEV_ONLY_AUDIO_KEYS = new Set(['note', 'source', 'page', 'suggested']);
+function stripAudioSources(): Plugin {
+  return {
+    name: 'afoo-strip-audio-sources',
+    enforce: 'pre',
+    apply: 'build',
+    transform(code, id) {
+      if (!/[\\/]data[\\/]audio\.json$/.test(id)) return null;
+      const clean = JSON.parse(code, (k, v: unknown) => (DEV_ONLY_AUDIO_KEYS.has(k) ? undefined : v));
+      return { code: JSON.stringify(clean), map: null };
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const m = MODES[mode] ?? MODES.development;
   return {
     base: './',
     publicDir: false,
-    plugins: [preact(), crazySdk(mode)],
+    plugins: [preact(), crazySdk(mode), stripAudioSources()],
     define: {
       'import.meta.env.VITE_PLATFORM': JSON.stringify(process.env.VITE_PLATFORM ?? m.platform),
       'import.meta.env.VITE_PROFILE': JSON.stringify(process.env.VITE_PROFILE ?? m.profile),

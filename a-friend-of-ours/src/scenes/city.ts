@@ -93,14 +93,30 @@ export class CityScene extends Phaser.Scene {
     const viewH = cam.height / k;
     // When zoomed in, keep the map covering the view; when it fits, keep it centred.
     if (viewW >= W) cam.scrollX = (W - cam.width) / 2;
-    else cam.scrollX = Phaser.Math.Clamp(cam.scrollX, (W - cam.width) / 2 - (W - viewW) / 2, (W - cam.width) / 2 + (W - viewW) / 2);
+    else
+      cam.scrollX = Phaser.Math.Clamp(
+        cam.scrollX,
+        (W - cam.width) / 2 - (W - viewW) / 2,
+        (W - cam.width) / 2 + (W - viewW) / 2,
+      );
     if (viewH >= H) cam.scrollY = (H - cam.height) / 2;
-    else cam.scrollY = Phaser.Math.Clamp(cam.scrollY, (H - cam.height) / 2 - (H - viewH) / 2, (H - cam.height) / 2 + (H - viewH) / 2);
+    else
+      cam.scrollY = Phaser.Math.Clamp(
+        cam.scrollY,
+        (H - cam.height) / 2 - (H - viewH) / 2,
+        (H - cam.height) / 2 + (H - viewH) / 2,
+      );
   }
 
   private setupInput(): void {
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.drag = { x: p.x, y: p.y, sx: this.cameras.main.scrollX, sy: this.cameras.main.scrollY, moved: false };
+      this.drag = {
+        x: p.x,
+        y: p.y,
+        sx: this.cameras.main.scrollX,
+        sy: this.cameras.main.scrollY,
+        moved: false,
+      };
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (this.drag && p.isDown) {
@@ -177,11 +193,20 @@ export class CityScene extends Phaser.Scene {
     }
     if (!this.tip) {
       this.tip = this.add
-        .text(0, 0, '', { fontFamily: '"VT323"', fontSize: '10px', color: '#efe3c2', backgroundColor: '#0b0b0b', padding: { x: 2, y: 1 } })
+        .text(0, 0, '', {
+          fontFamily: '"VT323"',
+          fontSize: '10px',
+          color: '#efe3c2',
+          backgroundColor: '#0b0b0b',
+          padding: { x: 2, y: 1 },
+        })
         .setDepth(100)
         .setOrigin(0.5, 1);
     }
-    this.tip.setText(L(p.name)).setPosition(Math.round(p.pos[0]), Math.round(p.pos[1] - 9)).setVisible(true);
+    this.tip
+      .setText(L(p.name))
+      .setPosition(Math.round(p.pos[0]), Math.round(p.pos[1] - 9))
+      .setVisible(true);
   }
 
   private spawnTraffic(): void {
@@ -192,7 +217,13 @@ export class CityScene extends Phaser.Scene {
   private makeCar(rnd: Phaser.Math.RandomDataGenerator, police: boolean): Car {
     const axis: 'h' | 'v' = rnd.frac() < 0.55 ? 'h' : 'v';
     const dir: 1 | -1 = rnd.frac() < 0.5 ? 1 : -1;
-    const kind = police ? 'police' : rnd.frac() < 0.12 ? 'taxi' : rnd.frac() < 0.1 ? 'truck' : `car_${COLORS[rnd.between(0, COLORS.length - 1)]}`;
+    const kind = police
+      ? 'police'
+      : rnd.frac() < 0.12
+        ? 'taxi'
+        : rnd.frac() < 0.1
+          ? 'truck'
+          : `car_${COLORS[rnd.between(0, COLORS.length - 1)]}`;
     const face = axis === 'h' ? (dir > 0 ? 'e' : 'w') : dir > 0 ? 's' : 'n';
     const name = `${kind}_${face}`;
     const sp = mapAtlas.sprites[name];
@@ -237,7 +268,13 @@ export class CityScene extends Phaser.Scene {
   /** Ownership colors, the selection, police patrols, your marker: redrawn when they change. */
   private redraw(force: boolean): void {
     const s = S();
-    const ok = JSON.stringify([Object.values(s.blocks).map((b) => b.owner), s.war?.blockId ?? '', citySel.value, s.suspicion.cops >= 50, s.flags.city_unlocked]);
+    const ok = JSON.stringify([
+      Object.values(s.blocks).map((b) => b.owner),
+      s.war?.blockId ?? '',
+      citySel.value,
+      s.suspicion.cops >= 50,
+      s.flags.city_unlocked,
+    ]);
     if (force || ok !== this.ownKey) {
       this.ownKey = ok;
       this.tint.clear();
@@ -303,9 +340,18 @@ export class CityScene extends Phaser.Scene {
             fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
           } else this.time.delayedCall(160, () => fx.destroy());
           if (Math.random() < 0.08 && this.anims.exists('fx_smoke')) {
-            const sm = this.add.sprite(x, y - 6, 'map_sprites', 'fx_smoke#0').setDepth(49).setAlpha(0.8);
+            const sm = this.add
+              .sprite(x, y - 6, 'map_sprites', 'fx_smoke#0')
+              .setDepth(49)
+              .setAlpha(0.8);
             sm.play('fx_smoke');
-            this.tweens.add({ targets: sm, y: y - 18, alpha: 0, duration: 1600, onComplete: () => sm.destroy() });
+            this.tweens.add({
+              targets: sm,
+              y: y - 18,
+              alpha: 0,
+              duration: 1600,
+              onComplete: () => sm.destroy(),
+            });
           }
         },
       });
@@ -315,7 +361,10 @@ export class CityScene extends Phaser.Scene {
     }
   }
 
-  private async placeMe(a: Parameters<typeof composePortrait>[0], blockId: string | undefined): Promise<void> {
+  private async placeMe(
+    a: Parameters<typeof composePortrait>[0],
+    blockId: string | undefined,
+  ): Promise<void> {
     const b = blockId ? data.block.get(blockId) : undefined;
     if (!b) {
       this.me?.destroy();
@@ -339,7 +388,8 @@ export class CityScene extends Phaser.Scene {
     const y = b.y * CH + CH / 2;
     const head = this.add.image(0, 0, key);
     const parts: Phaser.GameObjects.GameObject[] = [head];
-    if (this.textures.exists('map_sprites')) parts.push(this.add.image(0, 0, 'map_sprites', 'marker_player_ring#0'));
+    if (this.textures.exists('map_sprites'))
+      parts.push(this.add.image(0, 0, 'map_sprites', 'marker_player_ring#0'));
     this.me = this.add.container(Math.round(x), Math.round(y), parts).setDepth(60);
   }
 
@@ -348,7 +398,17 @@ export class CityScene extends Phaser.Scene {
     if (e.type === 'warResolved' && e.result.won) {
       const b = data.block.get(e.result.blockId);
       if (!b || S().settings.reducedMotion) return;
-      const r = this.add.rectangle(b.x * CW + 3, b.y * CH + 3, CW - 7, CH - 7, e.result.playerAttacked ? 0xd4a64a : 0xefe3c2, 0.7).setOrigin(0).setDepth(45);
+      const r = this.add
+        .rectangle(
+          b.x * CW + 3,
+          b.y * CH + 3,
+          CW - 7,
+          CH - 7,
+          e.result.playerAttacked ? 0xd4a64a : 0xefe3c2,
+          0.7,
+        )
+        .setOrigin(0)
+        .setDepth(45);
       this.tweens.add({ targets: r, alpha: 0, duration: 2000, onComplete: () => r.destroy() });
     }
   }

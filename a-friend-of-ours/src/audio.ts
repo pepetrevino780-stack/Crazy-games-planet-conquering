@@ -23,7 +23,9 @@ let unlocked = false;
 function ctx(): AudioContext | null {
   if (ac) return ac;
   if (!unlocked) return null;
-  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const Ctor =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
   ac = new Ctor();
   master = ac.createGain();
@@ -82,7 +84,8 @@ if (typeof document !== 'undefined') {
 }
 
 // ---------- SFX ----------
-type Sfx = 'click' | 'coin' | 'buy' | 'door' | 'paper' | 'stamp' | 'siren' | 'phone' | 'typewriter' | 'thud' | 'error';
+type Sfx =
+  'click' | 'coin' | 'buy' | 'door' | 'paper' | 'stamp' | 'siren' | 'phone' | 'typewriter' | 'thud' | 'error';
 
 function tone(freq: number, dur: number, type: OscillatorType, gain: number, at = 0, slideTo?: number): void {
   const c = ctx();
@@ -186,13 +189,83 @@ const MOOD_TRACK: Record<Mood, string> = {
 
 // Generative fallback: a walking bass and soft electric-piano chords in a 70s crime-lounge minor key.
 const SCALES: Record<Mood, { root: number; chords: number[][]; tempo: number; bass: number }> = {
-  title: { root: 45, chords: [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 9], [3, 7, 10, 14]], tempo: 84, bass: 0.9 },
-  office: { root: 45, chords: [[0, 3, 7, 10], [5, 8, 12, 15], [7, 10, 14, 17], [0, 3, 7, 10]], tempo: 92, bass: 1 },
-  city: { root: 47, chords: [[0, 4, 7, 10], [5, 9, 12, 15], [0, 4, 7, 10], [7, 11, 14, 17]], tempo: 104, bass: 1 },
-  tension: { root: 43, chords: [[0, 3, 6, 10], [1, 4, 8, 11], [0, 3, 6, 10], [-1, 3, 6, 9]], tempo: 120, bass: 1.2 },
-  sad: { root: 43, chords: [[0, 3, 7, 10], [-4, 0, 3, 7], [-2, 2, 5, 9], [0, 3, 7, 10]], tempo: 70, bass: 0.7 },
-  club: { root: 48, chords: [[0, 4, 7, 11], [2, 5, 9, 12], [0, 4, 7, 11], [5, 9, 12, 16]], tempo: 116, bass: 1.1 },
-  story: { root: 41, chords: [[0, 3, 7, 10], [0, 3, 7, 10], [-2, 2, 5, 9], [-4, 0, 3, 7]], tempo: 76, bass: 0.8 },
+  title: {
+    root: 45,
+    chords: [
+      [0, 3, 7, 10],
+      [5, 8, 12, 15],
+      [-2, 2, 5, 9],
+      [3, 7, 10, 14],
+    ],
+    tempo: 84,
+    bass: 0.9,
+  },
+  office: {
+    root: 45,
+    chords: [
+      [0, 3, 7, 10],
+      [5, 8, 12, 15],
+      [7, 10, 14, 17],
+      [0, 3, 7, 10],
+    ],
+    tempo: 92,
+    bass: 1,
+  },
+  city: {
+    root: 47,
+    chords: [
+      [0, 4, 7, 10],
+      [5, 9, 12, 15],
+      [0, 4, 7, 10],
+      [7, 11, 14, 17],
+    ],
+    tempo: 104,
+    bass: 1,
+  },
+  tension: {
+    root: 43,
+    chords: [
+      [0, 3, 6, 10],
+      [1, 4, 8, 11],
+      [0, 3, 6, 10],
+      [-1, 3, 6, 9],
+    ],
+    tempo: 120,
+    bass: 1.2,
+  },
+  sad: {
+    root: 43,
+    chords: [
+      [0, 3, 7, 10],
+      [-4, 0, 3, 7],
+      [-2, 2, 5, 9],
+      [0, 3, 7, 10],
+    ],
+    tempo: 70,
+    bass: 0.7,
+  },
+  club: {
+    root: 48,
+    chords: [
+      [0, 4, 7, 11],
+      [2, 5, 9, 12],
+      [0, 4, 7, 11],
+      [5, 9, 12, 16],
+    ],
+    tempo: 116,
+    bass: 1.1,
+  },
+  story: {
+    root: 41,
+    chords: [
+      [0, 3, 7, 10],
+      [0, 3, 7, 10],
+      [-2, 2, 5, 9],
+      [-4, 0, 3, 7],
+    ],
+    tempo: 76,
+    bass: 0.8,
+  },
 };
 
 const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
@@ -265,5 +338,7 @@ export function playMood(m: Mood): void {
   } else startGenerative(m);
 }
 
-export const musicCredits = audioData.music.filter((m) => m.launch).map((m) => ({ title: m.title, artist: m.artist }));
+export const musicCredits = audioData.music
+  .filter((m) => m.launch)
+  .map((m) => ({ title: m.title, artist: m.artist }));
 export type { Mood, Sfx };

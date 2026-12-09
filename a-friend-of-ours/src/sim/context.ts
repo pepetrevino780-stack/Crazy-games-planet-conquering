@@ -19,7 +19,11 @@ export type SimEvent =
   | { type: 'ending'; id: string }
   | { type: 'warStarted'; blockId: string; playerAttacked: boolean }
   | { type: 'warResolved'; result: WarResult }
-  | { type: 'crew'; kind: 'hired' | 'fired' | 'snitch' | 'defect' | 'jailed' | 'released' | 'unpaid' | 'promoted'; npcId: string }
+  | {
+      type: 'crew';
+      kind: 'hired' | 'fired' | 'snitch' | 'defect' | 'jailed' | 'released' | 'unpaid' | 'promoted';
+      npcId: string;
+    }
   | { type: 'pet'; kind: 'unfed' | 'grown'; petId: string }
   | { type: 'silence'; on: boolean }
   | { type: 'day'; day: number }

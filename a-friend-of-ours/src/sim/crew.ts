@@ -176,7 +176,8 @@ export function dailyCrew(s: GameState, ctx: SimContext, paid: boolean): void {
   const day = s.clock.day;
   for (const npc of Object.values(s.npcs)) {
     npc.tags = npc.tags.filter((t) => t.untilDay === undefined || t.untilDay > day);
-    if (npc.status === 'jailed' && npc.jailedUntilDay !== undefined && npc.jailedUntilDay <= day) releaseJailed(s, ctx, npc.id);
+    if (npc.status === 'jailed' && npc.jailedUntilDay !== undefined && npc.jailedUntilDay <= day)
+      releaseJailed(s, ctx, npc.id);
   }
   for (const npc of activeCrew(s)) {
     let l = F.loyaltyDrift(npc.loyalty, npc.baseLoyalty, L.driftPerDay);
@@ -189,11 +190,14 @@ export function dailyCrew(s: GameState, ctx: SimContext, paid: boolean): void {
       npc.unpaidDays += 1;
     }
     if (s.meters.anxiety >= anx.thresholds.penalty) l += anx.penaltyLoyaltyPerDay;
-    if (sunnyDef && !sunnyIsBoss && sunnyDebt > (sunnyDef.loyaltyDrainAboveDebt ?? 30)) l -= sunnyDef.loyaltyDrainPerDay ?? 0.5;
+    if (sunnyDef && !sunnyIsBoss && sunnyDebt > (sunnyDef.loyaltyDrainAboveDebt ?? 30))
+      l -= sunnyDef.loyaltyDrainPerDay ?? 0.5;
     npc.loyalty = Math.max(0, Math.min(100, l));
   }
   // Betrayals roll after loyalty moves; greed makes everyone hungrier (§6.3).
-  const betray = F.betrayalMult(s.meters.greed) * (s.meters.fear > data.agencies.meters.fear.highCrisis ? L.highFearRatMult : 1);
+  const betray =
+    F.betrayalMult(s.meters.greed) *
+    (s.meters.fear > data.agencies.meters.fear.highCrisis ? L.highFearRatMult : 1);
   for (const npc of activeCrew(s)) {
     if (npc.loyalty < L.snitchBelow && rand(s) < L.snitchChancePerDay * betray) {
       addSuspicion(s, 'da', L.snitchDaSpike);
@@ -206,7 +210,10 @@ export function dailyCrew(s: GameState, ctx: SimContext, paid: boolean): void {
       s.crew = s.crew.filter((id) => id !== npc.id);
       addRespect(s, data, -5);
       const name = npcName(s, data, npc.id);
-      pushNews(s, ctx, { en: `${name.toUpperCase()} SEEN WITH RIVAL CREW`, es: `VEN A ${name.toUpperCase()} CON GENTE RIVAL` });
+      pushNews(s, ctx, {
+        en: `${name.toUpperCase()} SEEN WITH RIVAL CREW`,
+        es: `VEN A ${name.toUpperCase()} CON GENTE RIVAL`,
+      });
       ctx.events.push({ type: 'crew', kind: 'defect', npcId: npc.id });
     }
   }

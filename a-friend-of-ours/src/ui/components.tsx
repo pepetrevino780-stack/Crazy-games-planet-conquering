@@ -27,7 +27,19 @@ const SEG_COLORS: Record<string, string> = {
 };
 
 /** 10-segment bar with icon and number (number in the tooltip and aria label; SPEC §15.5). */
-export function Meter({ id, value, label, onClick, warnAt }: { id: string; value: number; label: string; onClick?: () => void; warnAt?: number }) {
+export function Meter({
+  id,
+  value,
+  label,
+  onClick,
+  warnAt,
+}: {
+  id: string;
+  value: number;
+  label: string;
+  onClick?: () => void;
+  warnAt?: number;
+}) {
   const lit = Math.round(Math.max(0, Math.min(100, value)) / 10);
   const pulse = warnAt !== undefined && value >= warnAt;
   const shakeAt = shaking.value[id] ?? 0;
@@ -44,14 +56,29 @@ export function Meter({ id, value, label, onClick, warnAt }: { id: string; value
       <Icon k={`meter_${id}`} sm />
       <span class="segs">
         {Array.from({ length: 10 }, (_, i) => (
-          <span class="seg" style={i < lit ? { background: i >= 7 && warnAt !== undefined ? '#c9583c' : color } : undefined} />
+          <span
+            class="seg"
+            style={i < lit ? { background: i >= 7 && warnAt !== undefined ? '#c9583c' : color } : undefined}
+          />
         ))}
       </span>
     </button>
   );
 }
 
-export function Modal({ title, onClose, children, foot, wide }: { title: string; onClose?: () => void; children: ComponentChildren; foot?: ComponentChildren; wide?: boolean }) {
+export function Modal({
+  title,
+  onClose,
+  children,
+  foot,
+  wide,
+}: {
+  title: string;
+  onClose?: () => void;
+  children: ComponentChildren;
+  foot?: ComponentChildren;
+  wide?: boolean;
+}) {
   useEffect(() => {
     if (!onClose) return;
     const k = (e: KeyboardEvent) => {
@@ -62,7 +89,12 @@ export function Modal({ title, onClose, children, foot, wide }: { title: string;
   }, [onClose]);
   return (
     <div class="modal-back" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div class="modal px-panel" role="dialog" aria-label={title} style={wide ? { width: 'min(760px, 100%)' } : undefined}>
+      <div
+        class="modal px-panel"
+        role="dialog"
+        aria-label={title}
+        style={wide ? { width: 'min(760px, 100%)' } : undefined}
+      >
         <div class="modal-title">
           <span>{title}</span>
           {onClose && (
@@ -93,7 +125,8 @@ export function Arrows({ arrows }: { arrows: PreviewArrow[] }) {
         const icon = arrowIcon(a.key);
         let label = '';
         if (a.key.startsWith('npc:')) label = (data.npc.get(a.key.slice(4))?.name ?? '').split(' ')[0];
-        if (a.key.startsWith('rival:')) label = (data.npc.get(data.rival.get(a.key.slice(6))?.npc ?? '')?.name ?? '').split(' ')[0];
+        if (a.key.startsWith('rival:'))
+          label = (data.npc.get(data.rival.get(a.key.slice(6))?.npc ?? '')?.name ?? '').split(' ')[0];
         return (
           <span class="arrow">
             {icon ? <Icon k={icon} sm /> : <span style={{ fontSize: '1rem' }}>{label}</span>}

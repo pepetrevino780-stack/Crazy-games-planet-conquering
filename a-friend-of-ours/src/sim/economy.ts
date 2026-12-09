@@ -69,7 +69,8 @@ export function boostMult(s: GameState): number {
 
 export function greedIncomeMult(s: GameState, data: GameData): number {
   let m = 1;
-  for (const b of data.agencies.meters.greed.bonuses) if (b.incomeMult && s.meters.greed >= b.at) m *= b.incomeMult;
+  for (const b of data.agencies.meters.greed.bonuses)
+    if (b.incomeMult && s.meters.greed >= b.at) m *= b.incomeMult;
   return m;
 }
 
@@ -128,7 +129,11 @@ function skimShare(s: GameState, data: GameData, id: string): number {
 }
 
 export function wagesPerDay(s: GameState, data: GameData): number {
-  const scale = F.wageScale(s.lifetimeEarnings, data.economy.wageScaling.divisor, data.economy.wageScaling.exponent);
+  const scale = F.wageScale(
+    s.lifetimeEarnings,
+    data.economy.wageScaling.divisor,
+    data.economy.wageScaling.exponent,
+  );
   let total = 0;
   for (const npc of activeCrew(s)) {
     const role = data.role.get(npc.role ?? 'muscle');

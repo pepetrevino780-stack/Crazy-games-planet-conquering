@@ -22,7 +22,11 @@ export function ActivityButton({ id }: { id: string }) {
           {reason && reason !== 'cash' ? <span class="closed"> · {t(`activity.${reason}`)}</span> : null}
         </div>
       </div>
-      <button class="px-btn buy gold" disabled={!!reason} onClick={() => dispatch({ type: 'doActivity', id })}>
+      <button
+        class="px-btn buy gold"
+        disabled={!!reason}
+        onClick={() => dispatch({ type: 'doActivity', id })}
+      >
         {reason === 'locked' ? t('ui.locked') : price > 0 ? money(price) : t('ui.go')}
       </button>
     </div>

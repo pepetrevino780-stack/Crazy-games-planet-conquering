@@ -27,7 +27,12 @@ function PlaceActionView({ action, placeId }: { action: PlaceAction; placeId: st
     case 'visit': {
       const reason = placeVisitReason(s, data, placeId);
       return (
-        <Btn class="gold block" id="place-visit" disabled={!!reason} onClick={() => dispatch({ type: 'visitPlace', placeId })}>
+        <Btn
+          class="gold block"
+          id="place-visit"
+          disabled={!!reason}
+          onClick={() => dispatch({ type: 'visitPlace', placeId })}
+        >
           {reason ? t(`place.${reason}`) : t('place.visit')}
         </Btn>
       );
@@ -36,7 +41,10 @@ function PlaceActionView({ action, placeId }: { action: PlaceAction; placeId: st
       return action.id ? <ActivityButton id={action.id} /> : null;
     case 'shop':
       return (
-        <Btn class="navy block" onClick={() => openModal({ kind: 'shop', shop: action.kind ?? 'luxury', items: action.items })}>
+        <Btn
+          class="navy block"
+          onClick={() => openModal({ kind: 'shop', shop: action.kind ?? 'luxury', items: action.items })}
+        >
           {t(action.kind === 'pets' ? 'place.shop_pets' : 'place.shop')}
         </Btn>
       );
@@ -106,8 +114,20 @@ function AttackForm({ blockId }: { blockId: string }) {
           {Math.round(odds.pWin * 100)}%
         </span>
       </label>
-      <input type="range" min={1} max={s.soldiers} value={n} onInput={(e) => setSent(Number((e.target as HTMLInputElement).value))} style={{ width: '100%', minHeight: '44px', accentColor: '#d4a64a' }} aria-label={t('attack.soldiers')} />
-      <Btn class="red block" id="attack-go" onClick={() => dispatch({ type: 'startAttack', blockId, soldiers: n })}>
+      <input
+        type="range"
+        min={1}
+        max={s.soldiers}
+        value={n}
+        onInput={(e) => setSent(Number((e.target as HTMLInputElement).value))}
+        style={{ width: '100%', minHeight: '44px', accentColor: '#d4a64a' }}
+        aria-label={t('attack.soldiers')}
+      />
+      <Btn
+        class="red block"
+        id="attack-go"
+        onClick={() => dispatch({ type: 'startAttack', blockId, soldiers: n })}
+      >
         {t('attack.go')}
       </Btn>
       <div class="dim" style={{ fontSize: '1rem' }}>
@@ -145,18 +165,30 @@ function BlockPanel({ id }: { id: string }) {
       {b.owner === 'player' ? (
         <div class="col">
           <div class="row">
-            <Btn class="navy" disabled={b.defenders <= 0} onClick={() => dispatch({ type: 'garrison', blockId: id, delta: -1 })}>
+            <Btn
+              class="navy"
+              disabled={b.defenders <= 0}
+              onClick={() => dispatch({ type: 'garrison', blockId: id, delta: -1 })}
+            >
               −1
             </Btn>
             <span class="grow" style={{ textAlign: 'center' }}>
               {t('block.garrison')}
             </span>
-            <Btn class="navy" disabled={s.soldiers <= 0} onClick={() => dispatch({ type: 'garrison', blockId: id, delta: 1 })}>
+            <Btn
+              class="navy"
+              disabled={s.soldiers <= 0}
+              onClick={() => dispatch({ type: 'garrison', blockId: id, delta: 1 })}
+            >
               +1
             </Btn>
           </div>
           {!b.safehouse && (
-            <Btn class="gold block" disabled={s.cash < data.economy.safehouseCost} onClick={() => dispatch({ type: 'buildSafehouse', blockId: id })}>
+            <Btn
+              class="gold block"
+              disabled={s.cash < data.economy.safehouseCost}
+              onClick={() => dispatch({ type: 'buildSafehouse', blockId: id })}
+            >
               {t('block.build_safehouse', { cost: money(data.economy.safehouseCost) })}
             </Btn>
           )}
@@ -182,7 +214,11 @@ function Soldiers() {
       </div>
       <div class="row wrap">
         {[1, 5, 10].map((n) => (
-          <Btn class="gold" disabled={s.cash < price} onClick={() => dispatch({ type: 'recruitSoldiers', count: n })}>
+          <Btn
+            class="gold"
+            disabled={s.cash < price}
+            onClick={() => dispatch({ type: 'recruitSoldiers', count: n })}
+          >
             +{n}
             <span class="sub">{n === 1 ? money(price) : ''}</span>
           </Btn>
@@ -201,7 +237,10 @@ function WarStatus() {
     <div class="px-panel card" style={{ background: 'var(--oxblood)' }}>
       <div class="title">{t('war.in_progress')}</div>
       <div>
-        {t('war.at', { block: data.block.get(w.blockId)?.name ?? w.blockId, family: ownerName(w.attacker === 'player' ? w.defender : w.attacker) })}
+        {t('war.at', {
+          block: data.block.get(w.blockId)?.name ?? w.blockId,
+          family: ownerName(w.attacker === 'player' ? w.defender : w.attacker),
+        })}
       </div>
       <div class="dim">{t('war.left', { s: left })}</div>
     </div>
@@ -216,7 +255,11 @@ function PlaceList() {
       {data.city.places.map((p) => {
         const locked = p.unlock && !evalCondition(s, data, p.unlock, { roll: false });
         return (
-          <button class="biz" style={{ cursor: 'pointer', textAlign: 'left', color: 'inherit' }} onClick={() => (citySel.value = { kind: 'place', id: p.id })}>
+          <button
+            class="biz"
+            style={{ cursor: 'pointer', textAlign: 'left', color: 'inherit' }}
+            onClick={() => (citySel.value = { kind: 'place', id: p.id })}
+          >
             <Icon k={p.icon} />
             <div class="grow">
               <div class="name">{L(p.name)}</div>
@@ -238,7 +281,12 @@ function SelPanel() {
   return (
     <div class="px-panel card" id="city-panel">
       <div class="row" style={{ justifyContent: 'flex-end' }}>
-        <button class="px-btn ghost" style={{ minHeight: '36px' }} aria-label={t('ui.close')} onClick={() => (citySel.value = null)}>
+        <button
+          class="px-btn ghost"
+          style={{ minHeight: '36px' }}
+          aria-label={t('ui.close')}
+          onClick={() => (citySel.value = null)}
+        >
           ✕
         </button>
       </div>
@@ -252,7 +300,8 @@ export function City() {
   const lo = layout.value;
   const enc = s.places.encounter;
   const encCard = enc ? data.card.get(enc.cardId) : undefined;
-  const encOutsidePanel = enc && (!citySel.value || citySel.value.kind !== 'place' || citySel.value.id !== enc.place);
+  const encOutsidePanel =
+    enc && (!citySel.value || citySel.value.kind !== 'place' || citySel.value.id !== enc.place);
   if (lo === 'portrait') {
     return (
       <div class="main">

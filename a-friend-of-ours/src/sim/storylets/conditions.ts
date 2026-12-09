@@ -59,7 +59,12 @@ function flagValue(s: GameState, name: string): number {
   return typeof v === 'number' ? v : v ? 1 : 0;
 }
 
-export function evalCondition(s: GameState, data: GameData, c: Condition | undefined, opts: EvalOpts): boolean {
+export function evalCondition(
+  s: GameState,
+  data: GameData,
+  c: Condition | undefined,
+  opts: EvalOpts,
+): boolean {
   if (!c) return true;
   const o = c as Record<string, unknown>;
   if ('all' in o) return (o.all as Condition[]).every((x) => evalCondition(s, data, x, opts));
@@ -101,7 +106,8 @@ export function evalCondition(s: GameState, data: GameData, c: Condition | undef
   if ('faction' in o) return !!s.player.factionId && (o.faction as string[]).includes(s.player.factionId);
   if ('origin' in o) return (o.origin as string[]).includes(s.player.originId);
   if ('blocks' in o) return compare(blocksOwned(s).length, o.blocks as NumOp);
-  if ('hasItem' in o) return hasItem(s, o.hasItem as string) || s.lifestyle.owned.includes(o.hasItem as string);
+  if ('hasItem' in o)
+    return hasItem(s, o.hasItem as string) || s.lifestyle.owned.includes(o.hasItem as string);
   if ('hasPet' in o) return hasPet(s, o.hasPet as string);
   if ('chance' in o) return opts.roll ? rand(s) < (o.chance as number) : true;
   if ('profile' in o) return s.profile === o.profile;

@@ -45,7 +45,10 @@ function HotStreak() {
   return (
     <div class="row wrap" style={{ gap: '4px' }}>
       <span class="dim" style={{ fontSize: '1rem' }}>
-        {t('offer.hot', { mult: data.economy.rewarded.hotStreak.mult, minutes: data.economy.rewarded.hotStreak.minutes })}
+        {t('offer.hot', {
+          mult: data.economy.rewarded.hotStreak.mult,
+          minutes: data.economy.rewarded.hotStreak.minutes,
+        })}
       </span>
       {adsEnabled() && (
         <Btn
@@ -59,7 +62,11 @@ function HotStreak() {
           <VideoTag /> {t('offer.watch')}
         </Btn>
       )}
-      <Btn class="navy" disabled={s.cash < cost} onClick={() => dispatch({ type: 'acceptOffer', offer: 'hotStreak', viaAd: false })}>
+      <Btn
+        class="navy"
+        disabled={s.cash < cost}
+        onClick={() => dispatch({ type: 'acceptOffer', offer: 'hotStreak', viaAd: false })}
+      >
         {money(cost)}
       </Btn>
     </div>
@@ -101,7 +108,12 @@ export function NewsBox() {
   const s = S();
   const latest = s.news[0];
   return (
-    <button class={`news${newsFresh.value ? ' fresh' : ''}`} key={newsFresh.value} id="news" onClick={() => openModal({ kind: 'news' })}>
+    <button
+      class={`news${newsFresh.value ? ' fresh' : ''}`}
+      key={newsFresh.value}
+      id="news"
+      onClick={() => openModal({ kind: 'news' })}
+    >
       <div class="paper">{t('news.paper')}</div>
       <div class="headline">{latest ? L(latest.text) : t('news.empty')}</div>
     </button>
@@ -139,7 +151,8 @@ function BizRowView({ row }: { row: BizRow }) {
       <div class="grow">
         <div class="name">{L(row.def.name)}</div>
         <div class="meta">
-          {t('biz.owned', { n: row.owned })} · {row.owned ? rate(row.gross) : `${rate(perUnit)} ${t('biz.each')}`}
+          {t('biz.owned', { n: row.owned })} ·{' '}
+          {row.owned ? rate(row.gross) : `${rate(perUnit)} ${t('biz.each')}`}
           {row.closed > 0 && <span class="closed"> · {t('biz.closed_n', { n: row.closed })}</span>}
           {row.shuttered > 0 && <span class="closed"> · {t('biz.shuttered_n', { n: row.shuttered })}</span>}
         </div>
@@ -177,18 +190,20 @@ function BizRowView({ row }: { row: BizRow }) {
 
 function visibleRows(rows: BizRow[]): BizRow[] {
   const s = S();
-  return rows.filter((r) => {
-    if (r.unlocked || r.owned) return true;
-    const u = r.def.unlock;
-    if (u.faction) return false; // other families' rackets never open for you
-    if (r.def.forbidden) return false; // the forbidden racket arrives as a story offer
-    return true;
-  }).filter((r, i, arr) => {
-    // Show at most two locked rows ahead, so the list teases without flooding (and Chapter 2 stays a teaser).
-    if (r.unlocked || r.owned) return true;
-    const lockedBefore = arr.slice(0, i).filter((x) => !x.unlocked && !x.owned).length;
-    return lockedBefore < 2 || s.flags.show_all_rackets === true;
-  });
+  return rows
+    .filter((r) => {
+      if (r.unlocked || r.owned) return true;
+      const u = r.def.unlock;
+      if (u.faction) return false; // other families' rackets never open for you
+      if (r.def.forbidden) return false; // the forbidden racket arrives as a story offer
+      return true;
+    })
+    .filter((r, i, arr) => {
+      // Show at most two locked rows ahead, so the list teases without flooding (and Chapter 2 stays a teaser).
+      if (r.unlocked || r.owned) return true;
+      const lockedBefore = arr.slice(0, i).filter((x) => !x.unlocked && !x.owned).length;
+      return lockedBefore < 2 || s.flags.show_all_rackets === true;
+    });
 }
 
 function ClickUpgrades() {
@@ -200,9 +215,17 @@ function ClickUpgrades() {
       <Icon k="meter_cash" />
       <div class="grow">
         <div class="name">{L(next.name)}</div>
-        <div class="meta">{next.effect.flat ? t('click.flat', { n: next.effect.flat }) : t('click.pct', { n: Math.round((next.effect.pct ?? 0) * 100) })}</div>
+        <div class="meta">
+          {next.effect.flat
+            ? t('click.flat', { n: next.effect.flat })
+            : t('click.pct', { n: Math.round((next.effect.pct ?? 0) * 100) })}
+        </div>
       </div>
-      <button class="px-btn buy gold" disabled={s.cash < next.cost} onClick={() => dispatch({ type: 'buyClickUpgrade', id: next.id })}>
+      <button
+        class="px-btn buy gold"
+        disabled={s.cash < next.cost}
+        onClick={() => dispatch({ type: 'buyClickUpgrade', id: next.id })}
+      >
         <span class="col" style={{ gap: '2px', alignItems: 'center' }}>
           <span>{t('biz.buy')}</span>
           <span>{money(next.cost)}</span>
@@ -221,11 +244,17 @@ export function BusinessList() {
     <div class="col" style={{ gap: '4px', minHeight: 0, flex: 1 }}>
       <div class="biz-head">
         <span class="h-title">
-          {t('biz.title')} <span class="dim" style={{ fontFamily: 'var(--body)', fontSize: '1rem', textTransform: 'none' }}>{t('biz.lots', { used: econ.lotsUsed, cap: econ.capacity })}</span>
+          {t('biz.title')}{' '}
+          <span class="dim" style={{ fontFamily: 'var(--body)', fontSize: '1rem', textTransform: 'none' }}>
+            {t('biz.lots', { used: econ.lotsUsed, cap: econ.capacity })}
+          </span>
         </span>
         <div class="mode-toggle">
           {MODES.map((m) => (
-            <button class={`px-btn ${buyMode.value === m ? 'gold' : 'navy'}`} onClick={() => (buyMode.value = m)}>
+            <button
+              class={`px-btn ${buyMode.value === m ? 'gold' : 'navy'}`}
+              onClick={() => (buyMode.value = m)}
+            >
               {m === 'max' ? t('biz.max') : `×${m}`}
             </button>
           ))}

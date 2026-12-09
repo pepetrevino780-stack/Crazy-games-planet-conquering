@@ -57,7 +57,11 @@ export class OfficeScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor(WALL);
     if (this.textures.exists('office_bg')) this.add.image(0, 0, 'office_bg').setOrigin(0).setDepth(0);
-    this.siren = this.add.rectangle(0, 0, W, H, 0xff2020, 0).setOrigin(0).setDepth(900).setBlendMode(Phaser.BlendModes.ADD);
+    this.siren = this.add
+      .rectangle(0, 0, W, H, 0xff2020, 0)
+      .setOrigin(0)
+      .setDepth(900)
+      .setBlendMode(Phaser.BlendModes.ADD);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (!hasGame()) return;
       this.lastPointer = { x: p.worldX, y: p.worldY, t: this.time.now };
@@ -104,7 +108,10 @@ export class OfficeScene extends Phaser.Scene {
         const e = entry(key);
         if (!e || !this.textures.exists(key)) continue;
         const fgLayer = e.layer === 'fg';
-        const img = this.add.image(e.x ?? 0, e.y ?? 0, key).setOrigin(0).setDepth((fgLayer ? 310 : 10) + (e.z ?? 0));
+        const img = this.add
+          .image(e.x ?? 0, e.y ?? 0, key)
+          .setOrigin(0)
+          .setDepth((fgLayer ? 310 : 10) + (e.z ?? 0));
         this.extras.push(img);
       }
     }
@@ -117,7 +124,12 @@ export class OfficeScene extends Phaser.Scene {
       if (this.textures.exists('player_hand_parts')) {
         handParts(a).forEach((name, i) => {
           const p = handAtlas.parts[name];
-          this.hand.push(this.add.image(p.dx, p.dy, 'player_hand_parts', name).setOrigin(0).setDepth(400 + i));
+          this.hand.push(
+            this.add
+              .image(p.dx, p.dy, 'player_hand_parts', name)
+              .setOrigin(0)
+              .setDepth(400 + i),
+          );
         });
       }
     }
@@ -127,7 +139,11 @@ export class OfficeScene extends Phaser.Scene {
     if (force || vk !== this.visitKey) {
       const arriving = vk && vk !== this.visitKey && !force;
       this.visitKey = vk;
-      this.showVisit(card?.kind ?? null, card ? (s.npcs[card.speaker]?.portrait ?? speakerPortraitKey(data, card.speaker)) : null, !!arriving);
+      this.showVisit(
+        card?.kind ?? null,
+        card ? (s.npcs[card.speaker]?.portrait ?? speakerPortraitKey(data, card.speaker)) : null,
+        !!arriving,
+      );
     }
   }
 
@@ -136,7 +152,12 @@ export class OfficeScene extends Phaser.Scene {
     if (this.visitor) {
       const old = this.visitor;
       this.visitor = null;
-      this.tweens.add({ targets: old, alpha: 0, duration: reduce ? 1 : 250, onComplete: () => old.destroy() });
+      this.tweens.add({
+        targets: old,
+        alpha: 0,
+        duration: reduce ? 1 : 250,
+        onComplete: () => old.destroy(),
+      });
     }
     this.note?.destroy();
     this.note = null;
@@ -150,15 +171,30 @@ export class OfficeScene extends Phaser.Scene {
       g.fillStyle(0xefe3c2, 1).fillRect(182, 215, 20, 12);
       g.fillStyle(0x8a8f9e, 1).fillRect(185, 218, 14, 1).fillRect(185, 221, 10, 1).fillRect(185, 224, 12, 1);
       this.note = g;
-      if (!reduce) this.tweens.add({ targets: g, y: -2, duration: 400, yoyo: true, repeat: 2, ease: 'Stepped' });
+      if (!reduce)
+        this.tweens.add({ targets: g, y: -2, duration: 400, yoyo: true, repeat: 2, ease: 'Stepped' });
       return;
     }
     if (kind === 'phone') {
       this.ring = this.add
-        .text(300, 196, 'RING!', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#d4a64a', stroke: '#0b0b0b', strokeThickness: 2 })
+        .text(300, 196, 'RING!', {
+          fontFamily: '"Press Start 2P"',
+          fontSize: '8px',
+          color: '#d4a64a',
+          stroke: '#0b0b0b',
+          strokeThickness: 2,
+        })
         .setOrigin(0.5)
         .setDepth(500);
-      if (!reduce) this.tweens.add({ targets: this.ring, angle: { from: -6, to: 6 }, duration: 90, yoyo: true, repeat: 9, onComplete: () => this.ring?.setAngle(0) });
+      if (!reduce)
+        this.tweens.add({
+          targets: this.ring,
+          angle: { from: -6, to: 6 },
+          duration: 90,
+          yoyo: true,
+          repeat: 9,
+          onComplete: () => this.ring?.setAngle(0),
+        });
       return;
     }
     const seated = portrait ? seatedKeyFor(portrait) : null;
@@ -169,7 +205,16 @@ export class OfficeScene extends Phaser.Scene {
       img.setAlpha(0).setY(SEAT_Y + 6);
       this.tweens.add({ targets: img, alpha: 1, y: SEAT_Y, duration: 420, ease: 'Quad.easeOut' });
     }
-    if (!reduce) this.tweens.add({ targets: img, y: SEAT_Y - 1, duration: 900, delay: 600, yoyo: true, repeat: -1, ease: 'Stepped' });
+    if (!reduce)
+      this.tweens.add({
+        targets: img,
+        y: SEAT_Y - 1,
+        duration: 900,
+        delay: 600,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Stepped',
+      });
   }
 
   private onEvent(e: SimEvent): void {
@@ -181,9 +226,18 @@ export class OfficeScene extends Phaser.Scene {
 
   private floater(amount: number): void {
     if (this.floaters > 14) return;
-    const p = this.lastPointer && this.time.now - this.lastPointer.t < 400 ? this.lastPointer : { x: 192 + (Math.random() * 60 - 30), y: 232 };
+    const p =
+      this.lastPointer && this.time.now - this.lastPointer.t < 400
+        ? this.lastPointer
+        : { x: 192 + (Math.random() * 60 - 30), y: 232 };
     const txt = this.add
-      .text(Math.round(p.x), Math.round(p.y - 6), `+${money(amount)}`, { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#d4a64a', stroke: '#0b0b0b', strokeThickness: 2 })
+      .text(Math.round(p.x), Math.round(p.y - 6), `+${money(amount)}`, {
+        fontFamily: '"Press Start 2P"',
+        fontSize: '8px',
+        color: '#d4a64a',
+        stroke: '#0b0b0b',
+        strokeThickness: 2,
+      })
       .setOrigin(0.5)
       .setDepth(800);
     this.floaters++;

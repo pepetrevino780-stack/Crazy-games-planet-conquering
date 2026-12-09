@@ -6,6 +6,11 @@ five-planet campaign. Each planet teaches a new strategy. Skirmish mode generate
 
 **Publishing on CrazyGames:** `npm run build` creates `dist/dominion-first-contact.zip`. See [CRAZYGAMES.md](CRAZYGAMES.md).
 
+**Also in this repository:** [A Friend of Ours](a-friend-of-ours/README.md), a 1970s pixel-art mafia boss idle
+game (Vite + TypeScript + Phaser 4 + Preact). Play it at
+https://pepetrevino780-stack.github.io/Crazy-games-planet-conquering/a-friend-of-ours/play/ once Pages serves
+the branch that holds it.
+
 ## Play
 
 **Online (GitHub Pages):** https://pepetrevino780-stack.github.io/Crazy-games-planet-conquering/

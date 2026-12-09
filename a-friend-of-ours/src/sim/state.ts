@@ -111,7 +111,10 @@ export interface GameState {
   suspicion: Record<AgencyId, number>;
   bribes: Record<AgencyId, { level: number; paidUntilDay: number }>;
   thresholds: Record<AgencyId, { warnAtMs: number; raidAtMs: number; crisisAtMs: number }>;
-  businesses: Record<string, { owned: number; upgrades: number; closedUntilMs: number; closedCopies: number }>;
+  businesses: Record<
+    string,
+    { owned: number; upgrades: number; closedUntilMs: number; closedCopies: number }
+  >;
   unlocked: Record<string, true>;
   flags: Record<string, boolean | number>;
   npcs: Record<string, NpcState>;
@@ -149,7 +152,14 @@ export interface GameState {
   offers: { hotStreakReadyAtMs: number; favorsDay: number; favorsUsed: number; awayEarned: number };
   lastCrisisMs: number;
   counters: { npc: number };
-  week: { startDay: number; earned: number; spentWages: number; spentBribes: number; raids: number; wars: number };
+  week: {
+    startDay: number;
+    earned: number;
+    spentWages: number;
+    spentBribes: number;
+    raids: number;
+    wars: number;
+  };
   stats: {
     clicks: number;
     visitsAnswered: number;
@@ -187,20 +197,36 @@ export const DEFAULT_APPEARANCE: Appearance = {
 export function makeNpcState(data: GameData, id: string): NpcState {
   const def = data.npc.get(id);
   const base = def?.baseLoyalty ?? 50;
-  return { id, status: 'active', loyalty: base, fear: 0, tags: [], traits: def ? [...def.traits] : [], unpaidDays: 0, baseLoyalty: base };
+  return {
+    id,
+    status: 'active',
+    loyalty: base,
+    fear: 0,
+    tags: [],
+    traits: def ? [...def.traits] : [],
+    unpaidDays: 0,
+    baseLoyalty: base,
+  };
 }
 
 export function createInitialState(opts: NewGameOptions, data: GameData, seed: number): GameState {
   const origin = data.origin.get(opts.originId) ?? data.origins.origins[0];
   const s = origin.start;
-  const zeroAgency = <T>(f: () => T) => Object.fromEntries(AGENCIES.map((a) => [a, f()])) as Record<AgencyId, T>;
+  const zeroAgency = <T>(f: () => T) =>
+    Object.fromEntries(AGENCIES.map((a) => [a, f()])) as Record<AgencyId, T>;
   const state: GameState = {
     version: SAVE_VERSION,
     profile: data.profile,
     seed,
     rngState: seed | 0,
     clock: { activeMs: 0, day: 1, dayMs: 0, lastSavedAt: 0 },
-    player: { name: opts.name, appearance: opts.appearance, originId: origin.id, factionId: null, rankIndex: 0 },
+    player: {
+      name: opts.name,
+      appearance: opts.appearance,
+      originId: origin.id,
+      factionId: null,
+      rankIndex: 0,
+    },
     cash: s.cash,
     lifetimeEarnings: 0,
     respect: s.respect,
@@ -210,7 +236,10 @@ export function createInitialState(opts: NewGameOptions, data: GameData, seed: n
     bribes: zeroAgency(() => ({ level: 0, paidUntilDay: 0 })),
     thresholds: zeroAgency(() => ({ warnAtMs: -1e12, raidAtMs: -1e12, crisisAtMs: -1e12 })),
     businesses: Object.fromEntries(
-      data.economy.businesses.map((b) => [b.id, { owned: 0, upgrades: 0, closedUntilMs: 0, closedCopies: 0 }]),
+      data.economy.businesses.map((b) => [
+        b.id,
+        { owned: 0, upgrades: 0, closedUntilMs: 0, closedCopies: 0 },
+      ]),
     ),
     unlocked: {},
     flags: { ...origin.flags },
@@ -243,7 +272,15 @@ export function createInitialState(opts: NewGameOptions, data: GameData, seed: n
     lastCrisisMs: -1e12,
     counters: { npc: 0 },
     week: { startDay: 1, earned: 0, spentWages: 0, spentBribes: 0, raids: 0, wars: 0 },
-    stats: { clicks: 0, visitsAnswered: 0, warsWon: 0, warsLost: 0, raids: 0, earnedByClicks: 0, blocksTaken: 0 },
+    stats: {
+      clicks: 0,
+      visitsAnswered: 0,
+      warsWon: 0,
+      warsLost: 0,
+      raids: 0,
+      earnedByClicks: 0,
+      blocksTaken: 0,
+    },
     settings: { lang: opts.lang ?? 'en', music: 0.6, sfx: 0.8, reducedMotion: false, textScale: 1 },
   };
   for (const n of data.npcs.npcs) state.npcs[n.id] = makeNpcState(data, n.id);

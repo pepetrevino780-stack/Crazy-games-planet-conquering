@@ -48,7 +48,17 @@ export function randomLook(rand: () => number, outfits: string[]): Appearance {
   };
 }
 
-export function LookEditor({ value, onChange, outfits, accessories }: { value: Appearance; onChange: (a: Appearance) => void; outfits: string[]; accessories?: { id: string; on: boolean }[] }) {
+export function LookEditor({
+  value,
+  onChange,
+  outfits,
+  accessories,
+}: {
+  value: Appearance;
+  onChange: (a: Appearance) => void;
+  outfits: string[];
+  accessories?: { id: string; on: boolean }[];
+}) {
   const O = portraitOptions;
   const a = value;
   const set = (p: Partial<Appearance>) => onChange({ ...a, ...p });
@@ -65,23 +75,77 @@ export function LookEditor({ value, onChange, outfits, accessories }: { value: A
         <PlayerPortrait appearance={a} />
       </div>
       <div class="col" style={{ gap: '4px', width: '100%' }}>
-        <Stepper label={t('look.sex')} value={t(`look.${sex}`)} onStep={() => set({ gender: sex === 'man' ? 'woman' : 'man', facial: null, earrings: null })} />
-        <Stepper label={t('look.face')} value={opt(O.faces[sex][a.face % 4])} onStep={(d) => set({ face: (a.face + d + 4) % 4 })} />
-        <Stepper label={t('look.skin')} value={t('look.skin_n', { n: a.skin })} onStep={(d) => set({ skin: ((a.skin - 1 + d + 6) % 6) + 1 })} />
-        <Stepper label={t('look.hair')} value={opt(O.hairStyles[sex][a.hair % 6])} onStep={(d) => set({ hair: (a.hair + d + 6) % 6 })} />
-        <Stepper label={t('look.color')} value={opt(O.hairColors[a.hairColor % 6])} onStep={(d) => set({ hairColor: (a.hairColor + d + 6) % 6 })} />
-        <Stepper label={t('look.outfit')} value={opt(data.lifestyle.appearance.outfitParts[a.outfit] ?? 'street')} onStep={(d) => set({ outfit: cycle(outfits, a.outfit, d) })} />
-        {sex === 'man' && <Stepper label={t('look.facial')} value={opt(a.facial ?? 'none')} onStep={(d) => set({ facial: nullable(FACIAL.slice(1), a.facial, d) })} />}
-        <Stepper label={t('look.eyewear')} value={opt(a.eyewear ?? 'none')} onStep={(d) => set({ eyewear: nullable(O.eyewear, a.eyewear, d) })} />
-        {sex === 'woman' && <Stepper label={t('look.earrings')} value={opt(a.earrings ?? 'none')} onStep={(d) => set({ earrings: nullable(O.earrings, a.earrings, d) })} />}
+        <Stepper
+          label={t('look.sex')}
+          value={t(`look.${sex}`)}
+          onStep={() => set({ gender: sex === 'man' ? 'woman' : 'man', facial: null, earrings: null })}
+        />
+        <Stepper
+          label={t('look.face')}
+          value={opt(O.faces[sex][a.face % 4])}
+          onStep={(d) => set({ face: (a.face + d + 4) % 4 })}
+        />
+        <Stepper
+          label={t('look.skin')}
+          value={t('look.skin_n', { n: a.skin })}
+          onStep={(d) => set({ skin: ((a.skin - 1 + d + 6) % 6) + 1 })}
+        />
+        <Stepper
+          label={t('look.hair')}
+          value={opt(O.hairStyles[sex][a.hair % 6])}
+          onStep={(d) => set({ hair: (a.hair + d + 6) % 6 })}
+        />
+        <Stepper
+          label={t('look.color')}
+          value={opt(O.hairColors[a.hairColor % 6])}
+          onStep={(d) => set({ hairColor: (a.hairColor + d + 6) % 6 })}
+        />
+        <Stepper
+          label={t('look.outfit')}
+          value={opt(data.lifestyle.appearance.outfitParts[a.outfit] ?? 'street')}
+          onStep={(d) => set({ outfit: cycle(outfits, a.outfit, d) })}
+        />
+        {sex === 'man' && (
+          <Stepper
+            label={t('look.facial')}
+            value={opt(a.facial ?? 'none')}
+            onStep={(d) => set({ facial: nullable(FACIAL.slice(1), a.facial, d) })}
+          />
+        )}
+        <Stepper
+          label={t('look.eyewear')}
+          value={opt(a.eyewear ?? 'none')}
+          onStep={(d) => set({ eyewear: nullable(O.eyewear, a.eyewear, d) })}
+        />
+        {sex === 'woman' && (
+          <Stepper
+            label={t('look.earrings')}
+            value={opt(a.earrings ?? 'none')}
+            onStep={(d) => set({ earrings: nullable(O.earrings, a.earrings, d) })}
+          />
+        )}
         {accessories?.map((acc) => (
           <Stepper
             label={t(`look.${acc.id}`)}
             value={acc.on ? t('ui.on') : t('ui.off')}
-            onStep={() => set({ accessories: acc.on ? a.accessories.filter((x) => x !== acc.id) : [...a.accessories, acc.id] })}
+            onStep={() =>
+              set({
+                accessories: acc.on ? a.accessories.filter((x) => x !== acc.id) : [...a.accessories, acc.id],
+              })
+            }
           />
         ))}
-        <Btn class="gold" onClick={() => onChange({ ...randomLook(Math.random, outfits), accessories: a.accessories, tattoos: a.tattoos, scars: a.scars })}>
+        <Btn
+          class="gold"
+          onClick={() =>
+            onChange({
+              ...randomLook(Math.random, outfits),
+              accessories: a.accessories,
+              tattoos: a.tattoos,
+              scars: a.scars,
+            })
+          }
+        >
           🎲 {t('look.randomize')}
         </Btn>
       </div>

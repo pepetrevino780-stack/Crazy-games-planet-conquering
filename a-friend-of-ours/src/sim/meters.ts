@@ -4,7 +4,17 @@ import type { SimContext } from './context';
 import type { GameState } from './state';
 import * as F from './formulas';
 import { closeCopies } from './economy';
-import { activeCrew, addMeter, addSuspicion, factionPerk, hasItem, hasPet, now, pushNews, spend } from './helpers';
+import {
+  activeCrew,
+  addMeter,
+  addSuspicion,
+  factionPerk,
+  hasItem,
+  hasPet,
+  now,
+  pushNews,
+  spend,
+} from './helpers';
 import { pick } from './rng';
 import { jailCrewMember } from './crew';
 
@@ -101,7 +111,11 @@ export function raid(s: GameState, ctx: SimContext, a: AgencyId): void {
   const id = raidTarget(s, data, a);
   let copies = 0;
   if (id) {
-    copies = F.raidCopies(s.businesses[id].owned - s.businesses[id].closedCopies, R.closeCopiesPct, R.minCopies);
+    copies = F.raidCopies(
+      s.businesses[id].owned - s.businesses[id].closedCopies,
+      R.closeCopiesPct,
+      R.minCopies,
+    );
     closeCopies(s, id, copies + s.businesses[id].closedCopies, R.closeMinutes);
   }
   const safe = data.item.get('safe');
@@ -127,7 +141,8 @@ export function crisis(s: GameState, ctx: SimContext, a: AgencyId): void {
   const c = ag.crisis;
   let detail: string | undefined;
   if (c.effect === 'closeStreetRackets') {
-    for (const def of data.economy.businesses) if (def.street) closeCopies(s, def.id, s.businesses[def.id].owned, c.minutes ?? 3);
+    for (const def of data.economy.businesses)
+      if (def.street) closeCopies(s, def.id, s.businesses[def.id].owned, c.minutes ?? 3);
   } else if (c.effect === 'closeBusinessType') {
     const id = raidTarget(s, data, a);
     if (id) {
@@ -143,10 +158,15 @@ export function crisis(s: GameState, ctx: SimContext, a: AgencyId): void {
     }
   } else if (c.effect === 'seizeCashAndTopBusiness') {
     s.cash *= 1 - (c.cashPct ?? 0.2);
-    const top = [...data.economy.businesses].filter((d) => !d.front && s.businesses[d.id].owned > 0).sort((x, y) => y.baseCost - x.baseCost)[0];
+    const top = [...data.economy.businesses]
+      .filter((d) => !d.front && s.businesses[d.id].owned > 0)
+      .sort((x, y) => y.baseCost - x.baseCost)[0];
     if (top) {
       s.businesses[top.id].owned -= 1;
-      s.businesses[top.id].closedCopies = Math.min(s.businesses[top.id].closedCopies, s.businesses[top.id].owned);
+      s.businesses[top.id].closedCopies = Math.min(
+        s.businesses[top.id].closedCopies,
+        s.businesses[top.id].owned,
+      );
       detail = top.id;
     }
   }
@@ -186,7 +206,8 @@ export function anxietyRelief(s: GameState, data: GameData): number {
 
 export function fearResting(s: GameState, data: GameData): number {
   let pts = 0;
-  for (const id of Object.keys(s.lifestyle.pets)) if (hasPet(s, id)) pts += data.pet.get(id)?.effects.fearInVisits ?? 0;
+  for (const id of Object.keys(s.lifestyle.pets))
+    if (hasPet(s, id)) pts += data.pet.get(id)?.effects.fearInVisits ?? 0;
   return data.agencies.meters.fear.restingValue + pts * data.lifestyle.passive.fearRestPerPetPoint;
 }
 
@@ -212,7 +233,14 @@ export function bribeCost(s: GameState, data: GameData, a: AgencyId, level: numb
   const ag = data.agency.get(a);
   if (!ag?.bribe) return Infinity;
   const B = data.agencies.bribe;
-  return F.bribeWeeklyCost(ag.bribe.base, level, s.lifetimeEarnings, B.lifetimeDivisor, B.exponent, factionPerk(s, data, 'bribeCostMult', 1));
+  return F.bribeWeeklyCost(
+    ag.bribe.base,
+    level,
+    s.lifetimeEarnings,
+    B.lifetimeDivisor,
+    B.exponent,
+    factionPerk(s, data, 'bribeCostMult', 1),
+  );
 }
 
 /** Sets a weekly bribe level and pays the first week now. Level 0 stops paying. */

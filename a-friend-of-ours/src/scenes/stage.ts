@@ -45,7 +45,7 @@ function ensureGame(): Phaser.Game {
 function activate(name: StageName): void {
   if (!game || !ready) return;
   const other: StageName = name === 'office' ? 'city' : 'office';
-  if (game.scene.isActive(other) || game.scene.isSleeping(other)) game.scene.sleep(other);
+  if (game.scene.isActive(other)) game.scene.sleep(other);
   if (game.scene.isSleeping(name)) game.scene.wake(name);
   else if (!game.scene.isActive(name)) game.scene.run(name);
   fit();

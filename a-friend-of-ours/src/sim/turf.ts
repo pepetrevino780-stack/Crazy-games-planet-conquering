@@ -49,12 +49,28 @@ function capoIn(s: GameState, district: string | undefined): boolean {
 export function attackOdds(s: GameState, data: GameData, blockId: string, sent: number) {
   const def = data.block.get(blockId);
   const b = s.blocks[blockId];
-  const att = F.attackStrength(sent, s.meters.fear, factionPerk(s, data, 'attackMult', 1), capoIn(s, def?.district), attackTraitMult(s, data));
-  const dfn = F.defenseStrength(b?.defenders ?? 0, !!b?.safehouse, rivalPhaseMult(s, data, b?.owner ?? 'neutral'));
+  const att = F.attackStrength(
+    sent,
+    s.meters.fear,
+    factionPerk(s, data, 'attackMult', 1),
+    capoIn(s, def?.district),
+    attackTraitMult(s, data),
+  );
+  const dfn = F.defenseStrength(
+    b?.defenders ?? 0,
+    !!b?.safehouse,
+    rivalPhaseMult(s, data, b?.owner ?? 'neutral'),
+  );
   return { att, def: dfn, pWin: F.winProbability(att, dfn) };
 }
 
-export function startAttack(s: GameState, ctx: SimContext, blockId: string, sent: number, story = false): boolean {
+export function startAttack(
+  s: GameState,
+  ctx: SimContext,
+  blockId: string,
+  sent: number,
+  story = false,
+): boolean {
   const data = ctx.data;
   const n = Math.floor(Math.min(sent, s.soldiers));
   if (n <= 0 || attackBlockReason(s, data, blockId)) return false;
@@ -147,7 +163,10 @@ export function resolveWar(s: GameState, ctx: SimContext): WarResult | null {
     ctx,
     won
       ? { en: `NEW FACES RUN ${name.toUpperCase()}`, es: `CARAS NUEVAS MANDAN EN ${name.toUpperCase()}` }
-      : { en: `BRAWL ON ${name.toUpperCase()}, NO ARRESTS`, es: `PELEA EN ${name.toUpperCase()}, SIN DETENIDOS` },
+      : {
+          en: `BRAWL ON ${name.toUpperCase()}, NO ARRESTS`,
+          es: `PELEA EN ${name.toUpperCase()}, SIN DETENIDOS`,
+        },
   );
   ctx.events.push({ type: 'warResolved', result });
   ctx.events.push({ type: 'save' });
@@ -155,18 +174,30 @@ export function resolveWar(s: GameState, ctx: SimContext): WarResult | null {
 }
 
 /** A rival family hits one of the player's blocks; resolved at once (§10 rival AI). */
-export function rivalAttack(s: GameState, ctx: SimContext, attacker: Owner, blockId: string): WarResult | null {
+export function rivalAttack(
+  s: GameState,
+  ctx: SimContext,
+  attacker: Owner,
+  blockId: string,
+): WarResult | null {
   const data = ctx.data;
   s.week.wars += 1;
   const W = data.city.war;
   const def = data.block.get(blockId);
   const block = s.blocks[blockId];
   if (!def || block?.owner !== 'player') return null;
-  const neighborDef = def.neighbors.filter((n) => s.blocks[n]?.owner === attacker).reduce((a, n) => a + s.blocks[n].defenders, 0);
+  const neighborDef = def.neighbors
+    .filter((n) => s.blocks[n]?.owner === attacker)
+    .reduce((a, n) => a + s.blocks[n].defenders, 0);
   const A = data.factions.ai;
   const sent = Math.max(1, Math.round(neighborDef * A.attackSizeFromNeighbors) + A.attackSizeFlat);
-  const muscle = Math.min(W.muscleDefenseCap, activeCrew(s).filter((n) => n.role === 'muscle').length * W.muscleDefenseBonus);
-  const capoDef = capoIn(s, def.district) ? Number(data.role.get('capo')?.effect.districtDefenseMult ?? 1.25) : 1;
+  const muscle = Math.min(
+    W.muscleDefenseCap,
+    activeCrew(s).filter((n) => n.role === 'muscle').length * W.muscleDefenseBonus,
+  );
+  const capoDef = capoIn(s, def.district)
+    ? Number(data.role.get('capo')?.effect.districtDefenseMult ?? 1.25)
+    : 1;
   const att = F.attackStrength(sent, 0, rivalPhaseMult(s, data, attacker));
   const dfn = F.defenseStrength(block.defenders + muscle, block.safehouse, 1, capoDef);
   const pRival = F.winProbability(att, dfn);
@@ -207,8 +238,14 @@ export function rivalAttack(s: GameState, ctx: SimContext, attacker: Owner, bloc
     s,
     ctx,
     rivalWon
-      ? { en: `${fname.en.toUpperCase()} TAKE ${def.name.toUpperCase()}`, es: `${(fname.es ?? fname.en).toUpperCase()} TOMAN ${def.name.toUpperCase()}` }
-      : { en: `${def.name.toUpperCase()} HOLDS AFTER NIGHT OF TROUBLE`, es: `${def.name.toUpperCase()} RESISTE TRAS NOCHE DE PROBLEMAS` },
+      ? {
+          en: `${fname.en.toUpperCase()} TAKE ${def.name.toUpperCase()}`,
+          es: `${(fname.es ?? fname.en).toUpperCase()} TOMAN ${def.name.toUpperCase()}`,
+        }
+      : {
+          en: `${def.name.toUpperCase()} HOLDS AFTER NIGHT OF TROUBLE`,
+          es: `${def.name.toUpperCase()} RESISTE TRAS NOCHE DE PROBLEMAS`,
+        },
   );
   s.queue.push({
     cardId: rivalWon ? 'ch1_rival_hit_lost' : 'ch1_rival_hit_held',
@@ -223,12 +260,22 @@ export function rivalAttack(s: GameState, ctx: SimContext, attacker: Owner, bloc
 export function storyWar(s: GameState, ctx: SimContext, target: string): boolean {
   const data = ctx.data;
   if (s.war || s.soldiers <= 0) {
-    pushNews(s, ctx, { en: 'TENSION IN THE FLATS, STREETS QUIET', es: 'TENSIÓN EN LOS BAJOS, CALLES EN SILENCIO' });
+    pushNews(s, ctx, {
+      en: 'TENSION IN THE FLATS, STREETS QUIET',
+      es: 'TENSIÓN EN LOS BAJOS, CALLES EN SILENCIO',
+    });
     return false;
   }
-  let candidates = Object.keys(s.blocks).filter((id) => isEnemyFaction(s, s.blocks[id].owner) && isAdjacentToPlayer(s, data, id));
+  let candidates = Object.keys(s.blocks).filter(
+    (id) => isEnemyFaction(s, s.blocks[id].owner) && isAdjacentToPlayer(s, data, id),
+  );
   if (!candidates.length || target === 'adjacent_block') {
-    candidates = Object.keys(s.blocks).filter((id) => s.blocks[id].owner !== 'player' && s.blocks[id].owner !== s.player.factionId && isAdjacentToPlayer(s, data, id));
+    candidates = Object.keys(s.blocks).filter(
+      (id) =>
+        s.blocks[id].owner !== 'player' &&
+        s.blocks[id].owner !== s.player.factionId &&
+        isAdjacentToPlayer(s, data, id),
+    );
   }
   if (!candidates.length) return false;
   candidates.sort((a, b) => s.blocks[a].defenders - s.blocks[b].defenders || a.localeCompare(b));
@@ -239,7 +286,8 @@ export function storyWar(s: GameState, ctx: SimContext, target: string): boolean
 export function soldierPrice(s: GameState, data: GameData): number {
   const S = data.economy.soldiers;
   let mult = factionPerk(s, data, 'soldierCostMult', 1);
-  for (const b of data.agencies.meters.greed.bonuses) if (b.soldierCostMult && s.meters.greed >= b.at) mult *= b.soldierCostMult;
+  for (const b of data.agencies.meters.greed.bonuses)
+    if (b.soldierCostMult && s.meters.greed >= b.at) mult *= b.soldierCostMult;
   return F.soldierCost(s.soldiers, S.baseCost, S.growthDivisor, S.exponent, mult);
 }
 

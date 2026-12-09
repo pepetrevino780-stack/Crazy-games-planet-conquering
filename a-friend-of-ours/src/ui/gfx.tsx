@@ -46,11 +46,22 @@ interface PixelCanvasProps {
 }
 
 /** A canvas that fills its box in device pixels and draws `src` at an integer scale, centred. */
-export function PixelCanvas({ src, w, h, fit = 'contain', fill = '#000', class: cls, overlay, redrawKey, title }: PixelCanvasProps) {
+export function PixelCanvas({
+  src,
+  w,
+  h,
+  fit = 'contain',
+  fill = '#000',
+  class: cls,
+  overlay,
+  redrawKey,
+  title,
+}: PixelCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   useEffect(() => {
-    const el = ref.current;
+    const el = wrap.current;
     if (!el) return;
     const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }));
     ro.observe(el);
@@ -82,11 +93,33 @@ export function PixelCanvas({ src, w, h, fit = 'contain', fill = '#000', class: 
       g.restore();
     }
   }, [src, box.w, box.h, w, h, fit, fill, overlay, redrawKey]);
-  return <canvas ref={ref} class={cls} title={title} style={{ width: '100%', height: '100%', display: 'block' }} />;
+  // The canvas is taken out of flow so its pixel size never feeds back into the box it is measuring.
+  return (
+    <div
+      ref={wrap}
+      class={cls}
+      title={title}
+      style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}
+    >
+      <canvas
+        ref={ref}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}
+      />
+    </div>
+  );
 }
 
 /** A manifest image at integer scale (portraits, scenes, title art). */
-export function PixelImage(props: { k: string; w: number; h: number; fit?: Fit; fill?: string; class?: string; overlay?: PixelCanvasProps['overlay']; redrawKey?: unknown }) {
+export function PixelImage(props: {
+  k: string;
+  w: number;
+  h: number;
+  fit?: Fit;
+  fill?: string;
+  class?: string;
+  overlay?: PixelCanvasProps['overlay'];
+  redrawKey?: unknown;
+}) {
   const img = useImage(props.k);
   return <PixelCanvas {...props} src={img} />;
 }
@@ -122,7 +155,10 @@ export function portraitPartKeys(a: Appearance): string[] {
     tattoo_neck: neckTattoo ? [`tattoo_neck/${neckTattoo.design}`] : [],
     head: [`head/${sex}/${face}/${skin}`],
     stubble: sex === 'man' && a.facial === 'stubble' ? [`stubble/man/${face}/${skin}`] : [],
-    facial: sex === 'man' && a.facial && a.facial !== 'stubble' && a.facial !== 'none' ? [`facial/man/${face}/${a.facial}/${color}`] : [],
+    facial:
+      sex === 'man' && a.facial && a.facial !== 'stubble' && a.facial !== 'none'
+        ? [`facial/man/${face}/${a.facial}/${color}`]
+        : [],
     brows: [`brows/${sex}/${face}/${color}`],
     scar: a.scars.filter((k) => k !== 'hand').map((k) => `scar/${sex}/${face}/${skin}/${k}`),
     hair: [`hair/${sex}/${style}/${color}`],
@@ -138,7 +174,10 @@ export async function composePortrait(a: Appearance): Promise<HTMLCanvasElement>
   const key = JSON.stringify(a);
   const hit = portraitCache.get(key);
   if (hit) return hit;
-  const [sheet, bg] = await Promise.all([loadImage('player_portrait_parts'), loadImage('player_bg_portrait')]);
+  const [sheet, bg] = await Promise.all([
+    loadImage('player_portrait_parts'),
+    loadImage('player_bg_portrait'),
+  ]);
   const [W, H] = portraitAtlas.canvas;
   const c = document.createElement('canvas');
   c.width = W;
