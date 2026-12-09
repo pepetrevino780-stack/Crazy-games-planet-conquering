@@ -1,0 +1,140 @@
+// Sim events → modals, toasts, flashes, sounds, platform moments (SPEC §15.4 juice, §17 happytime).
+import type { SimEvent } from '../sim/context';
+import { L, money, t } from '../i18n';
+import { npcName } from '../sim/helpers';
+import { currentBeat } from '../sim/chapters';
+import { data, onSimEvent, S, tab } from '../store';
+import { happyTime } from '../platform';
+import { sfx } from '../audio';
+import { doFlash, markRow, newsFresh, openModal, shake, toast } from './uistate';
+import { layout } from './layout';
+
+let lastCoin = 0;
+
+function agencyName(a: string): string {
+  return L(data.agency.get(a as 'cops')?.name) || a;
+}
+
+function onEvent(e: SimEvent): void {
+  const s = S();
+  switch (e.type) {
+    case 'visitStarted': {
+      if (e.target !== 'office') return;
+      sfx(e.kind === 'phone' ? 'phone' : e.kind === 'note' ? 'paper' : 'door');
+      if (tab.value !== 'desk') toast(e.kind === 'note' ? t('toast.note') : e.kind === 'phone' ? t('toast.phone') : t('toast.visitor'));
+      return;
+    }
+    case 'visitResolved':
+      sfx('paper');
+      return;
+    case 'purchase':
+      sfx('buy');
+      if (data.business.has(e.id)) markRow(e.id, 'buy');
+      return;
+    case 'upgrade':
+      sfx('buy');
+      return;
+    case 'hustle': {
+      const now = performance.now();
+      if (now - lastCoin > 70) {
+        lastCoin = now;
+        sfx('coin');
+      }
+      return;
+    }
+    case 'raid':
+      sfx('siren');
+      doFlash('red');
+      if (e.businessId) markRow(e.businessId, 'raid');
+      if (s.stats.raids <= 1) openModal({ kind: 'raid', agency: e.agency, businessId: e.businessId, copies: e.copies, cashLost: e.cashLost });
+      else
+        toast(
+          e.businessId
+            ? t('toast.raid', { agency: agencyName(e.agency), business: L(data.business.get(e.businessId)?.name), cash: money(e.cashLost) })
+            : t('toast.raid_cash', { agency: agencyName(e.agency), cash: money(e.cashLost) }),
+          'bad',
+          5000,
+        );
+      return;
+    case 'crisis':
+      sfx('siren');
+      doFlash('red');
+      openModal({ kind: 'crisis', agency: e.agency, crisisId: e.crisisId, detail: e.detail });
+      return;
+    case 'threshold':
+      shake(e.agency);
+      if (e.level === 'warning') toast(t('toast.warning', { agency: agencyName(e.agency) }), 'bad');
+      return;
+    case 'news':
+      newsFresh.value++;
+      sfx('typewriter');
+      if (layout.value === 'short' || tab.value !== 'desk') toast(`${t('news.paper')}: ${L(e.text)}`);
+      return;
+    case 'rankUp':
+      sfx('stamp');
+      doFlash('gold');
+      happyTime();
+      openModal({ kind: 'rankUp', rank: e.rank });
+      return;
+    case 'beat': {
+      const b = currentBeat(s, data);
+      if (e.beat === 3) toast(t('toast.city_open'), 'good', 5000);
+      else if (b) toast(t('toast.beat', { goal: L(b.goal) }), 'good', 5000);
+      return;
+    }
+    case 'chapterEnd':
+      happyTime();
+      openModal({ kind: 'chapterEnd' });
+      return;
+    case 'ending':
+      openModal({ kind: 'ending', id: e.id });
+      return;
+    case 'warStarted':
+      if (!e.playerAttacked) {
+        sfx('siren');
+        toast(t('toast.attacked', { block: data.block.get(e.blockId)?.name ?? e.blockId }), 'bad', 5000);
+      } else sfx('thud');
+      return;
+    case 'warResolved':
+      sfx(e.result.won ? 'stamp' : 'thud');
+      if (e.result.won && e.result.playerAttacked) doFlash('gold');
+      openModal({ kind: 'war', result: e.result });
+      return;
+    case 'crew': {
+      const name = npcName(s, data, e.npcId);
+      const bad = ['snitch', 'defect', 'jailed', 'unpaid'].includes(e.kind);
+      toast(t(`toast.crew.${e.kind}`, { name }), bad ? 'bad' : 'good');
+      return;
+    }
+    case 'pet':
+      toast(t(`toast.pet.${e.kind}`, { pet: L(data.pet.get(e.petId)?.name) }), e.kind === 'unfed' ? 'bad' : undefined);
+      return;
+    case 'silence':
+      if (e.on) {
+        sfx('thud');
+        openModal({ kind: 'silence' });
+      } else toast(t('toast.silence_over'), 'good');
+      return;
+    case 'week':
+      openModal({ kind: 'week', summary: e.summary });
+      return;
+    case 'toast': {
+      const params = { ...(e.params ?? {}) };
+      if (typeof params.agency === 'string') params.agency = agencyName(params.agency);
+      toast(t(e.key, params), 'bad');
+      return;
+    }
+    case 'activity':
+      toast(t('toast.activity', { name: L(data.activity.get(e.id)?.name), n: Math.round(-e.anxiety) }), 'good');
+      return;
+    case 'boost':
+      if (e.id === 'hot_streak') toast(e.on ? t('toast.hot_on') : t('toast.hot_off'), e.on ? 'good' : undefined);
+      return;
+    default:
+      return;
+  }
+}
+
+export function installEventHandlers(): void {
+  onSimEvent(onEvent);
+}

@@ -208,7 +208,7 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
         music: st.music !== undefined ? clamp(st.music, 0, 1) : s.settings.music,
         sfx: st.sfx !== undefined ? clamp(st.sfx, 0, 1) : s.settings.sfx,
         reducedMotion: st.reducedMotion ?? s.settings.reducedMotion,
-        textScale: st.textScale !== undefined ? clamp(st.textScale, 0.85, 1.4) : s.settings.textScale,
+        textScale: st.textScale !== undefined ? clamp(st.textScale, 1, 1.5) : s.settings.textScale,
       };
       return true;
     }
