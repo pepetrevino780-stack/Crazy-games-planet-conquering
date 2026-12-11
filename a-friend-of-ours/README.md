@@ -18,12 +18,15 @@ what changed: [docs/CHANGELOG.md](docs/CHANGELOG.md) · the original build kit: 
 
 | | |
 |---|---|
-| **Desk** | Click (or tap) the office to hustle. Buy protection routes, numbers spots, bars and bigger rackets; each earns every second, even while you are away (8 hours max, at half rate). Upgrades double a racket's income. |
+| **Desk** | Click (or tap) the office to hustle. Buy protection routes, numbers spots, bars and bigger rackets; each earns every second, even while you are away (8 hours max, at half rate), and every copy you own shows up on that racket's street. Upgrades double a racket's income. OFFICE / OPERATION switches the scene to all your streets at once; the Goals chip tells you what's next. |
 | **Visits** | Every couple of minutes someone sits down across the desk: a cop with a price, a crew member with a problem, a rival with a message. Pick an answer (1–4 on the keyboard); the arrows show which way each choice pushes your meters, never by how much. Story beats jump the queue. |
-| **Meters** | Fear, respect, greed and anxiety at the top left; the four agencies (cops, vice, DA, feds) at the top right. Heat follows the rackets you run. Past 75 an agency raids you and closes copies for a while. Bribes, fronts and quiet time cool them down. |
+| **Meters** | YOU (fear, respect, greed, anxiety) and HEAT (cops, vice, DA, feds) in the top bar; hover or long-press any meter for what moves it. Heat follows the rackets you run. Past 75 an agency raids you and closes copies for a while. Bribes, fronts and quiet time cool them down. |
 | **Crew** | Hire muscle, earners, a bookkeeper, a lawyer; promote capos to run districts. Pay wages every day or loyalty drops, and disloyal people skim, snitch or walk. |
 | **City** | Opens partway through the story. Recruit soldiers, take neighbouring blocks (the odds are shown before you commit), garrison them, build safehouses, visit places around town. |
 | **HQ** | Office furniture, lifestyle and coping activities, pets, the wardrobe, bribes. |
+
+A seven-step tutorial runs after the intro (skip it any time; Settings can replay it), and the "?" button opens How
+to Play with a glossary.
 
 Five origins (the Kid, the Heir, the Exile, the Veteran, the Debtor) and two families change how Chapter 1 opens
 and plays. Chapter 1 runs about 3–4 hours of active play to the sit-down, then the city stays open as a sandbox.
@@ -73,7 +76,7 @@ Without the files the game plays a small generative lounge score instead and req
 | Path | What |
 |---|---|
 | `src/sim/` | The whole game as pure, deterministic TypeScript (no DOM, no clock, seeded RNG): economy, meters, storylets, crew, turf, rivals, lifestyle, chapters, offline, saves. |
-| `src/ui/` | Preact + signals overlay: title, creator, desk, city, crew, HQ, modals, settings, hints. |
+| `src/ui/` | Preact + signals overlay: title, creator, desk (racket strips in `strips/`), city, crew, HQ, modals, settings, tutorial, goals, hints, tooltips. |
 | `src/scenes/` | Phaser 4: the office and the city map, drawn at integer scales in device pixels. |
 | `src/platform/` | The only code that talks to CrazyGames, ads or storage. |
 | `src/content/` | Loads and validates `data/` (zod schemas are dev/test only). |

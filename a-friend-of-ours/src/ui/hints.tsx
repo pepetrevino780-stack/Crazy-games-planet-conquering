@@ -3,10 +3,9 @@
 import { signal } from '@preact/signals';
 import { t } from '../i18n';
 import { storage } from '../platform';
-import { quoteBuy } from '../sim/economy';
 import type { GameState } from '../sim/state';
 import { data, S, tab } from '../store';
-import { layout } from './layout';
+import { tutorialActive } from './tutorial';
 import { modals, story } from './uistate';
 
 const KEY = 'afoo.hints';
@@ -20,48 +19,44 @@ interface HintDef {
   tab?: 'desk' | 'city' | 'crew' | 'hq';
 }
 
+// Hustling, buying and the first visit are taught by the spotlight tutorial; these come later, one at a time.
 const HINTS: HintDef[] = [
-  {
-    id: 'visit',
-    target: 'visit',
-    tab: 'desk',
-    when: (s) => !!s.visits.current && s.stats.visitsAnswered === 0,
-    done: (s) => s.stats.visitsAnswered > 0,
-  },
-  {
-    id: 'hustle',
-    target: 'stage-office',
-    tab: 'desk',
-    when: (s) => !s.visits.current || s.stats.visitsAnswered > 0,
-    done: (s) => s.stats.clicks >= 8,
-  },
-  {
-    id: 'buy',
-    target: 'biz-protection',
-    tab: 'desk',
-    when: (s) => !quoteBuy(s, data, 'protection', 1).reason,
-    done: (s) => (s.businesses.protection?.owned ?? 0) > 0,
-  },
   {
     id: 'cops',
     target: 'meter-cops',
+    tab: 'desk',
     when: (s) => s.suspicion.cops >= 25,
-    done: (s) => s.suspicion.cops >= 45 || s.clock.day >= 20,
+    done: (s) => s.suspicion.cops >= 45 || s.clock.day >= 20 || modals.value.some((m) => m.kind === 'meter'),
   },
   {
     id: 'muscle',
     target: 'tab-crew',
+    tab: 'desk',
     when: (s) => s.chapter.beat >= 3 && s.cash >= (data.role.get('muscle')?.hireCost ?? 500),
-    done: (s) => s.crew.length > (data.origin.get(s.player.originId)?.start.crew.length ?? 0),
+    done: (s) =>
+      tab.value === 'crew' || s.crew.length > (data.origin.get(s.player.originId)?.start.crew.length ?? 0),
   },
   {
     id: 'block',
     target: 'tab-city',
+    tab: 'desk',
     when: (s) => !!s.flags.city_unlocked,
-    done: (s) => s.stats.blocksTaken > 0,
+    // Opening the City is enough: the hint must never follow the player around.
+    done: (s) => tab.value === 'city' || s.stats.blocksTaken > 0,
   },
-  { id: 'crew', target: 'tab-crew', when: (s) => s.chapter.beat >= 5, done: () => tab.value === 'crew' },
+  {
+    id: 'crew',
+    target: 'tab-crew',
+    tab: 'desk',
+    when: (s) => s.chapter.beat >= 5,
+    done: () => tab.value === 'crew',
+  },
 ];
+
+/** A hint retires after this much time on screen even if it is never acted on. */
+const HINT_MAX_MS = 15_000;
+const shownFor = new Map<string, number>();
+let lastSeen = 0;
 
 function loadDone(): Record<string, true> {
   try {
@@ -103,9 +98,26 @@ function currentHint(s: GameState): HintDef | null {
   return null;
 }
 
+function overlaps(a: DOMRect, b: { left: number; top: number; right: number; bottom: number }): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+/** Rects a hint must leave visible: what it points at, the visit dialogue and the seated visitor. */
+function keepClear(target: DOMRect): DOMRect[] {
+  const out = [target];
+  const visit = document.getElementById('visit')?.getBoundingClientRect();
+  if (visit && visit.width) out.push(visit);
+  const st = document.getElementById('stage-office')?.getBoundingClientRect();
+  if (st && st.width)
+    out.push(
+      new DOMRect(st.left + st.width * 0.25, st.top + st.height * 0.2, st.width * 0.5, st.height * 0.6),
+    );
+  return out;
+}
+
 export function HintLayer() {
   const s = S();
-  if (modals.value.length || story.value) return null;
+  if (modals.value.length || story.value || tutorialActive()) return null;
   const h = currentHint(s);
   if (!h) return null;
   if (h.tab && tab.value !== h.tab) return null;
@@ -113,19 +125,36 @@ export function HintLayer() {
   if (!el) return null;
   const r = el.getBoundingClientRect();
   if (!r.width) return null;
+  const now = Date.now();
+  const add = lastSeen && now - lastSeen < 1000 ? now - lastSeen : 0;
+  lastSeen = now;
+  const total = (shownFor.get(h.id) ?? 0) + add;
+  shownFor.set(h.id, total);
+  if (total > HINT_MAX_MS) {
+    markDone(h.id);
+    return null;
+  }
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const W = Math.min(260, vw - 16);
-  // Above tabs and lower elements, below the top bar; inside the stage for the hustle hint.
-  const inside = h.target === 'stage-office';
-  let top = inside ? r.top + r.height * 0.62 : r.bottom + 8;
-  if (!inside && top + 70 > vh) top = r.top - 78;
-  if (h.target.startsWith('tab-')) top = r.top - (layout.value === 'portrait' ? 86 : 78);
-  const left = Math.max(8, Math.min(vw - W - 8, r.left + r.width / 2 - W / 2));
+  const H = 64;
+  const x = Math.max(8, Math.min(vw - W - 8, r.left + r.width / 2 - W / 2));
+  const candidates = [
+    { left: x, top: r.bottom + 8 },
+    { left: x, top: r.top - 8 - H },
+    { left: r.right + 8, top: r.top },
+    { left: r.left - 8 - W, top: r.top },
+  ].filter((c) => c.left >= 8 && c.left + W <= vw - 8 && c.top >= 8 && c.top + H <= vh - 8);
+  const clear = keepClear(r);
+  const spot = candidates.find(
+    (c) =>
+      !clear.some((k) => overlaps(k, { left: c.left, top: c.top, right: c.left + W, bottom: c.top + H })),
+  );
+  if (!spot) return null; // no free spot right now; try again on a later frame
   return (
     <div
       class="hint-bubble"
-      style={{ position: 'fixed', top: `${top}px`, left: `${left}px`, width: `${W}px`, zIndex: 40 }}
+      style={{ position: 'fixed', top: `${spot.top}px`, left: `${spot.left}px`, width: `${W}px`, zIndex: 40 }}
       onClick={() => markDone(h.id)}
       role="status"
     >

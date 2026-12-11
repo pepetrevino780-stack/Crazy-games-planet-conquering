@@ -1,5 +1,7 @@
 // Every modal (SPEC §15.2: full-width sheets in portrait). One at a time, from the queue in uistate.
 import { L, money, num, t } from '../i18n';
+import { GoalsSheet } from './goals';
+import { HowToPlay } from './howto';
 import { sceneHeadlineRect } from '../assets';
 import { chapterSummary } from '../sim/chapters';
 import { rankTitle } from '../sim/ranks';
@@ -10,9 +12,11 @@ import { data, dispatch, S, sim, hasGame } from '../store';
 import { adsEnabled, midgameAd, rewardedAd } from '../platform';
 import { Btn, Icon, Modal, VideoTag } from './components';
 import { PixelImage } from './gfx';
+import { NpcFace } from './faces';
 import { closeModal, modals, openModal, toast, type ModalSpec } from './uistate';
 import { SettingsModal } from './settings';
-import { BribeTable, LuxuryList, PetList } from './hq';
+import { BribeTable } from './hq';
+import { LuxuryList, PetList } from './shopcards';
 import { HireList, npcPortrait, roleName } from './crew';
 import { ownerName } from './city';
 
@@ -73,7 +77,7 @@ function Away({ m }: { m: Extract<ModalSpec, { kind: 'away' }> }) {
       }
     >
       <div>{t('away.gone', { time: fmtDuration(r.seconds) })}</div>
-      <div class="num gold-t" style={{ fontSize: '1.2rem' }}>
+      <div class="num gold-t" style={{ fontSize: 'var(--t-m)' }}>
         {r.earned >= 0 ? '+' : ''}
         {money(r.earned)}
       </div>
@@ -193,16 +197,16 @@ function WeekModal({ m }: { m: Extract<ModalSpec, { kind: 'week' }> }) {
   );
 }
 
-function NpcFace({ id }: { id: string }) {
+function CrewFace({ id }: { id: string }) {
   const s = S();
   const n = s.npcs[id];
   const key = n ? npcPortrait(n) : 'portrait_civilian_generic';
   return (
-    <div class="col" style={{ alignItems: 'center', width: '72px', gap: '2px' }}>
+    <div class="col" style={{ alignItems: 'center', width: '72px', gap: '4px' }}>
       <div style={{ width: '64px', height: '64px', border: '3px solid #0b0b0b' }}>
-        <PixelImage k={key} w={64} h={64} fill="#16352a" />
+        <NpcFace npc={n} fallback={key} />
       </div>
-      <span style={{ fontSize: '1rem', textAlign: 'center' }}>{npcName(s, data, id).split(' ')[0]}</span>
+      <span style={{ fontSize: '1.125rem', textAlign: 'center' }}>{npcName(s, data, id).split(' ')[0]}</span>
     </div>
   );
 }
@@ -240,7 +244,7 @@ function ChapterEnd() {
           <div class="h-title">{t('chapter.trusted')}</div>
           <div class="row wrap">
             {sum.trusted.map((id) => (
-              <NpcFace id={id} />
+              <CrewFace id={id} />
             ))}
           </div>
         </>
@@ -250,7 +254,7 @@ function ChapterEnd() {
           <div class="h-title">{t('chapter.crossed')}</div>
           <div class="row wrap">
             {sum.crossed.map((id) => (
-              <NpcFace id={id} />
+              <CrewFace id={id} />
             ))}
           </div>
         </>
@@ -356,7 +360,7 @@ function RivalInfo({ id }: { id: string }) {
             >
               <PixelImage k={npc?.portrait ?? 'portrait_civilian_generic'} w={64} h={64} fill="#16352a" />
             </div>
-            <div class="col" style={{ gap: '2px' }}>
+            <div class="col" style={{ gap: '4px' }}>
               <div class="h-title" style={{ margin: 0 }}>
                 {npc?.name}
               </div>
@@ -385,7 +389,7 @@ function NpcInfo({ id }: { id: string }) {
     <Modal title={npcName(s, data, id)} onClose={() => close()}>
       <div class="row" style={{ alignItems: 'flex-start' }}>
         <div style={{ width: '128px', height: '128px', border: '3px solid #0b0b0b', flex: 'none' }}>
-          <PixelImage k={npcPortrait(n)} w={64} h={64} fill="#16352a" />
+          <NpcFace npc={n} fallback={npcPortrait(n)} />
         </div>
         <div class="col" style={{ gap: '4px' }}>
           <div>{roleName(n.role) || def?.role}</div>
@@ -430,13 +434,25 @@ function Confirm({ m }: { m: Extract<ModalSpec, { kind: 'confirm' }> }) {
 export function ModalHost() {
   const m = modals.value[0];
   if (!m) return null;
-  if (m.kind !== 'settings' && m.kind !== 'confirm' && !hasGame()) {
+  if (m.kind !== 'settings' && m.kind !== 'confirm' && m.kind !== 'howto' && !hasGame()) {
     closeModal();
     return null;
   }
   switch (m.kind) {
     case 'settings':
       return <SettingsModal onClose={() => close()} />;
+    case 'goals':
+      return (
+        <Modal title={t('goals.title')} onClose={() => close()}>
+          <GoalsSheet />
+        </Modal>
+      );
+    case 'howto':
+      return (
+        <Modal title={t('howto.title')} onClose={() => close()} wide>
+          <HowToPlay />
+        </Modal>
+      );
     case 'away':
       return <Away m={m} />;
     case 'rankUp': {

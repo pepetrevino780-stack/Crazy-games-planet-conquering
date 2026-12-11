@@ -39,6 +39,11 @@ Every prompt assumes Claude Code has read `CLAUDE.md` (it loads automatically) a
 - [ ] Reload keeps progress; "While you were away" appears after > 60 s hidden.
 - [ ] Works at 1280 × 720, 390 × 844 (portrait) and 844 × 390 (phone landscape); Playwright smoke covers all three.
 - [ ] Rotating the phone mid-session keeps the state and any open panel; the office art stays crisp (integer scale) at every size.
+- [x] Racket list as store bars + street strips (`docs/STRIPS.md`): one sprite per owned copy placed by the hash rule (unit test against the Python reference), integer scale in device pixels (×2 on desktop and phones), ×N chip when the street is full, locked rackets as a dimmed bar with the reason, biz-icon rows as the fallback when the sheet is missing.
+- [x] OFFICE | OPERATION toggle: every owned strip stacked with the total income; hustling only on the Office view.
+- [x] Strip juice: pop-in on buy, people bob, rare neon flicker, CLOSED board on a raided racket; `reducedMotion` turns it all off.
+- [x] Playwright: buying adds a sprite and the store bar count matches, in all three viewports; rotating keeps the count and an integer scale.
+- [x] Top bar in two labelled groups (YOU, HEAT) with icon, bar and number, and a tooltip on hover / long-press; fixed type scale (Press Start 2P 8/12/16/24 px, VT323 ≥ 18 px) on an 8 px grid; disabled buttons say why; cash panel with "+$/s · Wages $/day" on one line; offers as toasts that never move the list.
 **Prompt:**
 > Read docs/SPEC.md §15, §18, §19 and look at the layout description carefully. Do Milestone M2: build the Desk screen as a Preact overlay over the Phaser canvas, wired to the sim through signals and actions, with the pixel CSS style, both landscape and portrait layouts, i18n (en/es), the settings modal, and local save/load with autosave and the "While you were away" screen. Load the office art and the icons from assets/art through assets/manifest.json (SPEC §16), with generated placeholders for anything missing. Add the Playwright smoke test for both viewports.
 
@@ -104,6 +109,11 @@ Every prompt assumes Claude Code has read `CLAUDE.md` (it loads automatically) a
 - [ ] Hints appear one at a time and never repeat after the action is done.
 - [ ] Randomize composes a complete portrait every time (test 50 random looks against the atlas).
 - [ ] Title (with `ui_title_bg_portrait`), creator, origin picker and intro panels work in both orientations.
+- [x] 7-step spotlight tutorial after the intro (dim, ring on the real element, Next / Skip); each step moves on when the player does the action; progress saved, kept across rotation; Skip ends it for good; Settings → Replay tutorial.
+- [x] Goals chip on the Desk and the Goals panel (story goal, next rank with progress, 3 short goals); the first goal takes seconds.
+- [x] "?" How to Play (Goal, Money, Rackets, Heat, Visits, Crew, City, HQ + glossary), en + es.
+- [x] Never two hints at once, never over the visitor, the dialogue or their target; a hint retires after its action or 15 s on screen.
+- [x] Playwright: a new game shows step 1; each action moves on; Skip ends it; a reload does not bring it back; How to Play opens at 1280 × 720, 390 × 844 and 844 × 390.
 **Prompt:**
 > Read docs/SPEC.md §7, §12 (character creator), §13 and data/origins.json and data/factions.json. Do Milestone M7: build the title screen, character creator, origin picker, skippable intro panels, family choice through the story card, rank gates and rank-up scenes (with the Kid's ceiling), and the contextual onboarding hints.
 
@@ -142,6 +152,8 @@ Every prompt assumes Claude Code has read `CLAUDE.md` (it loads automatically) a
 - [ ] Unfed pets trigger their event after 2 days.
 - [ ] Purchased items appear in the office and the wardrobe.
 - [ ] Every HQ page and the wardrobe work in both orientations.
+- [x] Lifestyle, Pets and Office items as cards (32 × 32 icon, name, price, effect in plain words); owned cards have a gold border and OWNED; locked ones say why.
+- [x] Generated crew get a face from the portrait parts seeded by their name, the same in the Crew list, the detail sheet and visits.
 **Prompt:**
 > Read docs/SPEC.md §6.4 and §12 and data/lifestyle.json. Do Milestone M10: implement coping activities with tolerance, luxury purchases, pets with upkeep and events, office items, and the HQ tab with Office, Pets, Lifestyle and Wardrobe pages.
 

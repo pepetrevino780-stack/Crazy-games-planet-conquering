@@ -217,6 +217,14 @@ export const Chapters = z.looseObject({
       beats: z.array(z.looseObject({ beat: z.number(), title: Localized, goal: Localized })),
     }),
   ),
+  goals: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.enum(['clicks', 'own', 'visits', 'lifetime', 'upgrades', 'crew', 'bribe', 'blocks', 'rank']),
+      n: z.number().positive(),
+      biz: z.string().optional(),
+    }),
+  ),
 });
 export const Endings = z.looseObject({
   endings: z.array(

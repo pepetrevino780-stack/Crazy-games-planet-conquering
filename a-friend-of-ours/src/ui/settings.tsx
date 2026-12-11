@@ -7,6 +7,7 @@ import { musicCredits } from '../audio';
 import { Btn, Modal } from './components';
 import { openModal, toast } from './uistate';
 import { resetHints } from './hints';
+import { replayTutorial } from './tutorial';
 
 function Seg<T extends string | number | boolean>({
   value,
@@ -30,7 +31,7 @@ function Seg<T extends string | number | boolean>({
 
 function Slider({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   return (
-    <label class="col" style={{ gap: '2px' }}>
+    <label class="col" style={{ gap: '4px' }}>
       <span>
         {label}: {Math.round(value * 100)}%
       </span>
@@ -91,7 +92,7 @@ function SaveSection() {
         style={{
           width: '100%',
           fontFamily: 'var(--body)',
-          fontSize: '1rem',
+          fontSize: 'var(--b-s)',
           background: '#efe3c2',
           color: '#0b0b0b',
           border: '4px solid #0b0b0b',
@@ -160,6 +161,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         ]}
         onPick={(v) => setPrefs({ reducedMotion: v })}
       />
+      {hasGame() && screen.value === 'game' && (
+        <Btn
+          id="btn-replay-tutorial"
+          class="navy"
+          onClick={() => {
+            onClose();
+            replayTutorial();
+          }}
+        >
+          {t('settings.replay_tutorial')}
+        </Btn>
+      )}
       {hasGame() && screen.value === 'game' && <SaveSection />}
       {hasGame() && screen.value === 'game' && (
         <Btn
@@ -177,7 +190,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         {t('settings.credits')}
       </Btn>
       {credits && (
-        <div class="col" style={{ gap: '4px', fontSize: '1.05rem' }}>
+        <div class="col" style={{ gap: '4px', fontSize: 'var(--b-s)' }}>
           <div>{t('credits.game')}</div>
           <div>{t('credits.fonts')}</div>
           <div>{t('credits.music_intro')}</div>

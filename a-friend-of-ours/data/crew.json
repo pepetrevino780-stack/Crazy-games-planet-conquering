@@ -271,6 +271,13 @@
    "Shoes",
    "Big Ray",
    "the Tailor"
-  ]
+  ],
+  "women": [
+   "Mae",
+   "Rosa",
+   "Connie",
+   "Lucia"
+  ],
+  "womenNote": "First names in 'first' that belong to women; the UI uses it to build their faces."
  }
 }

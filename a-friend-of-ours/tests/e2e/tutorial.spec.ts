@@ -1,0 +1,81 @@
+// The spotlight tutorial (SPEC §13.6): step 1 on a new game, every action moves it on, Skip ends it, and once it
+// is over a reload never brings it back. Also: How to Play opens in every viewport, and Settings can replay it.
+import { expect, test, type Page } from '@playwright/test';
+import { answerVisit, hustle, newGame, watchErrors } from './helpers';
+
+const tut = (page: Page) => page.locator('#tutorial');
+
+async function expectStep(page: Page, id: string): Promise<void> {
+  await expect(tut(page)).toHaveAttribute('data-id', id, { timeout: 5000 });
+}
+
+test('the tutorial walks through all seven steps and stays done after a reload', async ({ page }) => {
+  const errors = watchErrors(page);
+  await newGame(page, { tutorial: true });
+  await expectStep(page, 'goal');
+  await expect(page.locator('#tut-skip')).toBeVisible();
+  await page.click('#tut-next');
+
+  await expectStep(page, 'hustle');
+  // Hustling moves on by itself once there is enough for the first route.
+  for (let i = 0; i < 12 && (await tut(page).getAttribute('data-id')) === 'hustle'; i++)
+    await hustle(page, 5);
+  await expectStep(page, 'buy');
+
+  await page.locator('#biz-protection button.buy').click();
+  await expect(page.locator('[data-strip="protection"]')).toHaveAttribute('data-shown', '1');
+  await expectStep(page, 'money');
+  await page.click('#tut-next');
+  await expectStep(page, 'heat');
+  await page.click('#tut-next');
+
+  await expectStep(page, 'visit');
+  await expect(page.locator('#visit')).toBeVisible();
+  await answerVisit(page);
+  await expectStep(page, 'tabs');
+  await page.click('#tut-next');
+  await expect(tut(page)).toHaveCount(0);
+
+  await page.reload();
+  await page.click('#btn-continue');
+  await expect(page.locator('#biz-protection')).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(tut(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Skip ends the tutorial for good', async ({ page }) => {
+  const errors = watchErrors(page);
+  await newGame(page, { tutorial: true });
+  await page.click('#tut-skip');
+  await expect(tut(page)).toHaveCount(0);
+  // The first visitor was only waiting for the tutorial.
+  await expect(page.locator('#visit')).toBeVisible();
+  await page.reload();
+  await page.click('#btn-continue');
+  await expect(page.locator('#visit')).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(tut(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('How to Play opens from the top bar, and Settings replays the tutorial', async ({ page }) => {
+  const errors = watchErrors(page);
+  await newGame(page);
+  await page.click('#btn-help');
+  const howto = page.locator('#howto');
+  await expect(howto).toBeVisible();
+  for (const term of ['Made man', 'Capo', 'Front', 'The Feds', 'Turf', 'Tribute'])
+    await expect(howto).toContainText(term);
+  // The dialog fits the viewport (its body scrolls rather than spilling off-screen).
+  const box = await page.locator('[role="dialog"]:has(#howto)').boundingBox();
+  const vp = page.viewportSize();
+  expect(box && vp && box.width <= vp.width && box.height <= vp.height).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(howto).toHaveCount(0);
+
+  await page.click('#btn-settings');
+  await page.click('#btn-replay-tutorial');
+  await expect(tut(page)).toHaveAttribute('data-step', '1');
+  expect(errors).toEqual([]);
+});

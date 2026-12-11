@@ -24,6 +24,8 @@ export type ModalSpec =
   | { kind: 'hire'; roles?: string[] }
   | { kind: 'shop'; shop: 'luxury' | 'pets'; items?: string[] }
   | { kind: 'npc'; npcId: string }
+  | { kind: 'goals' }
+  | { kind: 'howto' }
   | { kind: 'confirm'; title: string; text: string; yes: string; onYes: () => void; danger?: boolean };
 
 /** Modals shown one at a time, first in first out. */
@@ -31,7 +33,8 @@ export const modals = signal<ModalSpec[]>([]);
 
 export function openModal(m: ModalSpec): void {
   // One of each informational kind at a time (two raids in a row stack into the queue, settings never duplicates).
-  if ((m.kind === 'settings' || m.kind === 'news') && modals.value.some((x) => x.kind === m.kind)) return;
+  const single = m.kind === 'settings' || m.kind === 'news' || m.kind === 'goals' || m.kind === 'howto';
+  if (single && modals.value.some((x) => x.kind === m.kind)) return;
   modals.value = [...modals.value, m];
 }
 
@@ -96,3 +99,6 @@ export const hqPage = signal<'office' | 'lifestyle' | 'pets' | 'wardrobe' | 'bri
 export const newsFresh = signal(0);
 
 export const showDebug = signal(false);
+
+/** Desk scene area: the office (hustle clicks) or the operation (every owned street). */
+export const sceneView = signal<'office' | 'operation'>('office');

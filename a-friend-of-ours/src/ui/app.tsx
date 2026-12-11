@@ -14,6 +14,12 @@ import { HintLayer } from './hints';
 import { modals, showDebug, story } from './uistate';
 import { chooseByNumber } from './visit';
 import { DebugPanel } from '../debug/DebugPanel';
+import { Tutorial, visitHeld } from './tutorial';
+import { installTips, TipLayer } from './tips';
+import { watchPurchases } from './strips/juice';
+import { ensureStripSheet } from './strips/atlas';
+import { watchGoals } from './goals';
+import { showingOperation } from './operation';
 
 function Game() {
   const which = tab.value;
@@ -40,12 +46,13 @@ function useKeys(): void {
       if (screen.value !== 'game' || !hasGame() || blockedByOverlay()) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return;
-      if (e.code === 'Space' && tab.value === 'desk') {
+      // Hustle clicks only land on the office, never on the Operation view.
+      if (e.code === 'Space' && tab.value === 'desk' && !showingOperation()) {
         e.preventDefault();
         dispatch({ type: 'hustleClick' });
         return;
       }
-      if (/^Digit[1-4]$/.test(e.code) || /^Numpad[1-4]$/.test(e.code)) {
+      if (!visitHeld() && (/^Digit[1-4]$/.test(e.code) || /^Numpad[1-4]$/.test(e.code))) {
         if (chooseByNumber(Number(e.code.slice(-1)))) e.preventDefault();
       }
     };
@@ -57,6 +64,12 @@ function useKeys(): void {
 export function App() {
   void version.value; // re-render on sim ticks (at most 4×/s)
   useKeys();
+  useEffect(() => {
+    installTips();
+    watchPurchases();
+    watchGoals();
+    ensureStripSheet();
+  }, []);
   const sc = screen.value;
   return (
     <>
@@ -67,8 +80,10 @@ export function App() {
       {sc === 'game' && hasGame() && <StoryOverlay />}
       <ModalHost />
       {sc === 'game' && hasGame() && <HintLayer />}
+      {sc === 'game' && hasGame() && <Tutorial />}
       <Toasts />
       {hasGame() && <Flash />}
+      <TipLayer />
       <FakeAdOverlay />
       {showDebug.value && sc === 'game' && hasGame() && <DebugPanel />}
       {adPlaying.value && <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} aria-hidden="true" />}

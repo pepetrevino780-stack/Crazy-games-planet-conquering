@@ -216,6 +216,12 @@ const ch1 = raw.chapters.chapters.find((c) => c.id === 1);
 for (const b of ch1?.beats ?? [])
   if (b.beat > 1 && !beatsSet.has(b.beat))
     err(`chapters.json: beat ${b.beat} is never reached by a card effect`);
+for (const g of raw.chapters.goals) {
+  if (g.kind === 'own' && !ids.business.has(g.biz ?? ''))
+    err(`chapters.json goal ${g.id}: unknown racket ${g.biz}`);
+  if (raw.chapters.goals.filter((x) => x.id === g.id).length > 1)
+    err(`chapters.json goal ${g.id}: duplicate id`);
+}
 for (const c of raw.chapters.chapters)
   for (const b of c.beats) textChecks(b.goal, `chapters.json ch${c.id} beat ${b.beat}`, 120, true);
 

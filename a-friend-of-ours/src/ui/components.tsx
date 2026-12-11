@@ -8,6 +8,7 @@ import type { PreviewArrow } from '../sim/storylets/preview';
 import { data, S } from '../store';
 import { flash, shaking, toasts } from './uistate';
 import { sfx } from '../audio';
+import { showTip } from './tips';
 
 export function Icon({ k, sm, alt = '' }: { k: string; sm?: boolean; alt?: string }) {
   const url = assetUrl(k);
@@ -33,12 +34,18 @@ export function Meter({
   label,
   onClick,
   warnAt,
+  tip,
+  shown,
 }: {
   id: string;
   value: number;
   label: string;
   onClick?: () => void;
   warnAt?: number;
+  /** What the meter does and what moves it (hover / long-press). */
+  tip?: string;
+  /** The number printed next to the bar (defaults to the value). */
+  shown?: number;
 }) {
   const lit = Math.round(Math.max(0, Math.min(100, value)) / 10);
   const pulse = warnAt !== undefined && value >= warnAt;
@@ -49,8 +56,8 @@ export function Meter({
     <button
       id={`meter-${id}`}
       class={`meter${pulse ? ' pulse' : ''}${shakingNow ? ' shake' : ''}`}
-      title={`${label}: ${Math.round(value)}`}
-      aria-label={`${label}: ${Math.round(value)}`}
+      data-tip={tip ? `${label}: ${Math.round(shown ?? value)}. ${tip}` : undefined}
+      aria-label={`${label}: ${Math.round(shown ?? value)}`}
       onClick={onClick}
     >
       <Icon k={`meter_${id}`} sm />
@@ -62,6 +69,7 @@ export function Meter({
           />
         ))}
       </span>
+      <span class="mnum num">{Math.round(shown ?? value)}</span>
     </button>
   );
 }
@@ -129,7 +137,7 @@ export function Arrows({ arrows }: { arrows: PreviewArrow[] }) {
           label = (data.npc.get(data.rival.get(a.key.slice(6))?.npc ?? '')?.name ?? '').split(' ')[0];
         return (
           <span class="arrow">
-            {icon ? <Icon k={icon} sm /> : <span style={{ fontSize: '1rem' }}>{label}</span>}
+            {icon ? <Icon k={icon} sm /> : <span style={{ fontSize: 'var(--b-s)' }}>{label}</span>}
             <span class={`tri ${a.tone}`}>{a.up ? '▲' : '▼'}</span>
           </span>
         );
@@ -171,30 +179,42 @@ export function FakeAdOverlay() {
   );
 }
 
-/** Button that plays the click sound; all actions go through real <button>s (§15.5). */
+/**
+ * Button that plays the click sound; all actions go through real <button>s (§15.5). A disabled button stays
+ * focusable (aria-disabled) and always says why: `why` shows on hover, long-press, or when it is tapped.
+ */
 export function Btn(props: {
   class?: string;
   disabled?: boolean;
   onClick: () => void;
   children: ComponentChildren;
   title?: string;
+  /** Why it is disabled ("Need $370", "Get made to unlock"). */
+  why?: string;
   silent?: boolean;
   id?: string;
   style?: Record<string, string>;
 }) {
+  const off = !!props.disabled;
+  const tip = off ? (props.why ?? props.title) : props.title;
   return (
     <button
       id={props.id}
       class={`px-btn ${props.class ?? ''}`}
-      disabled={props.disabled}
-      title={props.title}
+      aria-disabled={off ? 'true' : undefined}
+      data-tip={tip}
       style={props.style}
-      onClick={() => {
+      onClick={(e) => {
+        if (off) {
+          if (tip) showTip(e.currentTarget, tip, 2200);
+          return;
+        }
         if (!props.silent) sfx('click');
         props.onClick();
       }}
     >
       {props.children}
+      {off && props.why && <span class="sr-only">{props.why}</span>}
     </button>
   );
 }

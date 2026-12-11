@@ -344,7 +344,7 @@ export interface CrewData {
     highFearRatMult: number;
   };
   traits: TraitDef[];
-  namePools: { first: string[]; last: string[]; nicknames: string[] };
+  namePools: { first: string[]; last: string[]; nicknames: string[]; women?: string[] };
 }
 
 // ---------- npcs.json ----------
@@ -557,8 +557,20 @@ export interface ChapterDef {
   beats: BeatDef[];
 }
 
+export type GoalKind =
+  'clicks' | 'own' | 'visits' | 'lifetime' | 'upgrades' | 'crew' | 'bribe' | 'blocks' | 'rank';
+
+/** A short goal for the Goals panel (SPEC §13.6); progress is read from the save. */
+export interface GoalDef {
+  id: string;
+  kind: GoalKind;
+  n: number;
+  biz?: string;
+}
+
 export interface ChaptersData {
   chapters: ChapterDef[];
+  goals: GoalDef[];
 }
 
 export interface EndingDef {

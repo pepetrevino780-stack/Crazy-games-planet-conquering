@@ -110,7 +110,7 @@ function AttackForm({ blockId }: { blockId: string }) {
     <div class="col">
       <label class="row" style={{ justifyContent: 'space-between' }}>
         <span>{t('attack.send', { n, of: s.soldiers })}</span>
-        <span class={odds.pWin >= 0.5 ? 'good num' : 'bad num'} style={{ fontSize: '0.8rem' }}>
+        <span class={odds.pWin >= 0.5 ? 'good num' : 'bad num'} style={{ fontSize: 'var(--t-s)' }}>
           {Math.round(odds.pWin * 100)}%
         </span>
       </label>
@@ -130,7 +130,7 @@ function AttackForm({ blockId }: { blockId: string }) {
       >
         {t('attack.go')}
       </Btn>
-      <div class="dim" style={{ fontSize: '1rem' }}>
+      <div class="dim" style={{ fontSize: 'var(--b-s)' }}>
         {t('attack.heat')}
       </div>
     </div>
