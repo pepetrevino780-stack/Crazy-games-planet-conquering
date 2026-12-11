@@ -1,0 +1,29 @@
+{
+ "note": "Endings framework (SPEC §14). Used from Chapter 3; every condition requires chapter 3, so Chapter 1 can only reach them through the debug panel. Draft text for review.",
+ "endings": [
+  { "id": "the_raid", "priority": 50, "when": { "all": [ { "chapter": { "gte": 3 } }, { "stat": "greed", "gte": 75 } ] },
+    "title": { "en": "The Raid", "es": "La redada" },
+    "epilogue": { "en": "They came at dawn with a warrant as thick as a phone book. Every ledger you ever kept was in it.", "es": "Llegaron al amanecer con una orden gruesa como un directorio telefónico. Cada libro de cuentas que llevaste estaba ahí." }, "scene": "raid" },
+  { "id": "witness_protection", "priority": 40, "when": { "all": [ { "chapter": { "gte": 3 } }, { "flag": "talked_to_fed", "eq": true } ] },
+    "title": { "en": "A New Name", "es": "Un nombre nuevo" },
+    "epilogue": { "en": "A ranch house in a state you'd never heard of. A new name on the mailbox. You check the street every morning.", "es": "Una casa en un estado del que nunca habías oído. Un nombre nuevo en el buzón. Revisas la calle cada mañana." }, "scene": "strike_force" },
+  { "id": "the_throne", "priority": 30, "when": { "all": [ { "chapter": { "gte": 3 } }, { "rank": { "gte": 4 } } ] },
+    "title": { "en": "The Head of the Table", "es": "La cabecera de la mesa" },
+    "epilogue": { "en": "Port Haven is yours. Every envelope ends on your desk. Nobody sits with their back to the door anymore, least of all you.", "es": "Port Haven es tuyo. Cada sobre termina en tu escritorio. Ya nadie se sienta de espaldas a la puerta, y tú menos." }, "scene": "sitdown" },
+  { "id": "the_island", "priority": 25, "when": { "all": [ { "chapter": { "gte": 3 } }, { "flag": "has_island", "eq": true } ] },
+    "title": { "en": "The Island", "es": "La isla" },
+    "epilogue": { "en": "Warm water, no extradition treaty, a boat that never leaves the dock. You miss the cold.", "es": "Agua tibia, sin tratado de extradición, un barco que nunca sale del muelle. Extrañas el frío." }, "scene": "chapter_end" },
+  { "id": "the_deal", "priority": 20, "when": { "all": [ { "chapter": { "gte": 3 } }, { "flag": "agency_deal", "eq": true } ] },
+    "title": { "en": "The Agency's Deal", "es": "El trato de la agencia" },
+    "epilogue": { "en": "Men in gray suits need friends in ports. You never ask what is in the crates. You never did.", "es": "Los hombres de traje gris necesitan amigos en los puertos. Nunca preguntas qué hay en las cajas. Nunca lo hiciste." }, "scene": "strike_force" },
+  { "id": "fly_away", "priority": 15, "when": { "all": [ { "chapter": { "gte": 3 } }, { "flag": "owns_plane", "eq": true } ] },
+    "title": { "en": "Wheels Up", "es": "Despegue" },
+    "epilogue": { "en": "The plane leaves at two in the morning with no flight plan. Below you, the HOTEL sign blinks out of sight.", "es": "El avión sale a las dos de la mañana sin plan de vuelo. Abajo, el letrero del HOTEL se pierde de vista." }, "scene": "chapter_end" },
+  { "id": "legit", "priority": 10, "when": { "all": [ { "chapter": { "gte": 3 } }, { "stat": "greed", "lte": 20 } ] },
+    "title": { "en": "Legitimate", "es": "Legítimo" },
+    "epilogue": { "en": "A chain of restaurants, a charity gala, your name on a hospital wing. The past keeps calling. You let it ring.", "es": "Una cadena de restaurantes, una gala benéfica, tu nombre en un ala de hospital. El pasado sigue llamando. Lo dejas sonar." }, "scene": "chapter_end" },
+  { "id": "the_quiet", "priority": 0, "when": { "all": [ { "chapter": { "gte": 3 } } ] },
+    "title": { "en": "The Quiet Life", "es": "La vida tranquila" },
+    "epilogue": { "en": "Sunday dinners, a garden, grandchildren who think you sold insurance. Some nights the phone rings once and stops.", "es": "Cenas de domingo, un jardín, nietos que creen que vendías seguros. Algunas noches el teléfono suena una vez y se calla." }, "scene": "chapter_end" }
+ ]
+}

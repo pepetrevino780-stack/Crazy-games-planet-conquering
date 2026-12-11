@@ -1,0 +1,717 @@
+{
+ "activities": [
+  {
+   "id": "therapist",
+   "name": {
+    "en": "See Dr. Weiss",
+    "es": "Ver a la Dra. Weiss"
+   },
+   "anxiety": -20,
+   "cost": {
+    "incomeSeconds": 60,
+    "min": 100
+   },
+   "cooldownMinutes": 5,
+   "side": {
+    "leakCardIfTrait": "Loudmouth",
+    "leakChance": 0.15,
+    "leakCard": "ch1_crew_finds_therapy"
+   },
+   "unlock": {
+    "flag": "therapist_unlocked"
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "icon": "act_therapist"
+  },
+  {
+   "id": "club_night",
+   "name": {
+    "en": "Night at the club",
+    "es": "Noche en el club"
+   },
+   "anxiety": -20,
+   "cost": {
+    "incomeSeconds": 90,
+    "min": 150
+   },
+   "cooldownMinutes": 4,
+   "side": {
+    "suspicion": {
+     "vice": 5
+    },
+    "cardChance": 0.2,
+    "cardPool": "rival_encounter"
+   },
+   "unlock": {
+    "rank": 0
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "icon": "act_club_night"
+  },
+  {
+   "id": "steam_room",
+   "name": {
+    "en": "Steam room",
+    "es": "Baño de vapor"
+   },
+   "anxiety": -10,
+   "cost": {
+    "incomeSeconds": 20,
+    "min": 20
+   },
+   "cooldownMinutes": 2,
+   "side": {},
+   "unlock": {
+    "rank": 0
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "icon": "act_steam_room"
+  },
+  {
+   "id": "ball_game",
+   "name": {
+    "en": "Ball game",
+    "es": "Partido de béisbol"
+   },
+   "anxiety": -15,
+   "cost": {
+    "incomeSeconds": 45,
+    "min": 50
+   },
+   "cooldownMinutes": 4,
+   "side": {
+    "cardChance": 0.25,
+    "cardPool": "contact"
+   },
+   "unlock": {
+    "rank": 0
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "icon": "act_ball_game"
+  },
+  {
+   "id": "fishing_trip",
+   "name": {
+    "en": "Fishing trip",
+    "es": "Viaje de pesca"
+   },
+   "anxiety": -25,
+   "cost": {
+    "incomeSeconds": 30,
+    "min": 50
+   },
+   "cooldownMinutes": 8,
+   "side": {
+    "incomeMult": 0.7,
+    "minutes": 3
+   },
+   "unlock": {
+    "rank": 0
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "icon": "act_fishing_trip"
+  },
+  {
+   "id": "church",
+   "name": {
+    "en": "Sunday mass",
+    "es": "Misa del domingo"
+   },
+   "anxiety": -15,
+   "cost": {
+    "incomeSeconds": 0,
+    "min": 0
+   },
+   "cooldownDays": 3,
+   "side": {},
+   "unlock": {
+    "rank": 0
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "icon": "act_church"
+  },
+  {
+   "id": "family_dinner",
+   "name": {
+    "en": "Family dinner",
+    "es": "Cena familiar"
+   },
+   "anxiety": -15,
+   "cost": {
+    "incomeSeconds": 10,
+    "min": 10
+   },
+   "cooldownDays": 2,
+   "side": {},
+   "unlock": {
+    "flag": "family_talks_to_you"
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "icon": "act_family_dinner"
+  },
+  {
+   "id": "shopping",
+   "name": {
+    "en": "Shopping spree",
+    "es": "Ir de compras"
+   },
+   "anxiety": -10,
+   "cost": {
+    "incomeSeconds": 120,
+    "min": 200
+   },
+   "cooldownMinutes": 3,
+   "side": {
+    "greed": 2
+   },
+   "unlock": {
+    "rank": 0
+   },
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "icon": "act_shopping"
+  },
+  {
+   "id": "drinking",
+   "name": {
+    "en": "Drinks at the bar",
+    "es": "Tragos en el bar"
+   },
+   "anxiety": -15,
+   "cost": {
+    "incomeSeconds": 30,
+    "min": 30
+   },
+   "cooldownMinutes": 3,
+   "side": {
+    "hangoverMinutes": 2,
+    "clickMult": 0.5
+   },
+   "unlock": {
+    "rank": 0
+   },
+   "profiles": [
+    "mature"
+   ],
+   "icon": "act_drinking"
+  },
+  {
+   "id": "card_night",
+   "name": {
+    "en": "Card night",
+    "es": "Noche de cartas"
+   },
+   "anxiety": -20,
+   "cost": {
+    "incomeSeconds": 0,
+    "min": 0
+   },
+   "cooldownMinutes": 5,
+   "side": {
+    "opensMinigames": [
+     "blackjack",
+     "poker",
+     "roulette"
+    ]
+   },
+   "unlock": {
+    "rank": 1
+   },
+   "profiles": [
+    "mature"
+   ],
+   "icon": "act_card_night"
+  }
+ ],
+ "tolerance": {
+  "base": 0.7,
+  "windowMinutes": 20
+ },
+ "luxury": [
+  {
+   "id": "car_sedan",
+   "name": {
+    "en": "Black sedan",
+    "es": "Sedán negro"
+   },
+   "cost": 8000,
+   "anxiety": -15,
+   "greed": 3,
+   "fedsSpike": 2,
+   "unlocks": [
+    "mapmarker_sedan"
+   ],
+   "chapter": 1,
+   "icon": "lux_car_sedan"
+  },
+  {
+   "id": "car_coupe",
+   "name": {
+    "en": "Two-tone coupe",
+    "es": "Cupé bicolor"
+   },
+   "cost": 90000,
+   "anxiety": -20,
+   "greed": 5,
+   "fedsSpike": 4,
+   "unlocks": [
+    "mapmarker_coupe"
+   ],
+   "chapter": 1,
+   "icon": "lux_car_coupe"
+  },
+  {
+   "id": "car_limo",
+   "name": {
+    "en": "Limousine",
+    "es": "Limusina"
+   },
+   "cost": 1500000,
+   "anxiety": -25,
+   "greed": 8,
+   "fedsSpike": 8,
+   "unlocks": [
+    "mapmarker_limo"
+   ],
+   "chapter": 1,
+   "icon": "lux_car_limo"
+  },
+  {
+   "id": "suit_tailored",
+   "name": {
+    "en": "Tailored suit",
+    "es": "Traje a la medida"
+   },
+   "cost": 2500,
+   "anxiety": -10,
+   "greed": 2,
+   "fedsSpike": 1,
+   "unlocks": [
+    "outfit_tailored"
+   ],
+   "chapter": 1,
+   "icon": "lux_suit_tailored"
+  },
+  {
+   "id": "watch_gold",
+   "name": {
+    "en": "Gold watch",
+    "es": "Reloj de oro"
+   },
+   "cost": 25000,
+   "anxiety": -10,
+   "greed": 3,
+   "fedsSpike": 2,
+   "unlocks": [
+    "acc_gold_watch"
+   ],
+   "chapter": 1,
+   "icon": "lux_watch_gold"
+  },
+  {
+   "id": "rings",
+   "name": {
+    "en": "Pinky rings",
+    "es": "Anillos"
+   },
+   "cost": 60000,
+   "anxiety": -10,
+   "greed": 4,
+   "fedsSpike": 2,
+   "unlocks": [
+    "acc_rings"
+   ],
+   "chapter": 1,
+   "icon": "lux_rings"
+  },
+  {
+   "id": "yacht",
+   "name": {
+    "en": "Yacht",
+    "es": "Yate"
+   },
+   "cost": 25000000,
+   "anxiety": -40,
+   "greed": 12,
+   "fedsSpike": 15,
+   "unlocks": [
+    "card_pool_yacht",
+    "sitdown_location_yacht"
+   ],
+   "chapter": 2,
+   "icon": "lux_yacht"
+  },
+  {
+   "id": "plane",
+   "name": {
+    "en": "Private plane",
+    "es": "Avión privado"
+   },
+   "cost": 120000000,
+   "anxiety": -40,
+   "greed": 15,
+   "fedsSpike": 20,
+   "unlocks": [
+    "ending_option_fly_away"
+   ],
+   "chapter": 3,
+   "icon": "lux_plane"
+  }
+ ],
+ "pets": [
+  {
+   "id": "dobermans",
+   "name": {
+    "en": "Doberman pair",
+    "es": "Par de dóberman"
+   },
+   "cost": 3000,
+   "upkeepPerDay": 60,
+   "effects": {
+    "ambushChanceMult": 0.6,
+    "fearInVisits": 3
+   },
+   "risks": {
+    "unfedDays": 2,
+    "card": "ch1_pet_unfed_dogs"
+   },
+   "icon": "pet_dobermans",
+   "office": {
+    "sprite": "office_pet_dobermans",
+    "slot": "floor_left"
+   }
+  },
+  {
+   "id": "parrot",
+   "name": {
+    "en": "Talking parrot",
+    "es": "Loro parlanchín"
+   },
+   "cost": 1200,
+   "upkeepPerDay": 10,
+   "effects": {
+    "anxietyRelief": 5
+   },
+   "risks": {
+    "repeatsSecretsChance": 0.1,
+    "card": "ch1_pet_parrot_talks"
+   },
+   "icon": "pet_parrot",
+   "office": {
+    "sprite": "office_pet_parrot",
+    "slot": "chair"
+   }
+  },
+  {
+   "id": "crocodile",
+   "name": {
+    "en": "Crocodile tank",
+    "es": "Estanque con cocodrilo"
+   },
+   "cost": 40000,
+   "upkeepPerDay": 400,
+   "effects": {
+    "fearInVisits": 8
+   },
+   "risks": {
+    "unfedDays": 2,
+    "card": "ch1_pet_croc_escape"
+   },
+   "icon": "pet_crocodile",
+   "office": {
+    "sprite": "office_pet_crocodile",
+    "slot": "floor_right"
+   }
+  },
+  {
+   "id": "lion_cub",
+   "name": {
+    "en": "Lion cub",
+    "es": "Cachorro de león"
+   },
+   "cost": 150000,
+   "upkeepPerDay": 900,
+   "effects": {
+    "fearInVisits": 6,
+    "anxietyRelief": 10
+   },
+   "risks": {
+    "growsAfterDays": 30,
+    "card": "ch1_pet_lion_grown"
+   },
+   "icon": "pet_lion_cub",
+   "office": {
+    "sprite": "office_pet_lion_cub",
+    "slot": "desk",
+    "grown": {
+     "sprite": "office_pet_lion",
+     "slot": "floor_right"
+    }
+   }
+  },
+  {
+   "id": "tiger",
+   "name": {
+    "en": "Tiger",
+    "es": "Tigre"
+   },
+   "cost": 600000,
+   "upkeepPerDay": 3000,
+   "effects": {
+    "fearInVisits": 15,
+    "respectWithRivals": 10,
+    "greed": 5
+   },
+   "risks": {
+    "unfedDays": 2,
+    "suspicion": {
+     "cops": 3,
+     "vice": 3
+    },
+    "card": "ch1_pet_tiger_escape"
+   },
+   "icon": "pet_tiger",
+   "office": {
+    "sprite": "office_pet_tiger",
+    "slot": "floor_right"
+   }
+  }
+ ],
+ "officeItems": [
+  {
+   "id": "desk_oak",
+   "name": {
+    "en": "Oak desk",
+    "es": "Escritorio de roble"
+   },
+   "cost": 1000,
+   "effects": {
+    "respectInVisits": 2
+   },
+   "icon": "item_desk_oak",
+   "office": {
+    "sprite": "office_fg_oak",
+    "replaces": "office_fg"
+   }
+  },
+  {
+   "id": "safe",
+   "name": {
+    "en": "Wall safe",
+    "es": "Caja fuerte"
+   },
+   "cost": 15000,
+   "effects": {
+    "raidCashLossMult": 0.5
+   },
+   "icon": "item_safe",
+   "office": {
+    "sprite": "office_item_safe",
+    "slot": "painting"
+   }
+  },
+  {
+   "id": "bodyguard",
+   "name": {
+    "en": "Bodyguard at the door",
+    "es": "Guardaespaldas en la puerta"
+   },
+   "cost": 20000,
+   "upkeepPerDay": 300,
+   "effects": {
+    "blocksAmbushOutcomes": true
+   },
+   "icon": "item_bodyguard",
+   "office": {
+    "sprite": "office_item_bodyguard",
+    "slot": "door"
+   }
+  },
+  {
+   "id": "drawer_gun",
+   "name": {
+    "en": "Something in the drawer",
+    "es": "Algo en el cajón"
+   },
+   "cost": 5000,
+   "effects": {
+    "unlocksLastResortOptions": true
+   },
+   "icon": "item_drawer_gun"
+  },
+  {
+   "id": "family_portrait",
+   "name": {
+    "en": "Family portrait",
+    "es": "Retrato familiar"
+   },
+   "cost": 3000,
+   "effects": {
+    "anxietyRelief": 3
+   },
+   "icon": "item_family_portrait",
+   "office": {
+    "sprite": "office_item_family_portrait",
+    "slot": "wall"
+   }
+  },
+  {
+   "id": "jukebox",
+   "name": {
+    "en": "Jukebox",
+    "es": "Rocola"
+   },
+   "cost": 12000,
+   "effects": {
+    "anxietyRelief": 4,
+    "unlocksMusicTracks": true
+   },
+   "icon": "item_jukebox",
+   "office": {
+    "sprite": "office_item_jukebox",
+    "slot": "bay"
+   }
+  },
+  {
+   "id": "aquarium",
+   "name": {
+    "en": "Aquarium",
+    "es": "Acuario"
+   },
+   "cost": 30000,
+   "effects": {
+    "anxietyRelief": 5
+   },
+   "icon": "item_aquarium",
+   "office": {
+    "sprite": "office_item_aquarium",
+    "slot": "bay"
+   }
+  },
+  {
+   "id": "hifi_stereo",
+   "name": {
+    "en": "Hi-fi stereo",
+    "es": "Equipo estereofónico"
+   },
+   "cost": 4000,
+   "effects": {
+    "anxietyRelief": 2
+   },
+   "icon": "item_hifi_stereo",
+   "office": {
+    "sprite": "office_item_hifi_stereo",
+    "slot": "credenza"
+   }
+  }
+ ],
+ "appearance": {
+  "genders": [
+   "man",
+   "woman"
+  ],
+  "skinTones": 6,
+  "faces": 4,
+  "hairStyles": 6,
+  "hairColors": 6,
+  "startOutfits": [
+   "outfit_street",
+   "outfit_work",
+   "outfit_sunday"
+  ],
+  "tattooSlots": [
+   "hand",
+   "neck",
+   "forearm"
+  ],
+  "storyTattoos": [
+   "family_mark",
+   "club_patch_ink",
+   "anchor"
+  ],
+  "scars": [
+   "cheek",
+   "brow",
+   "lip",
+   "hand"
+  ],
+  "portraitAtlas": "player_portrait_parts",
+  "handAtlas": "player_hand_parts",
+  "portraitBackdrop": "player_bg_portrait",
+  "outfitParts": {
+   "outfit_street": "street",
+   "outfit_work": "work",
+   "outfit_sunday": "sunday",
+   "outfit_tailored": "tailored"
+  },
+  "accessories": {
+   "default": "watch/<sex>/steel",
+   "acc_gold_watch": "watch/<sex>/gold",
+   "acc_rings": "ring/<sex>/pinky"
+  },
+  "note": "Option lists and key formats are in assets/art/player/portrait_parts.atlas.json (options, keyFormat, order) and hand_parts.atlas.json."
+ },
+ "officeSlots": {
+  "painting": {
+   "note": "the wall safe: an opaque patch over the painting that shows it swung open on its hinge"
+  },
+  "wall": {
+   "note": "family portrait on the wall above the visitor's chair"
+  },
+  "credenza": {
+   "note": "hi-fi speakers on the credenza, either side of the receiver"
+  },
+  "bay": {
+   "pick": true,
+   "note": "against the wall left of the chair: jukebox or aquarium"
+  },
+  "chair": {
+   "note": "the parrot on the top of the visitor's chair"
+  },
+  "floor_left": {
+   "note": "the dobermans, sitting either side of the bay"
+  },
+  "floor_right": {
+   "pick": true,
+   "note": "lying in front of the credenza: crocodile tank, tiger or the grown lion"
+  },
+  "door": {
+   "note": "the bodyguard standing at the door"
+  },
+  "desk": {
+   "note": "the lion cub asleep on the blotter (fg layer)"
+  }
+ },
+ "officeRules": {
+  "drawOrder": "office_bg, owned bg sprites by z, the seated visitor, office_fg (or office_fg_oak), owned fg sprites by z, the player's hand layers",
+  "pick": "a pick slot shows one owned sprite: the player's choice in the Office tab, default the newest purchase",
+  "lionGrows": "after risks.growsAfterDays the cub's sprite is replaced by office.grown"
+ },
+ "passive": {
+  "anxietyReliefPerPointPerMinute": 0.05,
+  "fearRestPerPetPoint": 1
+ }
+}

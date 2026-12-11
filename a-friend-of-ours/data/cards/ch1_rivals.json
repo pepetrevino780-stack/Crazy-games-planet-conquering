@@ -1,0 +1,432 @@
+{
+ "cards": [
+  {
+   "id": "ch1_rival_hit_lost",
+   "pool": "war",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 0,
+   "cooldownDays": 0,
+   "when": {"all": []},
+   "text": {"en": "Tommy reads from a napkin. \"The {family} took {block} last night. Our boys are banged up but breathing. The shops there pay them now.\"", "es": "Tommy lee de una servilleta. \"Los {family} tomaron {block} anoche. Nuestros muchachos están golpeados pero vivos. Las tiendas de ahí ahora les pagan a ellos.\""},
+   "options": [
+    {"label": {"en": "\"We take it back.\"", "es": "\"La recuperamos.\""}, "effects": [{"add": {"fear": 3}}, {"war": {"target": "adjacent_rival_block"}}], "result": {"en": "You send the boys before the {family} finish counting their new envelopes.", "es": "Mandas a los muchachos antes de que los {family} terminen de contar sus sobres nuevos."}},
+    {"label": {"en": "Pay the boys' doctor bills", "es": "Pagar el doctor de los muchachos"}, "requires": {"stat": "cash", "gte": 1000}, "effects": [{"add": {"cash": -1000, "respect": 5, "anxiety": -3}}], "result": {"en": "Word gets around: you take care of your own.", "es": "Se corre la voz: cuidas a los tuyos."}},
+    {"label": {"en": "Let it go for now", "es": "Dejarlo por ahora"}, "effects": [{"add": {"respect": -5, "anxiety": -3}}], "result": {"en": "Tommy crosses the street off his map with one neat line.", "es": "Tommy tacha la calle de su mapa con una línea limpia."}}
+   ],
+   "onIgnore": [{"add": {"respect": -5}}],
+   "draft": true
+  },
+  {
+   "id": "ch1_rival_hit_held",
+   "pool": "war",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 0,
+   "cooldownDays": 0,
+   "when": {"all": []},
+   "text": {"en": "\"The {family} tried {block} last night,\" Tommy says. \"Our boys held the corner. Word's out already.\"", "es": "\"Los {family} intentaron tomar {block} anoche\", dice Tommy. \"Nuestros muchachos aguantaron la esquina. Ya se corrió la voz.\""},
+   "options": [
+    {"label": {"en": "Reward the boys", "es": "Premiar a los muchachos"}, "requires": {"stat": "cash", "gte": 500}, "effects": [{"add": {"cash": -500, "respect": 5, "fear": 3}}], "result": {"en": "Steak dinners at the Starlight Room. The boys will remember who paid.", "es": "Cena de filete en el Starlight Room. Los muchachos van a recordar quién pagó."}},
+    {"label": {"en": "Hit back while they're hurting", "es": "Responder mientras están heridos"}, "effects": [{"add": {"fear": 5}}, {"war": {"target": "adjacent_rival_block"}}], "result": {"en": "You don't wait for them to lick their wounds.", "es": "No esperas a que se laman las heridas."}},
+    {"label": {"en": "\"Good. Back to work.\"", "es": "\"Bien. A trabajar.\""}, "effects": [{"add": {"respect": 2}}], "result": {"en": "Tommy nods and goes back to his ledger.", "es": "Tommy asiente y vuelve a su libro."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_sunny_loan",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "sunny",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 8,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "day", "gte": 8}, {"not": {"faction": ["varela"]}}, {"stat": "cash", "lte": 4000}]},
+   "text": {"en": "Sunny counts out bills like a bank teller. \"Five thousand. No paper, no interest. Friends don't charge friends. Someday you do me a favor. Small. Tiny.\"", "es": "Sunny cuenta billetes como cajero de banco. \"Cinco mil. Sin papeles, sin intereses. Los amigos no se cobran. Algún día me haces un favor. Chiquito. Chiquitito.\""},
+   "options": [
+    {"label": {"en": "Take the money", "es": "Tomar el dinero"}, "effects": [{"add": {"cash": 5000, "greed": 3}}, {"rival": "sunny", "stat": "debt", "add": 15}, {"npc": "sunny", "addTag": "dined_with_me"}, {"followUp": {"card": "ch1_sunny_favor_called", "inDays": 6}}], "result": {"en": "\"See? Easy. I like you.\" He leaves the envelope and takes your handshake.", "es": "\"¿Ves? Fácil. Me caes bien.\" Deja el sobre y se lleva tu apretón de manos."}},
+    {"label": {"en": "\"I'm good, Sunny.\"", "es": "\"Estoy bien, Sunny.\""}, "effects": [{"add": {"respect": 3}}, {"npc": "sunny", "addTag": "careful_one"}], "result": {"en": "He tucks the money away without a trace of offense. That worries you more.", "es": "Guarda el dinero sin ofenderse en lo más mínimo. Eso te preocupa más."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_sunny_favor_called",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "sunny",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 3,
+   "cooldownDays": 0,
+   "when": {"rival": "sunny", "stat": "debt", "gte": 5},
+   "text": {"en": "\"Remember the tiny favor?\" Sunny smiles. \"My cousin's truck needs to sit in your garage for a week. Don't open it. That's the whole favor.\"", "es": "\"¿Te acuerdas del favorcito?\" Sunny sonríe. \"La camioneta de mi primo necesita quedarse en tu cochera una semana. No la abras. Ese es todo el favor.\""},
+   "options": [
+    {"label": {"en": "Store the truck", "es": "Guardar la camioneta"}, "effects": [{"rival": "sunny", "stat": "debt", "add": -15}, {"add": {"suspicion.da": 6, "anxiety": 5}}], "result": {"en": "It sits under a tarp for seven days. You don't sleep well for seven days.", "es": "Se queda bajo una lona siete días. Tú no duermes bien siete días."}},
+    {"label": {"en": "Open the truck", "es": "Abrir la camioneta"}, "effects": [{"rival": "sunny", "stat": "debt", "add": -10}, {"add": {"greed": 5, "anxiety": 5}}, {"flag": {"saw_sunny_truck": true}}], "result": {"en": "Boxes of brand-new twenties. Beautiful work. Every one of them fake.", "es": "Cajas de billetes de veinte nuevecitos. Un trabajo precioso. Todos falsos."}},
+    {"label": {"en": "\"Not in my garage.\"", "es": "\"En mi cochera no.\""}, "effects": [{"rival": "sunny", "stat": "debt", "add": 10}, {"add": {"respect": 5, "fear": -3}}, {"npc": "sunny", "addTag": "refused_me"}], "result": {"en": "\"Okay, okay.\" Sunny raises his hands. \"I'll write it down. In pencil.\"", "es": "\"Está bien, está bien.\" Sunny levanta las manos. \"Lo anoto. Con lápiz.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_sunny_quinceanera",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "sunny",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "day", "gte": 14}, {"not": {"faction": ["varela"]}}]},
+   "text": {"en": "Sunny hands you a pink envelope with gold edges. \"My Luz turns fifteen. Whole neighborhood's coming. A friend would come. A good friend would bring a gift.\"", "es": "Sunny te da un sobre rosa con orillas doradas. \"Mi Luz cumple quince. Viene todo el barrio. Un amigo vendría. Un buen amigo traería regalo.\""},
+   "options": [
+    {"label": {"en": "Go, with a generous gift", "es": "Ir, con un buen regalo"}, "requires": {"stat": "cash", "gte": 2000}, "effects": [{"add": {"cash": -2000, "respect": 5, "anxiety": -5}}, {"rival": "sunny", "stat": "debt", "add": -10}, {"npc": "sunny", "addTag": "came_to_the_party"}], "result": {"en": "You dance with Sunny's mother. Everybody sees it. That's the point.", "es": "Bailas con la mamá de Sunny. Todo el mundo lo ve. De eso se trata."}},
+    {"label": {"en": "Send a gift, stay home", "es": "Mandar regalo y no ir"}, "requires": {"stat": "cash", "gte": 500}, "effects": [{"add": {"cash": -500}}, {"rival": "sunny", "stat": "debt", "add": -3}], "result": {"en": "A silver bracelet in a velvet box. Polite. Forgettable.", "es": "Una pulsera de plata en caja de terciopelo. Correcto. Olvidable."}},
+    {"label": {"en": "Skip it", "es": "No ir"}, "effects": [{"rival": "sunny", "stat": "debt", "add": 5}, {"add": {"respect": -3}}], "result": {"en": "Sunny notices the empty chair. Sunny notices everything.", "es": "Sunny nota la silla vacía. Sunny nota todo."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_sunny_collector",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "capitan_rios",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 10,
+   "cooldownDays": 10,
+   "when": {"all": [{"rival": "sunny", "stat": "debt", "gte": 30}, {"not": {"faction": ["varela"]}}]},
+   "text": {"en": "Ríos stands by the window. \"Mr. Varela asks politely about what you owe him. This is me, asking politely.\"", "es": "Ríos se para junto a la ventana. \"El señor Varela pregunta amablemente por lo que le debes. Este soy yo, preguntando amablemente.\""},
+   "options": [
+    {"label": {"en": "Pay down the debt", "es": "Abonar a la deuda"}, "requires": {"stat": "cash", "gte": 8000}, "effects": [{"add": {"cash": -8000}}, {"rival": "sunny", "stat": "debt", "add": -25}], "result": {"en": "Ríos counts it twice and leaves without a word.", "es": "Ríos lo cuenta dos veces y se va sin decir nada."}},
+    {"label": {"en": "\"Tell him I'm good for it.\"", "es": "\"Dile que le voy a pagar.\""}, "effects": [{"rival": "sunny", "stat": "debt", "add": 5}, {"add": {"anxiety": 8}}], "result": {"en": "\"He knows. That's why I'm asking, and not someone else.\"", "es": "\"Él sabe. Por eso vengo yo, y no otro.\""}},
+    {"label": {"en": "Show him the door", "es": "Enseñarle la puerta"}, "effects": [{"rival": "sunny", "stat": "debt", "add": 10}, {"add": {"fear": 6, "respect": 5}}, {"npc": "capitan_rios", "addTag": "shown_the_door"}], "result": {"en": "He takes off his sunglasses for the first time. Then he puts them back on and leaves.", "es": "Se quita los lentes oscuros por primera vez. Luego se los vuelve a poner y se va."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_sunny_tip",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "sunny",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"gte": 9}}, {"not": {"faction": ["varela"]}}]},
+   "text": {"en": "Sunny lowers his voice. \"Free advice, because I like you. A man in a gray suit is asking about you at the courthouse. Federal gray.\"", "es": "Sunny baja la voz. \"Un consejo gratis, porque me caes bien. Un hombre de traje gris anda preguntando por ti en el juzgado. Gris federal.\""},
+   "options": [
+    {"label": {"en": "\"Thanks, Sunny.\"", "es": "\"Gracias, Sunny.\""}, "effects": [{"add": {"suspicion.feds": -5, "suspicion.da": -8, "anxiety": 3}}, {"rival": "sunny", "stat": "debt", "add": 5}], "result": {"en": "You move the books that same night. Sunny's advice is never free.", "es": "Mueves los libros esa misma noche. Los consejos de Sunny nunca son gratis."}},
+    {"label": {"en": "\"Why tell me?\"", "es": "\"¿Por qué me lo dices?\""}, "effects": [{"add": {"respect": 3, "anxiety": 5}}], "result": {"en": "\"Because if they get you, they get bored. Then they look at me.\"", "es": "\"Porque si te agarran a ti, se aburren. Y luego me buscan a mí.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_sunny_laundromat",
+   "pool": "opportunity",
+   "chapter": 1,
+   "speaker": "sunny",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 5,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "day", "gte": 16}, {"rank": {"eq": 0}}, {"not": {"faction": ["varela"]}}]},
+   "text": {"en": "\"I own six laundromats,\" Sunny says. \"Quarters go in, clean money comes out. I'll sell you a piece of the idea. Not the machines. The idea.\"", "es": "\"Tengo seis lavanderías\", dice Sunny. \"Entran monedas, sale dinero limpio. Te vendo un pedazo de la idea. No las máquinas. La idea.\""},
+   "options": [
+    {"label": {"en": "Buy the idea", "es": "Comprar la idea"}, "requires": {"stat": "cash", "gte": 3000}, "effects": [{"add": {"cash": -3000}}, {"unlock": "laundromat"}, {"rival": "sunny", "stat": "debt", "add": 5}], "result": {"en": "Sunny draws you a diagram on a napkin. It's a very good diagram.", "es": "Sunny te dibuja un diagrama en una servilleta. Es un muy buen diagrama."}},
+    {"label": {"en": "\"I'll figure it out myself.\"", "es": "\"Lo averiguo yo solo.\""}, "effects": [{"add": {"respect": 3}}], "result": {"en": "\"Sure. Everybody figures it out. Eventually.\"", "es": "\"Claro. Todos lo averiguan. Tarde o temprano.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_shepherd_note_flashy",
+   "pool": "note",
+   "chapter": 1,
+   "speaker": "shepherd",
+   "kind": "note",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 8,
+   "cooldownDays": 0,
+   "when": {"any": [{"hasItem": "car_coupe"}, {"hasItem": "car_limo"}, {"stat": "greed", "gte": 45}]},
+   "text": {"en": "A typed note under the door: \"A new car every month is a confession on wheels. — A.\"", "es": "Una nota a máquina debajo de la puerta: \"Un carro nuevo cada mes es una confesión con ruedas. — A.\""},
+   "options": [
+    {"label": {"en": "Keep a lower profile", "es": "Bajar el perfil"}, "effects": [{"add": {"greed": -5, "anxiety": -3}}, {"rival": "shepherd", "stat": "patience", "add": 5}], "result": {"en": "You take the bus for a week. It's terrible.", "es": "Tomas el camión una semana. Es horrible."}},
+    {"label": {"en": "Ignore the note", "es": "Ignorar la nota"}, "effects": [{"add": {"respect": 3}}, {"rival": "shepherd", "stat": "patience", "add": -10}], "result": {"en": "The note goes in the drawer with the others.", "es": "La nota va al cajón con las otras."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_shepherd_note_noise",
+   "pool": "note",
+   "chapter": 1,
+   "speaker": "shepherd",
+   "kind": "note",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {"all": [{"flag": "public_violence_recent", "eq": true}, {"stat": "day", "gte": 5}]},
+   "text": {"en": "Typed, folded twice: \"Noise brings newspapers. Newspapers bring the government. — A.\"", "es": "A máquina, doblada dos veces: \"El ruido trae periódicos. Los periódicos traen al gobierno. — A.\""},
+   "options": [
+    {"label": {"en": "Pay the families who got hurt", "es": "Pagarles a las familias afectadas"}, "requires": {"stat": "cash", "gte": 2000}, "effects": [{"add": {"cash": -2000, "suspicion.da": -5}}, {"rival": "shepherd", "stat": "patience", "add": 10}], "result": {"en": "Envelopes go out quietly. The newspapers find another story.", "es": "Los sobres salen en silencio. Los periódicos encuentran otra historia."}},
+    {"label": {"en": "Ignore the note", "es": "Ignorar la nota"}, "effects": [{"rival": "shepherd", "stat": "patience", "add": -15}, {"add": {"anxiety": 5}}], "result": {"en": "The paper stays on your desk all day, like it's watching you.", "es": "El papel se queda en tu escritorio todo el día, como si te vigilara."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_shepherd_note_tribute",
+   "pool": "note",
+   "chapter": 1,
+   "speaker": "shepherd",
+   "kind": "note",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 8,
+   "cooldownDays": 14,
+   "when": {"all": [{"faction": ["ferro"]}, {"stat": "day", "gte": 15}]},
+   "text": {"en": "Typed: \"The family's share is late. A shepherd counts. — A.\"", "es": "A máquina: \"La parte de la familia viene tarde. Un pastor cuenta. — A.\""},
+   "options": [
+    {"label": {"en": "Send the full share", "es": "Mandar la parte completa"}, "effects": [{"addPct": {"cash": -0.1}}, {"rival": "shepherd", "stat": "patience", "add": 10}, {"add": {"respect": 3}}], "result": {"en": "Tommy carries the envelope himself.", "es": "Tommy lleva el sobre en persona."}},
+    {"label": {"en": "Send half", "es": "Mandar la mitad"}, "effects": [{"addPct": {"cash": -0.05}}, {"rival": "shepherd", "stat": "patience", "add": 2}], "result": {"en": "Half an envelope gets half a nod.", "es": "Medio sobre recibe media aprobación."}},
+    {"label": {"en": "Ignore the note", "es": "Ignorar la nota"}, "effects": [{"rival": "shepherd", "stat": "patience", "add": -15}, {"add": {"greed": 3}}], "result": {"en": "You keep the money. The money doesn't keep you warm.", "es": "Te quedas con el dinero. El dinero no te quita el frío."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_shepherd_note_rocco",
+   "pool": "note",
+   "chapter": 1,
+   "speaker": "shepherd",
+   "kind": "note",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 8,
+   "cooldownDays": 0,
+   "when": {"all": [{"faction": ["bellini"]}, {"stat": "day", "gte": 10}]},
+   "text": {"en": "Typed on good paper: \"You picked Rocco. Rocco picks a new friend every season. When he drops you, my door will be closed. — A.\"", "es": "A máquina en papel fino: \"Escogiste a Rocco. Rocco escoge un amigo nuevo cada temporada. Cuando te suelte, mi puerta va a estar cerrada. — A.\""},
+   "options": [
+    {"label": {"en": "Send the Don flowers", "es": "Mandarle flores al Don"}, "requires": {"stat": "cash", "gte": 1000}, "effects": [{"add": {"cash": -1000}}, {"rival": "shepherd", "stat": "patience", "add": 10}], "result": {"en": "White lilies. A card with no name. He'll know.", "es": "Lirios blancos. Una tarjeta sin nombre. Él sabrá."}},
+    {"label": {"en": "Burn the note", "es": "Quemar la nota"}, "effects": [{"add": {"respect": 5, "fear": 3}}, {"rival": "shepherd", "stat": "patience", "add": -10}], "result": {"en": "The ash curls in the ashtray. You feel better for about a minute.", "es": "La ceniza se enrosca en el cenicero. Te sientes mejor como un minuto."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_shepherd_note_praise",
+   "pool": "note",
+   "chapter": 1,
+   "speaker": "shepherd",
+   "kind": "note",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"rival": "shepherd", "stat": "patience", "gte": 80}, {"stat": "lifetime", "gte": 100000}]},
+   "text": {"en": "Typed, three words longer than usual: \"Quiet money is the best money. Keep it quiet. — A.\"", "es": "A máquina, tres palabras más larga de lo normal: \"El dinero callado es el mejor dinero. Mantenlo callado. — A.\""},
+   "options": [
+    {"label": {"en": "Fold it into your wallet", "es": "Guardarla en la cartera"}, "effects": [{"add": {"respect": 10, "anxiety": -5}}], "result": {"en": "From him, that's a parade.", "es": "Viniendo de él, eso es un desfile."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_shepherd_patience_thin",
+   "pool": "note",
+   "chapter": 1,
+   "speaker": "courier",
+   "kind": "note",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 12,
+   "cooldownDays": 6,
+   "when": {"all": [{"rival": "shepherd", "stat": "patience", "lte": 25}, {"not": {"flag": "silence_active", "eq": true}}]},
+   "text": {"en": "The courier doesn't hand you a note this time. He just says it: \"The old man is losing patience. He wanted you to hear it from a person.\"", "es": "Esta vez el mensajero no te da ninguna nota. Solo lo dice: \"El viejo está perdiendo la paciencia. Quería que lo oyeras de una persona.\""},
+   "options": [
+    {"label": {"en": "Send an apology through Tommy", "es": "Mandar una disculpa con Tommy"}, "requires": {"stat": "cash", "gte": 5000}, "effects": [{"add": {"cash": -5000, "anxiety": -5}}, {"rival": "shepherd", "stat": "patience", "add": 20}], "result": {"en": "Tommy comes back an hour later. \"He accepted. Don't make him accept twice.\"", "es": "Tommy regresa una hora después. \"Aceptó. No lo hagas aceptar dos veces.\""}},
+    {"label": {"en": "Let him stew", "es": "Que se aguante"}, "effects": [{"rival": "shepherd", "stat": "patience", "add": -5}, {"add": {"fear": 5, "anxiety": 8}}], "result": {"en": "The courier nods like he expected that. He probably did.", "es": "El mensajero asiente como si lo esperara. Seguramente sí."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_velvet_white_suit",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "velvet",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"stat": "day", "gte": 7},
+   "text": {"en": "Velvet spins once in a white three-piece suit. \"Tell me honestly. Too much?\"", "es": "Velvet da una vuelta con un traje blanco de tres piezas. \"Dime la verdad. ¿Es demasiado?\""},
+   "options": [
+    {"label": {"en": "\"It's perfect.\"", "es": "\"Está perfecto.\""}, "effects": [{"add": {"respect": 3}}, {"npc": "velvet", "loyalty": 5}], "result": {"en": "\"I know. I just like hearing it.\"", "es": "\"Ya sé. Nomás me gusta oírlo.\""}},
+    {"label": {"en": "\"It's a bit much.\"", "es": "\"Está medio exagerado.\""}, "effects": [{"add": {"respect": 6}}, {"npc": "velvet", "loyalty": -5}, {"npc": "velvet", "addTag": "honest_with_me"}], "result": {"en": "Velvet laughs too loud. \"Nobody talks to me like that. I like it. Don't do it again.\"", "es": "Velvet se ríe demasiado fuerte. \"Nadie me habla así. Me gusta. No lo vuelvas a hacer.\""}},
+    {"label": {"en": "Ask for his tailor", "es": "Pedirle el nombre de su sastre"}, "requires": {"stat": "cash", "gte": 1000}, "effects": [{"add": {"cash": -1000, "greed": 3, "respect": 4}}], "result": {"en": "Mr. Salerno on the Avenue. Six weeks' wait. For you, two.", "es": "El señor Salerno en la Avenida. Seis semanas de espera. Para ti, dos."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_velvet_spill",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "reporter_hal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "day", "gte": 12}, {"not": {"faction": ["bellini"]}}]},
+   "text": {"en": "Hal drops into your chair. \"Velvet's boys tore up a bar on Copper Street last night. Now there's a squad car on every corner in the Flats. Including yours.\"", "es": "Hal se deja caer en tu silla. \"Los muchachos de Velvet destrozaron un bar en la calle Copper anoche. Ahora hay una patrulla en cada esquina de Los Bajos. Incluidas las tuyas.\""},
+   "options": [
+    {"label": {"en": "Complain to Velvet", "es": "Quejarte con Velvet"}, "effects": [{"add": {"respect": 5}}, {"npc": "velvet", "loyalty": -5}], "result": {"en": "Velvet sends a fruit basket and an apology. Neither is sincere.", "es": "Velvet manda una canasta de frutas y una disculpa. Ninguna es sincera."}},
+    {"label": {"en": "Lie low for a day", "es": "Esconderte un día"}, "effects": [{"business": "protection", "close": {"minutes": 5, "copies": "25%"}}, {"add": {"suspicion.cops": -8}}], "result": {"en": "You pull your boys off the corners. The squad cars get bored first.", "es": "Quitas a tus muchachos de las esquinas. Las patrullas se aburren primero."}},
+    {"label": {"en": "Pay for the bar's repairs", "es": "Pagar las reparaciones del bar"}, "requires": {"stat": "cash", "gte": 800}, "effects": [{"add": {"cash": -800, "respect": 6, "suspicion.cops": -3}}], "result": {"en": "The owner shakes your hand. The neighborhood notices who fixed things.", "es": "El dueño te da la mano. El barrio ve quién arregló las cosas."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_velvet_matchbox",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "the_fed",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 5,
+   "cooldownDays": 0,
+   "when": {"all": [{"flag": "feds_interest", "eq": true}, {"stat": "day", "gte": 14}]},
+   "text": {"en": "The Fed slides a matchbox across your desk. \"There's a microphone in it. Bellini's table at the Starlight Room. Nobody needs to know it was you.\"", "es": "El federal desliza una caja de cerillos por tu escritorio. \"Adentro hay un micrófono. La mesa de Bellini en el Starlight Room. Nadie tiene que saber que fuiste tú.\""},
+   "options": [
+    {"label": {"en": "Take the matchbox", "es": "Tomar la caja de cerillos"}, "effects": [{"rival": "velvet", "stat": "evidence", "add": 30}, {"add": {"anxiety": 15}}, {"flag": {"fed_contact": true}}], "result": {"en": "Two nights later the matchbox is under Velvet's table. Your hands shake for a week.", "es": "Dos noches después la caja está bajo la mesa de Velvet. Te tiemblan las manos una semana."}},
+    {"label": {"en": "Throw it in the river", "es": "Tirarla al río"}, "effects": [{"add": {"respect": 5, "suspicion.feds": 8}}], "result": {"en": "It floats for a second, like it's deciding.", "es": "Flota un segundo, como si lo estuviera pensando."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_velvet_poach",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "velvet",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 5,
+   "cooldownDays": 0,
+   "when": {"all": [{"faction": ["ferro"]}, {"stat": "day", "gte": 10}]},
+   "text": {"en": "Velvet admires your office like it's a museum. \"The Ferros pay you in respect. I pay in money. Come work for me. Double.\"", "es": "Velvet admira tu oficina como si fuera un museo. \"Los Ferro te pagan con respeto. Yo pago con dinero. Vente a trabajar conmigo. El doble.\""},
+   "options": [
+    {"label": {"en": "\"I'm a Ferro.\"", "es": "\"Soy un Ferro.\""}, "effects": [{"add": {"respect": 5}}, {"rival": "shepherd", "stat": "patience", "add": 5}], "result": {"en": "\"Loyal. How old-fashioned.\" He means it as a compliment. Mostly.", "es": "\"Leal. Qué anticuado.\" Lo dice como cumplido. Casi."}},
+    {"label": {"en": "\"I'll think about it.\"", "es": "\"Lo voy a pensar.\""}, "effects": [{"add": {"cash": 2000, "greed": 5}}, {"rival": "shepherd", "stat": "patience", "add": -10}], "result": {"en": "He leaves an envelope \"for thinking.\" Somebody will tell the old man.", "es": "Deja un sobre \"para que pienses\". Alguien se lo va a contar al viejo."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_velvet_cut",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "velvet",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 6,
+   "cooldownDays": 12,
+   "when": {"all": [{"faction": ["bellini"]}, {"rank": {"gte": 1}}]},
+   "text": {"en": "Velvet's accountant reads from a card while Velvet files his nails. \"Ten points of everything that moves on the Avenue. For the family. For the cologne.\"", "es": "El contador de Velvet lee de una tarjeta mientras Velvet se lima las uñas. \"Diez puntos de todo lo que se mueve en la Avenida. Para la familia. Para la loción.\""},
+   "options": [
+    {"label": {"en": "Pay the points", "es": "Pagar los puntos"}, "effects": [{"addPct": {"cash": -0.08}}, {"npc": "velvet", "loyalty": 10}, {"add": {"respect": 3}}], "result": {"en": "Velvet blows on his nails. \"See? Family.\"", "es": "Velvet se sopla las uñas. \"¿Ves? Familia.\""}},
+    {"label": {"en": "Refuse", "es": "Negarte"}, "effects": [{"npc": "velvet", "loyalty": -15}, {"add": {"fear": 5, "anxiety": 5}}], "result": {"en": "The accountant looks at Velvet. Velvet keeps filing. Long time.", "es": "El contador mira a Velvet. Velvet sigue limándose. Un buen rato."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_velvet_brag",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "reporter_hal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 5,
+   "cooldownDays": 0,
+   "when": {"stat": "day", "gte": 18},
+   "text": {"en": "Hal is grinning. \"A waiter at the Starlight Room heard Velvet bragging about a whole truckload of televisions. The waiter would talk, if somebody kept him safe.\"", "es": "Hal sonríe. \"Un mesero del Starlight Room oyó a Velvet presumir de un camión entero de televisores. El mesero hablaría, si alguien lo protege.\""},
+   "options": [
+    {"label": {"en": "Keep the waiter safe", "es": "Proteger al mesero"}, "requires": {"stat": "cash", "gte": 1500}, "effects": [{"rival": "velvet", "stat": "evidence", "add": 20}, {"add": {"cash": -1500, "anxiety": 8}}], "result": {"en": "The waiter moves in with his sister in another state. The story moves with him.", "es": "El mesero se va con su hermana a otro estado. La historia se va con él."}},
+    {"label": {"en": "Keep it as leverage", "es": "Guardarlo como carta"}, "effects": [{"flag": {"velvet_leverage": true}}, {"add": {"greed": 5}}], "result": {"en": "You write the waiter's name on a card and lock it in the drawer.", "es": "Escribes el nombre del mesero en una tarjeta y la guardas bajo llave."}},
+    {"label": {"en": "Warn Velvet", "es": "Avisarle a Velvet"}, "effects": [{"npc": "velvet", "loyalty": 15}, {"add": {"respect": 5, "anxiety": -3}}], "result": {"en": "The waiter quits the next day. Velvet sends you a case of cologne.", "es": "El mesero renuncia al día siguiente. Velvet te manda una caja de loción."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_saints_toll",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "boone",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "day", "gte": 14}, {"not": {"faction": ["saints"]}}]},
+   "text": {"en": "Boone leans on your doorframe in a denim vest. \"Route 9 is Saints road. Your trucks use it, your trucks pay. Nothing personal.\"", "es": "Boone se recarga en tu puerta con un chaleco de mezclilla. \"La Ruta 9 es camino de los Saints. Si tus camiones la usan, tus camiones pagan. Nada personal.\""},
+   "options": [
+    {"label": {"en": "Pay the toll", "es": "Pagar la cuota"}, "requires": {"stat": "cash", "gte": 1500}, "effects": [{"add": {"cash": -1500}}, {"rival": "preacher", "stat": "grudge", "add": -10}], "result": {"en": "Boone tips two fingers to his forehead and rides off loud.", "es": "Boone se toca la frente con dos dedos y se va haciendo ruido."}},
+    {"label": {"en": "\"Nobody tolls my trucks.\"", "es": "\"A mis camiones nadie les cobra.\""}, "effects": [{"add": {"fear": 4, "respect": 4}}, {"rival": "preacher", "stat": "grudge", "add": 15}], "result": {"en": "\"Preacher's gonna pray on that.\" He doesn't sound like he means praying.", "es": "\"El Predicador va a rezar por eso.\" No suena a que se refiera a rezar."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_saints_sermon",
+   "pool": "rival",
+   "chapter": 1,
+   "speaker": "preacher",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"rival": "preacher", "stat": "grudge", "gte": 10}, {"not": {"faction": ["saints"]}}]},
+   "text": {"en": "Walt Hollis, the one they call Preacher, sits without being asked. \"Every man reaps what he sows. You've been sowing on the wrong side of the tracks, friend.\"", "es": "Walt Hollis, al que le dicen el Predicador, se sienta sin que lo inviten. \"Cada quien cosecha lo que siembra. Has estado sembrando del lado equivocado de las vías, amigo.\""},
+   "options": [
+    {"label": {"en": "Offer him a deal", "es": "Ofrecerle un trato"}, "requires": {"stat": "cash", "gte": 3000}, "effects": [{"add": {"cash": -3000}}, {"rival": "preacher", "stat": "grudge", "add": -20}], "result": {"en": "\"Amen,\" he says, and counts it.", "es": "\"Amén\", dice, y lo cuenta."}},
+    {"label": {"en": "Quote the Bible back", "es": "Responderle con la Biblia"}, "effects": [{"add": {"respect": 8}}, {"rival": "preacher", "stat": "grudge", "add": -5}], "result": {"en": "He laughs, a real laugh. \"Mama raised you right. Shame about the rest.\"", "es": "Se ríe de verdad. \"Tu mamá te crió bien. Lástima lo demás.\""}},
+    {"label": {"en": "Show him out", "es": "Sacarlo"}, "effects": [{"add": {"fear": 5}}, {"rival": "preacher", "stat": "grudge", "add": 10}], "result": {"en": "He goes. He leaves a little pamphlet on your desk.", "es": "Se va. Deja un folletito en tu escritorio."}}
+   ],
+   "draft": true
+  }
+ ]
+}

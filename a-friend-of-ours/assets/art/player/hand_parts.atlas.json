@@ -1,0 +1,428 @@
+{
+"canvas": [
+384,
+280
+],
+"sheet": "hand_parts.png",
+"order": [
+"hand",
+"hand_scar",
+"tattoo_hand",
+"tattoo_forearm",
+"sleeve",
+"watch",
+"ring"
+],
+"keyFormat": {
+"hand": "hand/<sex>/<skin>",
+"hand_scar": "hand_scar/<sex>/<skin>",
+"tattoo_hand": "tattoo_hand/<sex>/<design>",
+"tattoo_forearm": "tattoo_forearm/<sex>/<design>",
+"sleeve": "sleeve/<sex>/<outfit>",
+"watch": "watch/<sex>/steel|gold",
+"ring": "ring/<sex>/pinky"
+},
+"notes": "Draw after office_fg in this order. Default look: steel watch; gold watch = luxury watch_gold; ring = luxury rings; forearm tattoo shows only with the 'work' sleeve (rolled up).",
+"parts": {
+"hand/man/skin1": {
+"x": 0,
+"y": 0,
+"w": 99,
+"h": 45,
+"dx": 248,
+"dy": 235
+},
+"hand/man/skin2": {
+"x": 100,
+"y": 0,
+"w": 99,
+"h": 45,
+"dx": 248,
+"dy": 235
+},
+"hand/man/skin3": {
+"x": 200,
+"y": 0,
+"w": 99,
+"h": 45,
+"dx": 248,
+"dy": 235
+},
+"hand/man/skin4": {
+"x": 300,
+"y": 0,
+"w": 99,
+"h": 45,
+"dx": 248,
+"dy": 235
+},
+"hand/man/skin5": {
+"x": 400,
+"y": 0,
+"w": 99,
+"h": 45,
+"dx": 248,
+"dy": 235
+},
+"hand/man/skin6": {
+"x": 500,
+"y": 0,
+"w": 99,
+"h": 45,
+"dx": 248,
+"dy": 235
+},
+"hand/woman/skin1": {
+"x": 600,
+"y": 0,
+"w": 91,
+"h": 41,
+"dx": 253,
+"dy": 239
+},
+"hand/woman/skin2": {
+"x": 0,
+"y": 46,
+"w": 91,
+"h": 41,
+"dx": 253,
+"dy": 239
+},
+"hand/woman/skin3": {
+"x": 92,
+"y": 46,
+"w": 91,
+"h": 41,
+"dx": 253,
+"dy": 239
+},
+"hand/woman/skin4": {
+"x": 184,
+"y": 46,
+"w": 91,
+"h": 41,
+"dx": 253,
+"dy": 239
+},
+"hand/woman/skin5": {
+"x": 276,
+"y": 46,
+"w": 91,
+"h": 41,
+"dx": 253,
+"dy": 239
+},
+"hand/woman/skin6": {
+"x": 368,
+"y": 46,
+"w": 91,
+"h": 41,
+"dx": 253,
+"dy": 239
+},
+"hand_scar/man/skin1": {
+"x": 258,
+"y": 88,
+"w": 6,
+"h": 16,
+"dx": 272,
+"dy": 253
+},
+"hand_scar/man/skin2": {
+"x": 265,
+"y": 88,
+"w": 6,
+"h": 16,
+"dx": 272,
+"dy": 253
+},
+"hand_scar/man/skin3": {
+"x": 272,
+"y": 88,
+"w": 6,
+"h": 16,
+"dx": 272,
+"dy": 253
+},
+"hand_scar/man/skin4": {
+"x": 279,
+"y": 88,
+"w": 6,
+"h": 16,
+"dx": 272,
+"dy": 253
+},
+"hand_scar/man/skin5": {
+"x": 286,
+"y": 88,
+"w": 6,
+"h": 16,
+"dx": 272,
+"dy": 253
+},
+"hand_scar/man/skin6": {
+"x": 293,
+"y": 88,
+"w": 6,
+"h": 16,
+"dx": 272,
+"dy": 253
+},
+"hand_scar/woman/skin1": {
+"x": 375,
+"y": 88,
+"w": 5,
+"h": 14,
+"dx": 275,
+"dy": 255
+},
+"hand_scar/woman/skin2": {
+"x": 381,
+"y": 88,
+"w": 5,
+"h": 14,
+"dx": 275,
+"dy": 255
+},
+"hand_scar/woman/skin3": {
+"x": 387,
+"y": 88,
+"w": 5,
+"h": 14,
+"dx": 275,
+"dy": 255
+},
+"hand_scar/woman/skin4": {
+"x": 393,
+"y": 88,
+"w": 5,
+"h": 14,
+"dx": 275,
+"dy": 255
+},
+"hand_scar/woman/skin5": {
+"x": 399,
+"y": 88,
+"w": 5,
+"h": 14,
+"dx": 275,
+"dy": 255
+},
+"hand_scar/woman/skin6": {
+"x": 405,
+"y": 88,
+"w": 5,
+"h": 14,
+"dx": 275,
+"dy": 255
+},
+"ring/man/pinky": {
+"x": 530,
+"y": 88,
+"w": 6,
+"h": 8,
+"dx": 267,
+"dy": 239
+},
+"ring/woman/pinky": {
+"x": 537,
+"y": 88,
+"w": 6,
+"h": 8,
+"dx": 268,
+"dy": 241
+},
+"sleeve/man/street": {
+"x": 460,
+"y": 46,
+"w": 74,
+"h": 28,
+"dx": 283,
+"dy": 252
+},
+"sleeve/man/sunday": {
+"x": 535,
+"y": 46,
+"w": 74,
+"h": 28,
+"dx": 283,
+"dy": 252
+},
+"sleeve/man/tailored": {
+"x": 610,
+"y": 46,
+"w": 74,
+"h": 28,
+"dx": 283,
+"dy": 252
+},
+"sleeve/man/work": {
+"x": 338,
+"y": 88,
+"w": 36,
+"h": 15,
+"dx": 320,
+"dy": 265
+},
+"sleeve/woman/street": {
+"x": 685,
+"y": 46,
+"w": 68,
+"h": 26,
+"dx": 284,
+"dy": 254
+},
+"sleeve/woman/sunday": {
+"x": 0,
+"y": 88,
+"w": 68,
+"h": 26,
+"dx": 284,
+"dy": 254
+},
+"sleeve/woman/tailored": {
+"x": 69,
+"y": 88,
+"w": 68,
+"h": 26,
+"dx": 284,
+"dy": 254
+},
+"sleeve/woman/work": {
+"x": 300,
+"y": 88,
+"w": 37,
+"h": 15,
+"dx": 315,
+"dy": 265
+},
+"tattoo_forearm/man/anchor": {
+"x": 411,
+"y": 88,
+"w": 16,
+"h": 11,
+"dx": 301,
+"dy": 269
+},
+"tattoo_forearm/man/club_patch_ink": {
+"x": 222,
+"y": 88,
+"w": 11,
+"h": 18,
+"dx": 304,
+"dy": 262
+},
+"tattoo_forearm/man/family_mark": {
+"x": 428,
+"y": 88,
+"w": 16,
+"h": 11,
+"dx": 302,
+"dy": 269
+},
+"tattoo_forearm/woman/anchor": {
+"x": 445,
+"y": 88,
+"w": 14,
+"h": 11,
+"dx": 300,
+"dy": 269
+},
+"tattoo_forearm/woman/club_patch_ink": {
+"x": 234,
+"y": 88,
+"w": 11,
+"h": 18,
+"dx": 301,
+"dy": 262
+},
+"tattoo_forearm/woman/family_mark": {
+"x": 489,
+"y": 88,
+"w": 14,
+"h": 9,
+"dx": 301,
+"dy": 269
+},
+"tattoo_hand/man/anchor": {
+"x": 460,
+"y": 88,
+"w": 14,
+"h": 11,
+"dx": 272,
+"dy": 254
+},
+"tattoo_hand/man/club_patch_ink": {
+"x": 208,
+"y": 88,
+"w": 13,
+"h": 19,
+"dx": 271,
+"dy": 248
+},
+"tattoo_hand/man/family_mark": {
+"x": 504,
+"y": 88,
+"w": 13,
+"h": 8,
+"dx": 274,
+"dy": 254
+},
+"tattoo_hand/woman/anchor": {
+"x": 475,
+"y": 88,
+"w": 13,
+"h": 11,
+"dx": 274,
+"dy": 255
+},
+"tattoo_hand/woman/club_patch_ink": {
+"x": 246,
+"y": 88,
+"w": 11,
+"h": 17,
+"dx": 274,
+"dy": 250
+},
+"tattoo_hand/woman/family_mark": {
+"x": 518,
+"y": 88,
+"w": 11,
+"h": 8,
+"dx": 277,
+"dy": 255
+},
+"watch/man/gold": {
+"x": 138,
+"y": 88,
+"w": 18,
+"h": 25,
+"dx": 280,
+"dy": 252
+},
+"watch/man/steel": {
+"x": 157,
+"y": 88,
+"w": 18,
+"h": 25,
+"dx": 280,
+"dy": 252
+},
+"watch/woman/gold": {
+"x": 176,
+"y": 88,
+"w": 15,
+"h": 23,
+"dx": 282,
+"dy": 253
+},
+"watch/woman/steel": {
+"x": 192,
+"y": 88,
+"w": 15,
+"h": 23,
+"dx": 282,
+"dy": 253
+}
+}
+}

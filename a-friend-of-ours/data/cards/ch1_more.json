@@ -1,0 +1,488 @@
+{
+ "cards": [
+  {
+   "id": "ch1_debtor_payment_due",
+   "pool": "family",
+   "chapter": 1,
+   "speaker": "frankie",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 70,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["debtor"]}, {"stat": "day", "gte": 14}, {"flag": "debt_extended", "eq": false}, {"flag": "debt_paid", "eq": false}]},
+   "text": {"en": "Frankie flips his coin and catches it without looking. \"Two weeks. Two grand. I'm here for the two grand.\"", "es": "Frankie lanza su moneda y la atrapa sin mirar. \"Dos semanas. Dos mil. Vengo por los dos mil.\""},
+   "options": [
+    {"label": {"en": "Pay it all", "es": "Pagar todo"}, "requires": {"stat": "cash", "gte": 2000}, "effects": [{"add": {"cash": -2000, "respect": 5, "anxiety": -10}}, {"flag": {"family_debt": 0, "debt_paid": true}}, {"npc": "frankie", "loyalty": 10}], "result": {"en": "\"Huh.\" Frankie pockets it. \"Your old man never paid on time once.\"", "es": "\"Mira nomás.\" Frankie se lo guarda. \"Tu viejo nunca pagó a tiempo ni una vez.\""}},
+    {"label": {"en": "Pay half", "es": "Pagar la mitad"}, "requires": {"stat": "cash", "gte": 1000}, "effects": [{"add": {"cash": -1000, "respect": -3}}, {"flag": {"family_debt": 1000}}, {"followUp": {"card": "ch1_debtor_payment_late", "inDays": 7}}], "result": {"en": "\"Half is a start. A week for the rest. Then I get creative.\"", "es": "\"La mitad es un comienzo. Una semana para el resto. Luego me pongo creativo.\""}},
+    {"label": {"en": "\"I don't have it.\"", "es": "\"No lo tengo.\""}, "effects": [{"add": {"fear": -5, "anxiety": 10}}, {"npc": "frankie", "loyalty": -15}, {"followUp": {"card": "ch1_debtor_payment_late", "inDays": 4}}], "result": {"en": "Frankie stops flipping the coin. That's worse.", "es": "Frankie deja de lanzar la moneda. Eso es peor."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_debtor_extended_due",
+   "pool": "family",
+   "chapter": 1,
+   "speaker": "frankie",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 70,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["debtor"]}, {"stat": "day", "gte": 30}, {"flag": "debt_extended", "eq": true}, {"flag": "debt_paid", "eq": false}]},
+   "text": {"en": "\"A month,\" Frankie says. \"I said a month. I'm funny, but I can count.\"", "es": "\"Un mes\", dice Frankie. \"Dije un mes. Seré chistoso, pero sé contar.\""},
+   "options": [
+    {"label": {"en": "Pay it all", "es": "Pagar todo"}, "requires": {"stat": "cash", "gte": 2000}, "effects": [{"add": {"cash": -2000, "respect": 5, "anxiety": -10}}, {"flag": {"family_debt": 0, "debt_paid": true}}], "result": {"en": "He counts it on your desk, slowly, to make a point.", "es": "Lo cuenta en tu escritorio, despacio, para dejar claro algo."}},
+    {"label": {"en": "\"Next week.\"", "es": "\"La otra semana.\""}, "effects": [{"add": {"anxiety": 10, "respect": -5}}, {"npc": "frankie", "loyalty": -20}, {"followUp": {"card": "ch1_debtor_payment_late", "inDays": 5}}], "result": {"en": "\"Next week,\" he repeats, like he's writing it on your forehead.", "es": "\"La otra semana\", repite, como si te lo escribiera en la frente."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_debtor_payment_late",
+   "pool": "family",
+   "chapter": 1,
+   "speaker": "frankie",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 1,
+   "cooldownDays": 3,
+   "when": {"all": [{"origin": ["debtor"]}, {"flag": "debt_paid", "eq": false}]},
+   "text": {"en": "Frankie brought two friends this time. They stay by the door. \"What's left. Today.\"", "es": "Esta vez Frankie trajo a dos amigos. Se quedan junto a la puerta. \"Lo que falta. Hoy.\""},
+   "options": [
+    {"label": {"en": "Pay what's left", "es": "Pagar lo que falta"}, "requires": {"stat": "cash", "gte": 2000}, "effects": [{"add": {"cash": -2000}}, {"flag": {"family_debt": 0, "debt_paid": true}}], "result": {"en": "The friends look disappointed.", "es": "Los amigos parecen decepcionados."}},
+    {"label": {"en": "\"Take it out of my next jobs.\"", "es": "\"Descuéntalo de mis siguientes trabajos.\""}, "effects": [{"add": {"greed": -5, "respect": -8, "anxiety": 5}}, {"flag": {"debt_paid": true}}, {"addPct": {"cash": -0.5}}], "result": {"en": "Half your cash leaves with Frankie. The debt leaves with him too.", "es": "La mitad de tu dinero se va con Frankie. La deuda se va con él también."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_heir_father_lead",
+   "pool": "family",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 60,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["heir"]}, {"beat": {"gte": 5}}, {"stat": "day", "gte": 10}]},
+   "text": {"en": "Sal closes the blinds. \"The man who set up your father drinks at a roadhouse on Route 9 every Thursday. I'm telling you because you'd find out anyway. I'd rather you hear it from me.\"", "es": "Sal cierra las persianas. \"El hombre que le tendió la trampa a tu padre toma en una cantina de la Ruta 9 cada jueves. Te lo digo porque de todos modos te ibas a enterar. Prefiero que lo oigas de mí.\""},
+   "options": [
+    {"label": {"en": "\"Then it's settled.\"", "es": "\"Entonces está decidido.\""}, "effects": [{"add": {"fear": 10, "anxiety": 5, "suspicion.da": 5}}, {"flag": {"avenged_father": true, "public_violence_recent": true}}, {"npc": "sal", "loyalty": 5}], "result": {"en": "Thursday comes. Thursday goes. The roadhouse has one fewer regular.", "es": "Llega el jueves. Pasa el jueves. La cantina tiene un cliente menos."}},
+    {"label": {"en": "\"Let the law have him.\"", "es": "\"Que lo agarre la ley.\""}, "effects": [{"add": {"respect": -5, "anxiety": -10, "suspicion.cops": -5}}, {"flag": {"trusted_the_law": true}}], "result": {"en": "Sal stares at you like you're a stranger. Then he nods. \"Your mother will sleep better.\"", "es": "Sal te mira como a un extraño. Luego asiente. \"Tu madre va a dormir mejor.\""}},
+    {"label": {"en": "\"Not yet. I want to know who paid him.\"", "es": "\"Todavía no. Quiero saber quién le pagó.\""}, "effects": [{"add": {"respect": 5, "anxiety": 5}}, {"flag": {"hunting_the_payer": true}}], "result": {"en": "\"Smart,\" Sal says. \"Smart takes longer.\"", "es": "\"Inteligente\", dice Sal. \"Lo inteligente tarda más.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_veteran_old_unit",
+   "pool": "street",
+   "chapter": 1,
+   "speaker": "generic:crew_member",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["veteran"]}, {"stat": "day", "gte": 8}]},
+   "text": {"en": "{name} still has the haircut from the war. \"Sarge. Heard you're doing well. A few of us from the unit can't find work. We know how to follow orders.\"", "es": "{name} todavía trae el corte de pelo de la guerra. \"Sargento. Supe que te va bien. Algunos de la unidad no encuentran trabajo. Sabemos seguir órdenes.\""},
+   "options": [
+    {"label": {"en": "Bring them in", "es": "Traerlos"}, "requires": {"stat": "cash", "gte": 800}, "effects": [{"add": {"soldiers": 4, "cash": -800, "respect": 5}}], "result": {"en": "Four men who don't flinch. The street notices how they stand.", "es": "Cuatro hombres que no se inmutan. La calle nota cómo se paran."}},
+    {"label": {"en": "Find them honest work", "es": "Conseguirles trabajo honrado"}, "requires": {"stat": "cash", "gte": 500}, "effects": [{"add": {"cash": -500, "anxiety": -8, "respect": 3}}], "result": {"en": "A word with a foreman at the docks. They'll be all right. Better than all right.", "es": "Unas palabras con un capataz del muelle. Van a estar bien. Mejor que bien."}},
+    {"label": {"en": "\"Stay out of this life.\"", "es": "\"No se metan en esto.\""}, "effects": [{"add": {"anxiety": -3}}], "result": {"en": "\"Like you did?\" He doesn't wait for an answer.", "es": "\"¿Como tú?\" No espera respuesta."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_exile_letter_home",
+   "pool": "family",
+   "chapter": 1,
+   "speaker": "kid_driver",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["exile"]}, {"stat": "day", "gte": 9}]},
+   "text": {"en": "Tyrell sets a letter on your desk. \"Came to the old address. Postmark's from back home. Somebody there still knows where you are.\"", "es": "Tyrell deja una carta en tu escritorio. \"Llegó a la dirección vieja. El matasellos es de allá. Alguien todavía sabe dónde estás.\""},
+   "options": [
+    {"label": {"en": "Read it", "es": "Leerla"}, "effects": [{"add": {"anxiety": 8, "respect": 3}}, {"flag": {"read_letter_home": true}}], "result": {"en": "Three lines. Your old boss is dying and wants to see you. You fold it very small.", "es": "Tres líneas. Tu antiguo jefe se está muriendo y quiere verte. La doblas muy chiquita."}},
+    {"label": {"en": "Burn it unopened", "es": "Quemarla sin abrir"}, "effects": [{"add": {"anxiety": -5, "fear": 3}}], "result": {"en": "Tyrell watches the smoke. \"Probably smart.\"", "es": "Tyrell mira el humo. \"Seguramente es lo inteligente.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_street_shop_thanks",
+   "pool": "street",
+   "chapter": 1,
+   "speaker": "generic:neighbor",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 8,
+   "cooldownDays": 0,
+   "when": {"any": [{"flag": "neighborhood_loves_you", "eq": true}, {"stat": "respect", "gte": 120}]},
+   "text": {"en": "{name} from the bakery brings a box tied with string. \"Since your people started watching the street, nobody's broken my window. Not once. This is for you.\"", "es": "{name}, de la panadería, trae una caja amarrada con hilo. \"Desde que tu gente cuida la calle, nadie me ha roto la ventana. Ni una vez. Esto es para ti.\""},
+   "options": [
+    {"label": {"en": "Accept with thanks", "es": "Aceptar y agradecer"}, "effects": [{"add": {"respect": 5, "anxiety": -3}}], "result": {"en": "Cannoli. Still warm. Some days this job is all right.", "es": "Cannoli. Todavía tibios. Hay días en que este trabajo no está tan mal."}},
+    {"label": {"en": "\"Skip this week's envelope.\"", "es": "\"Esta semana no pagues.\""}, "effects": [{"add": {"cash": -200, "respect": 10}}], "result": {"en": "By Sunday the whole block has heard what you did.", "es": "Para el domingo toda la cuadra sabe lo que hiciste."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_street_lookout_kid",
+   "pool": "street",
+   "chapter": 1,
+   "speaker": "kid_tony",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 7,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "day", "gte": 4}, {"npc": "kid_tony", "status": "active"}]},
+   "text": {"en": "Tony Russo, all elbows, stands at attention. \"I see everything on Cinder Street. Every car, every cop. Pay me in quarters and I'll tell you all of it.\"", "es": "Tony Russo, puro codo, se para muy derecho. \"Yo veo todo en la calle Cinder. Cada carro, cada policía. Págame en monedas y te cuento todo.\""},
+   "options": [
+    {"label": {"en": "Hire him as a lookout", "es": "Contratarlo de vigía"}, "effects": [{"add": {"cash": -50, "suspicion.cops": -5}}, {"npc": "kid_tony", "loyalty": 10}, {"npc": "kid_tony", "addTag": "my_lookout"}], "result": {"en": "Tony salutes. Nobody taught him to salute. He saw it in a movie.", "es": "Tony saluda militarmente. Nadie le enseñó. Lo vio en una película."}},
+    {"label": {"en": "Send him to school", "es": "Mandarlo a la escuela"}, "effects": [{"add": {"respect": 3, "anxiety": -3}}, {"npc": "kid_tony", "loyalty": -5}], "result": {"en": "\"School's for suckers,\" he mutters, and goes anyway.", "es": "\"La escuela es para tontos\", murmura, y va de todos modos."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_street_hal_profile",
+   "pool": "street",
+   "chapter": 1,
+   "speaker": "reporter_hal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 4,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "day", "gte": 16}, {"stat": "respect", "gte": 80}]},
+   "text": {"en": "Hal flips open a notebook. \"I'm writing a piece. 'The New Faces of the Flats.' You can be in it as a businessman, or as a rumor. Your pick.\"", "es": "Hal abre una libreta. \"Estoy escribiendo un artículo. 'Las caras nuevas de Los Bajos.' Puedes salir como empresario o como rumor. Tú escoges.\""},
+   "options": [
+    {"label": {"en": "\"A businessman.\"", "es": "\"Como empresario.\""}, "effects": [{"add": {"respect": 8, "suspicion.da": 4}}], "result": {"en": "Your picture runs on page six, smiling in front of a laundromat.", "es": "Tu foto sale en la página seis, sonriendo frente a una lavandería."}},
+    {"label": {"en": "\"Leave me out of it.\"", "es": "\"No me metas.\""}, "requires": {"stat": "cash", "gte": 500}, "effects": [{"add": {"cash": -500, "anxiety": -3}}], "result": {"en": "Hal takes the envelope. \"Out of it. For now.\"", "es": "Hal toma el sobre. \"Fuera. Por ahora.\""}},
+    {"label": {"en": "Say nothing", "es": "No decir nada"}, "effects": [{"add": {"fear": 3, "suspicion.da": 2}}], "result": {"en": "The piece calls you \"a person of interest.\" Your mother cuts it out anyway.", "es": "El artículo te llama \"persona de interés\". Tu madre lo recorta de todos modos."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_street_whitaker_campaign",
+   "pool": "street",
+   "chapter": 1,
+   "speaker": "whitaker",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 5,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "day", "gte": 14}, {"stat": "lifetime", "gte": 25000}]},
+   "text": {"en": "Councilman Whitaker keeps his coat on. \"Election's in November. Campaigns are expensive. Friends of the campaign find that City Hall returns their calls.\"", "es": "El concejal Whitaker no se quita el abrigo. \"La elección es en noviembre. Las campañas cuestan. Los amigos de la campaña descubren que el Ayuntamiento sí les devuelve las llamadas.\""},
+   "options": [
+    {"label": {"en": "Donate generously", "es": "Donar con generosidad"}, "requires": {"stat": "cash", "gte": 5000}, "effects": [{"add": {"cash": -5000, "suspicion.da": -10, "suspicion.vice": -5, "respect": 5}}, {"npc": "whitaker", "addTag": "friend_of_campaign"}], "result": {"en": "A thank-you letter arrives on City Hall paper. Signed in real ink.", "es": "Llega una carta de agradecimiento en papel del Ayuntamiento. Firmada con tinta de verdad."}},
+    {"label": {"en": "Donate a little", "es": "Donar poquito"}, "requires": {"stat": "cash", "gte": 1000}, "effects": [{"add": {"cash": -1000, "suspicion.da": -3}}], "result": {"en": "\"Every bit helps,\" he says, meaning it doesn't.", "es": "\"Todo ayuda\", dice, queriendo decir que no."}},
+    {"label": {"en": "\"I don't do politics.\"", "es": "\"Yo no me meto en política.\""}, "effects": [{"add": {"respect": 2}}, {"npc": "whitaker", "loyalty": -10}], "result": {"en": "\"Everybody does politics. Some people just lose at it.\"", "es": "\"Todo el mundo hace política. Algunos nomás pierden.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_crew_wants_raise",
+   "pool": "crew",
+   "chapter": 1,
+   "speaker": "generic:crew_member",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 6,
+   "cooldownDays": 12,
+   "when": {"stat": "crewSize", "gte": 2},
+   "text": {"en": "{name} turns his hat in his hands. \"Boss, prices are up. Rent's up. My wife says ask. So I'm asking.\"", "es": "{name} le da vueltas a su sombrero. \"Jefe, todo subió. La renta subió. Mi esposa dice que pregunte. Así que pregunto.\""},
+   "options": [
+    {"label": {"en": "Give him a bonus", "es": "Darle un bono"}, "requires": {"stat": "cash", "gte": 600}, "effects": [{"add": {"cash": -600, "respect": 3, "anxiety": -2}}], "result": {"en": "He leaves walking taller. The rest of the crew hears about it by dinner.", "es": "Se va caminando más derecho. El resto de la gente se entera antes de la cena."}},
+    {"label": {"en": "\"Not this month.\"", "es": "\"Este mes no.\""}, "effects": [{"add": {"respect": -2, "greed": 2}}], "result": {"en": "\"Sure, boss.\" He means it less than he used to.", "es": "\"Claro, jefe.\" Lo dice con menos ganas que antes."}},
+    {"label": {"en": "\"Earn it.\"", "es": "\"Gánatelo.\""}, "effects": [{"add": {"fear": 4}}], "result": {"en": "He nods once and goes back to work, faster.", "es": "Asiente una vez y vuelve al trabajo, más rápido."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_crew_feud",
+   "pool": "crew",
+   "chapter": 1,
+   "speaker": "lou_driver",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 5,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "crewSize", "gte": 3}, {"npc": "lou_driver", "status": "active"}]},
+   "text": {"en": "Lou has a split lip. \"Me and one of the new guys had words. Then fists. It's fine. It's not fine. He says I talk too much.\"", "es": "Lou trae el labio partido. \"El nuevo y yo nos dijimos cosas. Luego nos dimos de golpes. Todo bien. No está bien. Dice que hablo mucho.\""},
+   "options": [
+    {"label": {"en": "Make them shake hands", "es": "Que se den la mano"}, "effects": [{"add": {"respect": 4, "anxiety": 2}}], "result": {"en": "They shake. They don't let go for a long time. That's how men like them apologize.", "es": "Se dan la mano. No se sueltan en un buen rato. Así se piden perdón los hombres como ellos."}},
+    {"label": {"en": "\"You do talk too much.\"", "es": "\"Sí hablas mucho.\""}, "effects": [{"npc": "lou_driver", "loyalty": -8}, {"add": {"fear": 3}}], "result": {"en": "Lou opens his mouth, then closes it. Progress.", "es": "Lou abre la boca, luego la cierra. Algo es algo."}},
+    {"label": {"en": "Take Lou's side", "es": "Darle la razón a Lou"}, "effects": [{"npc": "lou_driver", "loyalty": 10}, {"add": {"respect": -2}}], "result": {"en": "\"Knew you'd see it my way.\" He tells everyone you saw it his way.", "es": "\"Sabía que me ibas a dar la razón.\" Le cuenta a todos que le diste la razón."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_crew_bookkeeper",
+   "pool": "crew",
+   "chapter": 1,
+   "speaker": "marisol",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "lifetime", "gte": 40000}, {"stat": "day", "gte": 12}]},
+   "text": {"en": "Marisol Duarte opens a ledger that isn't yours. \"I keep books for six businesses on Copper Street. Your books are a disaster. I can fix them. Quietly.\"", "es": "Marisol Duarte abre un libro de cuentas que no es tuyo. \"Llevo la contabilidad de seis negocios de la calle Copper. Tus cuentas son un desastre. Las puedo arreglar. Sin hacer ruido.\""},
+   "options": [
+    {"label": {"en": "Hire her", "es": "Contratarla"}, "requires": {"stat": "cash", "gte": 2500}, "effects": [{"add": {"cash": -2500, "suspicion.da": -12, "suspicion.vice": -6}}, {"npc": "marisol", "addTag": "keeps_my_books"}], "result": {"en": "Within a week your ledgers would bore an auditor to tears.", "es": "En una semana tus libros aburrirían a cualquier auditor."}},
+    {"label": {"en": "\"My books are fine.\"", "es": "\"Mis cuentas están bien.\""}, "effects": [{"add": {"respect": 2}}], "result": {"en": "\"They're not,\" she says, and leaves her card.", "es": "\"No lo están\", dice, y deja su tarjeta."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_family_wedding",
+   "pool": "family",
+   "chapter": 1,
+   "speaker": "mama",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"stat": "day", "gte": 10},
+   "text": {"en": "Your mother is beaming. \"Your cousin Angela is getting married at St. Anthony's. The whole family. Everybody will ask what you do. Think of something nice.\"", "es": "Tu madre está radiante. \"Tu prima Ángela se casa en San Antonio. Toda la familia. Todos van a preguntar a qué te dedicas. Piensa en algo bonito.\""},
+   "options": [
+    {"label": {"en": "Pay for the reception", "es": "Pagar la recepción"}, "requires": {"stat": "cash", "gte": 3000}, "effects": [{"add": {"cash": -3000, "respect": 10, "anxiety": -8}}, {"npc": "mama", "loyalty": 10}], "result": {"en": "Two hundred guests. A band. Your aunt cries and calls you a saint. Nobody asks questions.", "es": "Doscientos invitados. Una orquesta. Tu tía llora y te dice santo. Nadie pregunta nada."}},
+    {"label": {"en": "Go and dance", "es": "Ir a bailar"}, "effects": [{"add": {"anxiety": -10, "respect": 3}}], "result": {"en": "You dance with every aunt. You forget your business for six hours.", "es": "Bailas con todas las tías. Te olvidas del negocio seis horas."}},
+    {"label": {"en": "Send a gift, skip it", "es": "Mandar regalo y no ir"}, "requires": {"stat": "cash", "gte": 300}, "effects": [{"add": {"cash": -300}}, {"npc": "mama", "loyalty": -8}], "result": {"en": "Your mother calls the next day. She doesn't mention it. That's how you know.", "es": "Tu madre llama al día siguiente. No dice nada del tema. Así sabes."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_family_mama_worried",
+   "pool": "family",
+   "chapter": 1,
+   "speaker": "mama",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 8,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "anxiety", "gte": 40}, {"stat": "suspicion.cops", "gte": 30}]},
+   "text": {"en": "Your mother sets down a plate of food you didn't ask for. \"Mrs. Bianchi says there were police on our street. Asking about you. Should I be worried?\"", "es": "Tu madre deja un plato de comida que no pediste. \"La señora Bianchi dice que hubo policías en nuestra calle. Preguntando por ti. ¿Me debo preocupar?\""},
+   "options": [
+    {"label": {"en": "\"Everything's fine, Ma.\"", "es": "\"Todo está bien, ma.\""}, "effects": [{"add": {"anxiety": 3}}, {"npc": "mama", "loyalty": -3}], "result": {"en": "She nods. She lights a candle at St. Anthony's that evening anyway.", "es": "Asiente. Esa tarde de todos modos prende una veladora en San Antonio."}},
+    {"label": {"en": "Tell her the truth", "es": "Decirle la verdad"}, "effects": [{"add": {"anxiety": -8}}, {"npc": "mama", "loyalty": 5}, {"flag": {"family_talks_to_you": true}}], "result": {"en": "She listens to all of it. Then she says, \"Eat,\" and you do.", "es": "Escucha todo. Luego dice: \"Come\", y comes."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_opportunity_truck",
+   "pool": "opportunity",
+   "chapter": 1,
+   "speaker": "generic:contact",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 8,
+   "cooldownDays": 8,
+   "when": {"stat": "day", "gte": 6},
+   "text": {"en": "{name} from the shipping office slides a manifest across. \"A truck of color TVs leaves Pier 9 Friday at midnight. The driver has a bad memory. Very bad.\"", "es": "{name}, de la oficina de embarques, te pasa un manifiesto. \"Un camión de televisores a color sale del muelle 9 el viernes a medianoche. El chofer tiene muy mala memoria. Malísima.\""},
+   "options": [
+    {"label": {"en": "Take the truck", "es": "Quedarte con el camión"}, "effects": [{"add": {"cash": 6000, "greed": 5, "suspicion.cops": 8, "suspicion.da": 4}}], "result": {"en": "Forty televisions. Half the Flats watches the ballgame in color that week.", "es": "Cuarenta televisores. Medio barrio ve el partido a colores esa semana."}},
+    {"label": {"en": "Pass", "es": "Pasar"}, "effects": [{"add": {"anxiety": -3}}], "result": {"en": "\"Your loss,\" {name} shrugs. Somebody else's gain, by Saturday.", "es": "\"Tú te lo pierdes\", dice {name}. Para el sábado alguien más lo gana."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_opportunity_numbers_bank",
+   "pool": "opportunity",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "lifetime", "gte": 30000}, {"owns": "numbers", "gte": 5}]},
+   "text": {"en": "Tommy taps a column of figures. \"Old Mrs. Kaplan runs a numbers bank out of her candy store. She wants to retire. Her book could be yours. Price is steep.\"", "es": "Tommy golpea una columna de cifras. \"La señora Kaplan maneja un banco de números en su dulcería. Quiere retirarse. Su clientela podría ser tuya. El precio es alto.\""},
+   "options": [
+    {"label": {"en": "Buy her book", "es": "Comprarle la clientela"}, "requires": {"stat": "cash", "gte": 8000}, "effects": [{"add": {"cash": -8000, "greed": 3}}, {"boost": {"id": "kaplan_book", "mult": 1.3, "minutes": 15}}], "result": {"en": "Mrs. Kaplan moves to Florida. Her regulars keep playing, now with you.", "es": "La señora Kaplan se muda a Florida. Sus clientes siguen jugando, ahora contigo."}},
+    {"label": {"en": "\"Not now.\"", "es": "\"Ahorita no.\""}, "effects": [{"add": {"respect": 1}}], "result": {"en": "Tommy closes the ledger. \"She won't wait forever. She's eighty-one.\"", "es": "Tommy cierra el libro. \"No va a esperar para siempre. Tiene ochenta y un años.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_exclusive_casino_whisper",
+   "pool": "exclusive",
+   "chapter": 1,
+   "speaker": "whitaker",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"stat": "lifetime", "gte": 200000},
+   "text": {"en": "Whitaker closes your door himself. \"The state is going to vote on shore casinos. Not this year. Maybe not next. Men who own the right land will be very rich.\"", "es": "Whitaker cierra tu puerta él mismo. \"El estado va a votar sobre casinos en la costa. No este año. Quizá tampoco el próximo. Los que tengan el terreno correcto van a ser muy ricos.\""},
+   "options": [
+    {"label": {"en": "Buy land on the shore", "es": "Comprar terreno en la costa"}, "requires": {"stat": "cash", "gte": 20000}, "effects": [{"add": {"cash": -20000, "greed": 8}}, {"flag": {"shore_land": true}}], "result": {"en": "Sand, weeds and a ruined boardwalk. For now.", "es": "Arena, hierba y un malecón en ruinas. Por ahora."}},
+    {"label": {"en": "\"Tell me when it's real.\"", "es": "\"Avísame cuando sea en serio.\""}, "effects": [{"add": {"respect": 3}}], "result": {"en": "\"By then it'll cost ten times as much.\"", "es": "\"Para entonces va a costar diez veces más.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_paranoid_phone_clicks",
+   "pool": "paranoid",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 8,
+   "cooldownDays": 10,
+   "when": {"all": []},
+   "text": {"en": "Tommy picks up your phone, listens, and puts it down. \"Hear that click? Either the line is old or somebody's very interested in your recipes.\"", "es": "Tommy levanta tu teléfono, escucha y cuelga. \"¿Oíste ese clic? O la línea está vieja o alguien está muy interesado en tus recetas.\""},
+   "options": [
+    {"label": {"en": "Use the pay phone from now on", "es": "Usar el teléfono público de ahora en adelante"}, "effects": [{"add": {"anxiety": -5, "suspicion.feds": -5, "suspicion.da": -5}}], "result": {"en": "A roll of dimes in every pocket. Your coat jingles when you walk.", "es": "Un rollo de monedas en cada bolsillo. Tu abrigo suena al caminar."}},
+    {"label": {"en": "Have the office swept", "es": "Revisar la oficina"}, "requires": {"stat": "cash", "gte": 1500}, "effects": [{"add": {"cash": -1500, "anxiety": -12}}], "result": {"en": "A man with a little box finds nothing. You almost wish he had.", "es": "Un hombre con una cajita no encuentra nada. Casi preferirías que sí."}},
+    {"label": {"en": "Talk louder", "es": "Hablar más fuerte"}, "effects": [{"add": {"fear": 4, "anxiety": 5}}], "result": {"en": "You spend an evening describing lasagna in great detail. For the record.", "es": "Pasas una tarde describiendo una lasaña con lujo de detalle. Para que conste."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_paranoid_gray_sedan",
+   "pool": "paranoid",
+   "chapter": 1,
+   "speaker": "kid_driver",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 8,
+   "cooldownDays": 10,
+   "when": {"all": [{"npc": "kid_driver", "inCrew": true}]},
+   "text": {"en": "Tyrell checks the mirror twice. \"Gray sedan. Third time this week. Two men, both reading newspapers. Nobody reads that slow.\"", "es": "Tyrell revisa el espejo dos veces. \"Sedán gris. Tercera vez esta semana. Dos hombres, los dos leyendo el periódico. Nadie lee tan despacio.\""},
+   "options": [
+    {"label": {"en": "Lose them", "es": "Perderlos"}, "effects": [{"add": {"anxiety": -4, "fear": 2}}], "result": {"en": "Four lefts, a car wash and a bakery drive-up. Gone.", "es": "Cuatro vueltas a la izquierda, un autolavado y una panadería. Se fueron."}},
+    {"label": {"en": "Wave at them", "es": "Saludarlos"}, "effects": [{"add": {"respect": 4, "anxiety": 6, "suspicion.feds": 3}}], "result": {"en": "One of them waves back. That's the part that keeps you up.", "es": "Uno de ellos te devuelve el saludo. Eso es lo que no te deja dormir."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_disrespect_graffiti",
+   "pool": "disrespect",
+   "chapter": 1,
+   "speaker": "generic:neighbor",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 10,
+   "cooldownDays": 7,
+   "when": {"all": []},
+   "text": {"en": "{name} looks embarrassed. \"Somebody painted something on your door last night. A word. Not a nice one. The whole street saw it before I could scrub it.\"", "es": "{name} se ve apenado. \"Alguien pintó algo en tu puerta anoche. Una palabra. No muy bonita. Toda la calle la vio antes de que la pudiera tallar.\""},
+   "options": [
+    {"label": {"en": "Find out who", "es": "Averiguar quién fue"}, "effects": [{"add": {"fear": 10, "respect": 4, "suspicion.cops": 4}}], "result": {"en": "It takes one afternoon. The kid repaints your door himself. Twice.", "es": "Toma una tarde. El muchacho te repinta la puerta él mismo. Dos veces."}},
+    {"label": {"en": "Paint over it", "es": "Pintar encima"}, "effects": [{"add": {"respect": -3, "anxiety": 3}}], "result": {"en": "Fresh green paint. The word is still there, underneath, if you know where to look.", "es": "Pintura verde nueva. La palabra sigue ahí abajo, si sabes dónde mirar."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_disrespect_short_envelope",
+   "pool": "disrespect",
+   "chapter": 1,
+   "speaker": "generic:crew_member",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 10,
+   "cooldownDays": 7,
+   "when": {"stat": "crewSize", "gte": 1},
+   "text": {"en": "{name} hands over the protection envelopes, eyes down. \"Three shops paid short. They said nobody's scared of us anymore.\"", "es": "{name} entrega los sobres de protección sin levantar la vista. \"Tres tiendas pagaron incompleto. Dijeron que ya nadie nos tiene miedo.\""},
+   "options": [
+    {"label": {"en": "Visit the shops yourself", "es": "Visitar las tiendas en persona"}, "effects": [{"add": {"fear": 12, "cash": 400, "suspicion.cops": 5}}], "result": {"en": "You don't raise your voice once. You don't have to.", "es": "No alzas la voz ni una vez. No hace falta."}},
+    {"label": {"en": "Let it go", "es": "Dejarlo pasar"}, "effects": [{"add": {"respect": -5, "cash": -200}}], "result": {"en": "Next week, four shops pay short.", "es": "La semana siguiente, cuatro tiendas pagan incompleto."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_superstition_black_cat",
+   "pool": "superstition",
+   "chapter": 1,
+   "speaker": "lou_driver",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 8,
+   "cooldownDays": 9,
+   "when": {"all": []},
+   "text": {"en": "Lou won't come in. \"A black cat crossed in front of the car. Left to right. Left to right is the bad one. We should skip the collection today.\"", "es": "Lou no quiere entrar. \"Un gato negro se cruzó frente al carro. De izquierda a derecha. Ese es el malo. Hoy mejor no cobramos.\""},
+   "options": [
+    {"label": {"en": "Skip the collection", "es": "No cobrar hoy"}, "effects": [{"business": "protection", "close": {"minutes": 3, "copies": "20%"}}, {"add": {"anxiety": -5}}], "result": {"en": "Nothing bad happens. Lou takes the credit.", "es": "No pasa nada malo. Lou se lleva el crédito."}},
+    {"label": {"en": "\"Drive.\"", "es": "\"Maneja.\""}, "effects": [{"add": {"fear": 3}}, {"chance": 0.3, "then": [{"add": {"cash": -300, "anxiety": 5}}], "else": [{"add": {"respect": 2}}]}], "result": {"en": "Lou drives with one hand and crosses himself with the other.", "es": "Lou maneja con una mano y se persigna con la otra."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_police_new_captain",
+   "pool": "police",
+   "chapter": 1,
+   "speaker": "doyle",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 6,
+   "cooldownDays": 0,
+   "when": {"all": [{"flag": "doyle_on_payroll", "eq": true}, {"stat": "day", "gte": 18}]},
+   "text": {"en": "Doyle looks nervous for once. \"New precinct captain. Transferred from uptown. Clean as a whistle. My price just went up, because my risk just went up.\"", "es": "Doyle se ve nervioso por primera vez. \"Nuevo capitán en la comisaría. Lo mandaron del norte. Limpio como silbato. Mi precio acaba de subir, porque mi riesgo acaba de subir.\""},
+   "options": [
+    {"label": {"en": "Pay the new price", "es": "Pagar el nuevo precio"}, "requires": {"stat": "cash", "gte": 1500}, "effects": [{"add": {"cash": -1500, "suspicion.cops": -10}}, {"npc": "doyle", "loyalty": 5}], "result": {"en": "\"The captain's clean. I'm not. We'll be fine.\"", "es": "\"El capitán está limpio. Yo no. Vamos a estar bien.\""}},
+    {"label": {"en": "\"Then you're worth less to me.\"", "es": "\"Entonces vales menos para mí.\""}, "effects": [{"add": {"suspicion.cops": 8, "respect": 4}}, {"npc": "doyle", "loyalty": -10}], "result": {"en": "Doyle puts his hat on slowly. \"Remember who warned you.\"", "es": "Doyle se pone el sombrero despacio. \"Acuérdate de quién te avisó.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_lifestyle_tailor",
+   "pool": "lifestyle",
+   "chapter": 1,
+   "speaker": "generic:neighbor",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": true,
+   "weight": 5,
+   "cooldownDays": 0,
+   "when": {"all": [{"stat": "lifetime", "gte": 8000}, {"stat": "day", "gte": 5}]},
+   "text": {"en": "{name}, the tailor's widow, measures you with her eyes. \"My husband dressed half of Port Haven. That jacket is doing you no favors. Let me make you something that says who you are.\"", "es": "{name}, la viuda del sastre, te mide con la mirada. \"Mi esposo vistió a medio Port Haven. Ese saco no te ayuda nada. Déjame hacerte algo que diga quién eres.\""},
+   "options": [
+    {"label": {"en": "Order a three-piece", "es": "Encargar un traje de tres piezas"}, "requires": {"stat": "cash", "gte": 1800}, "effects": [{"add": {"cash": -1800, "respect": 6, "anxiety": -3}}, {"unlock": "outfit_tailored"}], "result": {"en": "Gray flannel, a lining the color of red wine. You stand differently in it.", "es": "Franela gris, un forro color vino. Te paras distinto con él puesto."}},
+    {"label": {"en": "\"Maybe later.\"", "es": "\"Tal vez después.\""}, "effects": [{"add": {"respect": 1}}], "result": {"en": "\"Later,\" she says, \"is what my husband said about his heart.\"", "es": "\"Después\", dice, \"es lo que decía mi esposo de su corazón.\""}}
+   ],
+   "draft": true
+  }
+ ]
+}

@@ -1,0 +1,1135 @@
+{
+ "cards": [
+  {
+   "id": "ch1_place_cab_stand_tip",
+   "pool": "place",
+   "place": "cab_stand",
+   "chapter": 1,
+   "speaker": "generic:contact",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "{name} leans on your window at the cab stand. \"A Bellini truck runs empty every Thursday. Empty trucks don't need two guards.\"",
+    "es": "{name} se recarga en tu ventana en la base de taxis. \"Un camión de los Bellini sale vacío cada jueves. Los camiones vacíos no necesitan dos guardias.\""
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Pay him for more",
+      "es": "Pagarle por más"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": -300
+       }
+      },
+      {
+       "flag": {
+        "thursday_truck_tip": true
+       }
+      }
+     ],
+     "result": {
+      "en": "He writes a route on a matchbook.",
+      "es": "Te escribe una ruta en una caja de cerillos."
+     },
+     "requires": {
+      "stat": "cash",
+      "gte": 300
+     }
+    },
+    {
+     "label": {
+      "en": "Tell Sal about it",
+      "es": "Contárselo a Sal"
+     },
+     "effects": [
+      {
+       "npc": "sal",
+       "loyalty": 5
+      },
+      {
+       "add": {
+        "respect": 3
+       }
+      }
+     ],
+     "result": {
+      "en": "Sal nods slowly. \"Good. You listen.\"",
+      "es": "Sal asiente despacio. \"Bien. Sabes escuchar.\""
+     }
+    },
+    {
+     "label": {
+      "en": "Forget you heard it",
+      "es": "Olvidar lo que oíste"
+     },
+     "effects": [
+      {
+       "add": {
+        "anxiety": -2
+       }
+      }
+     ],
+     "result": {
+      "en": "Some tips are traps. Some are just tips.",
+      "es": "Algunos chismes son trampas. Otros solo son chismes."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_union_hall_list",
+   "pool": "place",
+   "place": "union_hall",
+   "chapter": 1,
+   "speaker": "generic:contact",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "{name}, the local's secretary, slides the hiring list across the table. \"One of your guys on the docks, one favor for us. That's how it works.\"",
+    "es": "{name}, el secretario del sindicato, desliza la lista de contrataciones. \"Uno de los tuyos en los muelles, un favor para nosotros. Así funciona.\""
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Put a guy on the list",
+      "es": "Meter a uno en la lista"
+     },
+     "effects": [
+      {
+       "boost": {
+        "id": "union_job",
+        "mult": 1.1,
+        "minutes": 10
+       }
+      },
+      {
+       "flag": {
+        "owes_local_117": true
+       }
+      }
+     ],
+     "result": {
+      "en": "Your man starts Monday. The favor comes later.",
+      "es": "Tu hombre empieza el lunes. El favor vendrá después."
+     }
+    },
+    {
+     "label": {
+      "en": "Ask what the favor is",
+      "es": "Preguntar cuál es el favor"
+     },
+     "effects": [
+      {
+       "add": {
+        "respect": 2
+       }
+      }
+     ],
+     "result": {
+      "en": "\"Nothing big. A vote, maybe. A fire, maybe not.\"",
+      "es": "\"Nada grande. Un voto, tal vez. Un incendio, tal vez no.\""
+     }
+    },
+    {
+     "label": {
+      "en": "Not today",
+      "es": "Hoy no"
+     },
+     "effects": [],
+     "result": {
+      "en": "He tucks the list away. It'll be there.",
+      "es": "Guarda la lista. Ahí va a seguir."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_pier_9_container",
+   "pool": "place",
+   "place": "pier_9",
+   "chapter": 1,
+   "speaker": "generic:contact",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "A container came off the boat with the wrong paperwork. {name}, the checker, wants to know if it's yours.",
+    "es": "Un contenedor bajó del barco con los papeles equivocados. {name}, el revisor, quiere saber si es tuyo."
+   },
+   "options": [
+    {
+     "label": {
+      "en": "It's mine now",
+      "es": "Ahora es mío"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": 2500,
+        "greed": 3,
+        "suspicion.feds": 6
+       }
+      }
+     ],
+     "result": {
+      "en": "Nobody asks what was inside. You don't either.",
+      "es": "Nadie pregunta qué traía. Tú tampoco."
+     }
+    },
+    {
+     "label": {
+      "en": "Call Tommy first",
+      "es": "Llamar primero a Tommy"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": 1000,
+        "suspicion.feds": 2
+       }
+      },
+      {
+       "npc": "tommy",
+       "loyalty": 5
+      }
+     ],
+     "result": {
+      "en": "Tommy splits it so the books look boring.",
+      "es": "Tommy lo reparte para que los libros se vean aburridos."
+     }
+    },
+    {
+     "label": {
+      "en": "Send it back",
+      "es": "Devolverlo"
+     },
+     "effects": [
+      {
+       "add": {
+        "respect": 3
+       }
+      }
+     ],
+     "result": {
+      "en": "The checker remembers who said no.",
+      "es": "El revisor recuerda quién dijo que no."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_starlight_frankie",
+   "pool": "place",
+   "place": "starlight_room",
+   "chapter": 1,
+   "speaker": "frankie",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "The Starlight Room is packed. Frankie Bellini waves you over to his table like he owns the place. He does.",
+    "es": "El Starlight Room está lleno. Frankie Bellini te hace señas desde su mesa como si fuera el dueño. Lo es."
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Sit with him",
+      "es": "Sentarte con él"
+     },
+     "effects": [
+      {
+       "npc": "frankie",
+       "loyalty": 5
+      },
+      {
+       "add": {
+        "anxiety": -5,
+        "respect": 2
+       }
+      }
+     ],
+     "result": {
+      "en": "He laughs at your jokes. You notice which ones.",
+      "es": "Se ríe de tus chistes. Te fijas en cuáles."
+     }
+    },
+    {
+     "label": {
+      "en": "Work the room",
+      "es": "Recorrer el lugar"
+     },
+     "effects": [
+      {
+       "add": {
+        "respect": 4,
+        "suspicion.vice": 2
+       }
+      }
+     ],
+     "result": {
+      "en": "Half the room knows your name by midnight.",
+      "es": "Para medianoche, medio lugar sabe tu nombre."
+     }
+    },
+    {
+     "label": {
+      "en": "Leave early",
+      "es": "Irte temprano"
+     },
+     "effects": [
+      {
+       "add": {
+        "anxiety": -3
+       }
+      },
+      {
+       "npc": "frankie",
+       "addTag": "snubbed_me"
+      }
+     ],
+     "result": {
+      "en": "Frankie watches you go. He doesn't wave.",
+      "es": "Frankie te ve salir. No se despide."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_city_hall_wait",
+   "pool": "place",
+   "place": "city_hall",
+   "chapter": 1,
+   "speaker": "whitaker",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "The mayor's secretary says he's in a meeting. Through the glass you can see Whitaker eating a sandwich.",
+    "es": "La secretaria dice que el alcalde está en junta. A través del vidrio ves a Whitaker comiéndose un sándwich."
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Wait",
+      "es": "Esperar"
+     },
+     "effects": [
+      {
+       "add": {
+        "respect": -2,
+        "anxiety": 2
+       }
+      },
+      {
+       "npc": "whitaker",
+       "addTag": "made_me_wait"
+      }
+     ],
+     "result": {
+      "en": "Forty minutes. He shakes your hand like it was four.",
+      "es": "Cuarenta minutos. Te da la mano como si hubieran sido cuatro."
+     }
+    },
+    {
+     "label": {
+      "en": "Leave an envelope",
+      "es": "Dejar un sobre"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": -1000,
+        "suspicion.da": -4
+       }
+      },
+      {
+       "npc": "whitaker",
+       "loyalty": 5
+      }
+     ],
+     "result": {
+      "en": "The secretary doesn't look at it. She takes it anyway.",
+      "es": "La secretaria no lo mira. Igual lo toma."
+     },
+     "requires": {
+      "stat": "cash",
+      "gte": 1000
+     }
+    },
+    {
+     "label": {
+      "en": "Leave your card",
+      "es": "Dejar tu tarjeta"
+     },
+     "effects": [
+      {
+       "npc": "whitaker",
+       "addTag": "has_my_card"
+      }
+     ],
+     "result": {
+      "en": "Small town. Big city. Everyone keeps cards.",
+      "es": "Pueblo chico, ciudad grande. Todos guardan tarjetas."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_precinct_steps",
+   "pool": "place",
+   "place": "precinct",
+   "chapter": 1,
+   "speaker": "doyle",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "Doyle meets you on the precinct steps, loud for the desk sergeant: \"Just giving directions, sir.\" Then, quieter: \"Not here.\"",
+    "es": "Doyle te alcanza en las escaleras de la comisaría, fuerte para el sargento: \"Solo doy indicaciones, señor.\" Luego, bajito: \"Aquí no.\""
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Nod and walk on",
+      "es": "Asentir y seguir"
+     },
+     "effects": [
+      {
+       "add": {
+        "suspicion.cops": -2
+       }
+      }
+     ],
+     "result": {
+      "en": "Later, a note in your mailbox: a time and a diner.",
+      "es": "Más tarde, una nota en tu buzón: una hora y una cafetería."
+     }
+    },
+    {
+     "label": {
+      "en": "Hand it over here",
+      "es": "Dárselo aquí mismo"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": -200,
+        "suspicion.cops": 4
+       }
+      },
+      {
+       "npc": "doyle",
+       "addTag": "careless_drop"
+      }
+     ],
+     "result": {
+      "en": "He takes it. He'll talk about it for a week.",
+      "es": "Lo toma. Va a hablar de eso una semana."
+     },
+     "requires": {
+      "stat": "cash",
+      "gte": 200
+     }
+    },
+    {
+     "label": {
+      "en": "Ask about the new captain",
+      "es": "Preguntar por el capitán nuevo"
+     },
+     "effects": [
+      {
+       "flag": {
+        "asked_about_captain": true
+       }
+      },
+      {
+       "npc": "doyle",
+       "loyalty": -2
+      }
+     ],
+     "result": {
+      "en": "\"Straight arrow. Bad news for both of us.\"",
+      "es": "\"Derechito. Malas noticias para los dos.\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_motel_room12",
+   "pool": "place",
+   "place": "route9_motel",
+   "chapter": 1,
+   "speaker": "generic:witness",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "flag": "public_violence_recent",
+    "eq": true
+   },
+   "text": {
+    "en": "Room 12. {name}, a shopkeeper from the Flats, is hiding here with one suitcase. He saw something on Orchard Street.",
+    "es": "Cuarto 12. {name}, un tendero de Los Bajos, se esconde aquí con una maleta. Vio algo en la calle Orchard."
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Pay his rent for a month",
+      "es": "Pagarle un mes de renta"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": -500,
+        "suspicion.da": -3
+       }
+      },
+      {
+       "flag": {
+        "witness_paid": true
+       }
+      }
+     ],
+     "result": {
+      "en": "He cries a little. He'll stay quiet.",
+      "es": "Llora un poco. Se va a quedar callado."
+     },
+     "requires": {
+      "stat": "cash",
+      "gte": 500
+     }
+    },
+    {
+     "label": {
+      "en": "Drive him to the bus",
+      "es": "Llevarlo a la central"
+     },
+     "effects": [
+      {
+       "add": {
+        "anxiety": -3
+       }
+      },
+      {
+       "flag": {
+        "witness_gone": true
+       }
+      }
+     ],
+     "result": {
+      "en": "Florida, he says. You never ask which town.",
+      "es": "Florida, dice. Nunca preguntas qué ciudad."
+     }
+    },
+    {
+     "label": {
+      "en": "Tell him nothing happened",
+      "es": "Decirle que no pasó nada"
+     },
+     "effects": [
+      {
+       "add": {
+        "fear": 4,
+        "suspicion.da": 3
+       }
+      }
+     ],
+     "result": {
+      "en": "He agrees too fast. That worries you.",
+      "es": "Está de acuerdo demasiado rápido. Eso te preocupa."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_roadhouse_dottie",
+   "pool": "place",
+   "place": "roadhouse",
+   "chapter": 1,
+   "speaker": "dottie",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "Dottie Mae slides a coffee down the bar. \"City suits don't come out this far, sugar. Drink up and tell me why you're here.\"",
+    "es": "Dottie Mae te desliza un café por la barra. \"Los trajes de la ciudad no vienen tan lejos, corazón. Tómatelo y dime a qué vienes.\""
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Business",
+      "es": "Negocios"
+     },
+     "effects": [
+      {
+       "add": {
+        "respect": 3
+       }
+      },
+      {
+       "flag": {
+        "met_saints": true
+       }
+      }
+     ],
+     "result": {
+      "en": "\"Then you'll want Preacher. He'll want to look at you first.\"",
+      "es": "\"Entonces buscas a Preacher. Primero va a querer verte.\""
+     }
+    },
+    {
+     "label": {
+      "en": "Just the coffee",
+      "es": "Solo el café"
+     },
+     "effects": [
+      {
+       "add": {
+        "anxiety": -4
+       }
+      }
+     ],
+     "result": {
+      "en": "Best coffee on Route 9. Nobody bothers you.",
+      "es": "El mejor café de la Ruta 9. Nadie te molesta."
+     }
+    },
+    {
+     "label": {
+      "en": "Ask who runs the road",
+      "es": "Preguntar quién manda"
+     },
+     "effects": [
+      {
+       "add": {
+        "fear": 2
+       }
+      },
+      {
+       "npc": "dottie",
+       "loyalty": -3
+      }
+     ],
+     "result": {
+      "en": "\"The road runs itself, honey. The Saints just keep it tidy.\"",
+      "es": "\"La carretera se maneja sola. Los Saints nomás la mantienen limpia.\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_mama_nino",
+   "pool": "place",
+   "place": "mamas_house",
+   "chapter": 1,
+   "speaker": "mama",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "Mama sets a plate down before you sit. \"You look thin. Your cousin Nino looks thin too. Find him some work.\"",
+    "es": "Mamá te sirve antes de que te sientes. \"Te ves flaco. Tu primo Nino también se ve flaco. Consíguele trabajo.\""
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Give Nino a job",
+      "es": "Darle trabajo a Nino"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": -200
+       }
+      },
+      {
+       "flag": {
+        "nino_hired": true
+       }
+      },
+      {
+       "npc": "mama",
+       "loyalty": 5
+      }
+     ],
+     "result": {
+      "en": "Nino starts Monday. Mama starts calling twice a day.",
+      "es": "Nino empieza el lunes. Mamá empieza a llamar dos veces al día."
+     },
+     "requires": {
+      "stat": "cash",
+      "gte": 200
+     }
+    },
+    {
+     "label": {
+      "en": "Eat and say nothing",
+      "es": "Comer y no decir nada"
+     },
+     "effects": [
+      {
+       "add": {
+        "anxiety": -6
+       }
+      }
+     ],
+     "result": {
+      "en": "Third helping. She's happy. You're full.",
+      "es": "Tercer plato. Ella feliz. Tú lleno."
+     }
+    },
+    {
+     "label": {
+      "en": "Ask about Dad's friends",
+      "es": "Preguntar por los amigos de papá"
+     },
+     "effects": [
+      {
+       "flag": {
+        "asked_mama_friends": true
+       }
+      },
+      {
+       "npc": "mama",
+       "loyalty": 3
+      }
+     ],
+     "result": {
+      "en": "She names three. Two are dead. One owes you.",
+      "es": "Nombra a tres. Dos están muertos. Uno te debe."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_st_anthony_roof",
+   "pool": "place",
+   "place": "st_anthony",
+   "chapter": 1,
+   "speaker": "generic:neighbor",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "{name} from the parish council says St. Anthony's roof won't survive another winter. \"People notice who helps.\"",
+    "es": "{name}, del consejo parroquial, dice que el techo de San Antonio no aguanta otro invierno. \"La gente se fija en quién ayuda.\""
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Pay for the roof",
+      "es": "Pagar el techo"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": -1500,
+        "respect": 6,
+        "anxiety": -3
+       }
+      }
+     ],
+     "result": {
+      "en": "Your name goes on a small brass plate by the door.",
+      "es": "Tu nombre queda en una plaquita de latón junto a la puerta."
+     },
+     "requires": {
+      "stat": "cash",
+      "gte": 1500
+     }
+    },
+    {
+     "label": {
+      "en": "Send a crew Saturday",
+      "es": "Mandar gente el sábado"
+     },
+     "effects": [
+      {
+       "add": {
+        "respect": 3
+       }
+      },
+      {
+       "flag": {
+        "parish_roof_crew": true
+       }
+      }
+     ],
+     "result": {
+      "en": "Your guys fix it. Mama hears about it by noon.",
+      "es": "Tus muchachos lo arreglan. Mamá se entera antes del mediodía."
+     }
+    },
+    {
+     "label": {
+      "en": "Light a candle and go",
+      "es": "Prender una vela e irte"
+     },
+     "effects": [
+      {
+       "add": {
+        "anxiety": -3
+       }
+      }
+     ],
+     "result": {
+      "en": "For a minute, everything is quiet.",
+      "es": "Por un minuto, todo está en silencio."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_steam_tommy",
+   "pool": "place",
+   "place": "steam_baths",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "Tommy Rizzo in a towel is still Tommy Rizzo: he's doing math on a napkin. \"Sit. Sweat. Listen.\"",
+    "es": "Tommy Rizzo en toalla sigue siendo Tommy Rizzo: está haciendo cuentas en una servilleta. \"Siéntate. Suda. Escucha.\""
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Listen",
+      "es": "Escuchar"
+     },
+     "effects": [
+      {
+       "npc": "tommy",
+       "loyalty": 4
+      },
+      {
+       "flag": {
+        "tommy_steam_talk": true
+       }
+      }
+     ],
+     "result": {
+      "en": "Velvet's books don't add up, he says. Nobody's do.",
+      "es": "Los libros de Velvet no cuadran, dice. Los de nadie."
+     }
+    },
+    {
+     "label": {
+      "en": "Talk percentages",
+      "es": "Hablar de porcentajes"
+     },
+     "effects": [
+      {
+       "boost": {
+        "id": "tommy_tip",
+        "mult": 1.15,
+        "minutes": 8
+       }
+      }
+     ],
+     "result": {
+      "en": "A small tip. A big percentage.",
+      "es": "Un consejo chico. Un porcentaje grande."
+     }
+    },
+    {
+     "label": {
+      "en": "Ask if it's safe here",
+      "es": "Preguntar si es seguro"
+     },
+     "effects": [
+      {
+       "add": {
+        "anxiety": -2
+       }
+      }
+     ],
+     "result": {
+      "en": "\"Safest room in Port Haven.\" He doesn't look sure.",
+      "es": "\"El cuarto más seguro de Port Haven.\" No se ve muy seguro."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_courthouse_clerk",
+   "pool": "place",
+   "place": "courthouse",
+   "chapter": 1,
+   "speaker": "generic:contact",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "{name}, a clerk on the fourth floor, says your name came up on a grand jury list. \"Came up. Didn't stay up. Yet.\"",
+    "es": "{name}, un empleado del cuarto piso, dice que tu nombre salió en una lista del gran jurado. \"Salió. No se quedó. Todavía.\""
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Ask how to keep it down",
+      "es": "Preguntar cómo bajarlo"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": -800,
+        "suspicion.da": -6
+       }
+      }
+     ],
+     "result": {
+      "en": "\"Files get lost. Lost files cost money.\"",
+      "es": "\"Los expedientes se pierden. Perderlos cuesta dinero.\""
+     },
+     "requires": {
+      "stat": "cash",
+      "gte": 800
+     }
+    },
+    {
+     "label": {
+      "en": "Thank him and leave",
+      "es": "Agradecerle e irte"
+     },
+     "effects": [
+      {
+       "add": {
+        "anxiety": 3
+       }
+      },
+      {
+       "flag": {
+        "grand_jury_warning": true
+       }
+      }
+     ],
+     "result": {
+      "en": "You walk out past a cop who knows your face.",
+      "es": "Sales junto a un policía que conoce tu cara."
+     }
+    },
+    {
+     "label": {
+      "en": "Ask about a lawyer",
+      "es": "Preguntar por un abogado"
+     },
+     "effects": [
+      {
+       "add": {
+        "respect": 1
+       }
+      },
+      {
+       "flag": {
+        "wants_lawyer": true
+       }
+      }
+     ],
+     "result": {
+      "en": "\"Good lawyers are expensive. Bad ones cost more.\"",
+      "es": "\"Los buenos abogados son caros. Los malos salen más caros.\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "ch1_place_country_club_judge",
+   "pool": "place",
+   "place": "country_club",
+   "chapter": 1,
+   "speaker": "generic:contact",
+   "kind": "visit",
+   "profiles": [
+    "portal12",
+    "mature"
+   ],
+   "priority": 0,
+   "once": true,
+   "weight": 10,
+   "cooldownDays": 0,
+   "when": {
+    "all": []
+   },
+   "text": {
+    "en": "{name}, a judge in golf shoes, says the club has a waiting list. \"Some names jump the line. Generous names.\"",
+    "es": "{name}, un juez con zapatos de golf, dice que el club tiene lista de espera. \"Algunos nombres se brincan la fila. Los generosos.\""
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Be generous",
+      "es": "Ser generoso"
+     },
+     "effects": [
+      {
+       "add": {
+        "cash": -3000,
+        "respect": 6,
+        "suspicion.da": -3
+       }
+      }
+     ],
+     "result": {
+      "en": "Your membership card arrives in a gold envelope.",
+      "es": "Tu credencial llega en un sobre dorado."
+     },
+     "requires": {
+      "stat": "cash",
+      "gte": 3000
+     }
+    },
+    {
+     "label": {
+      "en": "Play nine holes with him",
+      "es": "Jugar nueve hoyos con él"
+     },
+     "effects": [
+      {
+       "add": {
+        "anxiety": -5
+       }
+      },
+      {
+       "flag": {
+        "golfed_with_judge": true
+       }
+      }
+     ],
+     "result": {
+      "en": "He cheats on every hole. You let him.",
+      "es": "Hace trampa en cada hoyo. Lo dejas."
+     }
+    },
+    {
+     "label": {
+      "en": "Not your kind of club",
+      "es": "No es tu tipo de club"
+     },
+     "effects": [
+      {
+       "add": {
+        "respect": -1
+       }
+      }
+     ],
+     "result": {
+      "en": "He shrugs. \"Your loss, friend.\"",
+      "es": "Se encoge de hombros. \"Tú te lo pierdes, amigo.\""
+     }
+    }
+   ]
+  }
+ ]
+}

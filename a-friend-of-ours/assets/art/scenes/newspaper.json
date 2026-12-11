@@ -1,0 +1,13 @@
+{
+ "w": 256,
+ "h": 144,
+ "use": "news",
+ "desc": "News cards: the morning paper on the desk. Write the headline in the blank band (headline rect).",
+ "headline": [
+  38,
+  40,
+  182,
+  18
+ ],
+ "headlineNote": "x, y, w, h in scene pixels; draw the headline in ink (#1f2029) centred, max 2 lines"
+}

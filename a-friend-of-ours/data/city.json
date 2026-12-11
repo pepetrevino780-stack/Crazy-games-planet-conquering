@@ -1,0 +1,1318 @@
+{
+ "cityName": {
+  "en": "Port Haven",
+  "es": "Port Haven"
+ },
+ "cityNameIsPlaceholder": false,
+ "grid": {
+  "w": 8,
+  "h": 5
+ },
+ "districts": [
+  {
+   "id": "flats",
+   "name": {
+    "en": "The Flats",
+    "es": "Los Bajos"
+   },
+   "lots": 12,
+   "busyness": 0.5
+  },
+  {
+   "id": "docks",
+   "name": {
+    "en": "The Docks",
+    "es": "Los Muelles"
+   },
+   "lots": 12,
+   "busyness": 1.0
+  },
+  {
+   "id": "midtown",
+   "name": {
+    "en": "Midtown",
+    "es": "Midtown"
+   },
+   "lots": 14,
+   "busyness": 2.0
+  },
+  {
+   "id": "downtown",
+   "name": {
+    "en": "Downtown",
+    "es": "El Centro"
+   },
+   "lots": 10,
+   "busyness": 1.5
+  },
+  {
+   "id": "heights",
+   "name": {
+    "en": "The Heights",
+    "es": "Las Alturas"
+   },
+   "lots": 8,
+   "busyness": 0.5
+  },
+  {
+   "id": "route9",
+   "name": {
+    "en": "Route 9",
+    "es": "Ruta 9"
+   },
+   "lots": 10,
+   "busyness": 0.3
+  }
+ ],
+ "offMap": [
+  {
+   "id": "the_hills",
+   "name": {
+    "en": "The Hills",
+    "es": "Las Colinas"
+   },
+   "note": "The Shepherd's hideout; Chapter 3 hunt"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "b_0_0",
+   "name": "Jasper St",
+   "district": "docks",
+   "x": 0,
+   "y": 0,
+   "neighbors": [
+    "b_1_0",
+    "b_0_1"
+   ],
+   "lots": 12,
+   "busyness": 1.0,
+   "startOwner": "ferro",
+   "startDefenders": 12
+  },
+  {
+   "id": "b_1_0",
+   "name": "Crown St",
+   "district": "docks",
+   "x": 1,
+   "y": 0,
+   "neighbors": [
+    "b_2_0",
+    "b_0_0",
+    "b_1_1"
+   ],
+   "lots": 12,
+   "busyness": 1.0,
+   "startOwner": "ferro",
+   "startDefenders": 10
+  },
+  {
+   "id": "b_2_0",
+   "name": "Barrow St",
+   "district": "docks",
+   "x": 2,
+   "y": 0,
+   "neighbors": [
+    "b_3_0",
+    "b_1_0",
+    "b_2_1"
+   ],
+   "lots": 12,
+   "busyness": 1.0,
+   "startOwner": "ferro",
+   "startDefenders": 12
+  },
+  {
+   "id": "b_3_0",
+   "name": "Larkin St",
+   "district": "downtown",
+   "x": 3,
+   "y": 0,
+   "neighbors": [
+    "b_4_0",
+    "b_2_0",
+    "b_3_1"
+   ],
+   "lots": 10,
+   "busyness": 1.5,
+   "startOwner": "ferro",
+   "startDefenders": 12
+  },
+  {
+   "id": "b_4_0",
+   "name": "Tanner St",
+   "district": "downtown",
+   "x": 4,
+   "y": 0,
+   "neighbors": [
+    "b_5_0",
+    "b_3_0",
+    "b_4_1"
+   ],
+   "lots": 10,
+   "busyness": 1.5,
+   "startOwner": "ferro",
+   "startDefenders": 9
+  },
+  {
+   "id": "b_5_0",
+   "name": "Wharf St",
+   "district": "heights",
+   "x": 5,
+   "y": 0,
+   "neighbors": [
+    "b_6_0",
+    "b_4_0",
+    "b_5_1"
+   ],
+   "lots": 8,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 2
+  },
+  {
+   "id": "b_6_0",
+   "name": "Hatter St",
+   "district": "heights",
+   "x": 6,
+   "y": 0,
+   "neighbors": [
+    "b_7_0",
+    "b_5_0",
+    "b_6_1"
+   ],
+   "lots": 8,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 2
+  },
+  {
+   "id": "b_7_0",
+   "name": "Gable St",
+   "district": "route9",
+   "x": 7,
+   "y": 0,
+   "neighbors": [
+    "b_6_0",
+    "b_7_1"
+   ],
+   "lots": 10,
+   "busyness": 0.3,
+   "startOwner": "saints",
+   "startDefenders": 10
+  },
+  {
+   "id": "b_0_1",
+   "name": "Linden St",
+   "district": "docks",
+   "x": 0,
+   "y": 1,
+   "neighbors": [
+    "b_1_1",
+    "b_0_2",
+    "b_0_0"
+   ],
+   "lots": 12,
+   "busyness": 1.0,
+   "startOwner": "ferro",
+   "startDefenders": 10
+  },
+  {
+   "id": "b_1_1",
+   "name": "Orchard St",
+   "district": "docks",
+   "x": 1,
+   "y": 1,
+   "neighbors": [
+    "b_2_1",
+    "b_0_1",
+    "b_1_2",
+    "b_1_0"
+   ],
+   "lots": 12,
+   "busyness": 1.0,
+   "startOwner": "ferro",
+   "startDefenders": 11
+  },
+  {
+   "id": "b_2_1",
+   "name": "Copper St",
+   "district": "docks",
+   "x": 2,
+   "y": 1,
+   "neighbors": [
+    "b_3_1",
+    "b_1_1",
+    "b_2_2",
+    "b_2_0"
+   ],
+   "lots": 12,
+   "busyness": 1.0,
+   "startOwner": "ferro",
+   "startDefenders": 12
+  },
+  {
+   "id": "b_3_1",
+   "name": "Bell St",
+   "district": "downtown",
+   "x": 3,
+   "y": 1,
+   "neighbors": [
+    "b_4_1",
+    "b_2_1",
+    "b_3_2",
+    "b_3_0"
+   ],
+   "lots": 10,
+   "busyness": 1.5,
+   "startOwner": "neutral",
+   "startDefenders": 5
+  },
+  {
+   "id": "b_4_1",
+   "name": "Mercer St",
+   "district": "downtown",
+   "x": 4,
+   "y": 1,
+   "neighbors": [
+    "b_5_1",
+    "b_3_1",
+    "b_4_2",
+    "b_4_0"
+   ],
+   "lots": 10,
+   "busyness": 1.5,
+   "startOwner": "neutral",
+   "startDefenders": 4
+  },
+  {
+   "id": "b_5_1",
+   "name": "Vine St",
+   "district": "heights",
+   "x": 5,
+   "y": 1,
+   "neighbors": [
+    "b_6_1",
+    "b_4_1",
+    "b_5_2",
+    "b_5_0"
+   ],
+   "lots": 8,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 4
+  },
+  {
+   "id": "b_6_1",
+   "name": "Quarry St",
+   "district": "heights",
+   "x": 6,
+   "y": 1,
+   "neighbors": [
+    "b_7_1",
+    "b_5_1",
+    "b_6_2",
+    "b_6_0"
+   ],
+   "lots": 8,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 5
+  },
+  {
+   "id": "b_7_1",
+   "name": "Juniper St",
+   "district": "route9",
+   "x": 7,
+   "y": 1,
+   "neighbors": [
+    "b_6_1",
+    "b_7_2",
+    "b_7_0"
+   ],
+   "lots": 10,
+   "busyness": 0.3,
+   "startOwner": "saints",
+   "startDefenders": 12
+  },
+  {
+   "id": "b_0_2",
+   "name": "Madder St",
+   "district": "flats",
+   "x": 0,
+   "y": 2,
+   "neighbors": [
+    "b_1_2",
+    "b_0_3",
+    "b_0_1"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 2
+  },
+  {
+   "id": "b_1_2",
+   "name": "Harbor St",
+   "district": "flats",
+   "x": 1,
+   "y": 2,
+   "neighbors": [
+    "b_2_2",
+    "b_0_2",
+    "b_1_3",
+    "b_1_1"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 5
+  },
+  {
+   "id": "b_2_2",
+   "name": "Saltworks St",
+   "district": "flats",
+   "x": 2,
+   "y": 2,
+   "neighbors": [
+    "b_3_2",
+    "b_1_2",
+    "b_2_3",
+    "b_2_1"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 4
+  },
+  {
+   "id": "b_3_2",
+   "name": "Kettle Row",
+   "district": "downtown",
+   "x": 3,
+   "y": 2,
+   "neighbors": [
+    "b_4_2",
+    "b_2_2",
+    "b_3_3",
+    "b_3_1"
+   ],
+   "lots": 10,
+   "busyness": 1.5,
+   "startOwner": "neutral",
+   "startDefenders": 3
+  },
+  {
+   "id": "b_4_2",
+   "name": "Garnet St",
+   "district": "downtown",
+   "x": 4,
+   "y": 2,
+   "neighbors": [
+    "b_5_2",
+    "b_3_2",
+    "b_4_3",
+    "b_4_1"
+   ],
+   "lots": 10,
+   "busyness": 1.5,
+   "startOwner": "neutral",
+   "startDefenders": 4
+  },
+  {
+   "id": "b_5_2",
+   "name": "Chapel St",
+   "district": "midtown",
+   "x": 5,
+   "y": 2,
+   "neighbors": [
+    "b_6_2",
+    "b_4_2",
+    "b_5_3",
+    "b_5_1"
+   ],
+   "lots": 14,
+   "busyness": 2.0,
+   "startOwner": "bellini",
+   "startDefenders": 9
+  },
+  {
+   "id": "b_6_2",
+   "name": "Rook St",
+   "district": "midtown",
+   "x": 6,
+   "y": 2,
+   "neighbors": [
+    "b_7_2",
+    "b_5_2",
+    "b_6_3",
+    "b_6_1"
+   ],
+   "lots": 14,
+   "busyness": 2.0,
+   "startOwner": "bellini",
+   "startDefenders": 10
+  },
+  {
+   "id": "b_7_2",
+   "name": "Cobble St",
+   "district": "route9",
+   "x": 7,
+   "y": 2,
+   "neighbors": [
+    "b_6_2",
+    "b_7_3",
+    "b_7_1"
+   ],
+   "lots": 10,
+   "busyness": 0.3,
+   "startOwner": "saints",
+   "startDefenders": 10
+  },
+  {
+   "id": "b_0_3",
+   "name": "Lantern St",
+   "district": "flats",
+   "x": 0,
+   "y": 3,
+   "neighbors": [
+    "b_1_3",
+    "b_0_4",
+    "b_0_2"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 5
+  },
+  {
+   "id": "b_1_3",
+   "name": "Ivy St",
+   "district": "flats",
+   "x": 1,
+   "y": 3,
+   "neighbors": [
+    "b_2_3",
+    "b_0_3",
+    "b_1_4",
+    "b_1_2"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 3
+  },
+  {
+   "id": "b_2_3",
+   "name": "Foundry St",
+   "district": "flats",
+   "x": 2,
+   "y": 3,
+   "neighbors": [
+    "b_3_3",
+    "b_1_3",
+    "b_2_4",
+    "b_2_2"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 2
+  },
+  {
+   "id": "b_3_3",
+   "name": "Iron St",
+   "district": "flats",
+   "x": 3,
+   "y": 3,
+   "neighbors": [
+    "b_4_3",
+    "b_2_3",
+    "b_3_4",
+    "b_3_2"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 3
+  },
+  {
+   "id": "b_4_3",
+   "name": "Sparrow St",
+   "district": "flats",
+   "x": 4,
+   "y": 3,
+   "neighbors": [
+    "b_5_3",
+    "b_3_3",
+    "b_4_4",
+    "b_4_2"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "varela",
+   "startDefenders": 11
+  },
+  {
+   "id": "b_5_3",
+   "name": "Pier 7",
+   "district": "midtown",
+   "x": 5,
+   "y": 3,
+   "neighbors": [
+    "b_6_3",
+    "b_4_3",
+    "b_5_4",
+    "b_5_2"
+   ],
+   "lots": 14,
+   "busyness": 2.0,
+   "startOwner": "bellini",
+   "startDefenders": 11
+  },
+  {
+   "id": "b_6_3",
+   "name": "Marlow St",
+   "district": "midtown",
+   "x": 6,
+   "y": 3,
+   "neighbors": [
+    "b_7_3",
+    "b_5_3",
+    "b_6_4",
+    "b_6_2"
+   ],
+   "lots": 14,
+   "busyness": 2.0,
+   "startOwner": "bellini",
+   "startDefenders": 12
+  },
+  {
+   "id": "b_7_3",
+   "name": "Ash St",
+   "district": "route9",
+   "x": 7,
+   "y": 3,
+   "neighbors": [
+    "b_6_3",
+    "b_7_4",
+    "b_7_2"
+   ],
+   "lots": 10,
+   "busyness": 0.3,
+   "startOwner": "saints",
+   "startDefenders": 10
+  },
+  {
+   "id": "b_0_4",
+   "name": "Oakum St",
+   "district": "flats",
+   "x": 0,
+   "y": 4,
+   "neighbors": [
+    "b_1_4",
+    "b_0_3"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "player",
+   "startDefenders": 3
+  },
+  {
+   "id": "b_1_4",
+   "name": "Cinder St",
+   "district": "flats",
+   "x": 1,
+   "y": 4,
+   "neighbors": [
+    "b_2_4",
+    "b_0_4",
+    "b_1_3"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "player",
+   "startDefenders": 3
+  },
+  {
+   "id": "b_2_4",
+   "name": "Fulton St",
+   "district": "flats",
+   "x": 2,
+   "y": 4,
+   "neighbors": [
+    "b_3_4",
+    "b_1_4",
+    "b_2_3"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "neutral",
+   "startDefenders": 5
+  },
+  {
+   "id": "b_3_4",
+   "name": "Grove St",
+   "district": "flats",
+   "x": 3,
+   "y": 4,
+   "neighbors": [
+    "b_4_4",
+    "b_2_4",
+    "b_3_3"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "varela",
+   "startDefenders": 12
+  },
+  {
+   "id": "b_4_4",
+   "name": "Ledger St",
+   "district": "flats",
+   "x": 4,
+   "y": 4,
+   "neighbors": [
+    "b_5_4",
+    "b_3_4",
+    "b_4_3"
+   ],
+   "lots": 12,
+   "busyness": 0.5,
+   "startOwner": "varela",
+   "startDefenders": 11
+  },
+  {
+   "id": "b_5_4",
+   "name": "Pier 4",
+   "district": "midtown",
+   "x": 5,
+   "y": 4,
+   "neighbors": [
+    "b_6_4",
+    "b_4_4",
+    "b_5_3"
+   ],
+   "lots": 14,
+   "busyness": 2.0,
+   "startOwner": "bellini",
+   "startDefenders": 9
+  },
+  {
+   "id": "b_6_4",
+   "name": "Nettle St",
+   "district": "midtown",
+   "x": 6,
+   "y": 4,
+   "neighbors": [
+    "b_7_4",
+    "b_5_4",
+    "b_6_3"
+   ],
+   "lots": 14,
+   "busyness": 2.0,
+   "startOwner": "bellini",
+   "startDefenders": 12
+  },
+  {
+   "id": "b_7_4",
+   "name": "Kestrel St",
+   "district": "route9",
+   "x": 7,
+   "y": 4,
+   "neighbors": [
+    "b_6_4",
+    "b_7_3"
+   ],
+   "lots": 10,
+   "busyness": 0.3,
+   "startOwner": "saints",
+   "startDefenders": 12
+  }
+ ],
+ "places": [
+  {
+   "id": "cab_stand",
+   "name": {
+    "en": "Ash Street Cab Stand",
+    "es": "Base de taxis de Ash Street"
+   },
+   "district": "flats",
+   "block": "b_1_3",
+   "blurb": {
+    "en": "Drivers hear everything.",
+    "es": "Los taxistas oyen todo."
+   },
+   "actions": [
+    {
+     "type": "visit"
+    },
+    {
+     "type": "recruit",
+     "roles": [
+      "muscle",
+      "earner"
+     ]
+    }
+   ],
+   "pos": [
+    85,
+    179
+   ],
+   "icon": "place_cab_stand"
+  },
+  {
+   "id": "mamas_house",
+   "name": {
+    "en": "Mama's house",
+    "es": "La casa de mamá"
+   },
+   "district": "flats",
+   "block": "b_0_4",
+   "blurb": {
+    "en": "Sunday gravy, Sunday questions.",
+    "es": "Salsa de domingo, preguntas de domingo."
+   },
+   "actions": [
+    {
+     "type": "visit"
+    },
+    {
+     "type": "activity",
+     "id": "family_dinner"
+    }
+   ],
+   "pos": [
+    37,
+    235
+   ],
+   "icon": "place_mamas_house"
+  },
+  {
+   "id": "st_anthony",
+   "name": {
+    "en": "St. Anthony's",
+    "es": "San Antonio"
+   },
+   "district": "flats",
+   "block": "b_3_4",
+   "blurb": {
+    "en": "The pews remember everyone.",
+    "es": "Las bancas recuerdan a todos."
+   },
+   "actions": [
+    {
+     "type": "activity",
+     "id": "church"
+    },
+    {
+     "type": "visit"
+    }
+   ],
+   "pos": [
+    181,
+    235
+   ],
+   "icon": "place_st_anthony"
+  },
+  {
+   "id": "union_hall",
+   "name": {
+    "en": "Local 117 Union Hall",
+    "es": "Sindicato Local 117"
+   },
+   "district": "docks",
+   "block": "b_1_1",
+   "blurb": {
+    "en": "Who works the docks is decided here.",
+    "es": "Aquí se decide quién trabaja en los muelles."
+   },
+   "actions": [
+    {
+     "type": "visit"
+    },
+    {
+     "type": "recruit",
+     "roles": [
+      "muscle"
+     ]
+    }
+   ],
+   "pos": [
+    85,
+    67
+   ],
+   "icon": "place_union_hall"
+  },
+  {
+   "id": "pier_9",
+   "name": {
+    "en": "Pier 9",
+    "es": "Muelle 9"
+   },
+   "district": "docks",
+   "block": "b_0_0",
+   "blurb": {
+    "en": "Containers, cranes and paperwork nobody reads.",
+    "es": "Contenedores, grúas y papeles que nadie lee."
+   },
+   "actions": [
+    {
+     "type": "visit"
+    }
+   ],
+   "pos": [
+    37,
+    11
+   ],
+   "icon": "place_pier_9"
+  },
+  {
+   "id": "marina",
+   "name": {
+    "en": "Harbor Marina",
+    "es": "Marina del puerto"
+   },
+   "district": "docks",
+   "block": "b_2_0",
+   "blurb": {
+    "en": "Boats for fishing, boats for leaving.",
+    "es": "Barcos para pescar, barcos para irse."
+   },
+   "actions": [
+    {
+     "type": "activity",
+     "id": "fishing_trip"
+    },
+    {
+     "type": "shop",
+     "kind": "luxury",
+     "items": [
+      "yacht"
+     ],
+     "when": {
+      "chapter": {
+       "gte": 2
+      }
+     }
+    }
+   ],
+   "pos": [
+    133,
+    11
+   ],
+   "icon": "place_marina"
+  },
+  {
+   "id": "starlight_room",
+   "name": {
+    "en": "The Starlight Room",
+    "es": "El Starlight Room"
+   },
+   "district": "midtown",
+   "block": "b_5_2",
+   "blurb": {
+    "en": "Disco ball, velvet ropes, Bellini money.",
+    "es": "Bola disco, cordones de terciopelo, dinero Bellini."
+   },
+   "actions": [
+    {
+     "type": "activity",
+     "id": "club_night"
+    },
+    {
+     "type": "visit"
+    },
+    {
+     "type": "activity",
+     "id": "drinking",
+     "profiles": [
+      "mature"
+     ]
+    }
+   ],
+   "pos": [
+    277,
+    123
+   ],
+   "icon": "place_starlight_room"
+  },
+  {
+   "id": "steam_baths",
+   "name": {
+    "en": "Midtown Steam Baths",
+    "es": "Baños de vapor de Midtown"
+   },
+   "district": "midtown",
+   "block": "b_6_3",
+   "blurb": {
+    "en": "Nobody wears a wire in a towel.",
+    "es": "Nadie trae micrófono en toalla."
+   },
+   "actions": [
+    {
+     "type": "activity",
+     "id": "steam_room"
+    },
+    {
+     "type": "visit"
+    },
+    {
+     "type": "activity",
+     "id": "card_night",
+     "profiles": [
+      "mature"
+     ]
+    }
+   ],
+   "pos": [
+    325,
+    179
+   ],
+   "icon": "place_steam_baths"
+  },
+  {
+   "id": "ballpark",
+   "name": {
+    "en": "Harbor Field",
+    "es": "Estadio Harbor Field"
+   },
+   "district": "midtown",
+   "block": "b_5_4",
+   "blurb": {
+    "en": "Box seats are where deals happen.",
+    "es": "En los palcos se cierran los tratos."
+   },
+   "actions": [
+    {
+     "type": "activity",
+     "id": "ball_game"
+    }
+   ],
+   "pos": [
+    277,
+    235
+   ],
+   "icon": "place_ballpark"
+  },
+  {
+   "id": "city_hall",
+   "name": {
+    "en": "City Hall",
+    "es": "El Ayuntamiento"
+   },
+   "district": "downtown",
+   "block": "b_3_1",
+   "blurb": {
+    "en": "Mayor Whitaker's building. His rules, his friends.",
+    "es": "El edificio del alcalde Whitaker. Sus reglas, sus amigos."
+   },
+   "actions": [
+    {
+     "type": "visit"
+    }
+   ],
+   "pos": [
+    181,
+    67
+   ],
+   "icon": "place_city_hall"
+  },
+  {
+   "id": "courthouse",
+   "name": {
+    "en": "County Courthouse",
+    "es": "Juzgado del condado"
+   },
+   "district": "downtown",
+   "block": "b_4_0",
+   "blurb": {
+    "en": "The D.A.'s floor is the fourth.",
+    "es": "La fiscalía está en el cuarto piso."
+   },
+   "actions": [
+    {
+     "type": "bribe",
+     "agencies": [
+      "da"
+     ]
+    },
+    {
+     "type": "visit"
+    }
+   ],
+   "pos": [
+    229,
+    11
+   ],
+   "icon": "place_courthouse"
+  },
+  {
+   "id": "precinct",
+   "name": {
+    "en": "9th Precinct",
+    "es": "Comisaría 9"
+   },
+   "district": "downtown",
+   "block": "b_4_2",
+   "blurb": {
+    "en": "Doyle's house. Wipe your feet.",
+    "es": "La casa de Doyle. Límpiate los zapatos."
+   },
+   "actions": [
+    {
+     "type": "bribe",
+     "agencies": [
+      "cops",
+      "vice"
+     ]
+    },
+    {
+     "type": "visit"
+    }
+   ],
+   "pos": [
+    229,
+    123
+   ],
+   "icon": "place_precinct"
+  },
+  {
+   "id": "dr_weiss",
+   "name": {
+    "en": "Dr. Weiss's office",
+    "es": "Consultorio de la Dra. Weiss"
+   },
+   "district": "heights",
+   "block": "b_5_0",
+   "blurb": {
+    "en": "Fifty minutes. Nobody needs to know.",
+    "es": "Cincuenta minutos. Nadie tiene por qué saberlo."
+   },
+   "actions": [
+    {
+     "type": "activity",
+     "id": "therapist"
+    }
+   ],
+   "pos": [
+    277,
+    11
+   ],
+   "icon": "place_dr_weiss"
+  },
+  {
+   "id": "the_avenue",
+   "name": {
+    "en": "Heights Avenue",
+    "es": "Avenida de las Alturas"
+   },
+   "district": "heights",
+   "block": "b_5_1",
+   "blurb": {
+    "en": "Tailors, jewelers, credit for the right name.",
+    "es": "Sastres, joyeros, crédito para el apellido correcto."
+   },
+   "actions": [
+    {
+     "type": "activity",
+     "id": "shopping"
+    },
+    {
+     "type": "shop",
+     "kind": "luxury",
+     "items": [
+      "suit_tailored",
+      "watch_gold",
+      "rings"
+     ]
+    }
+   ],
+   "pos": [
+    277,
+    67
+   ],
+   "icon": "place_the_avenue"
+  },
+  {
+   "id": "heights_motors",
+   "name": {
+    "en": "Heights Motors",
+    "es": "Heights Motors"
+   },
+   "district": "heights",
+   "block": "b_6_1",
+   "blurb": {
+    "en": "Pay cash, skip the paperwork.",
+    "es": "Paga en efectivo y olvídate del papeleo."
+   },
+   "actions": [
+    {
+     "type": "shop",
+     "kind": "luxury",
+     "items": [
+      "car_sedan",
+      "car_coupe",
+      "car_limo"
+     ]
+    }
+   ],
+   "pos": [
+    325,
+    67
+   ],
+   "icon": "place_heights_motors"
+  },
+  {
+   "id": "country_club",
+   "name": {
+    "en": "Heights Country Club",
+    "es": "Club campestre de las Alturas"
+   },
+   "district": "heights",
+   "block": "b_6_0",
+   "blurb": {
+    "en": "Judges golf here on Saturdays.",
+    "es": "Los jueces juegan golf aquí los sábados."
+   },
+   "actions": [
+    {
+     "type": "visit"
+    }
+   ],
+   "unlock": {
+    "rank": {
+     "gte": 1
+    }
+   },
+   "pos": [
+    325,
+    11
+   ],
+   "icon": "place_country_club"
+  },
+  {
+   "id": "route9_motel",
+   "name": {
+    "en": "Route 9 Motel",
+    "es": "Motel de la Ruta 9"
+   },
+   "district": "route9",
+   "block": "b_7_1",
+   "blurb": {
+    "en": "Cash, no names, no questions.",
+    "es": "Efectivo, sin nombres, sin preguntas."
+   },
+   "actions": [
+    {
+     "type": "visit"
+    }
+   ],
+   "pos": [
+    373,
+    67
+   ],
+   "icon": "place_route9_motel"
+  },
+  {
+   "id": "roadhouse",
+   "name": {
+    "en": "Dottie Mae's Roadhouse",
+    "es": "Parador de Dottie Mae"
+   },
+   "district": "route9",
+   "block": "b_7_3",
+   "blurb": {
+    "en": "Iron Saints country. Order coffee.",
+    "es": "Territorio de los Iron Saints. Pide café."
+   },
+   "actions": [
+    {
+     "type": "visit"
+    },
+    {
+     "type": "recruit",
+     "roles": [
+      "muscle"
+     ],
+     "when": {
+      "faction": [
+       "saints"
+      ]
+     }
+    }
+   ],
+   "pos": [
+    373,
+    179
+   ],
+   "icon": "place_roadhouse"
+  },
+  {
+   "id": "animal_dealer",
+   "name": {
+    "en": "Route 9 Animal Farm",
+    "es": "Granja de animales de la Ruta 9"
+   },
+   "district": "route9",
+   "block": "b_7_4",
+   "blurb": {
+    "en": "He doesn't ask where they'll live.",
+    "es": "No pregunta dónde van a vivir."
+   },
+   "actions": [
+    {
+     "type": "shop",
+     "kind": "pets",
+     "items": [
+      "dobermans",
+      "parrot",
+      "crocodile",
+      "lion_cub",
+      "tiger"
+     ]
+    }
+   ],
+   "pos": [
+    373,
+    235
+   ],
+   "icon": "place_animal_dealer"
+  }
+ ],
+ "map": {
+  "art": "city_map",
+  "native": [
+   384,
+   280
+  ],
+  "cell": [
+   48,
+   56
+  ],
+  "note": "Block (x, y) covers pixels x*48..x*48+47, y*56..y*56+55 of the map art. Place markers (16x16) are centred on pos, the top-right of their block, so they don't hide the landmark signs."
+ },
+ "placeRules": {
+  "visitCooldownDays": 1,
+  "rivalBlockEncounterChance": 0.15,
+  "emptyVisit": {
+   "respect": 1
+  }
+ },
+ "war": {
+  "respectPerWin": 10,
+  "fearOnWin": 5,
+  "fearOnLoss": -3,
+  "copsPerWar": 6,
+  "daPerBusyness": 2,
+  "witnessChance": 0.25,
+  "durationMs": 3500,
+  "neutralDefenderRegen": 1,
+  "garrisonShare": 0.5,
+  "muscleDefenseBonus": 1,
+  "muscleDefenseCap": 5,
+  "holdRespect": 5,
+  "holdFear": 3,
+  "storySendShare": 0.6
+ }
+}

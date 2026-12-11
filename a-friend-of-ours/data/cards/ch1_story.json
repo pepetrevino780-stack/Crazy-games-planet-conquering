@@ -1,0 +1,224 @@
+{
+ "cards": [
+  {
+   "id": "ch1_story_origin_kid",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "lou_driver",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 100,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["kid"]}, {"beat": {"eq": 1}}]},
+   "text": {"en": "Lou slides an envelope across the table. \"Fifty bucks. Your cut for the week, kid. Don't spend it on nothing stupid.\"", "es": "Lou desliza un sobre por la mesa. \"Cincuenta dólares. Tu parte de la semana, chamaco. No lo gastes en tonterías.\""},
+   "options": [
+    {"label": {"en": "Buy a better suit", "es": "Comprar un mejor traje"}, "effects": [{"add": {"cash": 50, "respect": 5, "greed": 3}}, {"npc": "lou_driver", "addTag": "likes_your_style"}, {"beat": 2}], "result": {"en": "Lou whistles. \"Now you look like somebody.\"", "es": "Lou silba. \"Ahora sí pareces alguien.\""}},
+    {"label": {"en": "Give it to your mother", "es": "Dárselo a tu madre"}, "effects": [{"add": {"anxiety": -10, "respect": 2}}, {"flag": {"family_talks_to_you": true}}, {"beat": 2}], "result": {"en": "She doesn't ask where it came from. She knows.", "es": "No pregunta de dónde salió. Ya lo sabe."}},
+    {"label": {"en": "Put it to work", "es": "Ponerlo a trabajar"}, "effects": [{"add": {"cash": 50}}, {"flag": {"hint_first_purchase": true}}, {"beat": 2}], "result": {"en": "Money makes money. Everybody on Ash Street knows that.", "es": "El dinero hace dinero. Todos en la calle Ash lo saben."}}
+   ]
+  },
+  {
+   "id": "ch1_story_origin_heir",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 100,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["heir"]}, {"beat": {"eq": 1}}]},
+   "text": {"en": "Sal sits on the edge of your desk. \"Your father was the best man I knew. The men are asking who's in charge now. I told them to ask you.\"", "es": "Sal se sienta en la orilla de tu escritorio. \"Tu padre era el mejor hombre que conocí. Los muchachos preguntan quién manda ahora. Les dije que te preguntaran a ti.\""},
+   "options": [
+    {"label": {"en": "\"I am.\"", "es": "\"Yo.\""}, "effects": [{"add": {"respect": 10, "fear": 5, "anxiety": 5}}, {"npc": "sal", "loyalty": 5}, {"beat": 2}], "result": {"en": "Sal nods slowly. \"Good. He'd want that.\"", "es": "Sal asiente despacio. \"Bien. Él lo habría querido.\""}},
+    {"label": {"en": "\"Find who did it.\"", "es": "\"Encuentra al que lo hizo.\""}, "effects": [{"add": {"fear": 8, "anxiety": 8}}, {"flag": {"revenge_quest": true}}, {"beat": 2}], "result": {"en": "\"It'll take time, kid. But I'll find him.\"", "es": "\"Va a tomar tiempo, muchacho. Pero lo voy a encontrar.\""}},
+    {"label": {"en": "\"Run it for now, Sal.\"", "es": "\"Encárgate tú por ahora, Sal.\""}, "effects": [{"add": {"anxiety": -10, "respect": -5}}, {"npc": "sal", "loyalty": 10}, {"npc": "sal", "addTag": "trusted_with_crew"}, {"beat": 2}], "result": {"en": "\"For now,\" he says. \"Then it's yours.\"", "es": "\"Por ahora\", dice. \"Luego es tuyo.\""}}
+   ]
+  },
+  {
+   "id": "ch1_story_origin_exile",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "kid_driver",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 100,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["exile"]}, {"beat": {"eq": 1}}]},
+   "text": {"en": "The kid drives you past the old corner. Nobody wears a hat. Half the men wear their hair to the collar. \"Welcome to 1972, boss,\" he grins. \"The social club's still there. Same chairs.\"", "es": "El muchacho te lleva por la vieja esquina. Nadie usa sombrero. La mitad de los hombres traen el pelo hasta el cuello. \"Bienvenido a 1972, jefe\", sonríe. \"El club social sigue ahí. Las mismas sillas.\""},
+   "options": [
+    {"label": {"en": "\"Then we start small.\"", "es": "\"Entonces empezamos chico.\""}, "effects": [{"add": {"respect": 5}}, {"npc": "kid_driver", "loyalty": 5}, {"beat": 2}], "result": {"en": "\"Protection routes,\" the kid says. \"Shops still pay. Some things don't change.\"", "es": "\"Rutas de protección\", dice el muchacho. \"Las tiendas todavía pagan. Hay cosas que no cambian.\""}},
+    {"label": {"en": "\"Teach me 1972.\"", "es": "\"Enséñame 1972.\""}, "effects": [{"add": {"anxiety": -5}}, {"npc": "kid_driver", "loyalty": 10}, {"npc": "kid_driver", "addTag": "your_teacher"}, {"beat": 2}], "result": {"en": "\"First lesson: nobody says 'swell' anymore. Second lesson: don't ask what 'far out' means.\"", "es": "\"Primera lección: ya nadie dice 'swell'. Segunda: no preguntes qué significa 'far out'.\""}},
+    {"label": {"en": "Visit the old crew", "es": "Visitar a la vieja banda"}, "effects": [{"add": {"respect": 8, "anxiety": 5}}, {"flag": {"old_crew_visited": true}}, {"beat": 2}], "result": {"en": "Half of them are dead. The other half pretend not to know you.", "es": "La mitad están muertos. La otra mitad finge no conocerte."}}
+   ]
+  },
+  {
+   "id": "ch1_story_origin_veteran",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "mama",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 100,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["veteran"]}, {"beat": {"eq": 1}}]},
+   "text": {"en": "Your mother's hands shake around the coffee cup. \"The doctors say he'll live. The men who did this are laughing at the diner. Your father's friends want to talk to you.\"", "es": "A tu madre le tiemblan las manos con la taza de café. \"Los doctores dicen que vivirá. Los que hicieron esto se ríen en la cafetería. Los amigos de tu padre quieren hablar contigo.\""},
+   "options": [
+    {"label": {"en": "\"I'll talk to them.\"", "es": "\"Hablaré con ellos.\""}, "effects": [{"add": {"respect": 5, "anxiety": 10}}, {"flag": {"family_talks_to_you": true}}, {"beat": 2}], "result": {"en": "She grips your hand. \"Come home for dinner. Promise me.\"", "es": "Te aprieta la mano. \"Ven a cenar. Prométemelo.\""}},
+    {"label": {"en": "\"I'm staying out of it.\"", "es": "\"No me voy a meter.\""}, "effects": [{"add": {"anxiety": -5, "respect": -5}}, {"flag": {"tried_to_stay_out": true, "family_talks_to_you": true}}, {"followUp": {"card": "ch1_story_veteran_pulled_in", "inDays": 1}}], "result": {"en": "She nods. Neither of you believes it.", "es": "Asiente. Ninguno de los dos se lo cree."}}
+   ]
+  },
+  {
+   "id": "ch1_story_veteran_pulled_in",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 90,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["veteran"]}, {"flag": "tried_to_stay_out", "eq": true}]},
+   "text": {"en": "\"They burned your father's shop last night,\" Sal says. \"Staying out isn't a choice anymore. It's just a way to lose slower.\"", "es": "\"Anoche quemaron la tienda de tu padre\", dice Sal. \"No meterse ya no es opción. Es solo una forma de perder más despacio.\""},
+   "options": [
+    {"label": {"en": "\"Tell me what to do.\"", "es": "\"Dime qué hacer.\""}, "effects": [{"add": {"respect": 5, "anxiety": 5}}, {"npc": "sal", "loyalty": 10}, {"beat": 2}], "result": {"en": "\"First, we earn. Then we remind them who your father is.\"", "es": "\"Primero ganamos dinero. Luego les recordamos quién es tu padre.\""}}
+   ]
+  },
+  {
+   "id": "ch1_story_origin_debtor",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "frankie",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 100,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"origin": ["debtor"]}, {"beat": {"eq": 1}}]},
+   "text": {"en": "Frankie flips a coin. \"Two grand, two weeks. Your old man's a nice guy. Nice guys pay late. You gonna be nice, or useful?\"", "es": "Frankie lanza una moneda. \"Dos mil, dos semanas. Tu viejo es buena gente. La buena gente paga tarde. ¿Vas a ser buena gente o vas a ser útil?\""},
+   "options": [
+    {"label": {"en": "\"Useful.\"", "es": "\"Útil.\""}, "effects": [{"add": {"respect": 5, "greed": 5}}, {"npc": "frankie", "addTag": "you_work_for_me"}, {"beat": 2}], "result": {"en": "\"Atta kid. Start with the shops on Copper Street.\"", "es": "\"Así se habla. Empieza con las tiendas de la calle Copper.\""}},
+    {"label": {"en": "\"Give us a month.\"", "es": "\"Dennos un mes.\""}, "requires": {"stat": "fear", "gte": 30}, "effects": [{"flag": {"debt_extended": true}}, {"flag": {"debt_due_day": 30}}, {"npc": "frankie", "loyalty": -10}, {"beat": 2}], "result": {"en": "Frankie stares a long time. \"A month. Then I stop being funny.\"", "es": "Frankie te mira un buen rato. \"Un mes. Luego dejo de ser chistoso.\""}}
+   ]
+  },
+  {
+   "id": "ch1_story_family_offer",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 95,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 2}}, {"stat": "lifetime", "gte": 100}]},
+   "text": {"en": "Tommy Rizzo adjusts his glasses. \"The Ferros want you. Steady work, rules, respect. Velvet Bellini's people want you too. Faster money, louder life. Pick one. Not both.\"", "es": "Tommy Rizzo se acomoda los lentes. \"Los Ferro te quieren. Trabajo estable, reglas, respeto. La gente de Velvet Bellini también. Dinero más rápido, vida más ruidosa. Elige una. No las dos.\""},
+   "options": [
+    {"label": {"en": "Join the Ferros", "es": "Unirte a los Ferro"}, "effects": [{"setFaction": "ferro"}, {"add": {"respect": 10}}, {"flag": {"city_unlocked": true}}, {"beat": 3}], "result": {"en": "\"The old man will be pleased. You'll never meet him. That's how you know he's pleased.\"", "es": "\"Al viejo le dará gusto. Nunca lo vas a conocer. Así sabes que está contento.\""}},
+    {"label": {"en": "Join the Bellinis", "es": "Unirte a los Bellini"}, "effects": [{"setFaction": "bellini"}, {"add": {"cash": 500, "greed": 5}}, {"flag": {"city_unlocked": true}}, {"beat": 3}], "result": {"en": "Tommy sighs. \"Velvet sends his regards. And a bottle of cologne. Of course he does.\"", "es": "Tommy suspira. \"Velvet manda saludos. Y una loción. Claro que sí.\""}}
+   ]
+  },
+  {
+   "id": "ch1_story_ceremony",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "scene",
+   "profiles": ["portal12", "mature"],
+   "priority": 90,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 7}}, {"rank": {"eq": 0}}, {"stat": "respect", "gte": 150}, {"stat": "lifetime", "gte": 50000}, {"faction": ["ferro", "bellini"]}, {"not": {"flag": "never_made", "eq": true}}]},
+   "text": {"en": "A back room. A candle. A picture of a saint. Six men watch you. \"Once you come in,\" Sal says, \"you don't go out. Understand?\"", "es": "Un cuarto trasero. Una vela. La estampa de un santo. Seis hombres te miran. \"Una vez que entras\", dice Sal, \"ya no sales. ¿Entendido?\""},
+   "options": [
+    {"label": {"en": "\"I understand.\"", "es": "\"Entiendo.\""}, "effects": [{"rankUp": true}, {"unlockTattoo": "family_mark"}, {"add": {"respect": 25, "fear": 5, "anxiety": 5}}, {"beat": 8}], "result": {"en": "You're a friend of ours now.", "es": "Ahora eres uno de los nuestros."}},
+    {"label": {"en": "\"Not yet.\"", "es": "\"Todavía no.\""}, "effects": [{"add": {"respect": -20}}, {"flag": {"refused_ceremony": true}}, {"followUp": {"card": "ch1_story_ceremony_again", "inDays": 3}}], "result": {"en": "Nobody says anything. That's worse.", "es": "Nadie dice nada. Eso es peor."}}
+   ],
+   "scene": "ceremony"
+  },
+  {
+   "id": "ch1_story_ceremony_kid",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "lou_driver",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 90,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 7}}, {"stat": "respect", "gte": 150}, {"stat": "lifetime", "gte": 50000}, {"flag": "never_made", "eq": true}]},
+   "text": {"en": "Lou won't look at you. \"They're making Paulie tonight. Not you. Your mother's people ain't from the right village. It's not fair. It's just the rules.\"", "es": "Lou no te mira. \"Esta noche hacen oficial a Paulie. A ti no. La familia de tu madre no es del pueblo correcto. No es justo. Son las reglas.\""},
+   "options": [
+    {"label": {"en": "\"Then I'll out-earn them.\"", "es": "\"Entonces ganaré más que ellos.\""}, "effects": [{"add": {"greed": 10, "respect": 10}}, {"flag": {"top_earner_path": true}}, {"beat": 8}], "result": {"en": "\"That's the spirit,\" Lou says. He doesn't sound sure.", "es": "\"Así se habla\", dice Lou. No suena muy convencido."}},
+    {"label": {"en": "Say nothing", "es": "No decir nada"}, "effects": [{"add": {"anxiety": 10, "fear": 5}}, {"npc": "lou_driver", "loyalty": 10}, {"beat": 8}], "result": {"en": "You smile. You remember every face in that room.", "es": "Sonríes. Recuerdas cada cara en ese cuarto."}}
+   ]
+  },
+  {
+   "id": "ch1_story_capo",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 90,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 10}}, {"flag": "big_raid_done", "eq": true}, {"rank": {"eq": 1}}, {"stat": "respect", "gte": 600}, {"stat": "lifetime", "gte": 2000000}, {"blocks": {"gte": 4}}]},
+   "text": {"en": "\"Your numbers are the best in the family,\" Tommy says, tapping a ledger. \"Congratulations. You're a capo. Your crew is your problem now. So are their mistakes.\"", "es": "\"Tus números son los mejores de la familia\", dice Tommy, tocando un libro de cuentas. \"Felicidades. Eres capo. Tu gente ahora es tu problema. Y sus errores también.\""},
+   "options": [
+    {"label": {"en": "Take the crew", "es": "Tomar el mando"}, "effects": [{"rankUp": true}, {"add": {"respect": 50, "greed": 5}}, {"beat": 11}], "result": {"en": "The men stand when you walk in now.", "es": "Ahora los hombres se ponen de pie cuando entras."}}
+   ]
+  },
+  {
+   "id": "ch1_story_sitdown",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 95,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 11}}, {"blocks": {"gte": 10}}, {"stat": "lifetime", "gte": 250000000}, {"stat": "day", "gte": 95}]},
+   "text": {"en": "The sit-down is tomorrow at the restaurant. Both families, one table. Everyone will be watching what you do with the Flats.", "es": "La reunión es mañana en el restaurante. Las dos familias, una mesa. Todos verán qué haces con Los Bajos."},
+   "options": [
+    {"label": {"en": "Offer peace", "es": "Ofrecer la paz"}, "effects": [{"add": {"respect": 20, "anxiety": -10, "suspicion.da": -10}}, {"flag": {"ch1_outcome_peace": true}}, {"news": {"en": "RIVAL GANGS 'QUIET' AFTER DOWNTOWN DINNER", "es": "PANDILLAS RIVALES 'TRANQUILAS' TRAS CENA EN EL CENTRO"}}, {"beat": 12}], "result": {"en": "Handshakes all around. Nobody means them, but they hold.", "es": "Apretones de mano para todos. Nadie los siente, pero se respetan."}},
+    {"label": {"en": "Demand the Flats", "es": "Exigir Los Bajos"}, "effects": [{"add": {"fear": 15, "respect": 15, "greed": 5}}, {"war": {"target": "adjacent_rival_block"}}, {"flag": {"ch1_outcome_war": true}}, {"beat": 12}], "result": {"en": "Chairs scrape. The war starts before dessert.", "es": "Rechinan las sillas. La guerra empieza antes del postre."}},
+    {"label": {"en": "Make a secret deal", "es": "Hacer un trato secreto"}, "effects": [{"add": {"cash": 50000, "greed": 15, "anxiety": 10}}, {"rival": "sunny", "stat": "debt", "add": 20}, {"flag": {"ch1_outcome_betrayal": true}}, {"beat": 12}], "result": {"en": "Under the table, Sunny squeezes your hand. Over it, he smiles at your boss.", "es": "Bajo la mesa, Sunny te aprieta la mano. Sobre ella, le sonríe a tu jefe."}}
+   ],
+   "scene": "sitdown"
+  },
+  {
+   "id": "ch1_story_hook",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "reporter_hal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 95,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 12}}]},
+   "text": {"en": "Hal drops the evening paper on your desk. The headline: FEDERAL STRIKE FORCE OPENS OFFICE IN PORT HAVEN. \"Smile,\" he says. \"You're about to be famous.\"", "es": "Hal deja el periódico de la tarde en tu escritorio. El titular: FUERZA FEDERAL CONTRA EL CRIMEN ABRE OFICINA EN PORT HAVEN. \"Sonríe\", dice. \"Estás por hacerte famoso.\""},
+   "options": [
+    {"label": {"en": "End of Chapter 1", "es": "Fin del Capítulo 1"}, "effects": [{"endChapter": 1}], "result": {"en": "To be continued in 1975.", "es": "Continuará en 1975."}}
+   ],
+   "scene": "strike_force"
+  }
+ ]
+}

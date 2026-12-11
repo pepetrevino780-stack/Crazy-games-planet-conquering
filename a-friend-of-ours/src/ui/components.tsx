@@ -1,0 +1,209 @@
+// Small shared pieces: icons, segmented meters, modal frame, effect arrows, toasts, flashes, ad overlay.
+import type { ComponentChildren } from 'preact';
+import { useEffect } from 'preact/hooks';
+import { assetUrl } from '../assets';
+import { t } from '../i18n';
+import { fakeAd } from '../platform';
+import type { PreviewArrow } from '../sim/storylets/preview';
+import { data, S } from '../store';
+import { flash, shaking, toasts } from './uistate';
+import { sfx } from '../audio';
+
+export function Icon({ k, sm, alt = '' }: { k: string; sm?: boolean; alt?: string }) {
+  const url = assetUrl(k);
+  if (!url) return <span class={`icon${sm ? ' sm' : ''}`} />;
+  return <img class={`icon${sm ? ' sm' : ''}`} src={url} alt={alt} draggable={false} />;
+}
+
+const SEG_COLORS: Record<string, string> = {
+  fear: '#c9583c',
+  respect: '#d4a64a',
+  greed: '#5fbf6a',
+  anxiety: '#9b7fd4',
+  cops: '#7f9fe0',
+  vice: '#d47fb4',
+  da: '#e0c070',
+  feds: '#e0e0e0',
+};
+
+/** 10-segment bar with icon and number (number in the tooltip and aria label; SPEC §15.5). */
+export function Meter({
+  id,
+  value,
+  label,
+  onClick,
+  warnAt,
+}: {
+  id: string;
+  value: number;
+  label: string;
+  onClick?: () => void;
+  warnAt?: number;
+}) {
+  const lit = Math.round(Math.max(0, Math.min(100, value)) / 10);
+  const pulse = warnAt !== undefined && value >= warnAt;
+  const shakeAt = shaking.value[id] ?? 0;
+  const shakingNow = Date.now() - shakeAt < 700;
+  const color = SEG_COLORS[id] ?? '#d4a64a';
+  return (
+    <button
+      id={`meter-${id}`}
+      class={`meter${pulse ? ' pulse' : ''}${shakingNow ? ' shake' : ''}`}
+      title={`${label}: ${Math.round(value)}`}
+      aria-label={`${label}: ${Math.round(value)}`}
+      onClick={onClick}
+    >
+      <Icon k={`meter_${id}`} sm />
+      <span class="segs">
+        {Array.from({ length: 10 }, (_, i) => (
+          <span
+            class="seg"
+            style={i < lit ? { background: i >= 7 && warnAt !== undefined ? '#c9583c' : color } : undefined}
+          />
+        ))}
+      </span>
+    </button>
+  );
+}
+
+export function Modal({
+  title,
+  onClose,
+  children,
+  foot,
+  wide,
+}: {
+  title: string;
+  onClose?: () => void;
+  children: ComponentChildren;
+  foot?: ComponentChildren;
+  wide?: boolean;
+}) {
+  useEffect(() => {
+    if (!onClose) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  return (
+    <div class="modal-back" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
+      <div
+        class="modal px-panel"
+        role="dialog"
+        aria-label={title}
+        style={wide ? { width: 'min(760px, 100%)' } : undefined}
+      >
+        <div class="modal-title">
+          <span>{title}</span>
+          {onClose && (
+            <button class="px-btn ghost" aria-label={t('ui.close')} onClick={onClose}>
+              ✕
+            </button>
+          )}
+        </div>
+        <div class="body">{children}</div>
+        {foot && <div class="foot">{foot}</div>}
+      </div>
+    </div>
+  );
+}
+
+function arrowIcon(key: string): string | null {
+  if (key.startsWith('rival:') || key.startsWith('npc:')) return null;
+  if (key === 'soldiers') return 'meter_fear';
+  return `meter_${key}`;
+}
+
+/** Direction-only effect hints next to an option (never the size). */
+export function Arrows({ arrows }: { arrows: PreviewArrow[] }) {
+  if (!arrows.length) return null;
+  return (
+    <span class="arrows" aria-hidden="true">
+      {arrows.slice(0, 4).map((a) => {
+        const icon = arrowIcon(a.key);
+        let label = '';
+        if (a.key.startsWith('npc:')) label = (data.npc.get(a.key.slice(4))?.name ?? '').split(' ')[0];
+        if (a.key.startsWith('rival:'))
+          label = (data.npc.get(data.rival.get(a.key.slice(6))?.npc ?? '')?.name ?? '').split(' ')[0];
+        return (
+          <span class="arrow">
+            {icon ? <Icon k={icon} sm /> : <span style={{ fontSize: '1rem' }}>{label}</span>}
+            <span class={`tri ${a.tone}`}>{a.up ? '▲' : '▼'}</span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export function Toasts() {
+  return (
+    <div class="toasts" aria-live="polite">
+      {toasts.value.map((x) => (
+        <div key={x.id} class={`toast ${x.tone ?? ''}`}>
+          {x.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Flash() {
+  const f = flash.value;
+  if (!f) return null;
+  if (S().settings.reducedMotion) return null;
+  return <div key={f.id} class={`flash ${f.tone}`} />;
+}
+
+/** Dev builds stand in a 3-second fake ad so the flow can be tested without the SDK. */
+export function FakeAdOverlay() {
+  const kind = fakeAd.value;
+  if (!kind) return null;
+  return (
+    <div class="ad-overlay">
+      <div>{kind === 'rewarded' ? t('ad.fake_rewarded') : t('ad.fake_midgame')}</div>
+      <div class="dim" style={{ fontFamily: 'var(--body)', fontSize: '1.3rem' }}>
+        {t('ad.fake_note')}
+      </div>
+    </div>
+  );
+}
+
+/** Button that plays the click sound; all actions go through real <button>s (§15.5). */
+export function Btn(props: {
+  class?: string;
+  disabled?: boolean;
+  onClick: () => void;
+  children: ComponentChildren;
+  title?: string;
+  silent?: boolean;
+  id?: string;
+  style?: Record<string, string>;
+}) {
+  return (
+    <button
+      id={props.id}
+      class={`px-btn ${props.class ?? ''}`}
+      disabled={props.disabled}
+      title={props.title}
+      style={props.style}
+      onClick={() => {
+        if (!props.silent) sfx('click');
+        props.onClick();
+      }}
+    >
+      {props.children}
+    </button>
+  );
+}
+
+/** Rewarded-ad offer button: video icon, and it only shows when ads can play. */
+export function VideoTag() {
+  return (
+    <span aria-label={t('ad.video')} title={t('ad.video')}>
+      ▶
+    </span>
+  );
+}

@@ -1,0 +1,219 @@
+{
+ "origins": [
+  {
+   "id": "kid",
+   "name": {
+    "en": "The Kid",
+    "es": "El Chamaco"
+   },
+   "pitch": {
+    "en": "Eighteen, running errands at the cab stand. The crew likes you. You can never be one of them.",
+    "es": "Dieciocho años, haciendo mandados en la base de taxis. La banda te quiere. Nunca serás uno de ellos."
+   },
+   "difficulty": "hard",
+   "defaultFaction": "bellini",
+   "start": {
+    "cash": 0,
+    "respect": 0,
+    "fear": 20,
+    "anxiety": 10,
+    "greed": 10,
+    "soldiers": 0,
+    "crew": []
+   },
+   "flags": {
+    "never_made": true
+   },
+   "perks": {
+    "incomeMult": 1.25
+   },
+   "introPanels": [
+    {
+     "en": "Port Haven, 1972. The cab stand on Ash Street never sleeps, and neither do you.",
+     "es": "Port Haven, 1972. La base de taxis de la calle Ash nunca duerme, y tú tampoco."
+    },
+    {
+     "en": "You fetch coffee, park cars, carry envelopes. Nobody asks what's inside. You never do either.",
+     "es": "Traes café, estacionas coches, llevas sobres. Nadie pregunta qué hay adentro. Tú tampoco."
+    },
+    {
+     "en": "Tonight, Lou hands you an envelope with your name on it.",
+     "es": "Esta noche, Lou te da un sobre con tu nombre."
+    }
+   ],
+   "firstCard": "ch1_story_origin_kid"
+  },
+  {
+   "id": "heir",
+   "name": {
+    "en": "The Heir",
+    "es": "El Heredero"
+   },
+   "pitch": {
+    "en": "Your father was a respected capo. Someone shot him outside his bakery. Now his crew looks at you.",
+    "es": "Tu padre era un capo respetado. Alguien le disparó afuera de su panadería. Ahora su gente te mira a ti."
+   },
+   "difficulty": "normal",
+   "defaultFaction": "ferro",
+   "start": {
+    "cash": 500,
+    "respect": 40,
+    "fear": 30,
+    "anxiety": 45,
+    "greed": 5,
+    "soldiers": 3,
+    "crew": [
+     "sal"
+    ]
+   },
+   "flags": {
+    "therapist_unlocked": true,
+    "father_killed": true
+   },
+   "perks": {},
+   "introPanels": [
+    {
+     "en": "They buried your father on a Tuesday. Half the city came. The other half sent flowers and kept their distance.",
+     "es": "Enterraron a tu padre un martes. Media ciudad vino. La otra media mandó flores y guardó su distancia."
+    },
+    {
+     "en": "His crew is yours now. So are his debts. So are his enemies.",
+     "es": "Su gente ahora es tuya. También sus deudas. También sus enemigos."
+    },
+    {
+     "en": "Your chest tightens when the phone rings. It has been doing that a lot lately.",
+     "es": "Se te aprieta el pecho cuando suena el teléfono. Últimamente pasa seguido."
+    }
+   ],
+   "firstCard": "ch1_story_origin_heir",
+   "crewRoles": {
+    "sal": "muscle"
+   }
+  },
+  {
+   "id": "exile",
+   "name": {
+    "en": "The Exile",
+    "es": "El Exiliado"
+   },
+   "pitch": {
+    "en": "Twenty-five years inside for keeping your mouth shut. You walk out in 1972 and the family gives you the worst corner of town.",
+    "es": "Veinticinco años adentro por no abrir la boca. Sales en 1972 y la familia te da el peor rincón de la ciudad."
+   },
+   "difficulty": "normal",
+   "defaultFaction": "ferro",
+   "start": {
+    "cash": 200,
+    "respect": 80,
+    "fear": 50,
+    "anxiety": 15,
+    "greed": 5,
+    "soldiers": 0,
+    "crew": [
+     "kid_driver"
+    ]
+   },
+   "flags": {
+    "old_school": true,
+    "feds_interest": true
+   },
+   "perks": {
+    "respectGainMult": 1.1
+   },
+   "introPanels": [
+    {
+     "en": "1947 to 1972. You kept quiet the whole time. The gate opens and the cars are all different.",
+     "es": "De 1947 a 1972. Callaste todo ese tiempo. Se abre la reja y todos los coches son distintos."
+    },
+    {
+     "en": "The family thanks you with a handshake and a district nobody wants: the Flats.",
+     "es": "La familia te agradece con un apretón de manos y un distrito que nadie quiere: Los Bajos."
+    },
+    {
+     "en": "A kid with a borrowed car says he's your driver. Fine. Somebody has to be.",
+     "es": "Un muchacho con un coche prestado dice que es tu chofer. Está bien. Alguien tiene que serlo."
+    }
+   ],
+   "firstCard": "ch1_story_origin_exile",
+   "crewRoles": {
+    "kid_driver": "earner"
+   }
+  },
+  {
+   "id": "veteran",
+   "name": {
+    "en": "The Veteran",
+    "es": "El Veterano"
+   },
+   "pitch": {
+    "en": "Back from Vietnam wanting a clean life. Then they gunned down your father in the street.",
+    "es": "Regresaste de Vietnam queriendo una vida limpia. Luego mataron a tu padre en la calle."
+   },
+   "difficulty": "easy",
+   "defaultFaction": "ferro",
+   "start": {
+    "cash": 300,
+    "respect": 60,
+    "fear": 25,
+    "anxiety": 25,
+    "greed": 0,
+    "soldiers": 2,
+    "crew": []
+   },
+   "flags": {
+    "reluctant": true,
+    "father_killed": true
+   },
+   "perks": {},
+   "introPanels": [
+    {
+     "en": "You came home with a medal and a promise to yourself: none of this.",
+     "es": "Volviste a casa con una medalla y una promesa: nada de esto."
+    },
+    {
+     "en": "Three weeks later your father is in the hospital and the men who did it are drinking coffee across the street.",
+     "es": "Tres semanas después tu padre está en el hospital y los que lo hicieron toman café enfrente."
+    }
+   ],
+   "firstCard": "ch1_story_origin_veteran"
+  },
+  {
+   "id": "debtor",
+   "name": {
+    "en": "The Debtor",
+    "es": "El Deudor"
+   },
+   "pitch": {
+    "en": "Your father owes the family $2,000. You work it off, or he disappears.",
+    "es": "Tu padre le debe $2,000 a la familia. Tú lo pagas trabajando, o él desaparece."
+   },
+   "difficulty": "normal",
+   "defaultFaction": "bellini",
+   "start": {
+    "cash": 0,
+    "respect": 10,
+    "fear": 15,
+    "anxiety": 35,
+    "greed": 15,
+    "soldiers": 0,
+    "crew": []
+   },
+   "flags": {
+    "family_debt": 2000,
+    "debt_due_day": 14
+   },
+   "perks": {},
+   "introPanels": [
+    {
+     "en": "Two men in leather coats ate your mother's soup and left a number on a napkin: $2,000.",
+     "es": "Dos hombres con chamarras de piel se comieron la sopa de tu madre y dejaron un número en una servilleta: $2,000."
+    },
+    {
+     "en": "Two weeks. That's what your father has. Unless you start working for them.",
+     "es": "Dos semanas. Eso es lo que le queda a tu padre. A menos que empieces a trabajar para ellos."
+    }
+   ],
+   "firstCard": "ch1_story_origin_debtor"
+  }
+ ]
+}

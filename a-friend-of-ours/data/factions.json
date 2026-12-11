@@ -1,0 +1,328 @@
+{
+ "playableAtLaunch": [
+  "ferro",
+  "bellini"
+ ],
+ "factions": [
+  {
+   "id": "ferro",
+   "name": {
+    "en": "The Ferro Family",
+    "es": "La Familia Ferro"
+   },
+   "feel": {
+    "en": "Old-school. Patience, rules, respect.",
+    "es": "Vieja escuela. Paciencia, reglas, respeto."
+   },
+   "color": "#2c3a2a",
+   "homeDistrict": "docks",
+   "bossNpc": "shepherd",
+   "rivalId": "shepherd",
+   "ladder": [
+    {
+     "en": "Associate",
+     "es": "Asociado"
+    },
+    {
+     "en": "Soldier",
+     "es": "Soldado"
+    },
+    {
+     "en": "Capo",
+     "es": "Capo"
+    },
+    {
+     "en": "Underboss",
+     "es": "Subjefe"
+    },
+    {
+     "en": "Boss",
+     "es": "Jefe"
+    }
+   ],
+   "perks": {
+    "respectGainMult": 1.25,
+    "bribeCostMult": 0.8,
+    "incomeMult": 1.0
+   },
+   "rules": [
+    "no_forbidden_racket",
+    "no_public_violence",
+    "answer_notes"
+   ],
+   "uniqueRacket": "union_local",
+   "kidCeiling": true
+  },
+  {
+   "id": "bellini",
+   "name": {
+    "en": "The Bellini Family",
+    "es": "La Familia Bellini"
+   },
+   "feel": {
+    "en": "New money. The life, the parties, the heat.",
+    "es": "Dinero nuevo. La buena vida, las fiestas, la presión."
+   },
+   "color": "#4a2a5a",
+   "homeDistrict": "midtown",
+   "bossNpc": "velvet",
+   "rivalId": "velvet",
+   "ladder": [
+    {
+     "en": "Associate",
+     "es": "Asociado"
+    },
+    {
+     "en": "Soldier",
+     "es": "Soldado"
+    },
+    {
+     "en": "Capo",
+     "es": "Capo"
+    },
+    {
+     "en": "Underboss",
+     "es": "Subjefe"
+    },
+    {
+     "en": "Boss",
+     "es": "Jefe"
+    }
+   ],
+   "perks": {
+    "nightclubCostMult": 0.75,
+    "nightlifeIncomeMult": 1.25,
+    "lifestyleCostMult": 0.85,
+    "copsPressureMult": 1.2
+   },
+   "rules": [],
+   "uniqueRacket": "cargo_hijacking",
+   "kidCeiling": true
+  },
+  {
+   "id": "varela",
+   "name": {
+    "en": "The Varela Outfit",
+    "es": "La Organización Varela"
+   },
+   "feel": {
+    "en": "The border. Fear and fast money.",
+    "es": "La frontera. Miedo y dinero rápido."
+   },
+   "color": "#7a2e22",
+   "homeDistrict": "flats",
+   "bossNpc": "sunny",
+   "rivalId": "sunny",
+   "ladder": [
+    {
+     "en": "Runner",
+     "es": "Mandadero"
+    },
+    {
+     "en": "Lieutenant",
+     "es": "Teniente"
+    },
+    {
+     "en": "Plaza boss",
+     "es": "Jefe de plaza"
+    },
+    {
+     "en": "Second",
+     "es": "Segundo"
+    },
+    {
+     "en": "Patrón",
+     "es": "Patrón"
+    }
+   ],
+   "perks": {
+    "incomeMult": 1.15,
+    "fearGainMult": 1.5,
+    "fedsPressureMult": 1.3
+   },
+   "rules": [],
+   "uniqueRacket": "border_run",
+   "special": "enforcers",
+   "kidCeiling": false,
+   "playable": false
+  },
+  {
+   "id": "saints",
+   "name": {
+    "en": "The Iron Saints MC",
+    "es": "Iron Saints MC"
+   },
+   "feel": {
+    "en": "Brotherhood on two wheels. The club votes.",
+    "es": "Hermandad sobre dos ruedas. El club vota."
+   },
+   "color": "#1b2238",
+   "homeDistrict": "route9",
+   "bossNpc": "preacher",
+   "rivalId": "preacher",
+   "ladder": [
+    {
+     "en": "Hang-around",
+     "es": "Aspirante"
+    },
+    {
+     "en": "Prospect",
+     "es": "Prospecto"
+    },
+    {
+     "en": "Patched member",
+     "es": "Miembro con parche"
+    },
+    {
+     "en": "Sergeant-at-arms",
+     "es": "Sargento de armas"
+    },
+    {
+     "en": "President",
+     "es": "Presidente"
+    }
+   ],
+   "perks": {
+    "soldierCostMult": 0.6,
+    "loyaltyBaseBonus": 10
+   },
+   "rules": [
+    "table_vote"
+   ],
+   "uniqueRacket": "gun_running",
+   "special": "the_table",
+   "kidCeiling": false,
+   "playable": false
+  }
+ ],
+ "rankGates": [
+  {
+   "rank": 1,
+   "respect": 150,
+   "lifetime": 50000,
+   "storyCard": "ch1_story_ceremony"
+  },
+  {
+   "rank": 2,
+   "respect": 600,
+   "lifetime": 2000000,
+   "blocks": 4,
+   "storyCard": "ch1_story_capo"
+  },
+  {
+   "rank": 3,
+   "chapter": 2
+  },
+  {
+   "rank": 4,
+   "chapter": 2
+  }
+ ],
+ "rivals": [
+  {
+   "id": "velvet",
+   "npc": "velvet",
+   "factionId": "bellini",
+   "stat": "evidence",
+   "statStart": 0,
+   "baseAggression": 0.6,
+   "traitsPool": [
+    "Reckless",
+    "Greedy",
+    "Showman"
+   ],
+   "respectDrainPerWeek": 5,
+   "heatSpillCops": 5
+  },
+  {
+   "id": "shepherd",
+   "npc": "shepherd",
+   "factionId": "ferro",
+   "stat": "patience",
+   "statStart": 100,
+   "baseAggression": 0.3,
+   "traitsPool": [
+    "Old-School",
+    "Paranoid",
+    "Patient"
+   ],
+   "silence": {
+    "days": 10,
+    "incomeMult": 0.6,
+    "copsViceTargetBonus": 25,
+    "disableBribes": true,
+    "closeRandomBusinessType": true,
+    "tributePctOfCash": 0.25
+   },
+   "patienceLoss": {
+    "enterHisDistrict": 10,
+    "forbiddenRacket": 30,
+    "publicViolence": 8,
+    "ignoredNote": 15
+   }
+  },
+  {
+   "id": "sunny",
+   "npc": "sunny",
+   "factionId": "varela",
+   "stat": "debt",
+   "statStart": 0,
+   "baseAggression": 0.45,
+   "traitsPool": [
+    "Charming",
+    "Greedy",
+    "Paranoid"
+   ],
+   "loyaltyDrainPerDay": 0.5,
+   "loyaltyDrainAboveDebt": 30,
+   "collectionAboveDebt": 60
+  },
+  {
+   "id": "preacher",
+   "npc": "preacher",
+   "factionId": "saints",
+   "stat": "grudge",
+   "statStart": 0,
+   "baseAggression": 0.4,
+   "traitsPool": [
+    "Loyal",
+    "Hothead",
+    "Old-School"
+   ]
+  }
+ ],
+ "ai": {
+  "attackChanceMult": 0.15,
+  "expandChancePerDay": 0.1,
+  "defenderRegenPerDay": 1,
+  "phaseRisingRatio": 1.15,
+  "phaseFallingRatio": 0.7,
+  "phaseStrengthMult": {
+   "rising": 1.1,
+   "stable": 1.0,
+   "falling": 0.9,
+   "gone": 0.8
+  },
+  "traitAggression": {
+   "Reckless": 1.3,
+   "Hothead": 1.25,
+   "Greedy": 1.1,
+   "Showman": 1.1,
+   "Charming": 1.0,
+   "Loyal": 1.0,
+   "Old-School": 0.9,
+   "Paranoid": 0.9,
+   "Patient": 0.7
+  },
+  "maxAttackChancePerDay": 0.5,
+  "attacksFromBeat": 6,
+  "expandFromDay": 3,
+  "attackSizeFromNeighbors": 0.6,
+  "attackSizeFlat": 2,
+  "silenceEndPatience": 40
+ },
+ "kidTitle": {
+  "en": "Earner",
+  "es": "Generador"
+ }
+}

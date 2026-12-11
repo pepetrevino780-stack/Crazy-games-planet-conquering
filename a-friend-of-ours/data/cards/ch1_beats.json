@@ -1,0 +1,219 @@
+{
+ "cards": [
+  {
+   "id": "ch1_beat_soldiers_ferro",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 88,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 3}}, {"faction": ["ferro"]}]},
+   "text": {"en": "Sal Vescovi sets his hat on your desk. \"Three boys from Lantern Street. Good kids, hungry. They're yours now. There's a street on the Flats nobody's watering. Go water it.\"", "es": "Sal Vescovi deja su sombrero en tu escritorio. \"Tres muchachos de la calle Lantern. Buenos chicos, con hambre. Ahora son tuyos. Hay una calle en Los Bajos que nadie riega. Ve a regarla.\""},
+   "options": [
+    {"label": {"en": "Put them to work", "es": "Ponerlos a trabajar"}, "effects": [{"add": {"soldiers": 3, "respect": 3}}], "result": {"en": "\"Open the map. Pick a street next to yours. Send the boys. Don't send all of them.\"", "es": "\"Abre el mapa. Escoge una calle junto a las tuyas. Manda a los muchachos. No a todos.\""}},
+    {"label": {"en": "Pay them a week up front", "es": "Pagarles una semana por adelantado"}, "requires": {"stat": "cash", "gte": 150}, "effects": [{"add": {"cash": -150, "soldiers": 3, "respect": 5}}, {"npc": "sal", "loyalty": 5}], "result": {"en": "Sal smiles for the first time. \"Your father did that too.\"", "es": "Sal sonríe por primera vez. \"Tu padre también hacía eso.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_beat_soldiers_bellini",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "frankie",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 88,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 3}}, {"faction": ["bellini"]}]},
+   "text": {"en": "Frankie tosses a set of car keys on your desk. \"Velvet says you need muscle. Three guys. A little dumb, very strong. The Flats are wide open. Take a street before the Varelas do.\"", "es": "Frankie avienta unas llaves de carro a tu escritorio. \"Velvet dice que necesitas músculo. Tres tipos. Medio tontos, muy fuertes. Los Bajos están abiertos. Toma una calle antes que los Varela.\""},
+   "options": [
+    {"label": {"en": "Take them", "es": "Aceptarlos"}, "effects": [{"add": {"soldiers": 3, "respect": 3}}], "result": {"en": "\"Open the map, pick a street that touches yours, and send 'em. Easy.\"", "es": "\"Abre el mapa, escoge una calle pegada a las tuyas y mándalos. Fácil.\""}},
+    {"label": {"en": "\"Make it four.\"", "es": "\"Que sean cuatro.\""}, "requires": {"stat": "respect", "gte": 20}, "effects": [{"add": {"soldiers": 4, "greed": 3}}, {"npc": "frankie", "loyalty": -5}], "result": {"en": "Frankie laughs. \"Four. You're gonna be expensive.\"", "es": "Frankie se ríe. \"Cuatro. Vas a salir caro.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_beat_first_block",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 86,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 3}}, {"blocks": {"gte": 3}}]},
+   "text": {"en": "Tommy unfolds a city map and circles a street in red pencil. \"Three blocks. That's not a hobby anymore, that's territory. People start paying attention to territory. Some of them wear badges.\"", "es": "Tommy despliega un mapa de la ciudad y encierra una calle con lápiz rojo. \"Tres cuadras. Eso ya no es pasatiempo, es territorio. La gente se fija en el territorio. Algunos traen placa.\""},
+   "options": [
+    {"label": {"en": "\"Let them look.\"", "es": "\"Que miren.\""}, "effects": [{"add": {"respect": 10, "fear": 3}}, {"beat": 4}], "result": {"en": "Tommy folds the map along the old creases. \"Your funeral. Figure of speech.\"", "es": "Tommy dobla el mapa por los dobleces viejos. \"Tú sabrás. Es un decir.\""}},
+    {"label": {"en": "\"We keep it quiet.\"", "es": "\"Lo mantenemos callado.\""}, "effects": [{"add": {"anxiety": -3, "suspicion.cops": -3}}, {"beat": 4}], "result": {"en": "\"Quiet is good. Quiet is cheap.\"", "es": "\"Callado está bien. Callado sale barato.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_beat_sponsor_ferro",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 85,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 5}}, {"faction": ["ferro"]}, {"stat": "lifetime", "gte": 3000}, {"stat": "day", "gte": 6}]},
+   "text": {"en": "Sal pours two coffees and doesn't touch his. \"I've been watching your count. Clean, on time. I'm putting your name forward. That means if you screw up, I screw up. So don't.\"", "es": "Sal sirve dos cafés y no toca el suyo. \"He visto tus cuentas. Limpias, a tiempo. Voy a proponer tu nombre. Eso quiere decir que si tú la riegas, yo la riego. Así que no la riegues.\""},
+   "options": [
+    {"label": {"en": "\"I won't let you down.\"", "es": "\"No te voy a fallar.\""}, "effects": [{"add": {"respect": 10}}, {"npc": "sal", "loyalty": 10}, {"beat": 6}], "result": {"en": "\"Good. Now drink your coffee. It's terrible, but drink it.\"", "es": "\"Bien. Ahora tómate el café. Está horrible, pero tómatelo.\""}},
+    {"label": {"en": "\"What's in it for you?\"", "es": "\"¿Y tú qué ganas?\""}, "effects": [{"add": {"respect": 5, "greed": 3}}, {"npc": "sal", "loyalty": -5}, {"npc": "sal", "addTag": "asked_whats_in_it"}, {"beat": 6}], "result": {"en": "Sal looks at you a long moment. \"Ten percent of what you'll become.\"", "es": "Sal te mira un largo momento. \"El diez por ciento de lo que vas a ser.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_beat_sponsor_bellini",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "frankie",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 85,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 5}}, {"faction": ["bellini"]}, {"stat": "lifetime", "gte": 3000}, {"stat": "day", "gte": 6}]},
+   "text": {"en": "Frankie sits in your chair. Your chair. \"Velvet likes you. Velvet likes everybody for about a week. I'm the one who decides if it lasts. I'm sponsoring you. You owe me.\"", "es": "Frankie se sienta en tu silla. Tu silla. \"A Velvet le caes bien. A Velvet le cae bien todo el mundo como una semana. Yo decido si dura. Te voy a apadrinar. Me debes una.\""},
+   "options": [
+    {"label": {"en": "\"I owe you.\"", "es": "\"Te debo una.\""}, "effects": [{"add": {"respect": 8}}, {"npc": "frankie", "loyalty": 10}, {"npc": "frankie", "addTag": "you_owe_me"}, {"beat": 6}], "result": {"en": "\"Atta kid. I'll collect when you least expect it.\"", "es": "\"Así se habla. Te cobro cuando menos lo esperes.\""}},
+    {"label": {"en": "\"I owe Velvet.\"", "es": "\"Le debo a Velvet.\""}, "effects": [{"add": {"respect": 12, "anxiety": 3}}, {"npc": "frankie", "loyalty": -10}, {"beat": 6}], "result": {"en": "Frankie gets up slowly. \"Sure. Velvet.\"", "es": "Frankie se levanta despacio. \"Claro. Velvet.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_beat_skirmish",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "capitan_rios",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 84,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 6}}, {"stat": "day", "gte": 12}, {"blocks": {"gte": 3}}]},
+   "text": {"en": "Ezequiel Ríos doesn't take off his sunglasses. \"Sparrow Street is Varela street. Your boys keep walking past it like tourists. Next time they walk past, they pay the toll.\"", "es": "Ezequiel Ríos no se quita los lentes oscuros. \"La calle Sparrow es de los Varela. Tus muchachos pasan por ahí como turistas. La próxima vez que pasen, pagan cuota.\""},
+   "options": [
+    {"label": {"en": "\"Then we'll take Sparrow Street.\"", "es": "\"Entonces tomamos la calle Sparrow.\""}, "effects": [{"add": {"fear": 5, "respect": 5}}, {"war": {"target": "adjacent_rival_block"}}, {"beat": 7}], "result": {"en": "Ríos shrugs. By midnight, your boys are on the corner.", "es": "Ríos se encoge de hombros. A medianoche tus muchachos están en la esquina."}},
+    {"label": {"en": "Double the guards", "es": "Doblar la guardia"}, "requires": {"stat": "cash", "gte": 500}, "effects": [{"add": {"cash": -500, "soldiers": 2, "respect": 3}}, {"beat": 7}], "result": {"en": "Two more men stand on every corner you own. Ríos counts them as he leaves.", "es": "Dos hombres más en cada esquina tuya. Ríos los cuenta al salir."}},
+    {"label": {"en": "Talk it out", "es": "Arreglarlo hablando"}, "effects": [{"add": {"respect": -5, "anxiety": -5}}, {"rival": "sunny", "stat": "debt", "add": 5}, {"beat": 7}], "result": {"en": "\"Mr. Varela appreciates a reasonable person. He will remember.\"", "es": "\"El señor Varela aprecia a la gente razonable. Lo va a recordar.\""}}
+   ],
+   "scene": "war",
+   "draft": true
+  },
+  {
+   "id": "ch1_story_ceremony_again",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 0,
+   "once": false,
+   "weight": 1,
+   "cooldownDays": 2,
+   "when": {"all": [{"beat": {"eq": 7}}, {"rank": {"eq": 0}}, {"flag": "refused_ceremony", "eq": true}]},
+   "text": {"en": "Sal shuts the door behind him. \"They asked you once and you said not yet. They're asking again. Nobody gets asked three times.\"", "es": "Sal cierra la puerta detrás de él. \"Te preguntaron una vez y dijiste que todavía no. Te vuelven a preguntar. A nadie le preguntan tres veces.\""},
+   "options": [
+    {"label": {"en": "\"I'm ready.\"", "es": "\"Estoy listo.\""}, "effects": [{"rankUp": true}, {"unlockTattoo": "family_mark"}, {"add": {"respect": 20, "fear": 5, "anxiety": 5}}, {"beat": 8}], "result": {"en": "The candle, the saint, the six men. This time you don't hesitate.", "es": "La vela, el santo, los seis hombres. Esta vez no dudas."}}
+   ],
+   "scene": "ceremony",
+   "draft": true
+  },
+  {
+   "id": "ch1_beat_rival_push",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 84,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 9}}, {"stat": "day", "gte": 32}]},
+   "text": {"en": "Tommy doesn't knock. \"The Varelas moved on Fulton Street last night. Sunny's people, Ríos running it. If you don't answer, every shop in the Flats pays two envelopes by Friday.\"", "es": "Tommy no toca la puerta. \"Los Varela se metieron a la calle Fulton anoche. Gente de Sunny, Ríos al frente. Si no respondes, para el viernes cada tienda de Los Bajos paga dos sobres.\""},
+   "options": [
+    {"label": {"en": "\"Hit them back. Tonight.\"", "es": "\"Les respondemos. Hoy mismo.\""}, "effects": [{"add": {"fear": 8, "respect": 5}}, {"war": {"target": "adjacent_rival_block"}}, {"beat": 10}], "result": {"en": "The phone rings all night. By morning the Flats know whose streets these are.", "es": "El teléfono suena toda la noche. Para la mañana Los Bajos saben de quién son estas calles."}},
+    {"label": {"en": "Hire more guns first", "es": "Contratar más gente primero"}, "requires": {"stat": "cash", "gte": 2000}, "effects": [{"add": {"cash": -2000, "soldiers": 6}}, {"beat": 10}], "result": {"en": "Six new faces from the Union Hall. Ríos hears about it before you finish paying.", "es": "Seis caras nuevas del sindicato. Ríos se entera antes de que termines de pagar."}},
+    {"label": {"en": "Call Sunny", "es": "Llamarle a Sunny"}, "visibleWhen": {"npc": "sunny", "hasTag": "dined_with_me"}, "effects": [{"add": {"respect": -10, "anxiety": -5}}, {"rival": "sunny", "stat": "debt", "add": 15}, {"beat": 10}], "result": {"en": "\"For you? I pull my boys back. Friends do favors for friends.\" He hangs up smiling. You can hear it.", "es": "\"¿Por ti? Retiro a mis muchachos. Los amigos se hacen favores.\" Cuelga sonriendo. Se le nota."}}
+   ],
+   "scene": "war",
+   "draft": true
+  },
+  {
+   "id": "ch1_beat_big_raid",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 92,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 10}}, {"stat": "day", "gte": 42}]},
+   "text": {"en": "Tommy is pale. \"They hit the numbers bank on Harbor Street at dawn. Feds and city cops together, with a warrant. Somebody talked.\"", "es": "Tommy está pálido. \"Le cayeron al banco de números de la calle Harbor al amanecer. Federales y policía de la ciudad juntos, con orden de cateo. Alguien habló.\""},
+   "options": [
+    {"label": {"en": "Burn the ledgers", "es": "Quemar los libros"}, "effects": [{"addPct": {"cash": -0.15}}, {"add": {"suspicion.cops": -15, "suspicion.vice": -15, "suspicion.da": -15, "anxiety": 10}}, {"business": "numbers", "close": {"minutes": 10, "copies": "50%"}}, {"flag": {"big_raid_done": true}}], "result": {"en": "The furnace in the basement runs all afternoon. So does Tommy's sweat.", "es": "El horno del sótano trabaja toda la tarde. Y Tommy suda igual."}},
+    {"label": {"en": "Let the lawyers handle it", "es": "Que lo arreglen los abogados"}, "requires": {"stat": "cash", "gte": 10000}, "effects": [{"add": {"cash": -10000, "suspicion.da": -10, "suspicion.cops": -5}}, {"flag": {"big_raid_done": true}}], "result": {"en": "Two lawyers in good suits. Bail by suppertime. Nobody says a word.", "es": "Dos abogados de buen traje. Fianza antes de la cena. Nadie dice nada."}},
+    {"label": {"en": "Find who talked", "es": "Buscar al soplón"}, "effects": [{"add": {"fear": 10, "suspicion.cops": 10, "anxiety": 5}}, {"flag": {"big_raid_done": true, "hunting_rat": true}}], "result": {"en": "Every man in your crew gets asked the same question, slowly.", "es": "A cada hombre de tu gente le hacen la misma pregunta, despacio."}}
+   ],
+   "scene": "raid",
+   "draft": true
+  },
+  {
+   "id": "ch1_story_top_earner_kid",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 90,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "when": {"all": [{"beat": {"eq": 10}}, {"flag": "big_raid_done", "eq": true}, {"flag": "never_made", "eq": true}, {"stat": "respect", "gte": 600}, {"stat": "lifetime", "gte": 2000000}, {"blocks": {"gte": 4}}]},
+   "text": {"en": "Tommy closes the ledger slowly. \"You out-earn three capos. They still won't make you. But nobody in this family moves a dollar without asking you first. They've started calling you the Earner.\"", "es": "Tommy cierra el libro despacio. \"Generas más que tres capos. Aun así no te van a iniciar. Pero nadie en esta familia mueve un dólar sin preguntarte primero. Ya te dicen el Generador.\""},
+   "options": [
+    {"label": {"en": "\"Let them call me that.\"", "es": "\"Que me digan así.\""}, "effects": [{"flag": {"top_earner": true}}, {"add": {"respect": 50, "greed": 5}}, {"beat": 11}], "result": {"en": "Tommy nods. \"For what it's worth, kid. It's not fair. It's just the rules.\"", "es": "Tommy asiente. \"Por si sirve de algo: no es justo. Son las reglas.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_breakdown",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "mama",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 99,
+   "once": false,
+   "weight": 1,
+   "cooldownDays": 5,
+   "when": {"stat": "anxiety", "gte": 90},
+   "text": {"en": "Your mother lets herself in with her own key. She looks at you a long time. \"You haven't slept. You haven't eaten. You look like your father did, the last year.\"", "es": "Tu madre entra con su propia llave. Te mira un largo rato. \"No has dormido. No has comido. Te ves como tu padre, el último año.\""},
+   "options": [
+    {"label": {"en": "Take a few days off", "es": "Tomarte unos días"}, "effects": [{"add": {"anxiety": -45, "respect": -5}}, {"boost": {"id": "time_off", "mult": 0.7, "minutes": 6}}], "result": {"en": "You sleep fourteen hours. The world keeps turning without you, a little slower.", "es": "Duermes catorce horas. El mundo sigue girando sin ti, un poco más lento."}},
+    {"label": {"en": "Call Dr. Weiss", "es": "Llamar a la doctora Weiss"}, "requires": {"stat": "cash", "gte": 500}, "effects": [{"add": {"cash": -500, "anxiety": -35}}, {"flag": {"therapist_unlocked": true}}], "result": {"en": "A quiet room, a clock, and nobody who wants anything from you. For an hour.", "es": "Un cuarto callado, un reloj y nadie que quiera algo de ti. Por una hora."}},
+    {"label": {"en": "Push through", "es": "Aguantar"}, "effects": [{"add": {"anxiety": -15, "fear": 5, "greed": 5}}], "result": {"en": "\"I'm fine, Ma.\" She doesn't believe you. Neither do you.", "es": "\"Estoy bien, ma.\" No te cree. Tú tampoco."}}
+   ],
+   "draft": true
+  }
+ ]
+}
