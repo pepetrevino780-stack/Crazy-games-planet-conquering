@@ -1,5 +1,60 @@
 # Changelog
 
+## 0.2.1 — One income number, visits off the Operation view, ×2 streets at any zoom (2026-12-12)
+
+Fixes from the live check of build `index-CtZsyeTn.js` (M2 Desk, M7 tutorial). SPEC §5 and §15 and `docs/STRIPS.md`
+are updated to match.
+
+### Fixed
+- [x] **One income number.** The cash panel showed what you keep after wages ($2.7) and the Operation header the
+  gross ($3.4), from two different calculations. Both now read one selector, `incomeSummary()` in
+  `src/sim/economy.ts`: income = Σ (racket gross − crew skim) per second, costs = (wages + upkeep per day) ÷ day
+  length, kept = income − costs. The street chips use the same per-racket term (`rowIncome()`).
+- [x] **Cash panel labels.** Big "+$3.4/s" (income), and a smaller line "wages −$0.7/s" under it, red when wages
+  are more than the income. Tooltips: what you keep after wages, and "Crew wages $X/day + upkeep $Y/day".
+- [x] **"/s" everywhere.** Every rate goes through one formatter, `perSec()` (`fmt.per_sec` in en + es): the cash
+  panel, the Operation header ("+$3.4/s from 10 rackets"), the chip on every street ("$0.7/s") and the "each" rate
+  of rackets not owned yet.
+- [x] **Visits never cover the strips.** Visits open only over the Office. If the player is on OPERATION when a
+  visit starts or is pending, the scene switches back to OFFICE. The OPERATION button stays disabled with the
+  reason "Answer the visitor first" until the visit is answered (a visit held back by the tutorial does not count).
+  Found while checking this: the "Hot streak" offer toast covered the strips and the toggle in portrait; offers now
+  show only on the Office view too.
+- [x] **Streets too small (≈ 45 px at 1150 × 631).** Cause: the browser was zoomed to 90 % (devicePixelRatio 0.9),
+  and the old rule `floor(80 × dpr ÷ 40)` dropped to ×1 (44 CSS px). The street row is now sized for ×2 (80 device
+  px) on desktop and phones at any zoom: scale = the largest integer where 40 × scale fits 80 CSS px × dpr, never
+  below ×2. Only the short landscape layout (height < 500) uses ×1 (60 px target). Measured at 1150 × 631: dpr 0.9 →
+  ×2, 1 → ×2, 1.25 → ×2, 2 → ×4.
+- [x] **Tutorial on a new game, verified.** In a brand-new Playwright browser context (empty localStorage, no
+  Continue button) and with New game over an existing save, step 1 of the tutorial shows. Tested at dpr 0.9, 1,
+  1.25 and 2. No test used a real save.
+
+### Tests
+- New unit tests (`tests/unit/income.test.ts`): `incomeSummary` (income = Σ `rowIncome`, kept = the economy's net,
+  copy count) and the strip scale rule (dpr 0.75 / 0.9 / 1 / 1.25 → ×2, 2 → ×4, 3 → ×6; short ×1 / ×3).
+- New e2e tests: one income in the cash panel, the Operation header and the chips, all with "/s"; a visit sends the
+  player back to the Office and disables OPERATION until it is answered; streets stay ×2 with the browser zoomed to
+  90 %; the tutorial starts in a fresh browser profile and after New game over a save. The rotation test now also
+  passes through 1150 × 631, and the strip scale check is "×2 or more, ×1 only in the short layout".
+- Playwright projects: desktop 1280 × 720, **desktop-small 1150 × 631 (new)**, portrait 390 × 844, phone landscape
+  844 × 390.
+
+### Data changes
+- None. No balance numbers changed. Strings (en + es): new `fmt.per_sec`, `cash.income_tip`, `cash.wages_tip`,
+  `scene.visit_first` and `op.income_one` ("from 1 racket", not "1 rackets"); `cash.wages` and `tut.money.text`
+  reworded.
+
+### Checks
+- `npm test`: 125 passed (14 files). `npm run validate`: OK, 0 warnings. `npm run lint`: clean. Both `tsc` projects
+  clean.
+- `npm run e2e`: 40 passed, 8 skipped (48 tests in 4 projects: 1280 × 720, 1150 × 631, 390 × 844, 844 × 390; the
+  skipped ones are the zoom test outside the desktop projects and other viewport-only tests). No console errors.
+- `npm run build:crazygames` + `npm run check:size`: OK, 1.27 MB initial download (gz), 2.79 MB total.
+- `npm run build:play`: `play/` refreshed. Smoke test of the built `play/` in fresh browser contexts at 1150 × 631
+  (dpr 0.9), 1280 × 720, 390 × 844 and 844 × 390 (dpr 2): tutorial step 1, every rate with "/s", streets ×2 / ×2 /
+  ×4 / ×3 (80, 80, 80 and 60 CSS px), no console errors.
+- `npm run sim -- --hours 4`: unchanged (no balance numbers changed).
+
 ## 0.2.0 — Racket strips, UI pass and a real tutorial (2026-12-11)
 
 Two requests in one pass: the racket strips art drop (`docs/STRIPS.md`, art pass 4) and the UI pass with a spotlight

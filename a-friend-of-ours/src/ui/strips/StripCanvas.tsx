@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { drawStrip } from './draw';
 import { flicker, pops, registerStrip, reducedMotion, type LiveStrip } from './juice';
-import { placeCopies } from './placement';
+import { FIT_FULL, placeCopies, stripScale, type StripFit } from './placement';
 import { stripAtlas, stripSheet } from './atlas';
 
 export interface StripProps {
@@ -12,25 +12,20 @@ export interface StripProps {
   owned: number;
   inactive: number;
   board: boolean;
-  /** Tallest the street may be, in CSS pixels (80 = ×2 on a 1× screen). */
-  maxCss?: number;
+  /** How tall the row is meant to be; see stripScale. */
+  fit?: StripFit;
   /** Overlays (info chip) drawn over the sky. */
   children?: ComponentChildren;
 }
 
-/** Device pixels per native pixel: the largest whole number that keeps the strip within maxCss. */
-export function stripScale(maxCss: number, dpr: number): number {
-  return Math.max(1, Math.floor((maxCss * dpr) / 40 + 1e-6));
-}
-
-export function StripCanvas({ id, owned, inactive, board, maxCss = 80, children }: StripProps) {
+export function StripCanvas({ id, owned, inactive, board, fit = FIT_FULL, children }: StripProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const [cssW, setCssW] = useState(0);
   const sheet = stripSheet.value;
   const atlas = stripAtlas;
   const dpr = window.devicePixelRatio || 1;
-  const k = stripScale(maxCss, dpr);
+  const k = stripScale(fit, dpr, atlas?.stripHeight ?? 40);
   const devW = Math.max(0, Math.round(cssW * dpr));
   const H = (atlas?.stripHeight ?? 40) * k;
   const shown = atlas ? placeCopies(atlas, id, owned, Math.floor(devW / k)).shown : 0;

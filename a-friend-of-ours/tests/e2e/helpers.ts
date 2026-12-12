@@ -57,3 +57,21 @@ export async function setCash(page: Page, cash: number): Promise<void> {
     hook.S().cash = c;
   }, cash);
 }
+
+/** Dev builds only: puts a card on the desk now, as the debug panel's "spawn" does. */
+export async function spawnVisit(page: Page, cardId: string): Promise<void> {
+  await page.evaluate((id) => {
+    const hook = (window as unknown as { __afoo?: { dispatch: (a: unknown) => boolean } }).__afoo;
+    if (!hook) throw new Error('dev hook missing');
+    if (!hook.dispatch({ type: 'debug', debug: { op: 'card', id } })) throw new Error(`no card ${id}`);
+  }, cardId);
+}
+
+/** Dev builds only: dispatches a player action straight to the sim. */
+export async function act(page: Page, action: Record<string, unknown>): Promise<boolean> {
+  return page.evaluate((a) => {
+    const hook = (window as unknown as { __afoo?: { dispatch: (a: unknown) => boolean } }).__afoo;
+    if (!hook) throw new Error('dev hook missing');
+    return hook.dispatch(a);
+  }, action);
+}

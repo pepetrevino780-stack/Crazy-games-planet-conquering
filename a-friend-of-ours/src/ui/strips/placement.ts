@@ -35,6 +35,23 @@ export interface PlacedCopy {
 /** Native pixels kept free at the right end of a strip for the ×N chip. */
 export const CHIP_ROOM = 18;
 
+/** How tall a street row is meant to be (docs/STRIPS.md, docs/layout_strips.png). */
+export interface StripFit {
+  /** The row's strip height in CSS pixels at a 1× screen: 80 = ×2. */
+  targetCss: number;
+  /** Never draw smaller than this, whatever the pixel ratio: a zoomed-out browser (devicePixelRatio 0.9) must not
+   *  halve the street. Only the short landscape layout allows ×1. */
+  minScale: number;
+}
+export const FIT_FULL: StripFit = { targetCss: 80, minScale: 2 };
+export const FIT_SHORT: StripFit = { targetCss: 60, minScale: 1 };
+
+/** Device pixels per native pixel: the largest whole number whose `nativeH × scale` fits the row's strip height in
+ *  device pixels, but never below the layout's minimum. */
+export function stripScale(fit: StripFit, dpr: number, nativeH = 40): number {
+  return Math.max(fit.minScale, Math.floor((fit.targetCss * dpr) / nativeH + 1e-6));
+}
+
 export function fnv1a32(text: string): number {
   let h = 0x811c9dc5;
   for (const b of new TextEncoder().encode(text)) {

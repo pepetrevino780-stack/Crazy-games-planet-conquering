@@ -25,7 +25,7 @@ Stop at the first copy whose `x + w > stripWidth - 18` (native pixels) and show 
 ## Where strips appear
 1. **The racket list (Desk, right column / phone list)** — each unlocked racket is a **store bar + street**:
    - Store bar (≈ 30 px): icon, name, the **owned count big in gold** (Press Start 2P), and the BUY button with the next cost (gold when affordable, gray otherwise; disabled buttons say why on hover/long-press).
-   - Street below it (40 native px tall at the largest integer scale that fits the row: ×2 = 80 px on a 1280 × 720 desktop and on phones). Tile the background across the full row width, then place the copies. An info chip in the sky corner shows the milestone badge + multiplier and the racket's +$/s.
+   - Street below it (40 native px tall at the largest integer scale that fits the row, the row sized for ×2 = 80 device px on desktop and phones at any browser zoom or devicePixelRatio; ×1 only in the short landscape layout, height < 500). Tile the background across the full row width, then place the copies. An info chip in the sky corner shows the milestone badge + multiplier and the racket's +$/s.
    - **Locked rackets** collapse to the store bar only, dimmed, with the unlock reason ("LOCKED · GET MADE").
    - The list scrolls; ×1 / ×10 / MAX buy modes stay in the list header.
 2. **The Operation view** — an "OFFICE | OPERATION" toggle in the scene area (Desk). OPERATION replaces the office with every owned racket stacked as full-width strips (thin label bar: badge, name, +$/s, owned) and a header with total income. Same rendering code as the list. Hustle clicks still work on the Office view only.

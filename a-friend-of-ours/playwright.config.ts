@@ -12,6 +12,8 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:5173/', launchOptions },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 720 } } },
+    // A laptop-sized browser window (the size from a live check where the streets came out too small).
+    { name: 'desktop-small', use: { viewport: { width: 1150, height: 631 } } },
     { name: 'portrait', use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
     { name: 'phone-landscape', use: { viewport: { width: 844, height: 390 }, hasTouch: true } },
   ],

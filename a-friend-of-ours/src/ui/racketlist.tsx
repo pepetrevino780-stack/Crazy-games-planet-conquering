@@ -2,8 +2,8 @@
 // next cost) over its street, where every owned copy stands as its own sprite. Locked rackets collapse to a dimmed
 // bar that says why. If the strip art is missing, the plain icon rows from before come back.
 import type { BuyMode, BizRow } from '../sim/economy';
-import { computeEconomy, nextUpgradeCost, quoteBuy } from '../sim/economy';
-import { L, money, rate, t } from '../i18n';
+import { computeEconomy, nextUpgradeCost, quoteBuy, rowIncome } from '../sim/economy';
+import { L, money, perSec, t } from '../i18n';
 import { data, dispatch, S } from '../store';
 import { Btn, Icon } from './components';
 import { lockText, lockShort } from './locks';
@@ -11,6 +11,7 @@ import { buyMode, rowFx } from './uistate';
 import { layout } from './layout';
 import { StripCanvas } from './strips/StripCanvas';
 import { frameStyle, stripAtlas, stripsUsable } from './strips/atlas';
+import { FIT_FULL, FIT_SHORT, type StripFit } from './strips/placement';
 
 const MODES: BuyMode[] = [1, 10, 'max'];
 
@@ -26,6 +27,11 @@ function perUnitIncome(row: BizRow): number {
   return row.def.baseIncome * row.mult * Math.pow(data.economy.upgrade.incomeMult, row.upgrades);
 }
 
+/** "$2.5/s" for an owned racket (after skim, the same number the cash panel adds up), else "$1.1/s each". */
+function incomeText(row: BizRow): string {
+  return row.owned ? perSec(rowIncome(row)) : `${perSec(perUnitIncome(row))} ${t('biz.each')}`;
+}
+
 /** Milestone badge + multiplier + income, in the sky corner of the street. */
 export function StripChip({ row }: { row: BizRow }) {
   const n = row.upgrades;
@@ -35,7 +41,7 @@ export function StripChip({ row }: { row: BizRow }) {
     <span class="strip-chip">
       {style && <span class="badge-sprite" style={style} aria-hidden="true" />}
       {n > 0 && <span class="gold-t">×{Math.pow(data.economy.upgrade.incomeMult, n)}</span>}
-      <span>{row.owned ? rate(row.gross) : `${rate(perUnitIncome(row))} ${t('biz.each')}`}</span>
+      <span>{incomeText(row)}</span>
       {row.closed > 0 && <span class="bad-t">{t('biz.closed_n', { n: row.closed })}</span>}
       {row.shuttered > 0 && <span class="bad-t">{t('biz.shuttered_n', { n: row.shuttered })}</span>}
     </span>
@@ -99,7 +105,7 @@ function LockedBar({ row }: { row: BizRow }) {
   );
 }
 
-function RacketRow({ row, maxCss }: { row: BizRow; maxCss: number }) {
+function RacketRow({ row, fit }: { row: BizRow; fit: StripFit }) {
   if (!row.unlocked) return <LockedBar row={row} />;
   const fx = rowFx.value[row.def.id];
   const fresh = fx && Date.now() - fx.at < 600 && fx.kind === 'buy';
@@ -119,7 +125,7 @@ function RacketRow({ row, maxCss }: { row: BizRow; maxCss: number }) {
         owned={row.owned}
         inactive={row.closed + row.shuttered}
         board={closedNow(row)}
-        maxCss={maxCss}
+        fit={fit}
       >
         <StripChip row={row} />
       </StripCanvas>
@@ -136,8 +142,7 @@ function IconRow({ row }: { row: BizRow }) {
       <div class="grow">
         <div class="name">{L(row.def.name)}</div>
         <div class="meta">
-          {t('biz.owned', { n: row.owned })} ·{' '}
-          {row.owned ? rate(row.gross) : `${rate(perUnitIncome(row))} ${t('biz.each')}`}
+          {t('biz.owned', { n: row.owned })} · {incomeText(row)}
           {row.closed > 0 && <span class="closed"> · {t('biz.closed_n', { n: row.closed })}</span>}
         </div>
       </div>
@@ -195,8 +200,10 @@ function ClickUpgrades() {
 }
 
 /** Streets are ×2 on desktops and phones (80 CSS px on a 1× screen); short landscape phones get a lower row. */
-export function stripMaxCss(): number {
-  return layout.value === 'short' ? 60 : 80;
+/** Rows are sized for ×2 on desktop and phones; only the short landscape layout (a phone on its side, under 500 px
+ *  tall) lets the street drop to ×1 so more than one racket fits. */
+export function stripFit(): StripFit {
+  return layout.value === 'short' ? FIT_SHORT : FIT_FULL;
 }
 
 export function BusinessList() {
@@ -204,7 +211,7 @@ export function BusinessList() {
   const econ = computeEconomy(s, data);
   const rows = visibleRows([...econ.rows].sort((a, b) => a.def.baseCost - b.def.baseCost));
   const strips = stripsUsable();
-  const maxCss = stripMaxCss();
+  const fit = stripFit();
   return (
     <div class="col racket-list-wrap" style={{ gap: '8px', minHeight: 0, flex: 1 }}>
       <div class="biz-head">
@@ -225,7 +232,7 @@ export function BusinessList() {
       </div>
       <div class={`biz-list scroll${strips ? ' strips' : ''}`}>
         {rows.map((r) =>
-          strips ? <RacketRow key={r.def.id} row={r} maxCss={maxCss} /> : <IconRow key={r.def.id} row={r} />,
+          strips ? <RacketRow key={r.def.id} row={r} fit={fit} /> : <IconRow key={r.def.id} row={r} />,
         )}
         <ClickUpgrades />
       </div>

@@ -221,6 +221,39 @@ export function computeEconomy(s: GameState, data: GameData): EconomySnapshot {
   };
 }
 
+/** What one racket actually brings in per second: its gross minus what the crew skims off it. */
+export function rowIncome(row: BizRow): number {
+  return row.gross - row.skim;
+}
+
+export interface IncomeSummary {
+  /** Rackets after skim, per second: the "+$/s" every screen shows (cash panel, Operation header). */
+  incomePerSec: number;
+  /** Wages and upkeep, paid daily, spread per second. */
+  costsPerSec: number;
+  /** income − costs: what the cash actually grows by while idle. Equals EconomySnapshot.netPerSec. */
+  netPerSec: number;
+  wagesPerDay: number;
+  upkeepPerDay: number;
+  /** Owned copies across all rackets. */
+  copies: number;
+}
+
+/** The one income selector: the cash panel, the Operation header and the street chips all read from here, so
+ *  the numbers can never disagree. */
+export function incomeSummary(econ: EconomySnapshot, data: GameData): IncomeSummary {
+  const incomePerSec = econ.rows.reduce((a, r) => a + rowIncome(r), 0);
+  const costsPerSec = (econ.wagesPerDay + econ.upkeepPerDay) / (data.economy.dayLengthMs / 1000);
+  return {
+    incomePerSec,
+    costsPerSec,
+    netPerSec: incomePerSec - costsPerSec,
+    wagesPerDay: econ.wagesPerDay,
+    upkeepPerDay: econ.upkeepPerDay,
+    copies: econ.rows.reduce((n, r) => n + r.owned, 0),
+  };
+}
+
 export function businessCostMult(s: GameState, data: GameData, def: BusinessDef): number {
   return def.id === 'nightclub' ? factionPerk(s, data, 'nightclubCostMult', 1) : 1;
 }
