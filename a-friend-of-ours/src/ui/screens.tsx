@@ -13,7 +13,7 @@ import {
   awayReport,
   wipeSave,
 } from '../store';
-import { playMood, sfx, unlockAudio } from '../audio';
+import { playMoment, sfx, unlockAudio } from '../audio';
 import { Btn } from './components';
 import { PixelImage } from './gfx';
 import { layout } from './layout';
@@ -35,7 +35,7 @@ export function continueGame(): boolean {
 }
 
 export function Title() {
-  useEffect(() => playMood('title'), []);
+  useEffect(() => playMoment('title'), []);
   const portrait = layout.value === 'portrait';
   const saved = hasSave();
   const cont = () => {
@@ -84,7 +84,7 @@ export function Title() {
           <Btn class={saved ? '' : 'gold'} id="btn-new" onClick={fresh}>
             {t('title.new')}
           </Btn>
-          <Btn class="navy" onClick={() => openModal({ kind: 'settings' })}>
+          <Btn id="btn-title-settings" class="navy" onClick={() => openModal({ kind: 'settings' })}>
             {t('ui.settings')}
           </Btn>
         </div>

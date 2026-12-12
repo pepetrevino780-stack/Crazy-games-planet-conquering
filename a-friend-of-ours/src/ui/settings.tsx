@@ -1,9 +1,10 @@
-// Settings (SPEC §15.5, §18, §19): language, volumes, text size, reduced motion, save export/import/reset, credits.
+// Settings (SPEC §15.5, §18, §19): language, sound, volumes, text size, reduced motion, save export/import/reset,
+// and the way to the credits screen.
 import { useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { exportSave, importSave } from '../sim/save';
 import { adoptState, hasGame, prefs, S, save, screen, setPrefs, wipeSave } from '../store';
-import { musicCredits } from '../audio';
+import { platformMuted } from '../platform';
 import { Btn, Modal } from './components';
 import { openModal, toast } from './uistate';
 import { resetHints } from './hints';
@@ -130,9 +131,15 @@ function SaveSection() {
   );
 }
 
+/** The M key and the Sound setting. The site's own mute (CrazyGames settings.muteAudio) still wins over it. */
+export function toggleMute(): void {
+  const muted = !prefs.value.muted;
+  setPrefs({ muted });
+  toast(`${t('settings.sound')}: ${t(muted ? 'ui.off' : 'ui.on')}`);
+}
+
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const p = prefs.value;
-  const [credits, setCredits] = useState(false);
   return (
     <Modal title={t('ui.settings')} onClose={onClose}>
       <div class="h-title">{t('settings.language')}</div>
@@ -144,6 +151,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         ]}
         onPick={(v) => setPrefs({ lang: v })}
       />
+      <div class="h-title">{t('settings.sound')}</div>
+      <Seg
+        value={!p.muted}
+        options={[
+          { v: true, label: t('ui.on') },
+          { v: false, label: t('ui.off') },
+        ]}
+        onPick={(v) => setPrefs({ muted: !v })}
+      />
+      <div class="dim" style={{ fontSize: 'var(--b-s)' }}>
+        {platformMuted.value ? t('settings.sound_platform') : t('settings.sound_key')}
+      </div>
       <Slider label={t('settings.music')} value={p.music} onChange={(v) => setPrefs({ music: v })} />
       <Slider label={t('settings.sfx')} value={p.sfx} onChange={(v) => setPrefs({ sfx: v })} />
       <div class="h-title">{t('settings.text')}</div>
@@ -186,22 +205,16 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           {t('settings.to_title')}
         </Btn>
       )}
-      <Btn class="navy" onClick={() => setCredits(!credits)}>
+      <Btn
+        id="btn-credits"
+        class="navy"
+        onClick={() => {
+          onClose();
+          openModal({ kind: 'credits' });
+        }}
+      >
         {t('settings.credits')}
       </Btn>
-      {credits && (
-        <div class="col" style={{ gap: '4px', fontSize: 'var(--b-s)' }}>
-          <div>{t('credits.game')}</div>
-          <div>{t('credits.fonts')}</div>
-          <div>{t('credits.music_intro')}</div>
-          {musicCredits.map((m) => (
-            <div class="dim">
-              “{m.title}” — {m.artist} (incompetech.com), CC BY 4.0
-            </div>
-          ))}
-          <div class="dim">{t('credits.fiction')}</div>
-        </div>
-      )}
     </Modal>
   );
 }

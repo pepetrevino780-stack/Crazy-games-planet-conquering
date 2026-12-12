@@ -8,6 +8,7 @@ import type { BuyMode } from '../sim/economy';
 
 export type ModalSpec =
   | { kind: 'settings' }
+  | { kind: 'credits' }
   | { kind: 'away'; report: OfflineReport }
   | { kind: 'rankUp'; rank: number }
   | { kind: 'raid'; agency: AgencyId; businessId: string | null; copies: number; cashLost: number }
@@ -33,7 +34,12 @@ export const modals = signal<ModalSpec[]>([]);
 
 export function openModal(m: ModalSpec): void {
   // One of each informational kind at a time (two raids in a row stack into the queue, settings never duplicates).
-  const single = m.kind === 'settings' || m.kind === 'news' || m.kind === 'goals' || m.kind === 'howto';
+  const single =
+    m.kind === 'settings' ||
+    m.kind === 'credits' ||
+    m.kind === 'news' ||
+    m.kind === 'goals' ||
+    m.kind === 'howto';
   if (single && modals.value.some((x) => x.kind === m.kind)) return;
   modals.value = [...modals.value, m];
 }

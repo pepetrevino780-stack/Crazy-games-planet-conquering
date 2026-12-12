@@ -1,5 +1,97 @@
 # Changelog
 
+## 0.3.0 — Release readiness for CrazyGames: SDK v3 pass, music, mute, credits, budgets (2026-12-12)
+
+The release readiness check for ROADMAP M11–M14 (SPEC §22–23). Status with proof, what was fixed, and what still
+blocks release (also in `docs/SUBMISSION.md` §8). Every SDK call was checked against docs.crazygames.com first.
+
+### M11 — Chapter 1 story
+- [x] A full run reaches beat 12 in 3–4 hours (sim): beat 12 at 188.3 min, chapter end 188.5 min (heir, Ferro, seed
+  7). **Fixed:** the sim bot ignored `--faction` and always joined the Ferros; it now joins the family asked for.
+- [x] Every origin and both families have a path: new unit test runs all 5 origins × 2 families for 4 hours; all
+  10 reach beat 12 and the chapter end, joined to the right family (`tests/unit/reducer.test.ts`).
+- [x] `npm run validate` passes with 111 cards (110 portal12), 58 of them `draft: true`.
+- [ ] One manual run to beat 12: yours.
+- [ ] Origin variants exist for beat 1 only. Beats 2–3 variants are new story: pitched, not written, waiting for
+  approval. **New:** `npm run drafts` writes `docs/DRAFT_CARDS.md`, the 58 draft cards (speaker, text, options) with
+  approve / edit / cut boxes; the 10 beat cards are starred.
+
+### M12 — CrazyGames SDK v3
+- [x] Verified with the real SDK v3.8.2 (localhost mode), every call spied in Playwright: init → loadingStart →
+  loadingStop → gameplayStart; gameplayStop/Start around every pause; rewarded ad blocks input and pauses, reward
+  only on `adFinished`; `?muteAudio=true` mutes; SDK script blocked → the game plays with 0 video buttons; no
+  console errors.
+- **Fixed (found with the real SDK):** `gameplayStart` calls under 1 s apart were throttled with a console error →
+  gameplay events are now sent at most once a second and only when the state changes. Continue did not skip the
+  title in the SDK's localhost mode → `local` behaves like `crazygames`. `gameplayStart` could fire before
+  `loadingStop` → loading now ends first.
+- Saves go through `SDK.data` via `safeKV` (`src/platform/storage.ts`): reads fall back to localStorage;
+  `dataModuleDisabled` falls back, `dataLimitExcedeed` is raised. Save size at chapter end: 18.7 KB (limit 1 MB).
+- Tab switches no longer send gameplayStop/Start (the docs say not to). The SDK `<script>` is no longer `async`
+  (the docs want it loaded before the game). Init waits up to 15 s (it preloads the player's data).
+- Ads: input is blocked from the request (not just while playing), with a "Loading video…" note; audio mutes only
+  once the ad starts; `hasAdblock()`, `adsDisabled` and `adblock` hide every video button for the session.
+- New: `reportGameCompletedPercentage` (beats done ÷ beats; 100 only at chapter end), `setGameContext` (chapter,
+  beat, day, rank, origin, family), first-visit language from `SDK.user.systemInfo.locale`.
+- [ ] CrazyGames QA tool run: yours, on the uploaded zip.
+- [ ] Full Launch's "new players in gameplay within one click" needs a decision (title → creator → intro today).
+
+### M13 — Audio and juice
+- [x] Music: `python3 tools/fetch_music.py` downloaded the 7 launch tracks (Kevin MacLeod, CC BY 4.0, 64 kbps mono,
+  11.8 MB). The GitHub build loaded no audio before; it streams music now, only after the first tap and only the
+  track a moment needs.
+- [x] New music player (`src/audio/music.ts`): the `moments` table picks the track, `fallbacks` stand in for tracks
+  not shipped, crossfades of `crossfadeMs`. Each track plays through WebAudio, so fades and mute also work on iOS.
+  The generative score stays as the fallback when no files ship. `src/ui/moments.ts` picks the moment: chapter end,
+  rank-up, raid, war, silence, Shepherd notes, rival and story visits, city and the Starlight Room, suspicion ≥ 50,
+  hot streak, office at night, office.
+- [x] Mute: Settings → Sound On/Off and the **M** key, saved in prefs. The platform's mute wins and Settings says so.
+- [x] Credits screen (Settings → Credits): game, art, every shipped track with title, author, source and licence,
+  sound effects, fonts, code. `docs/CREDITS.md` rewritten to match; `npm run validate` fails if a launch track is
+  not credited there.
+- [x] SFX for every main action, synthesized in-game (original): new hooks for a locked button (error), hot streak
+  (coin) and crew trouble (thud). Kenney's CC0 pack could not be downloaded here (kenney.nl refused it); files
+  dropped into `assets/audio/sfx/` replace the synth sound with the same key.
+- Split `src/audio.ts` into `src/audio/` (core, sfx, music). AudioContext is revived on every tap (iOS).
+
+### M14 — Polish, performance, release
+- [x] Spanish pass: all 520 UI strings and 876 content texts have Spanish; the 10 identical ones are the same word
+  in both languages (Capo, Color, proper names, units).
+- [x] Budgets (SPEC §22): initial download 1.27 MB gz by `check:size` (661 KB actually fetched before the title,
+  959 KB before the Desk), total 14.08 MB / 169 files, ≈ 1 s of CPU to the title at 4× CPU slowdown, 52–60 fps
+  there, sim step avg 0.019 ms / p99 0.059 ms (new in the sim report).
+- [x] No console errors (every e2e test checks; also the production builds at 4× CPU slowdown).
+- [x] Tutorial on a fresh save and rotating mid-visit: e2e, fresh browser contexts, never a real save.
+- **Fixed:** at CrazyGames iframe sizes 907–1150 px wide the top bar's meters were squeezed unreadable. The title
+  wordmark now hides below 1200 px and narrow landscape uses the stretchy meter grid. Measured at 800 × 450 to
+  1920 × 1080 in en and es: no clipped meters.
+- [x] Covers: the "PORT HAVEN · 1972" tagline was removed (CrazyGames allows no text but the title) by re-running
+  `tools/art/title.py` (its font path can be set with `AFOO_TITLE_FONT`). Only the tagline area changed.
+- [x] Zips: `a-friend-of-ours-crazygames.zip` and `a-friend-of-ours-itch.zip` (169 files, 12.4 MB each).
+  `docs/SUBMISSION.md`: description, controls, orientations, covers, video shot list, SDK checks, blockers.
+- [ ] Real phone in both orientations (mid-visit, mid-war, during an ad) and the QA tool's mobile view: yours.
+
+### Tests
+- New unit tests: all 10 origin × family paths; `storyProgress`, `safeKV` fallbacks and `defaultLang` locales
+  (`platform.test.ts`); music moments and fallbacks (`audio.test.ts`). 138 passed (16 files).
+- New e2e tests: music streams only after a gesture, M mutes and saves, credits list the tracks (`audio.spec.ts`);
+  the rewarded video blocks input, pauses the clock and rewards only on finish (`ads.spec.ts`).
+
+### Data changes
+- `data/audio.json`: new `fallbacks` (office_alt → office, heat → war, shepherd → sitdown, streak → office, rankup
+  → title), `crossfadeMs: 1200`, `nightFromDayFraction: 0.75`. No balance numbers changed.
+- Strings (en + es): `ad.loading`, `settings.sound`, `settings.sound_key`, `settings.sound_platform`, the credits
+  headings and lines (`credits.*_head`, `credits.art`, `credits.sfx`, `credits.code`, `credits.cc_by`,
+  `credits.music_none`); `credits.game` and `credits.fonts` reworded.
+- Settings gain an optional `muted`. Old saves load unchanged.
+
+### Checks
+- `npm test` 138 passed. `npm run validate` OK, 0 warnings. `npm run lint` clean. Both `tsc` projects clean.
+- `npm run e2e`: 45 passed, 11 skipped (56 tests in 4 projects; the skipped ones run in one viewport only).
+- `npm run build:crazygames` + `check:size` OK. `npm run sim -- --hours 4`: beat 12 at 188.3 min, 102 visits, 58
+  wars, 48 raids, save 18.7 KB.
+- `npm run build:play`: `play/` refreshed, now with music.
+
 ## 0.2.1 — One income number, visits off the Operation view, ×2 streets at any zoom (2026-12-12)
 
 Fixes from the live check of build `index-CtZsyeTn.js` (M2 Desk, M7 tutorial). SPEC §5 and §15 and `docs/STRIPS.md`

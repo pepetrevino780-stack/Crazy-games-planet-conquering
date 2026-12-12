@@ -1344,7 +1344,7 @@
    "kind": "music",
    "loop": true,
    "lazy": true,
-   "present": false
+   "present": true
   },
   {
    "key": "music_office",
@@ -1352,7 +1352,7 @@
    "kind": "music",
    "loop": true,
    "lazy": true,
-   "present": false
+   "present": true
   },
   {
    "key": "music_city",
@@ -1360,7 +1360,7 @@
    "kind": "music",
    "loop": true,
    "lazy": true,
-   "present": false
+   "present": true
   },
   {
    "key": "music_club",
@@ -1368,7 +1368,7 @@
    "kind": "music",
    "loop": true,
    "lazy": true,
-   "present": false
+   "present": true
   },
   {
    "key": "music_sitdown",
@@ -1376,7 +1376,7 @@
    "kind": "music",
    "loop": true,
    "lazy": true,
-   "present": false
+   "present": true
   },
   {
    "key": "music_war",
@@ -1384,7 +1384,7 @@
    "kind": "music",
    "loop": true,
    "lazy": true,
-   "present": false
+   "present": true
   },
   {
    "key": "music_sad",
@@ -1392,7 +1392,7 @@
    "kind": "music",
    "loop": true,
    "lazy": true,
-   "present": false
+   "present": true
   },
   {
    "key": "music_office_alt",

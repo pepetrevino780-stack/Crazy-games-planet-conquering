@@ -9,8 +9,9 @@ const TABLES: Record<Lang, Record<string, string>> = { en, es };
 
 export const lang = signal<Lang>('en');
 
-export function defaultLang(): Lang {
-  const n = typeof navigator !== 'undefined' ? navigator.language : 'en';
+/** Spanish for any Spanish locale, otherwise English (the CrazyGames rule: follow the locale, fall back to English). */
+export function defaultLang(locale?: string): Lang {
+  const n = locale ?? (typeof navigator !== 'undefined' ? navigator.language : 'en');
   return n.toLowerCase().startsWith('es') ? 'es' : 'en';
 }
 

@@ -2,28 +2,34 @@
 import { effect } from '@preact/signals';
 import { render, h } from 'preact';
 import './ui/pixel.css';
-import { initPlatform, loadingStart, loadingStop, adPlaying, setMidgameGuardMinutes } from './platform';
+import {
+  adPending,
+  adPlaying,
+  initPlatform,
+  loadingStart,
+  loadingStop,
+  platformLocale,
+  setMidgameGuardMinutes,
+} from './platform';
 import { continueGame } from './ui/screens';
 import {
   data,
-  hasGame,
   hasSave,
   initPrefs,
   installLifecycle,
   pauseReasons,
   prefs,
-  S,
   screen,
   setPaused,
   startLoop,
-  tab,
   awayReport,
 } from './store';
 import { installLayout } from './ui/layout';
 import { App } from './ui/app';
 import { installEventHandlers } from './ui/events';
 import { modals, openModal, showDebug, story } from './ui/uistate';
-import { playMood, setVolumes, unlockAudio, type Mood } from './audio';
+import { playMoment, setMuted, setVolumes, unlockAudio } from './audio';
+import { pickMoment } from './ui/moments';
 import { lang } from './i18n';
 import { t } from './i18n';
 
@@ -37,27 +43,11 @@ async function loadFonts(): Promise<void> {
   ]).catch(() => undefined);
 }
 
-function pickMood(): Mood {
-  if (screen.value !== 'game' || !hasGame()) return 'title';
-  const s = S();
-  const v = s.visits.current;
-  const card = v ? data.card.get(v.cardId) : undefined;
-  if (story.value || card?.scene || (card && card.priority > 0)) return 'story';
-  if (s.war) return 'tension';
-  if (s.meters.anxiety >= data.agencies.meters.anxiety.thresholds.penalty) return 'sad';
-  if (tab.value === 'city') {
-    const place = s.places.current ? data.place.get(s.places.current) : undefined;
-    return place?.district === 'midtown' ? 'club' : 'city';
-  }
-  if (Object.values(s.suspicion).some((x) => x >= data.agencies.thresholds.warning)) return 'tension';
-  return 'office';
-}
-
 async function boot(): Promise<void> {
   installLayout();
   const env = await initPlatform();
   loadingStart();
-  initPrefs();
+  initPrefs(platformLocale());
   setMidgameGuardMinutes(data.economy.midgameGuardMinutes);
   await loadFonts();
   document.documentElement.lang = lang.value;
@@ -67,12 +57,14 @@ async function boot(): Promise<void> {
   effect(() => {
     const p = prefs.value;
     setVolumes(p.music, p.sfx);
+    setMuted(!!p.muted);
     document.documentElement.classList.toggle('reduced-motion', p.reducedMotion);
     document.documentElement.style.fontSize = `calc(16px * var(--ui) * ${p.textScale})`;
     document.documentElement.lang = p.lang;
   });
   // Ads, story panels and modals stop the clock (SPEC §17: gameplayStop on every pause).
-  effect(() => setPaused('ad', adPlaying.value));
+  // While an ad is requested or playing the player cannot progress (CrazyGames ad requirements).
+  effect(() => setPaused('ad', adPlaying.value || adPending.value));
   effect(() => setPaused('story', !!story.value));
   effect(() => setPaused('modal', modals.value.length > 0));
   effect(() => setPaused('menu', screen.value !== 'game'));
@@ -102,18 +94,20 @@ async function boot(): Promise<void> {
   const gesture = () => {
     audioOn = true;
     unlockAudio();
-    playMood(pickMood());
+    playMoment(pickMoment());
   };
   window.addEventListener('pointerdown', gesture, { passive: true });
   window.addEventListener('keydown', gesture);
-  setInterval(() => audioOn && playMood(pickMood()), 1000);
+  setInterval(() => audioOn && playMoment(pickMoment()), 1000);
 
   document.getElementById('boot')?.remove();
+  // Loading ends before the first gameplayStart, which a returning player's Continue below sends at once.
+  loadingStop();
   // Returning players on CrazyGames land straight in their game (SPEC §23); elsewhere the title greets them.
-  if (!(env === 'crazygames' && hasSave() && continueGame())) screen.value = 'title';
+  // "local" is the SDK's localhost test mode, so the CrazyGames build behaves the same when tested locally.
+  if (!(env !== 'none' && hasSave() && continueGame())) screen.value = 'title';
   render(h(App, {}), document.getElementById('app')!);
   startLoop();
-  loadingStop();
   console.info(
     `[afoo] ${data.profile} · ${import.meta.env.VITE_PLATFORM} (${env}) · ads ${import.meta.env.VITE_ADS}`,
   );

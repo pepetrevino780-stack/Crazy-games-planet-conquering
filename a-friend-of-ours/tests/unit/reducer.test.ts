@@ -129,14 +129,22 @@ describe('a long session (bot playthrough)', () => {
     expect(r.milestones['rank 1']).toBeLessThanOrEqual(45);
     expect(r.milestones['chapter end']).toBeLessThanOrEqual(240);
     expect(r.final.blocks).toBeGreaterThan(2);
+    // CrazyGames data module: 1 MB for all keys; the save is stored twice (save + backup).
+    expect(r.final.saveBytes).toBeLessThan(250_000);
   }, 30_000);
-  it.each(['kid', 'exile', 'veteran', 'debtor'])(
-    'the %s origin plays an hour without errors',
-    async (origin) => {
+  // ROADMAP M11: every origin and both families have a path to the end of Chapter 1 (beat 12).
+  const paths = ['kid', 'heir', 'exile', 'veteran', 'debtor'].flatMap((origin) =>
+    (['ferro', 'bellini'] as const).map((faction) => [origin, faction] as const),
+  );
+  it.each(paths)(
+    'the %s origin with the %s family reaches beat 12 in 4 hours',
+    async (origin, faction) => {
       const { runSim } = await import('../../scripts/sim');
-      const r = runSim({ hours: 1, origin, seed: 3, cps: 3, faction: 'bellini', quiet: true });
-      expect(r.final.lifetime).toBeGreaterThan(0);
+      const r = runSim({ hours: 4, origin, seed: 3, cps: 3, faction, quiet: true });
+      expect(r.final.faction).toBe(faction);
+      expect(r.final.beat).toBe(12);
+      expect(r.milestones['chapter end']).toBeLessThanOrEqual(240);
     },
-    30_000,
+    60_000,
   );
 });

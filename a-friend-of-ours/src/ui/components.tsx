@@ -209,6 +209,8 @@ export function Btn(props: {
       style={props.style}
       onClick={(e) => {
         if (off) {
+          // A soft buzz with the reason, so a tap on a locked button never feels dead.
+          if (!props.silent) sfx('error');
           if (tip) showTip(e.currentTarget, tip, 2200);
           return;
         }
