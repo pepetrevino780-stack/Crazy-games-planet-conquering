@@ -56,13 +56,27 @@ function RivalTags({ compact }: { compact?: boolean }) {
 function Gear() {
   return (
     <button
-      class="px-btn navy"
-      style={{ minHeight: '40px', minWidth: '40px', padding: 0 }}
+      id="btn-settings"
+      class="px-btn navy icon-btn"
       aria-label={t('ui.settings')}
-      title={t('ui.settings')}
+      data-tip={t('ui.settings')}
       onClick={() => openModal({ kind: 'settings' })}
     >
       ⚙
+    </button>
+  );
+}
+
+function Help() {
+  return (
+    <button
+      id="btn-help"
+      class="px-btn navy icon-btn"
+      aria-label={t('howto.title')}
+      data-tip={t('howto.title')}
+      onClick={() => openModal({ kind: 'howto' })}
+    >
+      ?
     </button>
   );
 }
@@ -72,57 +86,49 @@ export function TopBar() {
   const gate = nextRankGate(s, data);
   const respectLevel = gate ? gate.progress * 100 : 100;
   const lo = layout.value;
-  const meters = (
-    <div class="group">
-      <Meter
-        id="fear"
-        value={s.meters.fear}
-        label={t('meter.fear')}
-        onClick={() => openModal({ kind: 'meter', id: 'fear' })}
-      />
-      <Meter
-        id="respect"
-        value={respectLevel}
-        label={`${t('meter.respect')} ${Math.floor(s.respect)}`}
-        onClick={() => openModal({ kind: 'meter', id: 'respect' })}
-      />
-      <Meter
-        id="greed"
-        value={s.meters.greed}
-        label={t('meter.greed')}
-        onClick={() => openModal({ kind: 'meter', id: 'greed' })}
-      />
-      <Meter
-        id="anxiety"
-        value={s.meters.anxiety}
-        label={t('meter.anxiety')}
-        warnAt={data.agencies.meters.anxiety.thresholds.paranoid}
-        onClick={() => openModal({ kind: 'meter', id: 'anxiety' })}
-      />
+  const meter = (id: string, value: number, label: string, extra?: { warnAt?: number; shown?: number }) => (
+    <Meter
+      id={id}
+      value={value}
+      label={label}
+      tip={t(`meter.${id}.tip`, { raid: data.agencies.thresholds.raid })}
+      warnAt={extra?.warnAt}
+      shown={extra?.shown}
+      onClick={() => openModal({ kind: 'meter', id })}
+    />
+  );
+  // YOU: how you are doing; HEAT: how close each agency is to coming through the door.
+  const you = (
+    <div class="group" id="you-group" role="group" aria-label={t('topbar.you')}>
+      <span class="glabel">{t('topbar.you')}</span>
+      {meter('fear', s.meters.fear, t('meter.fear'))}
+      {meter('respect', respectLevel, t('meter.respect'), { shown: Math.floor(s.respect) })}
+      {meter('greed', s.meters.greed, t('meter.greed'))}
+      {meter('anxiety', s.meters.anxiety, t('meter.anxiety'), {
+        warnAt: data.agencies.meters.anxiety.thresholds.paranoid,
+      })}
     </div>
   );
-  const police = (
-    <div class="group">
-      {AGENCIES.map((a) => (
-        <Meter
-          id={a}
-          value={s.suspicion[a]}
-          label={L(data.agency.get(a)?.name)}
-          warnAt={data.agencies.thresholds.raid}
-          onClick={() => openModal({ kind: 'meter', id: a })}
-        />
-      ))}
+  const heat = (
+    <div class="group" id="heat-group" role="group" aria-label={t('topbar.heat')}>
+      <span class="glabel">{t('topbar.heat')}</span>
+      {AGENCIES.map((a) =>
+        meter(a, s.suspicion[a], `${t(`agency.short.${a}`)} (${L(data.agency.get(a)?.name)})`, {
+          warnAt: data.agencies.thresholds.raid,
+        }),
+      )}
     </div>
   );
   if (lo === 'portrait') {
     return (
       <header class="topbar">
         <div class="line">
-          {meters}
+          {you}
+          <Help />
           <Gear />
         </div>
         <div class="line">
-          {police}
+          {heat}
           <RivalTags compact />
         </div>
       </header>
@@ -130,11 +136,12 @@ export function TopBar() {
   }
   return (
     <header class="topbar">
-      <span class="brand">{t('game.title')}</span>
-      {meters}
+      {lo === 'landscape' && <span class="brand">{t('game.title')}</span>}
+      {you}
+      {heat}
       <span class="grow" />
       <RivalTags compact={lo === 'short'} />
-      {police}
+      <Help />
       <Gear />
     </header>
   );
@@ -151,7 +158,7 @@ export function TabBar() {
     crew: s.crew.some((id) => s.npcs[id]?.status === 'jailed'),
   };
   return (
-    <nav class="tabbar">
+    <nav class="tabbar" id="tabbar">
       {TABS.map((id) => {
         const locked = id === 'city' && !cityOpen;
         return (

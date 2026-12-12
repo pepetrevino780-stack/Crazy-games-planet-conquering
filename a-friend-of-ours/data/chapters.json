@@ -21,5 +21,27 @@
   },
   { "id": 2, "year": 1975, "title": { "en": "Chapter 2 · The Life (coming soon)", "es": "Capítulo 2 · La buena vida (próximamente)" }, "beats": [] },
   { "id": 3, "year": 1977, "title": { "en": "Chapter 3 · The Reckoning (coming soon)", "es": "Capítulo 3 · El ajuste de cuentas (próximamente)" }, "beats": [] }
+ ],
+ "goalsNote": "Short goals for the Goals panel (SPEC §13.6), in order. The first unfinished ones show; progress is read from the save, so finishing one early skips it. Text: strings goal.<kind>.",
+ "goals": [
+  { "id": "hustle10", "kind": "clicks", "n": 10 },
+  { "id": "protection1", "kind": "own", "biz": "protection", "n": 1 },
+  { "id": "visit1", "kind": "visits", "n": 1 },
+  { "id": "protection5", "kind": "own", "biz": "protection", "n": 5 },
+  { "id": "numbers1", "kind": "own", "biz": "numbers", "n": 1 },
+  { "id": "earn1k", "kind": "lifetime", "n": 1000 },
+  { "id": "upgrade1", "kind": "upgrades", "n": 1 },
+  { "id": "numbers5", "kind": "own", "biz": "numbers", "n": 5 },
+  { "id": "crew1", "kind": "crew", "n": 1 },
+  { "id": "bar1", "kind": "own", "biz": "bar", "n": 1 },
+  { "id": "earn25k", "kind": "lifetime", "n": 25000 },
+  { "id": "bribe1", "kind": "bribe", "n": 1 },
+  { "id": "protection25", "kind": "own", "biz": "protection", "n": 25 },
+  { "id": "block1", "kind": "blocks", "n": 1 },
+  { "id": "rank1", "kind": "rank", "n": 1 },
+  { "id": "crew4", "kind": "crew", "n": 4 },
+  { "id": "earn1m", "kind": "lifetime", "n": 1000000 },
+  { "id": "block5", "kind": "blocks", "n": 5 },
+  { "id": "rank2", "kind": "rank", "n": 2 }
  ]
 }

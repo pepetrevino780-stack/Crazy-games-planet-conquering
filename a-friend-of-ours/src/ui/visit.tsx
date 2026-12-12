@@ -12,6 +12,7 @@ import { data, dispatch, S, sim } from '../store';
 import { adsEnabled, rewardedAd } from '../platform';
 import { Arrows, Btn, VideoTag } from './components';
 import { PixelImage } from './gfx';
+import { NpcFace } from './faces';
 import { toast } from './uistate';
 import { sfx } from '../audio';
 
@@ -58,7 +59,7 @@ function FavorButton() {
   const cost = offerCashCost(s, ctx, 'favor');
   return (
     <div class="row wrap" style={{ gap: '4px' }}>
-      <span class="dim" style={{ fontSize: '1rem' }}>
+      <span class="dim" style={{ fontSize: 'var(--b-s)' }}>
         {t('offer.favor')}
       </span>
       {adsEnabled() && (
@@ -102,7 +103,7 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
     <div class={`visit px-panel${overlay ? ' visit-overlay' : ''}`} id="visit">
       <div class="who">
         <div class="portrait">
-          <PixelImage k={portraitKey(s, card)} w={64} h={64} fill="#16352a" />
+          <NpcFace npc={s.npcs[v.speakerId ?? card.speaker]} fallback={portraitKey(s, card)} />
         </div>
         <div class="grow">
           <div class="speaker">

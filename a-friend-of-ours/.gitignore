@@ -5,3 +5,4 @@ test-results/
 playwright-report/
 coverage/
 tools/art/out/
+__pycache__/

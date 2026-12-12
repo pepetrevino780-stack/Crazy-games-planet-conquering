@@ -1,0 +1,617 @@
+{
+ "sheet": "sheet.png",
+ "stripHeight": 40,
+ "baseline": 37,
+ "tileWidth": 96,
+ "frames": {
+  "badge_0": [
+   415,
+   156,
+   14,
+   14
+  ],
+  "badge_1": [
+   430,
+   156,
+   14,
+   14
+  ],
+  "badge_2": [
+   445,
+   156,
+   14,
+   14
+  ],
+  "badge_3": [
+   460,
+   156,
+   14,
+   14
+  ],
+  "bar_0": [
+   62,
+   123,
+   26,
+   30
+  ],
+  "bar_1": [
+   89,
+   123,
+   26,
+   30
+  ],
+  "bar_2": [
+   116,
+   123,
+   26,
+   30
+  ],
+  "bg_bar": [
+   0,
+   0,
+   96,
+   40
+  ],
+  "bg_border_run": [
+   97,
+   0,
+   96,
+   40
+  ],
+  "bg_cargo_hijacking": [
+   194,
+   0,
+   96,
+   40
+  ],
+  "bg_casino_hotel": [
+   291,
+   0,
+   96,
+   40
+  ],
+  "bg_counterfeit": [
+   388,
+   0,
+   96,
+   40
+  ],
+  "bg_gun_running": [
+   0,
+   41,
+   96,
+   40
+  ],
+  "bg_laundromat": [
+   97,
+   41,
+   96,
+   40
+  ],
+  "bg_narcotics": [
+   194,
+   41,
+   96,
+   40
+  ],
+  "bg_nightclub": [
+   291,
+   41,
+   96,
+   40
+  ],
+  "bg_numbers": [
+   388,
+   41,
+   96,
+   40
+  ],
+  "bg_protection": [
+   0,
+   82,
+   96,
+   40
+  ],
+  "bg_restaurant": [
+   97,
+   82,
+   96,
+   40
+  ],
+  "bg_social_club": [
+   194,
+   82,
+   96,
+   40
+  ],
+  "bg_union_local": [
+   291,
+   82,
+   96,
+   40
+  ],
+  "border_run_0": [
+   475,
+   156,
+   30,
+   14
+  ],
+  "border_run_1": [
+   0,
+   179,
+   30,
+   14
+  ],
+  "border_run_2": [
+   31,
+   179,
+   30,
+   14
+  ],
+  "border_run_3": [
+   62,
+   179,
+   30,
+   14
+  ],
+  "cargo_hijacking_0": [
+   154,
+   156,
+   32,
+   20
+  ],
+  "cargo_hijacking_1": [
+   187,
+   156,
+   32,
+   20
+  ],
+  "cargo_hijacking_2": [
+   220,
+   156,
+   32,
+   20
+  ],
+  "casino_hotel_0": [
+   388,
+   82,
+   26,
+   36
+  ],
+  "casino_hotel_1": [
+   415,
+   82,
+   26,
+   36
+  ],
+  "casino_hotel_2": [
+   442,
+   82,
+   26,
+   36
+  ],
+  "counterfeit_0": [
+   253,
+   156,
+   24,
+   20
+  ],
+  "counterfeit_1": [
+   278,
+   156,
+   24,
+   20
+  ],
+  "counterfeit_2": [
+   303,
+   156,
+   24,
+   20
+  ],
+  "gun_running_0": [
+   486,
+   123,
+   24,
+   22
+  ],
+  "gun_running_1": [
+   0,
+   156,
+   24,
+   22
+  ],
+  "gun_running_2": [
+   25,
+   156,
+   24,
+   22
+  ],
+  "laundromat_0": [
+   143,
+   123,
+   24,
+   30
+  ],
+  "laundromat_1": [
+   168,
+   123,
+   24,
+   30
+  ],
+  "laundromat_2": [
+   193,
+   123,
+   24,
+   30
+  ],
+  "narcotics_0": [
+   328,
+   156,
+   28,
+   16
+  ],
+  "narcotics_1": [
+   357,
+   156,
+   28,
+   16
+  ],
+  "narcotics_2": [
+   386,
+   156,
+   28,
+   16
+  ],
+  "nightclub_0": [
+   469,
+   82,
+   30,
+   32
+  ],
+  "nightclub_1": [
+   0,
+   123,
+   30,
+   32
+  ],
+  "nightclub_2": [
+   31,
+   123,
+   30,
+   32
+  ],
+  "numbers_0": [
+   50,
+   156,
+   12,
+   22
+  ],
+  "numbers_1": [
+   63,
+   156,
+   12,
+   22
+  ],
+  "numbers_2": [
+   76,
+   156,
+   12,
+   22
+  ],
+  "numbers_3": [
+   89,
+   156,
+   12,
+   22
+  ],
+  "protection_0": [
+   218,
+   123,
+   24,
+   30
+  ],
+  "protection_1": [
+   243,
+   123,
+   24,
+   30
+  ],
+  "protection_2": [
+   268,
+   123,
+   24,
+   30
+  ],
+  "protection_3": [
+   293,
+   123,
+   24,
+   30
+  ],
+  "restaurant_0": [
+   318,
+   123,
+   26,
+   30
+  ],
+  "restaurant_1": [
+   345,
+   123,
+   26,
+   30
+  ],
+  "restaurant_2": [
+   372,
+   123,
+   26,
+   30
+  ],
+  "social_club_0": [
+   399,
+   123,
+   28,
+   30
+  ],
+  "social_club_1": [
+   428,
+   123,
+   28,
+   30
+  ],
+  "social_club_2": [
+   457,
+   123,
+   28,
+   30
+  ],
+  "union_local_0": [
+   102,
+   156,
+   12,
+   22
+  ],
+  "union_local_1": [
+   115,
+   156,
+   12,
+   22
+  ],
+  "union_local_2": [
+   128,
+   156,
+   12,
+   22
+  ],
+  "union_local_3": [
+   141,
+   156,
+   12,
+   22
+  ]
+ },
+ "badges": [
+  "badge_0",
+  "badge_1",
+  "badge_2",
+  "badge_3"
+ ],
+ "badgeRule": "n = upgrades bought for this racket (they unlock at economy.upgrade.thresholds 1/10/25/50 owned). n >= 1: show badges[n-1] in the strip's info chip with the multiplier incomeMult^n (x2, x4, x8, x16).",
+ "placement": "copy i (0-based): h = mix32(fnv1a32(`${racketId}:${i}`)) (FNV-1a 32-bit, then the murmur3 fmix32 finalizer: h^=h>>>16; h=Math.imul(h,0x85ebca6b); h^=h>>>13; h=Math.imul(h,0xc2b2ae35); h^=h>>>16; h>>>=0); r1 = (h & 255)/256 - 0.5; r2 = ((h >>> 8) & 255)/256 - 0.5; r3 = ((h >>> 16) & 255)/256. x = pad + i*spacing + round(jitterX*r1), y = baseline - h_sprite + 1 + round(jitterY*r2), sprite = sprites[floor(r3*sprites.length)]. Stop at the first copy with x + w > stripWidth - 18 and show 'xN' (owned) at the right end. Draw in i order; if sortByY, sort by (y, i). round = Python round (half to even) in the mockups; Math.round is fine in the game.",
+ "scale": "largest integer scale in device pixels that fits the row height (rows on a 1280 x 720 desktop: x2 = 80 device px)",
+ "rackets": {
+  "protection": {
+   "bg": "bg_protection",
+   "sprites": [
+    "protection_0",
+    "protection_1",
+    "protection_2",
+    "protection_3"
+   ],
+   "w": 24,
+   "h": 30,
+   "spacing": 24,
+   "jitterX": 0,
+   "jitterY": 0,
+   "pad": 4,
+   "sortByY": false
+  },
+  "numbers": {
+   "bg": "bg_numbers",
+   "sprites": [
+    "numbers_0",
+    "numbers_1",
+    "numbers_2",
+    "numbers_3"
+   ],
+   "w": 12,
+   "h": 22,
+   "spacing": 9,
+   "jitterX": 3,
+   "jitterY": 2,
+   "pad": 4,
+   "sortByY": true
+  },
+  "bar": {
+   "bg": "bg_bar",
+   "sprites": [
+    "bar_0",
+    "bar_1",
+    "bar_2"
+   ],
+   "w": 26,
+   "h": 30,
+   "spacing": 26,
+   "jitterX": 0,
+   "jitterY": 0,
+   "pad": 4,
+   "sortByY": false
+  },
+  "social_club": {
+   "bg": "bg_social_club",
+   "sprites": [
+    "social_club_0",
+    "social_club_1",
+    "social_club_2"
+   ],
+   "w": 28,
+   "h": 30,
+   "spacing": 28,
+   "jitterX": 0,
+   "jitterY": 0,
+   "pad": 4,
+   "sortByY": false
+  },
+  "nightclub": {
+   "bg": "bg_nightclub",
+   "sprites": [
+    "nightclub_0",
+    "nightclub_1",
+    "nightclub_2"
+   ],
+   "w": 30,
+   "h": 32,
+   "spacing": 30,
+   "jitterX": 0,
+   "jitterY": 0,
+   "pad": 4,
+   "sortByY": false
+  },
+  "casino_hotel": {
+   "bg": "bg_casino_hotel",
+   "sprites": [
+    "casino_hotel_0",
+    "casino_hotel_1",
+    "casino_hotel_2"
+   ],
+   "w": 26,
+   "h": 36,
+   "spacing": 26,
+   "jitterX": 0,
+   "jitterY": 0,
+   "pad": 4,
+   "sortByY": false
+  },
+  "counterfeit": {
+   "bg": "bg_counterfeit",
+   "sprites": [
+    "counterfeit_0",
+    "counterfeit_1",
+    "counterfeit_2"
+   ],
+   "w": 24,
+   "h": 20,
+   "spacing": 20,
+   "jitterX": 2,
+   "jitterY": 1,
+   "pad": 4,
+   "sortByY": false
+  },
+  "narcotics": {
+   "bg": "bg_narcotics",
+   "sprites": [
+    "narcotics_0",
+    "narcotics_1",
+    "narcotics_2"
+   ],
+   "w": 28,
+   "h": 16,
+   "spacing": 26,
+   "jitterX": 2,
+   "jitterY": 1,
+   "pad": 4,
+   "sortByY": false
+  },
+  "laundromat": {
+   "bg": "bg_laundromat",
+   "sprites": [
+    "laundromat_0",
+    "laundromat_1",
+    "laundromat_2"
+   ],
+   "w": 24,
+   "h": 30,
+   "spacing": 24,
+   "jitterX": 0,
+   "jitterY": 0,
+   "pad": 4,
+   "sortByY": false
+  },
+  "restaurant": {
+   "bg": "bg_restaurant",
+   "sprites": [
+    "restaurant_0",
+    "restaurant_1",
+    "restaurant_2"
+   ],
+   "w": 26,
+   "h": 30,
+   "spacing": 26,
+   "jitterX": 0,
+   "jitterY": 0,
+   "pad": 4,
+   "sortByY": false
+  },
+  "union_local": {
+   "bg": "bg_union_local",
+   "sprites": [
+    "union_local_0",
+    "union_local_1",
+    "union_local_2",
+    "union_local_3"
+   ],
+   "w": 12,
+   "h": 22,
+   "spacing": 9,
+   "jitterX": 3,
+   "jitterY": 2,
+   "pad": 4,
+   "sortByY": true
+  },
+  "cargo_hijacking": {
+   "bg": "bg_cargo_hijacking",
+   "sprites": [
+    "cargo_hijacking_0",
+    "cargo_hijacking_1",
+    "cargo_hijacking_2"
+   ],
+   "w": 32,
+   "h": 20,
+   "spacing": 30,
+   "jitterX": 2,
+   "jitterY": 1,
+   "pad": 4,
+   "sortByY": false
+  },
+  "border_run": {
+   "bg": "bg_border_run",
+   "sprites": [
+    "border_run_0",
+    "border_run_1",
+    "border_run_2",
+    "border_run_3"
+   ],
+   "w": 30,
+   "h": 14,
+   "spacing": 22,
+   "jitterX": 6,
+   "jitterY": 4,
+   "pad": 4,
+   "sortByY": true
+  },
+  "gun_running": {
+   "bg": "bg_gun_running",
+   "sprites": [
+    "gun_running_0",
+    "gun_running_1",
+    "gun_running_2"
+   ],
+   "w": 24,
+   "h": 22,
+   "spacing": 16,
+   "jitterX": 3,
+   "jitterY": 2,
+   "pad": 4,
+   "sortByY": true
+  }
+ }
+}

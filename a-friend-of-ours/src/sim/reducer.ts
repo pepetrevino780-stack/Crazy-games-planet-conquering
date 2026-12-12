@@ -63,6 +63,7 @@ export type Action =
   | { type: 'acceptOffer'; offer: OfferId; viaAd: boolean; npcId?: string }
   | { type: 'payTribute'; kind: 'cash' | 'block' | 'capo' }
   | { type: 'settings'; settings: Partial<GameState['settings']> }
+  | { type: 'tutorial'; step: number; done?: boolean }
   | { type: 'debug'; debug: DebugOp };
 
 /** Free styling choices; outfits and accessories must be unlocked first (§12). */
@@ -216,6 +217,11 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
       return acceptOffer(s, ctx, a.offer, a.viaAd, a.npcId);
     case 'payTribute':
       return payTribute(s, ctx, a.kind);
+    case 'tutorial': {
+      if (!Number.isInteger(a.step) || a.step < 0 || a.step > 20) return false;
+      s.tutorial = { step: a.step, done: !!a.done };
+      return true;
+    }
     case 'settings': {
       const st = a.settings;
       s.settings = {

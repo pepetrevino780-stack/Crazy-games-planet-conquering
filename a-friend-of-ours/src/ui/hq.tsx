@@ -2,10 +2,9 @@
 import { AGENCIES, type AgencyId } from '../content/types';
 import { L, money, t } from '../i18n';
 import { bribeCost, bribesActive } from '../sim/meters';
-import { lifestyleCost } from '../sim/lifestyle';
 import { data, dispatch, S } from '../store';
-import { ActivityList } from './activities';
 import { Btn, Icon } from './components';
+import { ActivityCards, LuxuryList, OfficeItemList, PetList } from './shopcards';
 import { LookEditor } from './look';
 import { Stage } from './Stage';
 import { hqPage } from './uistate';
@@ -50,105 +49,9 @@ function OfficePage() {
           </div>
         );
       })}
-      <div class="col" style={{ gap: '4px' }}>
-        {data.lifestyle.officeItems.map((it) => {
-          const owned = s.lifestyle.officeItems.includes(it.id);
-          const cost = lifestyleCost(s, data, it.cost);
-          return (
-            <div class="biz">
-              <Icon k={it.icon} />
-              <div class="grow">
-                <div class="name">{L(it.name)}</div>
-                <div class="meta">
-                  {t(`item.${it.id}.desc`)}
-                  {it.upkeepPerDay ? ` · ${t('item.upkeep', { amount: money(it.upkeepPerDay) })}` : ''}
-                </div>
-              </div>
-              <button
-                class="px-btn buy gold"
-                disabled={owned || s.cash < cost}
-                onClick={() => dispatch({ type: 'buyOfficeItem', id: it.id })}
-              >
-                {owned ? t('ui.owned') : money(cost)}
-              </button>
-            </div>
-          );
-        })}
-      </div>
+      <div class="h-title">{t('hq.items')}</div>
+      <OfficeItemList />
     </>
-  );
-}
-
-export function LuxuryList({ items }: { items?: string[] }) {
-  const s = S();
-  return (
-    <div class="col" style={{ gap: '4px' }}>
-      {data.lifestyle.luxury
-        .filter((l) => !items || items.includes(l.id))
-        .map((l) => {
-          const owned = s.lifestyle.owned.includes(l.id);
-          const later = s.chapter.id < l.chapter;
-          const cost = lifestyleCost(s, data, l.cost);
-          return (
-            <div class={`biz${later ? ' locked' : ''}`}>
-              <Icon k={l.icon} />
-              <div class="grow">
-                <div class="name">{L(l.name)}</div>
-                <div class="meta">
-                  {later ? t('lock.chapter', { chapter: l.chapter }) : t(`lux.${l.id}.desc`)}
-                </div>
-              </div>
-              <button
-                class="px-btn buy gold"
-                disabled={owned || later || s.cash < cost}
-                onClick={() => dispatch({ type: 'buyLuxury', id: l.id })}
-              >
-                {owned ? t('ui.owned') : later ? t('ui.locked') : money(cost)}
-              </button>
-            </div>
-          );
-        })}
-    </div>
-  );
-}
-
-export function PetList({ items }: { items?: string[] }) {
-  const s = S();
-  const hungry = Object.entries(s.lifestyle.pets).filter(([, p]) => p.unfedDays > 0);
-  const feedCost = hungry.reduce((a, [id]) => a + (data.pet.get(id)?.upkeepPerDay ?? 0), 0);
-  return (
-    <div class="col" style={{ gap: '4px' }}>
-      {hungry.length > 0 && (
-        <Btn class="red block" disabled={s.cash < feedCost} onClick={() => dispatch({ type: 'feedPets' })}>
-          {t('pets.feed', { cost: money(feedCost) })}
-        </Btn>
-      )}
-      {data.lifestyle.pets
-        .filter((p) => !items || items.includes(p.id))
-        .map((p) => {
-          const st = s.lifestyle.pets[p.id];
-          const cost = lifestyleCost(s, data, p.cost);
-          return (
-            <div class="biz">
-              <Icon k={p.icon} />
-              <div class="grow">
-                <div class="name">{L(p.name)}</div>
-                <div class="meta">
-                  {t(`pet.${p.id}.desc`)} · {t('item.upkeep', { amount: money(p.upkeepPerDay) })}
-                  {st && st.unfedDays > 0 && <span class="closed"> · {t('pets.hungry')}</span>}
-                </div>
-              </div>
-              <button
-                class="px-btn buy gold"
-                disabled={!!st || s.cash < cost}
-                onClick={() => dispatch({ type: 'buyPet', id: p.id })}
-              >
-                {st ? t('ui.owned') : money(cost)}
-              </button>
-            </div>
-          );
-        })}
-    </div>
   );
 }
 
@@ -172,7 +75,7 @@ export function BribeTable({ agencies }: { agencies?: AgencyId[] }) {
   const s = S();
   const open = bribesActive(s);
   return (
-    <div class="col" style={{ gap: '6px' }}>
+    <div class="col" style={{ gap: '8px' }}>
       {!open && <div class="tag bad">{t('bribe.silence')}</div>}
       {AGENCIES.filter((a) => !agencies || agencies.includes(a)).map((a) => {
         const def = data.agency.get(a);
@@ -230,17 +133,21 @@ export function HQ() {
       <div class="page">
         <div class="subtabs">
           {PAGES.map((p) => (
-            <button class={`px-btn ${page === p ? 'on' : 'navy'}`} onClick={() => (hqPage.value = p)}>
+            <button
+              id={`hq-page-${p}`}
+              class={`px-btn ${page === p ? 'on' : 'navy'}`}
+              onClick={() => (hqPage.value = p)}
+            >
               {t(`hq.${p}`)}
             </button>
           ))}
         </div>
-        <div class="scroll col" style={{ gap: '6px' }}>
+        <div class="scroll col" style={{ gap: '8px' }}>
           {page === 'office' && <OfficePage />}
           {page === 'lifestyle' && (
             <>
               <div class="h-title">{t('hq.activities')}</div>
-              <ActivityList />
+              <ActivityCards />
               <div class="h-title">{t('hq.luxury')}</div>
               <LuxuryList />
             </>

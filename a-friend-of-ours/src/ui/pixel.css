@@ -30,6 +30,18 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --title: 'Press Start 2P', monospace;
   --body: 'VT323', monospace;
+  /* Type scale: Press Start 2P at 8/12/16/24 px for titles, numbers and buttons; VT323 at 18 px or more. */
+  --t-xs: 0.5rem;
+  --t-s: 0.75rem;
+  --t-m: 1rem;
+  --t-l: 1.5rem;
+  --b-s: 1.125rem;
+  --b-m: 1.25rem;
+  --b-l: 1.5rem;
+  /* 8 px spacing grid (4 px only inside tight controls). */
+  --g1: 8px;
+  --g2: 16px;
+  --g3: 24px;
 }
 
 html {
@@ -93,12 +105,12 @@ input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 8px;
   min-height: 44px;
   min-width: 44px;
-  padding: 0.5rem 0.9rem;
+  padding: 8px 16px;
   font-family: var(--title);
-  font-size: 0.7rem;
+  font-size: var(--t-s);
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--cream);
@@ -109,7 +121,7 @@ input {
     inset -3px -3px 0 rgba(0, 0, 0, 0.35);
   cursor: pointer;
 }
-.px-btn:active:not(:disabled) {
+.px-btn:active:not(:disabled):not([aria-disabled='true']) {
   box-shadow:
     inset 3px 3px 0 rgba(0, 0, 0, 0.35),
     inset -2px -2px 0 rgba(255, 255, 255, 0.1);
@@ -130,7 +142,8 @@ input {
   box-shadow: none;
   border-color: transparent;
 }
-.px-btn:disabled {
+.px-btn:disabled,
+.px-btn[aria-disabled='true'] {
   background: #2a2d36;
   color: #7d8291;
   cursor: default;
@@ -144,17 +157,17 @@ input {
 }
 .px-btn .sub {
   font-family: var(--body);
-  font-size: 1.1rem;
+  font-size: var(--b-s);
   text-transform: none;
   letter-spacing: 0;
 }
 .h-title {
   font-family: var(--title);
-  font-size: 0.75rem;
+  font-size: var(--t-s);
   color: var(--gold);
   letter-spacing: 1px;
   text-transform: uppercase;
-  margin: 0 0 0.5rem;
+  margin: 0 0 8px;
 }
 .dim {
   color: var(--muted);
@@ -174,12 +187,12 @@ input {
 .row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
 }
 .col {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 8px;
 }
 .grow {
   flex: 1;
@@ -255,16 +268,16 @@ input {
 .topbar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 6px calc(8px + var(--safe-r)) 6px calc(8px + var(--safe-l));
-  padding-top: calc(6px + var(--safe-t));
+  gap: 8px;
+  padding: 8px calc(8px + var(--safe-r)) 8px calc(8px + var(--safe-l));
+  padding-top: calc(8px + var(--safe-t));
   background: var(--felt-dark);
   border-bottom: 4px solid var(--ink);
   min-height: 52px;
 }
 .topbar .brand {
   font-family: var(--title);
-  font-size: 0.8rem;
+  font-size: var(--t-s);
   color: var(--gold);
   white-space: nowrap;
   letter-spacing: 1px;
@@ -272,12 +285,12 @@ input {
 .topbar .group {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .topbar .rivals {
   display: flex;
-  gap: 3px;
+  gap: 4px;
 }
 .rival-tag {
   width: 30px;
@@ -313,7 +326,7 @@ input {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 /* Phone portrait: four meters per row, the segments stretch to fill whatever width there is. */
 [data-layout='portrait'] .topbar .group,
@@ -386,7 +399,7 @@ input {
 .tabbar button {
   min-height: 48px;
   font-family: var(--title);
-  font-size: 0.7rem;
+  font-size: var(--t-s);
   background: var(--navy);
   color: var(--cream);
   border: 0;
@@ -425,14 +438,14 @@ input {
   min-height: 0;
   position: relative;
   display: flex;
-  padding: 6px calc(6px + var(--safe-r)) 6px calc(6px + var(--safe-l));
-  gap: 6px;
+  padding: 8px calc(8px + var(--safe-r)) 8px calc(8px + var(--safe-l));
+  gap: 8px;
 }
 [data-layout='portrait'] .main {
   flex-direction: column;
   overflow-y: auto;
-  padding: 4px;
-  gap: 4px;
+  padding: 8px;
+  gap: 8px;
 }
 /* Portrait scrolls the whole page, never a squeezed inner list (nested scrollers are unreachable on phones). */
 [data-layout='portrait'] .main > * {
@@ -464,7 +477,7 @@ input {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   position: relative;
 }
 .landscape-left > .stage {
@@ -474,7 +487,7 @@ input {
   width: clamp(300px, 36%, 480px);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-height: 0;
 }
 [data-layout='portrait'] .right-col {
@@ -483,27 +496,39 @@ input {
 
 /* ---------- cash & news ---------- */
 .cash {
-  padding: 8px 10px;
+  padding: 8px 8px;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 .cash .big {
   font-family: var(--title);
-  font-size: 1.4rem;
+  font-size: var(--t-l);
   color: var(--gold);
+}
+.cash {
+  position: relative;
+}
+.cash-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
 }
 .cash .rate {
   font-family: var(--title);
-  font-size: 0.6rem;
+  font-size: var(--t-s);
   color: var(--good);
-  margin-top: 4px;
+}
+.cash .wages {
+  font-size: var(--b-s);
+  color: var(--muted);
 }
 .cash .rate.neg {
   color: var(--bad);
 }
 .news {
-  padding: 6px 10px;
+  padding: 8px 8px;
   cursor: pointer;
   text-align: left;
   border: 4px solid var(--ink);
@@ -514,12 +539,12 @@ input {
 }
 .news .paper {
   font-family: var(--body);
-  font-size: 1.1rem;
+  font-size: var(--b-s);
   letter-spacing: 1px;
 }
 .news .headline {
   font-family: var(--title);
-  font-size: 0.6rem;
+  font-size: var(--t-xs);
   color: var(--oxblood);
   line-height: 1.4;
   margin-top: 2px;
@@ -536,7 +561,7 @@ input {
 [data-layout='portrait'] .cash-news {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px;
+  gap: 8px;
 }
 
 /* ---------- businesses ---------- */
@@ -544,7 +569,7 @@ input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 4px 4px 10px;
+  padding: 4px 4px 4px 8px;
   background: var(--navy);
   border: 4px solid var(--ink);
 }
@@ -558,8 +583,8 @@ input {
 .mode-toggle .px-btn {
   min-width: 52px;
   min-height: 36px;
-  padding: 4px 6px;
-  font-size: 0.55rem;
+  padding: 4px 8px;
+  font-size: var(--t-xs);
 }
 .biz-list {
   flex: 1;
@@ -572,7 +597,7 @@ input {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 8px 8px;
   background: var(--felt-dark);
   border: 4px solid var(--ink);
   position: relative;
@@ -591,7 +616,7 @@ input {
 }
 .biz .name {
   font-family: var(--title);
-  font-size: 0.6rem;
+  font-size: var(--t-xs);
   color: var(--cream);
   text-transform: uppercase;
 }
@@ -599,7 +624,7 @@ input {
   color: var(--muted);
 }
 .biz .meta {
-  font-size: 1.1rem;
+  font-size: var(--b-s);
   color: #b7c9a9;
 }
 .biz .closed {
@@ -611,7 +636,7 @@ input {
 .biz .upg {
   min-width: 44px;
   padding: 4px 8px;
-  font-size: 0.5rem;
+  font-size: var(--t-xs);
 }
 .biz .stamp {
   position: absolute;
@@ -619,14 +644,14 @@ input {
   top: 50%;
   transform: translateY(-50%) rotate(-8deg);
   font-family: var(--title);
-  font-size: 0.6rem;
+  font-size: var(--t-xs);
   color: var(--warn);
   border: 3px solid var(--warn);
-  padding: 3px 5px;
+  padding: 4px 4px;
   pointer-events: none;
 }
 [data-layout='short'] .biz {
-  padding: 2px 6px;
+  padding: 2px 8px;
   min-height: 48px;
 }
 /* Rows sit in a fixed-height scrolling column: never let flex squash them into each other. */
@@ -649,7 +674,7 @@ input {
   padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .visit-overlay {
   position: absolute;
@@ -669,7 +694,7 @@ input {
 }
 .visit .who {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: flex-start;
 }
 .visit .portrait {
@@ -681,7 +706,7 @@ input {
 }
 .visit .speaker {
   font-family: var(--title);
-  font-size: 0.6rem;
+  font-size: var(--t-s);
   color: var(--gold);
   text-transform: uppercase;
   margin-bottom: 4px;
@@ -694,22 +719,28 @@ input {
   justify-content: space-between;
   text-align: left;
   text-transform: none;
-  font-size: 0.62rem;
-  line-height: 1.5;
+  /* The answer is a line of dialogue: body type; only the key number stays in the title face. */
+  font-family: var(--body);
+  font-size: var(--b-m);
+  line-height: 1.15;
+}
+.visit .opt .lbl > .gold-t {
+  font-family: var(--title);
+  font-size: var(--t-s);
 }
 .visit .opt .lbl {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 .visit .opt .why {
   font-family: var(--body);
-  font-size: 1rem;
+  font-size: var(--b-s);
   color: var(--warn);
 }
 .arrows {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
   flex: none;
 }
@@ -755,8 +786,8 @@ input {
   align-items: center;
   justify-content: center;
   z-index: 50;
-  padding: calc(10px + var(--safe-t)) calc(10px + var(--safe-r)) calc(10px + var(--safe-b))
-    calc(10px + var(--safe-l));
+  padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) calc(8px + var(--safe-b))
+    calc(8px + var(--safe-l));
 }
 .modal {
   width: min(560px, 100%);
@@ -766,16 +797,16 @@ input {
   animation: rise 0.2s steps(4);
 }
 .modal .body {
-  padding: 12px;
+  padding: 16px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .modal .foot {
   display: flex;
-  gap: 6px;
-  padding: 8px 12px 12px;
+  gap: 8px;
+  padding: 8px 16px 16px;
   flex-wrap: wrap;
 }
 .modal .foot .px-btn {
@@ -785,11 +816,11 @@ input {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 12px;
+  padding: 8px 16px;
   background: var(--felt-dark);
   border-bottom: 4px solid var(--ink);
   font-family: var(--title);
-  font-size: 0.75rem;
+  font-size: var(--t-s);
   color: var(--gold);
   text-transform: uppercase;
 }
@@ -835,18 +866,18 @@ input {
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 6px;
+  gap: 8px;
   align-content: start;
 }
 .card {
   padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .card .title {
   font-family: var(--title);
-  font-size: 0.62rem;
+  font-size: var(--t-s);
   color: var(--gold);
   text-transform: uppercase;
 }
@@ -858,7 +889,7 @@ input {
 }
 .subtabs .px-btn {
   flex: none;
-  font-size: 0.55rem;
+  font-size: var(--t-xs);
 }
 .subtabs .px-btn.on {
   background: var(--gold);
@@ -869,7 +900,7 @@ input {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-height: 0;
 }
 .page > .scroll {
@@ -887,8 +918,8 @@ input {
 }
 .tag {
   display: inline-block;
-  font-size: 1rem;
-  padding: 0 5px;
+  font-size: var(--b-s);
+  padding: 0 4px;
   background: var(--navy-2);
   border: 2px solid var(--ink);
 }
@@ -925,25 +956,25 @@ input {
 }
 .title-ui .sub {
   font-family: var(--title);
-  font-size: 0.75rem;
+  font-size: var(--t-s);
   color: var(--cream);
   letter-spacing: 3px;
   text-shadow: 2px 2px 0 var(--ink);
-  margin-top: 1rem;
+  margin-top: 16px;
   text-align: center;
 }
 .title-ui .buttons {
   width: min(380px, 90vw);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .title-ui .buttons .px-btn {
   min-height: 56px;
-  font-size: 0.8rem;
+  font-size: var(--t-s);
 }
 .title-ui .legal {
-  font-size: 1rem;
+  font-size: var(--b-s);
   color: var(--muted);
   text-align: center;
 }
@@ -958,17 +989,17 @@ input {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) 12px calc(12px + var(--safe-l));
+  padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) 16px calc(16px + var(--safe-l));
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 .setup .inner > * {
   width: min(920px, 100%);
 }
 .setup .foot {
-  padding: 8px calc(12px + var(--safe-r)) calc(10px + var(--safe-b)) calc(12px + var(--safe-l));
+  padding: 8px calc(16px + var(--safe-r)) calc(8px + var(--safe-b)) calc(16px + var(--safe-l));
   display: flex;
   gap: 8px;
   justify-content: center;
@@ -987,7 +1018,7 @@ input {
 .creator {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 12px;
+  gap: 16px;
   align-items: start;
 }
 [data-layout='portrait'] .creator {
@@ -1007,7 +1038,7 @@ input {
 .name-input {
   width: 100%;
   min-height: 44px;
-  padding: 6px 10px;
+  padding: 8px 8px;
   font-size: 1.4rem;
   background: var(--cream);
   color: var(--ink);
@@ -1022,18 +1053,18 @@ input {
 }
 .origin {
   text-align: left;
-  padding: 10px;
+  padding: 8px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .origin.on {
   outline: 4px solid var(--gold);
 }
 .origin .diff {
   font-family: var(--title);
-  font-size: 0.5rem;
+  font-size: var(--t-xs);
 }
 .story {
   position: absolute;
@@ -1050,11 +1081,11 @@ input {
   position: relative;
 }
 .story .panel {
-  padding: 14px calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));
+  padding: 16px calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
   min-height: 30%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
   align-items: center;
   text-align: center;
@@ -1066,7 +1097,7 @@ input {
 }
 .story .hint {
   font-family: var(--title);
-  font-size: 0.55rem;
+  font-size: var(--t-xs);
   color: var(--muted);
 }
 @keyframes fadein {
@@ -1087,7 +1118,7 @@ input {
   z-index: 70;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   pointer-events: none;
   width: min(440px, 92vw);
 }
@@ -1103,8 +1134,8 @@ input {
   width: min(440px, calc(100vw - var(--rc) - 40px));
 }
 .toast {
-  padding: 8px 12px;
-  font-size: 1.2rem;
+  padding: 8px 16px;
+  font-size: var(--b-m);
   background: var(--navy);
   border: 4px solid var(--ink);
   animation: rise 0.2s steps(4);
@@ -1136,10 +1167,10 @@ input {
 }
 .stamp-big {
   font-family: var(--title);
-  font-size: 1.6rem;
+  font-size: var(--t-l);
   color: var(--gold);
   border: 6px solid var(--gold);
-  padding: 12px 18px;
+  padding: 16px 16px;
   transform: rotate(-6deg);
   text-align: center;
   animation: stampin 0.35s steps(4);
@@ -1154,8 +1185,8 @@ input {
   position: absolute;
   z-index: 30;
   max-width: 260px;
-  padding: 8px 10px;
-  font-size: 1.15rem;
+  padding: 8px 8px;
+  font-size: var(--b-s);
   background: var(--gold);
   color: var(--ink);
   border: 4px solid var(--ink);
@@ -1177,7 +1208,7 @@ input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 16px;
   font-family: var(--title);
   color: var(--gold);
 }
@@ -1188,11 +1219,11 @@ input {
   z-index: 90;
   width: 300px;
   max-height: 70vh;
-  font-size: 1rem;
+  font-size: var(--b-s);
 }
 .debug .px-btn {
   min-height: 32px;
-  padding: 2px 6px;
+  padding: 2px 8px;
   font-size: 0.5rem;
 }
 
@@ -1208,4 +1239,616 @@ input {
 /* Phone on its side: a little more room for the right column, where the visit dialogue also opens. */
 [data-layout='short'] .right-col {
   width: clamp(300px, 42%, 440px);
+}
+
+/* =====================================================================================================
+   UI pass 2: racket strips, Operation view, top bar groups, tooltips, goals, tutorial, shop cards.
+   ===================================================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.bad-t {
+  color: var(--bad);
+}
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: var(--t-m);
+}
+
+/* ---------- top bar: YOU and HEAT groups ---------- */
+.topbar .group {
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px 8px;
+  /* The groups take the free width first (up to max-width); the spacer only gets what is left. */
+  flex: 4 1 0;
+  min-width: 0;
+  max-width: 460px;
+  padding: 4px 8px;
+  border: 2px solid rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.18);
+}
+.topbar .glabel {
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.topbar #heat-group .glabel {
+  color: #e08a6a;
+}
+.meter {
+  min-width: 0;
+  gap: 4px;
+}
+.meter .icon.sm {
+  width: 16px;
+  height: 16px;
+}
+.meter .segs {
+  flex: 1;
+  min-width: 0;
+}
+.meter .seg {
+  flex: 1;
+  width: auto;
+  min-width: 2px;
+}
+.meter .mnum {
+  font-size: var(--t-xs);
+  min-width: 3ch;
+  text-align: right;
+  color: var(--cream);
+}
+[data-layout='portrait'] .topbar .group,
+[data-layout='short'] .topbar .group {
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 2px 4px;
+  max-width: none;
+}
+[data-layout='portrait'] .topbar .line {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+[data-layout='portrait'] .topbar .line:nth-child(2) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+[data-layout='short'] .meter .mnum,
+[data-layout='portrait'] .meter .mnum {
+  min-width: 2ch;
+}
+
+/* ---------- tooltips ---------- */
+.tip-bubble {
+  position: fixed;
+  z-index: 90;
+  padding: 8px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  font-size: var(--b-s);
+  line-height: 1.1;
+  pointer-events: none;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- racket list: store bar + street ---------- */
+.biz-head .lots {
+  font-family: var(--body);
+  font-size: var(--b-s);
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.biz-list.strips {
+  gap: 8px;
+}
+.racket {
+  flex: none;
+  border: 4px solid var(--ink);
+  background: var(--felt-dark);
+}
+.racket.flash .store-bar {
+  animation: rowflash 0.35s steps(2);
+}
+.store-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 8px;
+  min-height: 52px;
+  background: linear-gradient(var(--felt-dark), var(--felt-dark));
+}
+.store-bar .name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  color: var(--cream);
+  text-transform: uppercase;
+}
+.store-bar .owned {
+  font-size: var(--t-m);
+  color: var(--gold);
+  min-width: 2ch;
+  text-align: right;
+}
+.store-bar .buy {
+  min-width: 96px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 8px;
+}
+.store-bar .buy .lbl {
+  font-size: var(--t-xs);
+}
+.store-bar .buy .cost,
+.biz .buy .cost {
+  font-size: var(--t-xs);
+}
+.store-bar .upg {
+  min-width: 52px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  font-size: var(--t-xs);
+}
+.biz .buy {
+  flex-direction: column;
+  gap: 4px;
+}
+.racket.locked {
+  background: #1d2029;
+  opacity: 0.8;
+}
+.racket.locked .store-bar {
+  min-height: 44px;
+}
+.racket.locked .name {
+  color: var(--muted);
+  flex: 0 1 auto;
+}
+.racket.locked .lock {
+  flex: 1;
+  text-align: right;
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  color: var(--muted);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.racket.locked .icon {
+  filter: grayscale(1) brightness(0.7);
+}
+.street {
+  position: relative;
+  overflow: hidden;
+  background: #0d1016;
+  border-top: 4px solid var(--ink);
+}
+.street canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.strip-chip {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: calc(100% - 8px);
+  padding: 2px 8px 2px 4px;
+  background: rgba(8, 10, 14, 0.82);
+  border: 2px solid var(--ink);
+  font-size: var(--b-s);
+  line-height: 1;
+  color: var(--good);
+  white-space: nowrap;
+}
+.op-label .strip-chip {
+  position: static;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.badge-sprite {
+  display: inline-block;
+  flex: none;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+}
+.strip-count {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 4px;
+  font-size: var(--t-xs);
+  color: var(--cream);
+  background: rgba(8, 10, 14, 0.85);
+  border: 2px solid var(--ink);
+}
+
+/* ---------- OFFICE | OPERATION ---------- */
+.scene-toggle {
+  display: flex;
+  gap: 4px;
+}
+.scene-toggle .px-btn {
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: var(--t-xs);
+}
+.scene-toggle.floating {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+}
+.stage.op-on {
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+}
+.operation {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.op-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  padding-left: calc(8px + var(--goals-w, 0px));
+  background: var(--navy-2);
+  border-bottom: 4px solid var(--ink);
+}
+.op-head .h-title {
+  margin: 0;
+}
+.op-income {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--b-s);
+  color: var(--good);
+}
+.op-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+.op-row {
+  flex: none;
+  border: 4px solid var(--ink);
+  background: var(--felt-dark);
+}
+.op-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+}
+.op-label .name {
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+}
+.op-label .owned {
+  margin-left: auto;
+  font-size: var(--t-s);
+  color: var(--gold);
+}
+.op-empty {
+  padding: 16px;
+  font-size: var(--b-m);
+  color: var(--muted);
+}
+.stage.op-on .goals-chip {
+  display: none;
+}
+
+/* ---------- goals ---------- */
+.goals-chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(60%, 420px);
+  min-height: 36px;
+  padding: 4px 8px;
+  background: rgba(8, 10, 14, 0.85);
+  border: 4px solid var(--ink);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.08);
+  color: var(--cream);
+  cursor: pointer;
+  text-align: left;
+}
+/* Portrait: the stage is too narrow for the chip and the OFFICE | OPERATION toggle on one row, so the chip sits
+   on the desk edge and the offer toast drops below the toggle. */
+[data-layout='portrait'] .goals-chip {
+  top: auto;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+}
+[data-layout='portrait'] .offer-toast {
+  bottom: auto;
+  top: 52px;
+}
+.goals-chip .k {
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  color: var(--gold);
+  flex: none;
+}
+.goals-chip .v {
+  font-size: var(--b-s);
+  line-height: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goals-chip .p {
+  font-size: var(--t-xs);
+  color: var(--good);
+  flex: none;
+}
+.goal-line {
+  font-size: var(--b-m);
+}
+.goal-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.goal-item .num {
+  font-size: var(--t-xs);
+  color: var(--good);
+}
+.goal-item .goal-bar {
+  grid-column: 1 / -1;
+}
+.goal-bar {
+  display: block;
+  height: 8px;
+  margin-top: 4px;
+  background: #2b3147;
+  border: 2px solid var(--ink);
+}
+.goal-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+/* ---------- offers and the active boost ---------- */
+/* Bottom-right of the scene: the event toasts use the top centre, so the two never stack. */
+.offer-toast {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 6;
+  width: min(300px, calc(100% - 16px));
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: offerin 0.3s steps(5);
+}
+.offer-toast .offer-title {
+  flex: 1;
+  font-size: var(--b-s);
+  color: var(--gold);
+}
+.offer-toast .close {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+@keyframes offerin {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+.streak-chip {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 4px;
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  color: var(--ink);
+  background: var(--gold);
+  border: 2px solid var(--ink);
+}
+
+/* ---------- spotlight tutorial ---------- */
+.tutorial {
+  position: fixed;
+  inset: 0;
+  /* Above toasts (70) so a toast can never cover the step text or its buttons. */
+  z-index: 75;
+  pointer-events: none;
+}
+/* The four blockers around the hole carry the dim (a huge box-shadow spread is dropped by some GPUs). */
+.tut-block {
+  position: fixed;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.62);
+}
+.tut-ring {
+  position: fixed;
+  border: 4px solid var(--gold);
+  box-shadow: 0 0 0 4px var(--ink);
+  pointer-events: none;
+  animation: ringpulse 1.2s steps(2) infinite;
+}
+.tut-ring.ok {
+  border-color: var(--good);
+}
+@keyframes ringpulse {
+  50% {
+    border-color: #ffe9a0;
+  }
+}
+.tut-box {
+  position: fixed;
+  pointer-events: auto;
+  width: min(340px, calc(100vw - 16px));
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--navy);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+.tut-step {
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.tut-title {
+  font-family: var(--title);
+  font-size: var(--t-s);
+  color: var(--gold);
+  line-height: 1.4;
+}
+.tut-text {
+  margin: 0;
+  font-size: var(--b-m);
+}
+.tut-progress {
+  font-size: var(--t-xs);
+  color: var(--good);
+}
+.tut-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.tut-buttons .px-btn {
+  white-space: nowrap;
+}
+#tut-skip {
+  font-size: var(--t-xs);
+}
+.reduced-motion .tut-ring,
+.reduced-motion .offer-toast {
+  animation: none;
+}
+
+/* ---------- HQ shop cards ---------- */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+}
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-height: 0;
+}
+.shop-card .icon {
+  width: 64px;
+  height: 64px;
+}
+.shop-card .name {
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.shop-card .effects {
+  font-size: var(--b-s);
+  color: var(--good);
+  line-height: 1.05;
+}
+.shop-card .flavor {
+  font-size: var(--b-s);
+  color: var(--muted);
+  line-height: 1.05;
+}
+.shop-card .foot {
+  margin-top: auto;
+}
+.shop-card .foot .px-btn {
+  width: 100%;
+}
+.shop-card.owned {
+  border-color: var(--gold);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset 4px 4px 0 rgba(255, 255, 255, 0.08);
+}
+.shop-card .owned-tag {
+  display: block;
+  padding: 8px;
+  text-align: center;
+  text-transform: uppercase;
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  color: var(--ink);
+  background: var(--gold);
+}
+.shop-card.locked {
+  opacity: 0.6;
+}
+.shop-card.locked .icon {
+  filter: grayscale(1);
+}
+.shop-card .lock {
+  display: block;
+  font-size: var(--b-s);
+  color: var(--muted);
+}
+[data-layout='portrait'] .card-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ---------- How to Play ---------- */
+.howto p {
+  margin: 0;
+  font-size: var(--b-m);
+}
+.glossary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+.glossary dt {
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  color: var(--gold);
+  line-height: 1.6;
+}
+.glossary dd {
+  margin: 0;
+  font-size: var(--b-s);
 }

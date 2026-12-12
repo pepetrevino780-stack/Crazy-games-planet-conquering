@@ -117,7 +117,7 @@ export function Creator() {
   return (
     <div class="setup">
       <div class="inner">
-        <h1 class="h-title" style={{ fontSize: '1rem', textAlign: 'center' }}>
+        <h1 class="h-title" style={{ fontSize: 'var(--t-m)', textAlign: 'center' }}>
           {t('creator.title')}
         </h1>
         <label class="col" style={{ gap: '4px' }}>
@@ -169,7 +169,7 @@ export function OriginPicker() {
   return (
     <div class="setup">
       <div class="inner">
-        <h1 class="h-title" style={{ fontSize: '1rem', textAlign: 'center' }}>
+        <h1 class="h-title" style={{ fontSize: 'var(--t-m)', textAlign: 'center' }}>
           {t('origin.title')}
         </h1>
         <div class="origins">

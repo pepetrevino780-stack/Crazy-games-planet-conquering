@@ -38,7 +38,8 @@ Then copy what changed into `assets/art/` and add any new key to `assets/manifes
 | `office_extras.py` | Pets and office items lit like the office, with their slot positions; the oak desk. |
 | `map_sprites.py` | Cars, taxis, trucks, police cars, the patrol boat, war effects and the player's marker ring for the city map. |
 | `scenes.py` | The 256 x 144 story scenes. Colored light is added after rendering and snapped back to the palette. |
-| `layouts.py` | UI mockups for landscape, phone portrait and phone landscape (docs only), from the real art and the game's fonts. |
+| `layouts.py` | UI mockups for landscape, phone portrait and phone landscape (docs only), from the real art and the game's fonts; also the racket-strip mockup `docs/layout_strips.png`. |
+| `strips.py` | Racket strips (`assets/art/strips/sheet.png` + `sheet.atlas.json`): a 96 x 40 tiling street and 2–4 sprite variants per racket, the four milestone badges, and `strip_image()`, the reference placement the game matches pixel for pixel (`docs/STRIPS.md`). |
 
 **Add a character:** copy a similar entry in `CAST`, change the parts, run `cast.py`, look at `out/portraits_sheet_x4.png`.
 Example: `"bartender": dict(bg=LAW, skin="skinA", age="middle", face="round", nose="big", mouth="smile", mustache="walrus", hair="receding", hair_ramp="hair", body="cardigan", suit="cream", shirt="ink")`.

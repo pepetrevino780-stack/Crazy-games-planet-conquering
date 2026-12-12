@@ -1310,6 +1310,14 @@
    "note": "top-left at office pixel (160, 92); rows 104+ are hidden by office_fg"
   },
   {
+   "key": "strips_sheet",
+   "file": "art/strips/sheet.png",
+   "w": 512,
+   "h": 193,
+   "kind": "strips",
+   "atlas": "art/strips/sheet.atlas.json"
+  },
+  {
    "key": "ui_logo",
    "file": "art/ui/logo.png",
    "w": 314,

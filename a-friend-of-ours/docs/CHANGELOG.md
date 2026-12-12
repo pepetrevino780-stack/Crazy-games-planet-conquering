@@ -1,5 +1,88 @@
 # Changelog
 
+## 0.2.0 — Racket strips, UI pass and a real tutorial (2026-12-11)
+
+Two requests in one pass: the racket strips art drop (`docs/STRIPS.md`, art pass 4) and the UI pass with a spotlight
+tutorial. Touches milestones M2 (Desk), M7 (new game flow) and M10 (HQ); SPEC §12, §13, §15 and §16 are updated.
+
+### Racket strips (M2, `docs/STRIPS.md`)
+- Art installed: `assets/art/strips/sheet.png` + `sheet.atlas.json` (manifest key `strips_sheet`, rebuilt with
+  `tools/build_manifest.py`), `tools/art/strips.py`, `docs/STRIPS.md`, `docs/layout_strips.png` and the patched
+  `tools/art/layouts.py`. The shipped sheet is byte-identical to a fresh `strips.py` run.
+- The racket list is now a **store bar + street** per racket: icon, name, the owned count big in gold, the ×2
+  upgrade and BUY with the next cost; under it a canvas street with one sprite per owned copy, placed by the hash
+  rule (FNV-1a + mix32, Python-style round-half-even so it matches `strip_image()` pixel for pixel), drawn at an
+  integer scale in device pixels (×2 on desktop and phones, ×1 in the short layout), a ×N chip when the street is
+  full and a sky chip with the milestone badge and +$/s. Locked rackets are a dimmed bar with the reason
+  ("Locked · Get made"). If the sheet is missing the old biz-icon rows come back.
+- **OFFICE | OPERATION** toggle in the scene area: every owned strip stacked full width under a header with the
+  total income. Space hustles only on the Office view.
+- **Juice:** a new copy drops in with a 150 ms bounce and a sparkle (×10 buys pop 30 ms apart, at most 10); people
+  (numbers runners, dock workers, bikers) bob 1 px out of phase; neon on bar / nightclub / casino flickers rarely;
+  closed copies are dimmed and a raided racket gets a CLOSED board over its newest sprite. `reducedMotion` turns all
+  of it off. Strips only redraw when their count, width or scale changes, or while something on them moves and the
+  row is on screen.
+
+### UI pass (M2, M10)
+- **Top bar:** two labelled groups, YOU (Fear, Respect, Greed, Anxiety) and HEAT (Cops, Vice, D.A., Feds); each
+  meter shows its icon, bar and number, and a tooltip on hover or long-press says what it does and what moves it.
+  A "?" button opens How to Play.
+- **Type scale and grid:** Press Start 2P only at 8 / 12 / 16 / 24 px, VT323 only at 18 px or more, spacing snapped
+  to an 8 px grid (CSS variables in `pixel.css`); the 4 px borders and bevels stay. Visit answers are body text now.
+- **Disabled buttons say why** ("Need $370", "Get made", "Later in the story") as a tooltip, and when tapped.
+- **Cash panel:** the big number with "+$/s · Wages $180/day" on one line.
+- **Offers** (Hot streak) are a toast in the scene area that slides in, never moves the racket list, hides while a
+  visit is open and can be dismissed for 5 minutes of play. Event toasts and goal toasts never stack over the
+  tutorial box; one goal toast per update.
+- **HQ cards:** Lifestyle (activities and luxury), Pets and Office items are cards with the 32 × 32 icon, name,
+  price and the effect in plain words ("Respect +2 in visits · Upkeep $60/day"); owned cards get a gold border and
+  OWNED, locked ones say why.
+- **Generated crew faces:** recruits without a drawn portrait get one built from the portrait parts atlas, seeded
+  from their name; the same face in the Crew list, the detail sheet and visits.
+- **Hints:** never two at once, never during the tutorial, never over the visitor, the dialogue or their target
+  (no free spot = no hint), and each retires after its action or 15 s on screen. The "The City is open" hint no
+  longer sticks: it goes once the City tab is opened or a block is taken.
+
+### Spotlight tutorial, Goals and How to Play (M7)
+- Seven steps right after the intro: the goal, hustle, buy the first route (watch it appear on the street), money,
+  heat, visitors, the tabs. The screen dims around a gold ring on the real element; the text box sits beside it with
+  Next and Skip. Steps move on when the player acts (5 hustles and enough cash; the purchase; answering the visit)
+  or presses Next. The first visitor waits until the Visitors step. Progress is saved in the game state, kept
+  across rotation and reloads; Skip ends it for good (saved at once); Settings → Replay tutorial.
+- **Goals chip** on the Desk (top-left of the scene; on the desk edge in portrait) with the next short goal and
+  progress; tap for the panel: story goal, next rank with progress ("Respect 40/120 · $2,000/$5,000 earned"), and
+  three short goals. The first takes seconds (hustle 10 times).
+- **How to Play:** Goal, Money, Rackets, Heat, Visits, Crew, City, HQ and a glossary (made man, capo, front, the
+  Feds, turf, tribute). All new text is in en + es.
+
+### Data changes (numbers live in `data/`; reasons)
+- `chapters.json → goals` (new, 19 goals, `goalsNote`): the short-goal ladder for the Goals panel, from "Hustle 10
+  times" to "Be a capo". Validated by `npm run validate` (unique ids, `own` goals name a real racket).
+- `crew.json → namePools.women` (new: Mae, Rosa, Connie, Lucia, `womenNote`): which generated first names get a
+  woman's face.
+- `data/strings/en.json` / `es.json`: 384 → 501 keys each (racket list, top bar tips, tutorial, goals, How to
+  Play, glossary, HQ effect words). `cash.wages` now reads "Wages {amount}/day".
+- No balance numbers changed. The tutorial and the Cops tip quote the raid threshold from `agencies.json` (75)
+  rather than the "100" in the request, because 75 is when raids actually happen.
+- Save format: optional `tutorial: { step, done }` on the game state; old saves load without it (no tutorial).
+
+### Checks
+- `npm test`: 122 unit tests in 13 files (new: strip placement against the Python reference, stability and no
+  reshuffle, the ×N chip room, every racket has frames of the right size; goals progress; the tutorial action and
+  its save round-trip).
+- `npm run validate`: 111 cards, 0 warnings. `npm run lint`: clean.
+- `npm run e2e`: 17 passed, 4 skipped (the rotation cases run once, from portrait). New: buying adds a sprite and the
+  store bar count matches in all three viewports; rotating portrait → landscape → short → portrait keeps the count
+  and an integer scale; a new game shows tutorial step 1, each action moves it on, Skip ends it, a reload does not
+  bring it back; How to Play opens at 1280 × 720, 390 × 844 and 844 × 390; Settings replays the tutorial.
+- `npm run build:crazygames` / `build:mature` / `build:play` build. `npm run check:size`: initial download 1.27 MB
+  gzipped (target ≤ 5 MB), whole build 2.79 MB (target ≤ 25 MB). The itch build in `play/` was played in Chromium at
+  1280 × 720 and 390 × 844 (tutorial, hustle, buy, strip at ×2): no console errors, no outside requests.
+
+### Acceptance status
+The new M2, M7 and M10 items are checked in `docs/ROADMAP.md`. Still by hand: a real-phone pass of the tutorial in
+both orientations, and a Spanish read-through of the new text.
+
 ## 0.1.0 — Chapter 1 playable build (2026-12-09)
 
 First complete build of Chapter 1 ("Port Haven, March 1972"), milestones M0–M13 of `docs/ROADMAP.md`, with the

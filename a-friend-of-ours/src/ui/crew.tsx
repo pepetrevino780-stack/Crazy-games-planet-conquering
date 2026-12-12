@@ -9,7 +9,7 @@ import { speakerPortraitKey } from '../assets';
 import { data, dispatch, S, sim } from '../store';
 import { adsEnabled, rewardedAd } from '../platform';
 import { Btn, Icon, VideoTag } from './components';
-import { PixelImage } from './gfx';
+import { NpcFace } from './faces';
 import { openModal, toast } from './uistate';
 
 export function roleName(id: string | undefined): string {
@@ -85,15 +85,15 @@ function CrewCard({ n }: { n: NpcState }) {
           aria-label={name}
           onClick={() => openModal({ kind: 'npc', npcId: n.id })}
         >
-          <PixelImage k={npcPortrait(n)} w={64} h={64} fill="#16352a" />
+          <NpcFace npc={n} fallback={npcPortrait(n)} />
         </button>
-        <div class="grow col" style={{ gap: '2px' }}>
+        <div class="grow col" style={{ gap: '4px' }}>
           <div class="title">{name}</div>
           <div>
             {roleName(n.role)}
             {n.districtId ? ` · ${L(data.district.get(n.districtId)?.name)}` : ''}
           </div>
-          <div class="row wrap" style={{ gap: '3px' }}>
+          <div class="row wrap" style={{ gap: '4px' }}>
             {n.traits.map((tr) => (
               <span class="tag">{traitName(tr)}</span>
             ))}

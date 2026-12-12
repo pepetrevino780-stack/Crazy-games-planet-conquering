@@ -59,7 +59,7 @@ export function DebugPanel() {
         </span>
         {b('✕', () => (showDebug.value = false))}
       </div>
-      <div class="row wrap" style={{ gap: '2px' }}>
+      <div class="row wrap" style={{ gap: '4px' }}>
         {b('$×10', () => dispatch({ type: 'debug', debug: { op: 'cash', mult: 10 } }))}
         {b('$×1000', () => dispatch({ type: 'debug', debug: { op: 'cash', mult: 1000 } }))}
         {[1, 10, 100].map((x) =>
@@ -69,14 +69,14 @@ export function DebugPanel() {
           }),
         )}
       </div>
-      <div class="row wrap" style={{ gap: '2px' }}>
+      <div class="row wrap" style={{ gap: '4px' }}>
         {(['fear', 'greed', 'anxiety'] as const).map((m) =>
           [0, 50, 95].map((v) =>
             b(`${m} ${v}`, () => dispatch({ type: 'debug', debug: { op: 'meter', id: m, value: v } })),
           ),
         )}
       </div>
-      <div class="row wrap" style={{ gap: '2px' }}>
+      <div class="row wrap" style={{ gap: '4px' }}>
         {AGENCIES.map((a) =>
           [0, 80].map((v) =>
             b(`${a} ${v}`, () =>
@@ -88,7 +88,7 @@ export function DebugPanel() {
           b(`raid ${a}`, () => dispatch({ type: 'debug', debug: { op: 'raid', agency: a } })),
         )}
       </div>
-      <div class="row wrap" style={{ gap: '2px' }}>
+      <div class="row wrap" style={{ gap: '4px' }}>
         {[0, 1, 2].map((r) =>
           b(`rank ${r}`, () => dispatch({ type: 'debug', debug: { op: 'rank', value: r } })),
         )}
@@ -100,7 +100,7 @@ export function DebugPanel() {
         )}
         {b('rival attack', () => dispatch({ type: 'debug', debug: { op: 'rivalAttack' } }))}
       </div>
-      <div class="row" style={{ gap: '2px' }}>
+      <div class="row" style={{ gap: '4px' }}>
         <select
           value={cardId}
           onChange={(e) => setCardId((e.target as HTMLSelectElement).value)}
@@ -113,7 +113,7 @@ export function DebugPanel() {
         </select>
         {b('spawn', () => cardId && dispatch({ type: 'debug', debug: { op: 'card', id: cardId } }))}
       </div>
-      <div class="row wrap" style={{ gap: '2px' }}>
+      <div class="row wrap" style={{ gap: '4px' }}>
         {b(showCards ? 'hide eligibility' : 'eligibility', () => setShowCards(!showCards))}
         {b('reset save', () => {
           wipeSave();
@@ -121,7 +121,7 @@ export function DebugPanel() {
         })}
       </div>
       {showCards && (
-        <div style={{ fontSize: '0.95rem' }}>
+        <div style={{ fontSize: 'var(--b-s)' }}>
           {cards.map((c) => {
             const ok = cardEligible(s, data, c, false);
             return (

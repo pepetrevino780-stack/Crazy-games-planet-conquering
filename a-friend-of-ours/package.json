@@ -1,6 +1,6 @@
 {
   "name": "a-friend-of-ours",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "A Friend of Ours: a 1970s pixel-art mafia boss idle game (Chapter 1, Port Haven 1972).",

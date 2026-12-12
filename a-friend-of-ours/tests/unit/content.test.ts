@@ -66,6 +66,26 @@ describe('strings (en + es)', () => {
       ...['desk', 'city', 'crew', 'hq'].map((x) => `tab.${x}`),
       ...['fear', 'respect', 'greed', 'anxiety'].map((m) => `meter.${m}`),
       ...['rising', 'stable', 'falling', 'gone'].map((p) => `rival.phase.${p}`),
+      ...[1, 2, 3, 4].map((n) => `rank.goal.${n}`),
+      ...['fear', 'respect', 'greed', 'anxiety', 'cops', 'vice', 'da', 'feds'].map((m) => `meter.${m}.tip`),
+      ...['cops', 'vice', 'da', 'feds'].map((a) => `agency.short.${a}`),
+      ...['goal', 'hustle', 'buy', 'money', 'heat', 'visit', 'tabs'].flatMap((x) => [
+        `tut.${x}.title`,
+        `tut.${x}.text`,
+      ]),
+      ...['goal', 'money', 'rackets', 'heat', 'visits', 'crew', 'city', 'hq'].flatMap((x) => [
+        `howto.${x}.title`,
+        `howto.${x}.text`,
+      ]),
+      ...['made', 'capo', 'front', 'feds', 'turf', 'tribute'].flatMap((x) => [
+        `gloss.${x}.term`,
+        `gloss.${x}.text`,
+      ]),
+      ...['clicks', 'own', 'visits', 'lifetime', 'upgrades', 'crew', 'bribe', 'blocks'].map(
+        (g) => `goal.${g}`,
+      ),
+      ...['office', 'operation'].map((v) => `scene.${v}`),
+      ...['visits', 'upgrades', 'crew', 'blocks'].map((g) => `goal.${g}_one`),
     ];
     expect(need.filter((k) => !(k in en))).toEqual([]);
   });

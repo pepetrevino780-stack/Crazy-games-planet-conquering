@@ -382,3 +382,168 @@ if __name__ == "__main__":
                     "A FRIEND OF OURS · PHONE LANDSCAPE (844 x 390, drawn x2)", "Short screens: compact top bar, no news box, the dialogue never covers the scene.")
     s.convert("RGB").save("out/layouts/layout_phone_landscape.png")
     print("layouts done")
+
+
+# ------------------------------------------------------------------ racket strips (Cookie Clicker-style), art pass 4
+def _strips():
+    import strips as S_
+    sheet = Image.open(f"{O}/strips/sheet.png").convert("RGBA")
+    meta = json.load(open(f"{O}/strips/sheet.atlas.json"))
+    return S_, sheet, meta
+
+
+def plate(ui, x, y, w, h, side="left", alpha=215):
+    """Dark gradient plate so text stays readable over the strip."""
+    x0, y0, x1, y1 = ui.r(x, y, x + w, y + h)
+    ov = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+    px = ov.load()
+    for i in range(ov.width):
+        t = i / max(1, ov.width - 1)
+        a = int(alpha * (1 - t) ** 1.4) if side == "left" else int(alpha * t ** 1.4)
+        for j in range(ov.height):
+            px[i, j] = (11, 11, 14, a)
+    ui.im.alpha_composite(ov, (x0, y0))
+
+
+def strip_row(ui, x, y, w, rid, owned, name, sub, cost, ok=True, icon=None, tier=None, locked=None, hh=30, sh=80):
+    """Store button (header bar) + the racket's street below it, Cookie Clicker style.
+    Locked rackets collapse to the header bar only."""
+    S_, sheet, meta = _strips()
+    ui.box(x, y, w, hh, DFELT if not locked else "#1c1c22", bw=2)
+    tx = x + 6
+    if icon:
+        ic = ICON(icon); s_ic = max(1, int((hh - 8) * ui.S) // ic.height)
+        ui.art(ic, x + 4, y + (hh - ic.height * s_ic / ui.S) / 2, s_ic)
+        tx = x + 8 + ic.width * s_ic / ui.S
+    ui.t(tx, y + hh / 2 + 1, name, "p2p", 8, CREAM if not locked else DIM, "lm")
+    if locked:
+        ui.t(x + w - 8, y + hh / 2 + 1, "LOCKED · " + locked, "p2p", 8, DIM, "rm")
+        return y + hh + 4
+    bw_ = 92
+    ui.box(x + w - bw_ - 3, y + 3, bw_, hh - 6, GOLD if ok else "#2a2a30", bw=2)
+    ui.t(x + w - bw_ / 2 - 3, y + hh / 2 + 1, cost, "p2p", 8, INK if ok else DIM, "mm")
+    ui.t(x + w - bw_ - 12, y + hh / 2 + 1, str(owned), "p2p", 12, GOLD, "rm")                     # big owned count
+    # the street
+    s = int(sh * ui.S) // 40
+    native_w = int(w * ui.S) // s
+    img, shown = S_.strip_image(meta, sheet, rid, owned, native_w)
+    x0, y0 = ui.r(x, y + hh)
+    ui.im.alpha_composite(upscale(img, s), (x0, y0))
+    d = ui.d
+    bx0, by0, bx1, by1 = ui.r(x, y + hh, x + w, y + hh + sh)
+    d.rectangle([bx0, by0, bx1 - 1, by1 - 1], outline=INK, width=max(2, int(2 * ui.S)))
+    # info chip on the sky: rate + milestone badge
+    cw = 150
+    ui.box(x + 4, y + hh + 4, cw, 20, INK, bw=1, bevel=False)
+    cx = x + 8
+    if tier is not None:
+        bf = meta["frames"][f"badge_{tier}"]
+        ui.art(sheet.crop((bf[0], bf[1], bf[0] + bf[2], bf[1] + bf[3])), cx, y + hh + 7, ui.S)
+        ui.t(cx + 17, y + hh + 15, ["x2", "x4", "x8", "x16"][tier], "p2p", 8, GOLD, "lm"); cx += 44
+    ui.t(cx, y + hh + 14, sub, "vt", 18, GREEN, "lm")
+    if shown < owned:
+        ui.box(x + w - 50, y + hh + sh - 24, 46, 20, INK, bw=1, bevel=False)
+        ui.t(x + w - 27, y + hh + sh - 13, f"x{owned}", "p2p", 8, GOLD, "mm")
+    return y + hh + sh + 6
+
+
+ROWS = [("protection", 12, "PROTECTION ROUTE", "+$1.8/s", "$97", True, "biz_protection", 1, None),
+        ("numbers", 8, "NUMBERS SPOT", "+$7.2/s", "$370", True, "biz_numbers", 0, None),
+        ("bar", 3, "BAR & GRILL", "+$27/s", "$2.3K", False, "biz_bar", 0, None),
+        ("social_club", 0, "SOCIAL CLUB", "", "", False, "biz_social_club", None, "GET MADE"),
+        ("nightclub", 0, "NIGHTCLUB", "", "", False, "biz_nightclub", None, "BE A CAPO")]
+
+
+def desktop_strips(operation=False):
+    ui = UI(1280, 720, 1)
+    ui.box(0, 0, 1280, 64, DFELT, bw=3)
+    ui.art(LOGO, 14, 20, 1)
+    cx = 346
+    for k, f_, col in (("meter_fear", 0.4, WARN), ("meter_respect", 0.6, GOLD), ("meter_greed", 0.2, GREEN), ("meter_anxiety", 0.3, "#b48ad6")):
+        ui.art(ICON(k), cx, 16, 2); ui.bar(cx + 36, 24, 56, 14, f_, col); cx += 104
+    cx += 96
+    for k, f_ in (("meter_cops", 0.42), ("meter_vice", 0.61), ("meter_da", 0.12), ("meter_feds", 0.05)):
+        ui.art(ICON(k), cx, 16, 2); ui.bar(cx + 36, 24, 40, 14, f_, RED if f_ > 0.5 else "#8fa7d6", segs=5); cx += 86
+    gear(ui, 1240, 20)
+    ui.box(8, 70, 776, 568, INK, bw=3, bevel=False)
+    if not operation:
+        ui.art(office_composite(), 12, 74, 2)
+    else:
+        S_, sheet, meta = _strips()
+        ui.box(12, 74, 768, 40, NAVY, bw=2)
+        ui.t(24, 95, "THE OPERATION", "p2p", 12, GOLD, "lm")
+        ui.t(260, 95, "+$56/s from 23 rackets", "vt", 20, GREEN, "lm")
+        for i, lab in enumerate(("OFFICE", "OPERATION")):
+            ui.box(560 + i * 108, 78, 102, 32, GOLD if i == 1 else DFELT, bw=2)
+            ui.t(611 + i * 108, 95, lab, "p2p", 8, INK if i == 1 else CREAM, "mm")
+        rows = [("protection", 12, "PROTECTION ROUTES", "+$1.8/s", 1), ("numbers", 30, "NUMBERS RUNNERS", "+$27/s", 2),
+                ("bar", 3, "BARS", "+$27/s", 0), ("union_local", 18, "UNION LOCAL 117", "+$16/s", 1),
+                ("cargo_hijacking", 4, "HIJACKING CREWS", "+$9/s", 0)]
+        y = 118
+        for rid, n, lab, sub, tier in rows:
+            ui.box(12, y, 768, 22, DFELT, bw=1, bevel=False)
+            bf = meta["frames"][f"badge_{tier}"]
+            ui.art(sheet.crop((bf[0], bf[1], bf[0] + bf[2], bf[1] + bf[3])), 16, y + 4, 1)
+            ui.t(36, y + 12, lab, "p2p", 8, CREAM, "lm")
+            ui.t(560, y + 11, sub, "vt", 18, GREEN, "rm")
+            ui.t(772, y + 12, str(n), "p2p", 8, GOLD, "rm")
+            img, shown = S_.strip_image(meta, sheet, rid, n, 384)
+            ui.art(img, 12, y + 22, 2)
+            if shown < n:
+                ui.box(722, y + 78, 52, 20, INK, bw=1, bevel=False); ui.t(748, y + 89, f"x{n}", "p2p", 8, GOLD, "mm")
+            y += 104
+    cash_box(ui, 792, 70, 480, 86)
+    ui.box(792, 160, 480, 34, NAVY, bw=2)
+    ui.t(804, 178, "RACKETS", "p2p", 8, GOLD, "lm")
+    if not operation:
+        ui.box(918, 163, 124, 28, DFELT, bw=2); ui.t(980, 178, "OPERATION", "p2p", 8, CREAM, "mm")
+    for i, lab in enumerate(("x1", "x10", "MAX")):
+        ui.box(1100 + i * 56, 163, 50, 28, GOLD if i == 0 else DFELT, bw=2)
+        ui.t(1125 + i * 56, 178, lab, "p2p", 8, INK if i == 0 else CREAM, "mm")
+    yy = 198
+    for (rid, n, name, sub, cost, ok, ic, tier, lock) in ROWS:
+        yy = strip_row(ui, 792, yy, 480, rid, n, name, sub, cost, ok, ic, tier, lock)
+    tabs(ui, 8, 646, 1264, "DESK", h=66)
+    return ui.im
+
+
+def phone_strips():
+    W_, H_ = 390, 844; ui = UI(W_, H_, 2)
+    top_bar(ui, 0, 47, W_, rows=2)
+    ui.box(0, 125, W_, 288, "#2a1414", bw=0, bevel=False)
+    ui.art(office_composite(), 3, 129, 2)
+    cash_box(ui, 4, 418, 186, 62, big=16)
+    news_box(ui, 196, 418, 190, 62, small=True)
+    ui.box(4, 484, W_ - 8, 30, NAVY, bw=2)
+    ui.t(12, 500, "RACKETS", "p2p", 8, GOLD, "lm")
+    ui.box(W_ - 104, 487, 96, 24, DFELT, bw=2); ui.t(W_ - 56, 500, "OPERATION", "p2p", 8, CREAM, "mm")
+    yy = 518
+    for (rid, n, name, sub, cost, ok, ic, tier, lock) in ROWS[:2]:
+        yy = strip_row(ui, 4, yy, W_ - 8, rid, n, name, sub, cost, ok, ic, tier, lock, hh=30, sh=80)
+    strip_row(ui, 4, yy, W_ - 8, *ROWS[2][:5], ROWS[2][5], ROWS[2][6], ROWS[2][7], None, hh=30, sh=80)
+    tabs(ui, 0, 762, W_, "DESK")
+    ui.box(0, 810, W_, 34, INK, bw=0, bevel=False)
+    phone_frame(ui, W_, H_)
+    return round_corners(ui.im, 80)
+
+
+def strips_sheet():
+    a = desktop_strips(False); b = desktop_strips(True); p = phone_strips()
+    hdr = ImageFont.truetype(os.path.join(FD, "PressStart2P-Regular.ttf"), 32)
+    sm = ImageFont.truetype(os.path.join(FD, "VT323-Regular.ttf"), 40)
+    gap = 60
+    W_ = gap * 3 + a.width + p.width
+    H_ = 230 + a.height * 2 + gap + 60
+    sh = Image.new("RGBA", (W_, H_), (14, 14, 18, 255)); d = ImageDraw.Draw(sh); d.fontmode = "1"
+    d.text((gap, 40), "A FRIEND OF OURS · SEE WHAT YOU OWN", font=hdr, fill=GOLD)
+    d.text((gap, 96), "Every copy you buy appears on its racket's street, like Cookie Clicker's buildings.", font=sm, fill=DIM)
+    sh.alpha_composite(a, (gap, 170)); d.text((gap, 180 + a.height), "Desk: each racket row is a strip that fills up as you buy.", font=sm, fill=CREAM)
+    y2 = 170 + a.height + gap + 40
+    sh.alpha_composite(b, (gap, y2)); d.text((gap, y2 + b.height + 10), "The Operation: the whole empire at a glance (toggle in the scene).", font=sm, fill=CREAM)
+    sh.alpha_composite(p, (gap * 2 + a.width, 170)); d.text((gap * 2 + a.width, 180 + p.height), "Phone: the same strip rows, full width.", font=sm, fill=CREAM)
+    return sh
+
+
+if __name__ == "__main__" and os.environ.get("STRIPS", "1") == "1" and os.path.exists(f"{O}/strips/sheet.png"):
+    strips_sheet().convert("RGB").save("out/layouts/layout_strips.png")
+    print("strips layout done")

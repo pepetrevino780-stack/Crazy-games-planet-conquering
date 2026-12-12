@@ -162,6 +162,11 @@ export function setPrefs(p: Partial<Prefs>): void {
   if (s) dispatch({ type: 'settings', settings: p });
 }
 
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  // Dev builds only: lets the Playwright smoke test and local probes drive the sim directly.
+  (window as unknown as Record<string, unknown>).__afoo = { dispatch, S: () => s };
+}
+
 export function adoptState(next: GameState): void {
   s = next;
   ctx = makeContext(data);
@@ -174,6 +179,7 @@ export function startNewGame(opts: NewGameOptions): void {
   const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) | 0;
   const next = createInitialState({ ...opts, lang: prefs.value.lang }, data, seed);
   next.settings = { ...prefs.value };
+  next.tutorial = { step: 0, done: false };
   adoptState(next);
   save();
 }
