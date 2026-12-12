@@ -40,4 +40,7 @@ export function L(
 
 export const money = (n: number) => formatMoney(n, lang.value);
 export const rate = (n: number) => formatRate(n, lang.value);
+/** An income with its unit: "$3.4/s", or "+$3.4/s" with `signed`. Every per-second number on screen uses this. */
+export const perSec = (n: number, signed = false) =>
+  `${signed && n > 0 ? '+' : ''}${t('fmt.per_sec', { rate: formatRate(n, lang.value) })}`;
 export const num = (n: number) => Math.floor(n).toLocaleString(lang.value === 'es' ? 'es-MX' : 'en-US');

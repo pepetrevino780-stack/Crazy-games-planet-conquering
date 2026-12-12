@@ -44,6 +44,40 @@ test('the tutorial walks through all seven steps and stays done after a reload',
   expect(errors).toEqual([]);
 });
 
+test('a brand-new browser profile starts the tutorial on a new game', async ({ browser }, info) => {
+  // A fresh context is a fresh profile: no save, no prefs, nothing cleared by hand.
+  const ctx = await browser.newContext({ ...info.project.use, baseURL: 'http://localhost:5173/' });
+  const page = await ctx.newPage();
+  const errors = watchErrors(page);
+  await page.goto('/');
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await expect(page.locator('#btn-continue')).toHaveCount(0);
+  await page.click('#btn-new');
+  await page.fill('#name-input', 'Vince');
+  await page.click('#btn-next');
+  await page.click('#btn-start');
+  await page.click('#story-skip');
+  await expect(tut(page)).toHaveAttribute('data-step', '1');
+  await expect(page.locator('#tut-next')).toBeVisible();
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test('New game over an existing save starts the tutorial again', async ({ page }) => {
+  const errors = watchErrors(page);
+  await newGame(page); // tutorial skipped, so the save says done
+  await page.reload();
+  await expect(page.locator('#btn-continue')).toBeVisible();
+  await page.click('#btn-new');
+  await page.click('#confirm-yes');
+  await page.fill('#name-input', 'Vince');
+  await page.click('#btn-next');
+  await page.click('#btn-start');
+  await page.click('#story-skip');
+  await expect(tut(page)).toHaveAttribute('data-step', '1');
+  expect(errors).toEqual([]);
+});
+
 test('Skip ends the tutorial for good', async ({ page }) => {
   const errors = watchErrors(page);
   await newGame(page, { tutorial: true });

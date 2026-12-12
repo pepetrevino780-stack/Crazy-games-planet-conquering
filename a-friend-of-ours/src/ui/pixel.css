@@ -515,16 +515,20 @@ input {
   flex-wrap: wrap;
   gap: 4px 16px;
 }
+/* Income big and green, wages small under it; both per second and from the same selector as the Operation view. */
 .cash .rate {
   font-family: var(--title);
-  font-size: var(--t-s);
+  font-size: var(--t-m);
   color: var(--good);
+}
+.cash.compact .rate {
+  font-size: var(--t-s);
 }
 .cash .wages {
   font-size: var(--b-s);
   color: var(--muted);
 }
-.cash .rate.neg {
+.cash .wages.neg {
   color: var(--bad);
 }
 .news {

@@ -194,6 +194,8 @@ export function Btn(props: {
   silent?: boolean;
   id?: string;
   style?: Record<string, string>;
+  /** For toggle buttons: sets aria-pressed. */
+  pressed?: boolean;
 }) {
   const off = !!props.disabled;
   const tip = off ? (props.why ?? props.title) : props.title;
@@ -202,6 +204,7 @@ export function Btn(props: {
       id={props.id}
       class={`px-btn ${props.class ?? ''}`}
       aria-disabled={off ? 'true' : undefined}
+      aria-pressed={props.pressed}
       data-tip={tip}
       style={props.style}
       onClick={(e) => {

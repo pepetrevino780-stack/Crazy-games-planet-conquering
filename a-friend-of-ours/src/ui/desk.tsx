@@ -1,7 +1,7 @@
 // The Desk (SPEC §15.1/§15.2): the scene area (office or operation), visit dialogue, cash, news and the racket list.
-import { computeEconomy } from '../sim/economy';
+import { computeEconomy, incomeSummary } from '../sim/economy';
 import { offerAvailable, offerCashCost } from '../sim/offers';
-import { L, money, rate, t } from '../i18n';
+import { L, money, perSec, t } from '../i18n';
 import { data, dispatch, S, sim } from '../store';
 import { adsEnabled, rewardedAd } from '../platform';
 import { Btn, Icon, VideoTag } from './components';
@@ -35,16 +35,25 @@ function StreakChip() {
 
 export function CashPanel({ compact }: { compact?: boolean }) {
   const s = S();
-  const econ = computeEconomy(s, data);
+  // Same selector as the Operation header: the "+$/s" here and there is always one number.
+  const inc = incomeSummary(computeEconomy(s, data), data);
+  const costs = inc.costsPerSec > 0 ? `−${perSec(inc.costsPerSec)}` : perSec(0);
   return (
-    <div class="px-panel felt cash" id="cash">
+    <div class={`px-panel felt cash${compact ? ' compact' : ''}`} id="cash">
       {!compact && <Icon k="meter_cash" />}
       <div class="grow col" style={{ gap: '4px' }}>
         <div class="big num">{money(s.cash)}</div>
         <div class="cash-line">
-          <span class={`rate${econ.netPerSec < 0 ? ' neg' : ''}`}>{rate(econ.netPerSec)}</span>
-          <span class="wages">
-            {t('cash.wages', { amount: money(econ.wagesPerDay + econ.upkeepPerDay) })}
+          <span class="rate" id="cash-income" data-tip={t('cash.income_tip', { net: perSec(inc.netPerSec) })}>
+            {perSec(inc.incomePerSec, true)}
+          </span>
+          <span
+            // Red when wages eat more than the rackets bring in: the cash is shrinking.
+            class={`wages${inc.netPerSec < 0 ? ' neg' : ''}`}
+            id="cash-wages"
+            data-tip={t('cash.wages_tip', { wages: money(inc.wagesPerDay), upkeep: money(inc.upkeepPerDay) })}
+          >
+            {t('cash.wages', { rate: costs })}
           </span>
         </div>
       </div>
@@ -136,10 +145,11 @@ function SceneArea({ portrait }: { portrait?: boolean }) {
         <>
           <Stage which="office" />
           <SceneToggle floating />
+          {/* Offers wait on the Office: nothing is drawn over the strips. */}
+          <OfferToast />
         </>
       )}
       <GoalsChip />
-      <OfferToast />
     </div>
   );
 }

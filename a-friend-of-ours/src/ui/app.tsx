@@ -19,7 +19,7 @@ import { installTips, TipLayer } from './tips';
 import { watchPurchases } from './strips/juice';
 import { ensureStripSheet } from './strips/atlas';
 import { watchGoals } from './goals';
-import { showingOperation } from './operation';
+import { showingOperation, watchVisitsForScene } from './operation';
 
 function Game() {
   const which = tab.value;
@@ -68,6 +68,7 @@ export function App() {
     installTips();
     watchPurchases();
     watchGoals();
+    watchVisitsForScene();
     ensureStripSheet();
   }, []);
   const sc = screen.value;
