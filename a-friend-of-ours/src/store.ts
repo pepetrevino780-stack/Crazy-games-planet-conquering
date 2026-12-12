@@ -141,7 +141,9 @@ export const prefs = signal<Prefs>({
   textScale: 1,
 });
 
-export function initPrefs(): void {
+/** Saved settings win; a first visit takes its language from the platform's locale (CrazyGames) or the browser. */
+export function initPrefs(platformLocale?: string): void {
+  if (platformLocale) prefs.value = { ...prefs.value, lang: defaultLang(platformLocale) };
   try {
     const raw = storage().getItem(PREFS_KEY);
     if (raw) prefs.value = { ...prefs.value, ...(JSON.parse(raw) as Partial<Prefs>) };
@@ -242,15 +244,14 @@ export function installLifecycle(): void {
     if (s && screen.value === 'game' && !document.hidden) save();
   }, data.economy.autosaveMs);
   document.addEventListener('visibilitychange', () => {
+    // No gameplayStop/Start here: CrazyGames tracks tab switches itself and asks games not to report them.
     if (document.hidden) {
       hiddenAt = Date.now();
       save();
-      gameplayStop();
     } else if (hiddenAt && s && screen.value === 'game') {
       const r = catchUp(Date.now() - hiddenAt);
       hiddenAt = 0;
       if (r) awayReport.value = r;
-      if (!pauseReasons.value.size) gameplayStart();
     }
   });
   window.addEventListener('pagehide', () => save());

@@ -1,0 +1,150 @@
+# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.3.0)
+
+Everything the CrazyGames developer portal asks for, plus what was checked and what still blocks release.
+Requirements as read on docs.crazygames.com (SDK v3 intro, game, video ads, data, user, requirements, covers,
+preview videos) in December 2026.
+
+## 1. Upload
+
+| Field | Value |
+|---|---|
+| File | `a-friend-of-ours-crazygames.zip`, made with `npm run build:crazygames && npm run check:size && npm run zip` (rename the output). 169 files, 12.4 MB, `index.html` at the root, relative paths only, SDK v3 `<script>` in `<head>` before the game. |
+| Engine | HTML5 (Phaser 4 + Preact, Vite build) |
+| Orientation | **Both** (landscape and portrait). The game never locks orientation. |
+| Progress Save | **On.** Saves go through `SDK.data`; if the toggle is off the SDK throws `dataModuleDisabled` and the game falls back to localStorage without breaking. |
+| Launch type | Basic Launch is ready now. Full Launch needs one decision (see §8, item 3). |
+| Age rating | PEGI 12 (see §4) |
+| Languages | English, Spanish (Latin American). The game follows `SDK.user.systemInfo.locale` on a first visit. |
+
+## 2. Description
+
+**Short (≤ 160 characters)**
+Run a 1970s crime family from a back-room office: hustle, buy rackets that earn while you're away, keep the law off
+your back and choose who to trust.
+
+**Long**
+Port Haven, 1972. You start with a desk, a phone and one friend who vouches for you. Tap the office to hustle your
+first dollars, buy rackets that keep earning while you're away, and climb from associate to capo in a city run by
+rival families.
+
+People walk through your door every day: a driver with an envelope, a shopkeeper who can't pay, a detective who
+wants a favor. Every choice changes your respect, your greed and your nerves, and the people around you remember what
+you did.
+
+- Idle empire: protection routes, laundromats, a social club, a nightclub and more, each with its own street.
+- Story visits: 110 story cards across 12 Chapter 1 beats, with five origins and two families to join.
+- Heat: four agencies watch you. Bribe, lie low, or take the raid.
+- Turf: take city blocks in wars your crew remembers.
+- Hi-bit pixel art and a 70s crime-funk soundtrack.
+- Plays in landscape and portrait; saves in the cloud.
+
+**Spanish (optional translation)**
+Port Haven, 1972. Empiezas con un escritorio, un teléfono y un amigo que responde por ti. Toca la oficina para
+ganar tus primeros dólares, compra negocios que siguen ganando mientras no estás y sube de asociado a capo en una
+ciudad repartida entre familias rivales. Cada visita es una decisión, y la gente recuerda lo que hiciste.
+
+## 3. Controls
+
+| Action | Mouse / touch | Keyboard |
+|---|---|---|
+| Hustle | Click or tap the office | Space (on the Office view) |
+| Buy a racket | Tap its Buy button (×1 / ×10 / MAX) | Tab to it, Enter |
+| Answer a visitor | Tap an option | 1–4 |
+| Sound on/off | Settings → Sound | M |
+| Close a panel | ✕ button | Esc (optional: on CrazyGames Esc also exits fullscreen, so every panel has a ✕) |
+| Move between buttons | — | Tab / Shift+Tab |
+
+No custom fullscreen button. No Ctrl/Cmd+W or other restricted shortcuts.
+
+## 4. Content (PEGI 12)
+
+Violence is implied and off-screen (no blood, no bodies). The illegal racket is counterfeiting; no drug content.
+No playable gambling. No drinking or smoking as player actions; bars and clubs exist as places. Mild language only.
+All people, families, places and logos are fictional. Real agency names (FBI, Treasury) appear in text only, never
+their seals.
+
+## 5. Covers (`docs/store/`)
+
+| File | Size | Check |
+|---|---|---|
+| `cover_landscape_1920x1080.png` | 1920 × 1080 (16:9) | OK |
+| `cover_portrait_800x1200.png` | 800 × 1200 (2:3) | OK |
+| `cover_square_800x800.png` | 800 × 800 (1:1) | OK |
+
+Rules checked: no borders; no text except the title (the "PORT HAVEN · 1972" tagline was removed this release, by
+re-running `tools/art/title.py`); no icons, logos or buttons; sharp pixel art drawn at integer scale (not upscaled
+blur). The only other lettering is the "HOTEL" neon in the skyline art.
+
+## 6. Preview videos: shot list
+
+Two videos are required: **landscape 1920 × 1080 (16:9)** and **portrait 1080 × 1620 (2:3)**. Each 15–20 s,
+≤ 50 MB, no sound, real gameplay at real speed (no fast-forward). No black-screen or logo intro, no black bars, no
+mouse cursor, no "Play now" or promotional text, no app or social icons. The first frame is the static cover.
+
+**How to record:** use the itch build (`npm run build:itch`, then serve `dist/`; it has no ads and no SDK overlay)
+in a browser window sized exactly 1920 × 1080 (or 1080 × 1620) at zoom 100 %, with the cursor hidden. Prepare saves
+for the later shots with Settings → Export/Import rather than speeding footage up. Touch-style taps read better than
+clicks; a Playwright `recordVideo` session at those viewport sizes gives cursor-free footage.
+
+| # | Time | Landscape 16:9 | Portrait 2:3 |
+|---|---|---|---|
+| 1 | 0.0–1.5 s | The landscape cover as a still frame | The portrait cover as a still frame |
+| 2 | 1.5–4.0 s | Office: quick taps on the desk, "+$" pops, cash counter climbing | Same, office fills the top half, cash panel below |
+| 3 | 4.0–7.0 s | Buy Protection ×10, then switch to OPERATION: the new sprites pop onto the street, income /s rises | Same; the street strip runs full width |
+| 4 | 7.0–10.5 s | A visitor sits down (Lou with the envelope); pick an option; the meters tick | Visit card over the office; tap option 2 |
+| 5 | 10.5–13.5 s | City map: start a turf war on a block, the block flips to your color | Same, map scrolled to the waterfront |
+| 6 | 13.5–16.0 s | The newspaper headline slides in ("Raid on…"), then the raid scene | Same |
+| 7 | 16.0–18.5 s | Rank-up stamp ("Made"), back to the office at night with income ticking | Same; end on the office |
+
+## 7. SDK integration, as verified
+
+Tested with the real SDK v3.8.2 in its localhost mode (`?useLocalSdk=true`), driven by Playwright with a spy on
+every SDK call. CrazyGames' own QA tool has not been run yet (§8).
+
+| Requirement | How it's met | Seen in testing |
+|---|---|---|
+| `SDK.init()` before anything else | `initPlatform()` awaits it (15 s cap, then the game runs without the SDK) | init → `local` |
+| Loading events | `loadingStart` at boot, `loadingStop` before the first frame | in order, once each |
+| Gameplay events | `gameplayStart`/`gameplayStop` on every pause (menus, modals, story, ads), not on tab switches; at most one per second, only on change | no "throttled" console errors |
+| Returning players skip the title | Continue loads the save directly on CrazyGames | lands on the Desk |
+| Saves through the data module | `storage()` wraps `SDK.data` (falls back to localStorage on `dataModuleDisabled`; throws on `dataLimitExcedeed`) | 24 saves in a session; save is 18.7 KB at chapter end (limit 1 MB) |
+| Mute setting | `settings.muteAudio` + listener; wins over the in-game Sound setting; Settings says so | `?muteAudio=true` mutes and shows the note |
+| Rewarded ads | Video icon, cash price always next to it; input blocked and clock paused from the request; muted only once the ad starts; reward only on `adFinished` | hot streak granted after the ad; nothing on error |
+| Midgame ads | Only at natural breaks (SPEC §17), never from menu buttons; CrazyGames enforces the 3-minute spacing, we add our own guard | — |
+| Ad blocker / ads disabled | `hasAdblock()` and `adsDisabled`/`adblock` errors hide every video button; cash alternatives stay | SDK script blocked: game plays, 0 video buttons |
+| Progress | `reportGameCompletedPercentage` (beats done ÷ beats, 100 only at chapter end) and `setGameContext` | 0 → 8 % at beat 2 |
+| Language | `SDK.user.systemInfo.locale` picks es for any Spanish locale, else en | unit-tested |
+| `happytime` | Rank-ups and chapter end only | — |
+
+## 8. Still blocking release
+
+1. **58 draft story cards need your review**: `docs/DRAFT_CARDS.md` (regenerate with `npm run drafts`). Start with
+   the 10 ★ beat cards. Each has approve / edit / cut boxes.
+2. **Origin variants for beats 2 and 3** (ROADMAP M11) are pitched, not written: they are new story and wait for
+   your approval.
+3. **Full Launch: "new players reach gameplay in at most one click."** Today a first-time player goes title → New
+   game → name → Start → intro (skippable). That's fine for Basic Launch. Full Launch needs a choice: skip the title
+   and creator on a first visit (default look, random name, editable later), or submit as Basic Launch first.
+4. **Run the CrazyGames QA tool** on the uploaded zip, including its mobile view (ROADMAP M12, M14).
+5. **Play on a real phone** in both orientations: rotate mid-visit, mid-war and during an ad (ROADMAP M14).
+   Mid-visit rotation is covered by the e2e test; a real device isn't.
+6. **One manual Chapter 1 run** to beat 12 (ROADMAP M11; the sim reaches it at 188 min).
+7. **Record the two preview videos** (§6).
+8. **Turn on Progress Save** in the submission form (§1).
+
+Not blocking:
+- Sound effects are synthesized in-game (original). CC0 packs (Kenney) can replace any of them by dropping files
+  into `assets/audio/sfx/` with the same key; the download from kenney.nl was blocked here, so that step is yours.
+- Some touch targets are below the 44 px comfort size (meters 28 px tall, the OFFICE/OPERATION toggle 36 px). They
+  meet SPEC §15.5 and WCAG AA (24 px).
+- Five music tracks in `data/audio.json` are not shipped; their moments fall back to the seven that are.
+
+## 9. Budgets (SPEC §22)
+
+| Budget | Target | Measured |
+|---|---|---|
+| Initial download (gz) | ≤ 5 MB | 1.27 MB by `check:size` (counts all art); 661 KB actually fetched before the title, 959 KB before the Desk is playable |
+| Total build | ≤ 25 MB | 14.08 MB, 169 files (CrazyGames limit 250 MB / 1500 files) |
+| Time to playable, 4G mid phone | ≤ 4 s | ≈ 1 s of CPU to the title at 4× CPU slowdown; plus download ≈ 0.6 s on fast 4G (9 Mbps) or ≈ 3.5 s on slow 4G (1.6 Mbps). Real phone not measured. |
+| FPS | 60 | 52–60 fps at 4× CPU slowdown in headless Chromium (software GL); real phone not measured |
+| Sim step | < 1 ms | avg 0.019 ms, p99 0.059 ms, max 2.9 ms over a 4-hour run (`npm run sim`) |

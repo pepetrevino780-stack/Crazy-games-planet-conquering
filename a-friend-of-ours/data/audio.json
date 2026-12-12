@@ -235,5 +235,15 @@
   "rankup": "music_rankup",
   "activity:therapist": "music_sad",
   "chapter_end": "music_sad"
- }
+ },
+ "fallbacks": {
+  "_note": "Tracks outside the launch set (not downloaded by default) play these instead; the chain ends at a launch track.",
+  "music_office_alt": "music_office",
+  "music_heat": "music_war",
+  "music_shepherd": "music_sitdown",
+  "music_streak": "music_office",
+  "music_rankup": "music_title"
+ },
+ "crossfadeMs": 1200,
+ "nightFromDayFraction": 0.75
 }

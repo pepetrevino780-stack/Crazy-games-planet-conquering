@@ -9,8 +9,9 @@ const MODES: Record<string, { platform: string; profile: string; ads: string; de
   mature: { platform: 'local', profile: 'mature', ads: 'none', debug: '0' },
 };
 
-// The CrazyGames SDK tag only goes into the CrazyGames build (SPEC §17). It loads async so
-// an ad blocker or a slow network never holds up the first paint.
+// The CrazyGames SDK tag only goes into the CrazyGames build (SPEC §17). The SDK v3 docs ask for it in <head>,
+// loaded before the game code; the game's module script is deferred, so it always runs after the SDK. A blocked
+// or failed script only leaves window.CrazyGames unset, and the game carries on without it.
 function crazySdk(mode: string): Plugin {
   return {
     name: 'afoo-crazygames-sdk',
@@ -18,7 +19,7 @@ function crazySdk(mode: string): Plugin {
       if (mode !== 'crazygames') return html;
       return html.replace(
         '<!--sdk-->',
-        '<script id="cg-sdk" async src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>',
+        '<script id="cg-sdk" src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>',
       );
     },
   };

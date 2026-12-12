@@ -232,6 +232,23 @@ for (const [k, v] of Object.entries(raw.strings.en))
   for (const w of BANNED_PORTAL)
     if (new RegExp(`\\b${w}`, 'i').test(v)) err(`strings/en.json ${k}: banned word "${w}"`);
 
+// Audio: every moment reaches a launch track through the fallbacks, and every launch track is credited by title
+// in docs/CREDITS.md (CC BY 4.0 needs the credit wherever the track ships).
+const tracks = new Map(raw.audio.music.map((m) => [m.key, m]));
+for (const [moment, first] of Object.entries(raw.audio.moments)) {
+  let key: string | undefined = first;
+  for (let hops = 0; key && hops < 6 && !tracks.get(key)?.launch; hops++) {
+    if (!tracks.has(key)) err(`audio.json moments.${moment}: unknown track "${key}"`);
+    key = raw.audio.fallbacks[key];
+  }
+  if (!key || !tracks.get(key)?.launch)
+    err(`audio.json moments.${moment}: no launch track through fallbacks`);
+}
+const creditsMd = readFileSync(join(DATA, '..', 'docs', 'CREDITS.md'), 'utf8');
+for (const m of raw.audio.music)
+  if (m.launch && !creditsMd.includes(`"${m.title}"`))
+    err(`docs/CREDITS.md: launch track "${m.title}" not credited`);
+
 // ---------- report ----------
 const portalCount = cards.filter((c) => c.card.profiles.includes('portal12')).length;
 console.log(`validate: ${cards.length} cards (${portalCount} portal12) in ${cardFiles.length} files`);

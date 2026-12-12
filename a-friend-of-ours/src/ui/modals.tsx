@@ -15,6 +15,7 @@ import { PixelImage } from './gfx';
 import { NpcFace } from './faces';
 import { closeModal, modals, openModal, toast, type ModalSpec } from './uistate';
 import { SettingsModal } from './settings';
+import { CreditsModal } from './credits';
 import { BribeTable } from './hq';
 import { LuxuryList, PetList } from './shopcards';
 import { HireList, npcPortrait, roleName } from './crew';
@@ -434,13 +435,17 @@ function Confirm({ m }: { m: Extract<ModalSpec, { kind: 'confirm' }> }) {
 export function ModalHost() {
   const m = modals.value[0];
   if (!m) return null;
-  if (m.kind !== 'settings' && m.kind !== 'confirm' && m.kind !== 'howto' && !hasGame()) {
+  const menuSafe =
+    m.kind === 'settings' || m.kind === 'credits' || m.kind === 'confirm' || m.kind === 'howto';
+  if (!menuSafe && !hasGame()) {
     closeModal();
     return null;
   }
   switch (m.kind) {
     case 'settings':
       return <SettingsModal onClose={() => close()} />;
+    case 'credits':
+      return <CreditsModal onClose={() => close()} />;
     case 'goals':
       return (
         <Modal title={t('goals.title')} onClose={() => close()}>

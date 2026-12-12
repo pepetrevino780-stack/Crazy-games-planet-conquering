@@ -1,6 +1,6 @@
 {
   "name": "a-friend-of-ours",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "A Friend of Ours: a 1970s pixel-art mafia boss idle game (Chapter 1, Port Haven 1972).",
@@ -8,6 +8,7 @@
     "dev": "vite",
     "test": "vitest run",
     "validate": "tsx scripts/validate.ts",
+    "drafts": "tsx scripts/drafts.ts",
     "sim": "tsx scripts/sim.ts",
     "e2e": "playwright test --trace off",
     "build": "npm run build:crazygames",

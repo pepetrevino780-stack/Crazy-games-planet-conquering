@@ -591,6 +591,11 @@ export interface AudioData {
   music: { key: string; title: string; artist: string; file: string; launch: boolean; use: string }[];
   sfx: { key: string; use: string; file: string }[];
   moments: Record<string, string>;
+  /** A track that is not shipped plays this one instead (keys starting with _ are notes). */
+  fallbacks: Record<string, string>;
+  crossfadeMs: number;
+  /** From this share of the game day on, the office plays its night cue. */
+  nightFromDayFraction: number;
 }
 
 // ---------- strings ----------

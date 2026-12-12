@@ -13,7 +13,8 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 from pixelkit import Canvas, RAMPS, upscale, text_mask
 
-FONT = "/usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBold.ttf"
+# Crimson Text SemiBold (SIL OFL, github.com/google/fonts ofl/crimsontext); AFOO_TITLE_FONT points elsewhere.
+FONT = os.environ.get("AFOO_TITLE_FONT", "/usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBold.ttf")
 RNG = np.random.default_rng(72)
 
 
@@ -183,8 +184,7 @@ def cover(w, h, scale, horizon, cast, logo_scale, seed):
     if lg.width > w * 0.92:
         lg = lg.resize((int(w * 0.92), int(lg.height * w * 0.92 / lg.width)), Image.NEAREST)
     bg.alpha_composite(lg, ((w - lg.width) // 2, int(h * 0.05)))
-    sub = upscale(logo(15, 2, "PORT HAVEN  ·  1972"), max(2, logo_scale))
-    bg.alpha_composite(sub, ((w - sub.width) // 2, int(h * 0.05) + lg.height + logo_scale * 5))
+    # No "PORT HAVEN · 1972" tagline: CrazyGames covers may carry no text except the game's title.
     return bg.convert("RGB")
 
 

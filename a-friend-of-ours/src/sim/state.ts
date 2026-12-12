@@ -169,7 +169,14 @@ export interface GameState {
     earnedByClicks: number;
     blocksTaken: number;
   };
-  settings: { lang: 'en' | 'es'; music: number; sfx: number; reducedMotion: boolean; textScale: number };
+  settings: {
+    lang: 'en' | 'es';
+    music: number;
+    sfx: number;
+    reducedMotion: boolean;
+    textScale: number;
+    muted?: boolean;
+  };
   /**
    * The spotlight tutorial (SPEC §13.6): which step is showing, or done. Missing on saves from before the
    * tutorial existed (those players are past it) and on headless runs, which never show one.

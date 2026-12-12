@@ -12,6 +12,7 @@ import { bribeCost } from '../src/sim/meters';
 import { formatMoney } from '../src/sim/formulas';
 import { blocksOwned } from '../src/sim/helpers';
 import { roleUnlocked } from '../src/sim/crew';
+import { serialize } from '../src/sim/save';
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -24,7 +25,20 @@ export interface SimReport {
   visits: number;
   wars: number;
   raids: number;
-  final: { cash: number; lifetime: number; respect: number; blocks: number; netPerSec: number; day: number };
+  final: {
+    cash: number;
+    lifetime: number;
+    respect: number;
+    blocks: number;
+    netPerSec: number;
+    day: number;
+    faction: string | null;
+    beat: number;
+    /** Bytes of one save at the end (CrazyGames data module limit: 1 MB for all keys together). */
+    saveBytes: number;
+    /** Milliseconds per sim step over the whole run: mean, 99th percentile and worst. */
+    stepMs: { avg: number; p99: number; max: number };
+  };
 }
 
 export function runSim(opts: {
@@ -56,8 +70,12 @@ export function runSim(opts: {
     if (milestones[k] === undefined) milestones[k] = Math.round(mins() * 10) / 10;
   };
 
+  // Sim step cost (SPEC §22: < 1 ms target, > 4 ms hard fail), timed on every step of the run.
+  const stepTimes = new Float64Array(totalSteps);
   for (let i = 0; i < totalSteps; i++) {
+    const t0 = performance.now();
     step(s, ctx);
+    stepTimes[i] = performance.now() - t0;
     for (const e of ctx.events) {
       if (e.type === 'visitStarted') visits++;
       if (e.type === 'beat' && beats[e.beat] === undefined) beats[e.beat] = Math.round(mins() * 10) / 10;
@@ -84,10 +102,15 @@ export function runSim(opts: {
       else if (v.stage === 'waiting' && age > 6000) {
         const card = data.card.get(v.cardId)!;
         const allowed = card.options.map((_, k) => k).filter((k) => optionAllowed(s, data, card, k));
+        // The family offer joins the family asked for (--faction), so both families' paths get simulated.
+        const joins = allowed.find((k) =>
+          card.options[k].effects.some((e) => 'setFaction' in e && e.setFaction === opts.faction),
+        );
         const pick =
-          allowed.length > 1 && botRand() < 0.35
+          joins ??
+          (allowed.length > 1 && botRand() < 0.35
             ? allowed[1 + Math.floor(botRand() * (allowed.length - 1))]
-            : allowed[0];
+            : allowed[0]);
         if (pick !== undefined) act({ type: 'chooseOption', target, index: pick });
       } else if (v.stage === 'result' && age > 9000) act({ type: 'dismissVisit', target });
     }
@@ -198,7 +221,21 @@ export function runSim(opts: {
       blocks: blocksOwned(s).length,
       netPerSec: econ.netPerSec,
       day: s.clock.day,
+      faction: s.player.factionId ?? null,
+      beat: s.chapter.beat,
+      saveBytes: serialize(s).length,
+      stepMs: stepStats(stepTimes),
     },
+  };
+}
+
+function stepStats(t: Float64Array): { avg: number; p99: number; max: number } {
+  const sorted = Float64Array.from(t).sort();
+  const sum = t.reduce((a, b) => a + b, 0);
+  return {
+    avg: sum / t.length,
+    p99: sorted[Math.floor(sorted.length * 0.99)],
+    max: sorted[sorted.length - 1],
   };
 }
 
@@ -219,6 +256,13 @@ if (process.argv[1]?.includes('sim')) {
   const f = r.final;
   console.log(
     `Final: day ${f.day}, cash ${formatMoney(f.cash)}, lifetime ${formatMoney(f.lifetime)}, respect ${Math.floor(f.respect)}, blocks ${f.blocks}, net ${formatMoney(f.netPerSec)}/s`,
+  );
+  console.log(
+    `Save size: ${(f.saveBytes / 1024).toFixed(1)} KB (save + backup must stay under the 1 MB data module limit)`,
+  );
+  const st = f.stepMs;
+  console.log(
+    `Sim step: avg ${st.avg.toFixed(3)} ms · p99 ${st.p99.toFixed(3)} ms · max ${st.max.toFixed(2)} ms (SPEC §22: < 1 ms, hard fail > 4 ms)`,
   );
   console.log(
     '\nTargets (SPEC §5.10): protection <10 s · numbers <1 min · bar 5–8 min · made 25–40 min · capo 80–110 min · chapter 3–4 h · 60–90 visits',

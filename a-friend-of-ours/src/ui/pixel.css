@@ -387,6 +387,12 @@ input {
 [data-layout='short'] .topbar .brand {
   display: none;
 }
+/* Below 1200 px the wordmark squeezes the meters unreadable (CrazyGames iframes of 907–1150 px wide). */
+@media (max-width: 1199px) {
+  .topbar .brand {
+    display: none;
+  }
+}
 
 /* ---------- tabs ---------- */
 .tabbar {
@@ -1329,6 +1335,38 @@ input {
 [data-layout='portrait'] .meter .mnum {
   min-width: 2ch;
 }
+/* Narrow landscape (CrazyGames iframes of 907–1077 px): fixed 5 px segments no longer fit, so the meters stretch
+   on the same grid as the phone layouts. */
+@media (max-width: 1099px) {
+  [data-layout='landscape'] .topbar .group {
+    display: grid;
+    grid-template-columns: auto repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+  [data-layout='landscape'] .topbar .grow {
+    display: none;
+  }
+  [data-layout='landscape'] .meter {
+    gap: 2px;
+    padding: 0;
+    min-width: 0;
+  }
+  [data-layout='landscape'] .meter .segs {
+    flex: 1;
+    min-width: 0;
+  }
+  [data-layout='landscape'] .meter .seg {
+    flex: 1;
+    width: auto;
+    min-width: 2px;
+  }
+  [data-layout='landscape'] .meter .mnum {
+    min-width: 2ch;
+  }
+}
 
 /* ---------- tooltips ---------- */
 .tip-bubble {
@@ -1855,4 +1893,22 @@ input {
 .glossary dd {
   margin: 0;
   font-size: var(--b-s);
+}
+
+/* Blocks input while an ad is requested or playing; the SDK draws the ad itself above the game. */
+.ad-block {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ad-wait {
+  background: var(--ink);
+  color: var(--gold);
+  border: 4px solid currentColor;
+  padding: 8px 16px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: var(--t-s);
 }

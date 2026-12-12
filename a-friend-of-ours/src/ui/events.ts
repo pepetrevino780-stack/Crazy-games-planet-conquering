@@ -117,6 +117,7 @@ function onEvent(e: SimEvent): void {
     case 'crew': {
       const name = npcName(s, data, e.npcId);
       const bad = ['snitch', 'defect', 'jailed', 'unpaid'].includes(e.kind);
+      if (bad) sfx('thud');
       toast(t(`toast.crew.${e.kind}`, { name }), bad ? 'bad' : 'good');
       return;
     }
@@ -148,8 +149,10 @@ function onEvent(e: SimEvent): void {
       );
       return;
     case 'boost':
-      if (e.id === 'hot_streak')
+      if (e.id === 'hot_streak') {
+        if (e.on) sfx('coin');
         toast(e.on ? t('toast.hot_on') : t('toast.hot_off'), e.on ? 'good' : undefined);
+      }
       return;
     default:
       return;

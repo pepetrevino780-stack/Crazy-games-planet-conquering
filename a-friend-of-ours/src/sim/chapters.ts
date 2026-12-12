@@ -103,3 +103,20 @@ export function calendarDate(day: number, year: number, lang: 'en' | 'es'): stri
     ? `${wd} ${d.getUTCDate()} de ${m} de ${d.getUTCFullYear()}`
     : `${wd}, ${m} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
 }
+
+/**
+ * Story progress for the platform's completion report, 0–100: beats finished out of every beat shipped so far
+ * (chapters with no beats yet do not count). 100 only once the last shipped beat is done, so a new chapter later
+ * lowers it again, as CrazyGames asks for updated games.
+ */
+export function storyProgress(s: GameState, data: GameData): number {
+  const shipped = data.chapters.chapters.filter((c) => c.beats.length > 0);
+  const total = shipped.reduce((n, c) => n + c.beats.length, 0);
+  if (!total) return 0;
+  let done = 0;
+  for (const c of shipped) {
+    if (c.id < s.chapter.id) done += c.beats.length;
+    else if (c.id === s.chapter.id) done += s.chapter.completed ? c.beats.length : s.chapter.beat - 1;
+  }
+  return Math.round((100 * Math.min(done, total)) / total);
+}

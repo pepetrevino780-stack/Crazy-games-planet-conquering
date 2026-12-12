@@ -40,8 +40,9 @@ npm install
 npm run dev                 # http://localhost:5173 (debug panel: add ?debug, toggle with F2 or `)
 npm test                    # unit tests (sim, content, strings)
 npm run validate            # checks every file in data/ (schemas, cross-references, banned words)
-npm run sim -- --hours 4    # headless balance run with a pacing report
-npm run e2e                 # Playwright smoke test at 1280×720, 390×844 and 844×390
+npm run sim -- --hours 4    # headless balance run with a pacing report (and sim step timing)
+npm run drafts              # docs/DRAFT_CARDS.md: every draft story card, for review
+npm run e2e                 # Playwright tests at 1280×720, 1150×631, 390×844 and 844×390
 npm run lint                # ESLint + Prettier
 ```
 
@@ -52,7 +53,7 @@ npm run build:crazygames    # dist/ with the CrazyGames SDK v3 (ads, cloud save)
 npm run build:itch          # dist/ with no ads, profile portal12
 npm run build:mature        # dist/ for a future Steam edition, profile mature
 npm run check:size          # fails if dist/ breaks the SPEC §22 size budgets
-npm run zip                 # a-friend-of-ours.zip of dist/, ready to upload
+npm run zip                 # a-friend-of-ours.zip of dist/, ready to upload (see docs/SUBMISSION.md)
 npm run build:play          # itch build copied to play/ (GitHub Pages)
 ```
 
