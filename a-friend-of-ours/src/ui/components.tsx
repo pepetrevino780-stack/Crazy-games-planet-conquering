@@ -1,4 +1,4 @@
-// Small shared pieces: icons, segmented meters, modal frame, effect arrows, toasts, flashes, ad overlay.
+// Small shared pieces: icons, segmented meters, modal frame, effect arrows, flashes, ad overlay (toasts: toasts.tsx).
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { assetUrl } from '../assets';
@@ -6,7 +6,7 @@ import { t } from '../i18n';
 import { fakeAd } from '../platform';
 import type { PreviewArrow } from '../sim/storylets/preview';
 import { data, S } from '../store';
-import { flash, shaking, toasts } from './uistate';
+import { flash, shaking } from './uistate';
 import { sfx } from '../audio';
 import { showTip } from './tips';
 
@@ -146,23 +146,11 @@ export function Arrows({ arrows }: { arrows: PreviewArrow[] }) {
   );
 }
 
-export function Toasts() {
-  return (
-    <div class="toasts" aria-live="polite">
-      {toasts.value.map((x) => (
-        <div key={x.id} class={`toast ${x.tone ?? ''}`}>
-          {x.text}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function Flash() {
   const f = flash.value;
   if (!f) return null;
   if (S().settings.reducedMotion) return null;
-  return <div key={f.id} class={`flash ${f.tone}`} />;
+  return <div key={f.id} class={`screen-flash ${f.tone}`} />;
 }
 
 /** Dev builds stand in a 3-second fake ad so the flow can be tested without the SDK. */

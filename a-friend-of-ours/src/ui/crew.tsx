@@ -10,6 +10,7 @@ import { data, dispatch, S, sim } from '../store';
 import { adsEnabled, rewardedAd } from '../platform';
 import { Btn, Icon, VideoTag } from './components';
 import { NpcFace } from './faces';
+import { lockShort, lockText } from './locks';
 import { openModal, toast } from './uistate';
 
 export function roleName(id: string | undefined): string {
@@ -185,6 +186,7 @@ export function HireList({ roles }: { roles?: string[] }) {
     <div class="col" style={{ gap: '4px' }}>
       {list.map((r) => {
         const open = roleUnlocked(s, data, r.id);
+        const lock = `rank:${r.unlock.rank}`;
         return (
           <div class={`biz${open ? '' : ' locked'}`}>
             <Icon
@@ -203,15 +205,18 @@ export function HireList({ roles }: { roles?: string[] }) {
               <div class="meta">
                 {t(`role.${r.id}.desc`)} · {t('crew.wage', { amount: money(r.wagePerDay) })}
               </div>
+              {!open && <div class="meta lock-why">{lockText(lock)}</div>}
             </div>
-            <button
-              class="px-btn buy gold"
+            {/* A locked role says what opens it ("Get made"), not just "Locked". */}
+            <Btn
+              class={`buy${open ? ' gold' : ''}`}
               id={`hire-${r.id}`}
               disabled={!open || s.cash < r.hireCost}
+              why={open ? t('why.need', { amount: money(r.hireCost) }) : lockText(lock)}
               onClick={() => dispatch({ type: 'hireCrew', roleId: r.id })}
             >
-              {open ? money(r.hireCost) : t('ui.locked')}
-            </button>
+              {open ? money(r.hireCost) : lockShort(lock)}
+            </Btn>
           </div>
         );
       })}

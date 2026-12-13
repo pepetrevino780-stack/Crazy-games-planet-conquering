@@ -1,11 +1,11 @@
 // One racket's street: a canvas at the largest integer device-pixel scale that fits the row height, redrawn only
 // when what it shows changes (owned, closures, width, scale) or while it is animating.
-import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { drawStrip } from './draw';
 import { flicker, pops, registerStrip, reducedMotion, type LiveStrip } from './juice';
 import { FIT_FULL, placeCopies, stripScale, type StripFit } from './placement';
 import { stripAtlas, stripSheet } from './atlas';
+import { t } from '../../i18n';
 
 export interface StripProps {
   id: string;
@@ -14,11 +14,9 @@ export interface StripProps {
   board: boolean;
   /** How tall the row is meant to be; see stripScale. */
   fit?: StripFit;
-  /** Overlays (info chip) drawn over the sky. */
-  children?: ComponentChildren;
 }
 
-export function StripCanvas({ id, owned, inactive, board, fit = FIT_FULL, children }: StripProps) {
+export function StripCanvas({ id, owned, inactive, board, fit = FIT_FULL }: StripProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const [cssW, setCssW] = useState(0);
@@ -29,6 +27,9 @@ export function StripCanvas({ id, owned, inactive, board, fit = FIT_FULL, childr
   const devW = Math.max(0, Math.round(cssW * dpr));
   const H = (atlas?.stripHeight ?? 40) * k;
   const shown = atlas ? placeCopies(atlas, id, owned, Math.floor(devW / k)).shown : 0;
+  // "Buy your first" stands just right of the ghost copy that draw.ts paints on an empty street.
+  const R = atlas?.rackets[id];
+  const ghostLeft = R ? ((R.pad + R.w + 6) * k) / dpr : null;
   const props = useRef({ owned, inactive, board, k });
   props.current = { owned, inactive, board, k };
 
@@ -96,7 +97,11 @@ export function StripCanvas({ id, owned, inactive, board, fit = FIT_FULL, childr
         style={{ width: `${devW / dpr}px`, height: `${H / dpr}px` }}
         aria-hidden="true"
       />
-      {children}
+      {owned === 0 && ghostLeft !== null && (
+        <span class="strip-empty" style={{ left: `${ghostLeft}px` }}>
+          {t('biz.buy_first')}
+        </span>
+      )}
       {shown < owned && <span class="strip-count num">×{owned}</span>}
     </div>
   );

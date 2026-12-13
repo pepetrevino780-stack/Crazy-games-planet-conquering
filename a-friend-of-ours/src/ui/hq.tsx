@@ -8,50 +8,48 @@ import { ActivityCards, LuxuryList, OfficeItemList, PetList } from './shopcards'
 import { LookEditor } from './look';
 import { Stage } from './Stage';
 import { hqPage } from './uistate';
-import { layout } from './layout';
 
 const PAGES = ['office', 'lifestyle', 'pets', 'wardrobe', 'bribes'] as const;
 
 function OfficePage() {
   const s = S();
   const picks = Object.entries(data.lifestyle.officeSlots).filter(([, v]) => v.pick);
+  // Landscape: the office on the left, the item cards beside it, so a whole row of cards is on screen (stacked,
+  // the page edge cut every card after its first line). Portrait stacks them (CSS).
   return (
-    <>
-      <div
-        class="stage"
-        style={{
-          aspectRatio: '384 / 280',
-          maxHeight: layout.value === 'portrait' ? undefined : '46vh',
-          flex: 'none',
-        }}
-      >
-        <Stage which="office" />
+    <div class="hq-office">
+      <div class="hq-office-view">
+        <div class="stage" style={{ aspectRatio: '384 / 280', flex: 'none' }}>
+          <Stage which="office" />
+        </div>
+        {picks.map(([slot]) => {
+          const owned = [
+            ...s.lifestyle.officeItems.filter((id) => data.item.get(id)?.office?.slot === slot),
+            ...Object.keys(s.lifestyle.pets).filter(
+              (id) => data.pet.get(id)?.office.slot === slot || data.pet.get(id)?.office.grown?.slot === slot,
+            ),
+          ];
+          if (owned.length < 2) return null;
+          return (
+            <div class="row wrap">
+              <span>{t(`slot.${slot}`)}</span>
+              {owned.map((id) => (
+                <Btn
+                  class={s.lifestyle.picks[slot] === id ? 'gold' : 'navy'}
+                  onClick={() => dispatch({ type: 'setOfficePick', slot, id })}
+                >
+                  {L(data.item.get(id)?.name ?? data.pet.get(id)?.name)}
+                </Btn>
+              ))}
+            </div>
+          );
+        })}
       </div>
-      {picks.map(([slot]) => {
-        const owned = [
-          ...s.lifestyle.officeItems.filter((id) => data.item.get(id)?.office?.slot === slot),
-          ...Object.keys(s.lifestyle.pets).filter(
-            (id) => data.pet.get(id)?.office.slot === slot || data.pet.get(id)?.office.grown?.slot === slot,
-          ),
-        ];
-        if (owned.length < 2) return null;
-        return (
-          <div class="row wrap">
-            <span>{t(`slot.${slot}`)}</span>
-            {owned.map((id) => (
-              <Btn
-                class={s.lifestyle.picks[slot] === id ? 'gold' : 'navy'}
-                onClick={() => dispatch({ type: 'setOfficePick', slot, id })}
-              >
-                {L(data.item.get(id)?.name ?? data.pet.get(id)?.name)}
-              </Btn>
-            ))}
-          </div>
-        );
-      })}
-      <div class="h-title">{t('hq.items')}</div>
-      <OfficeItemList />
-    </>
+      <div class="hq-office-items">
+        <div class="h-title">{t('hq.items')}</div>
+        <OfficeItemList />
+      </div>
+    </div>
   );
 }
 

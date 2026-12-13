@@ -57,9 +57,10 @@ export interface Toast {
 }
 export const toasts = signal<Toast[]>([]);
 let toastId = 0;
-export function toast(text: string, tone?: 'good' | 'bad', ms = 3500): void {
+/** At most two at a time (the newest push the oldest out), each gone after ~4 s. See toasts.tsx for where. */
+export function toast(text: string, tone?: 'good' | 'bad', ms = 4000): void {
   const id = ++toastId;
-  toasts.value = [...toasts.value.slice(-2), { id, text, tone }];
+  toasts.value = [...toasts.value.slice(-1), { id, text, tone }];
   setTimeout(() => {
     toasts.value = toasts.value.filter((x) => x.id !== id);
   }, ms);
@@ -108,3 +109,9 @@ export const showDebug = signal(false);
 
 /** Desk scene area: the office (hustle clicks) or the operation (every owned street). */
 export const sceneView = signal<'office' | 'operation'>('office');
+
+/**
+ * The landscape visit box that could not show all of itself under the visitor's shoulders: it opens in the right
+ * column instead. Keyed by visit and window size, so a new visitor or a resize tries the office again.
+ */
+export const visitDocked = signal<string | null>(null);

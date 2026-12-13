@@ -1,4 +1,4 @@
-# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.3.0)
+# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.3.1)
 
 Everything the CrazyGames developer portal asks for, plus what was checked and what still blocks release.
 Requirements as read on docs.crazygames.com (SDK v3 intro, game, video ads, data, user, requirements, covers,

@@ -521,6 +521,13 @@ input {
   flex-wrap: wrap;
   gap: 4px 16px;
 }
+/* Phones in portrait: always two lines, so the panel (and the racket list under it) never jumps when the first
+   income appears and the line would start to wrap. A moving BUY button eats fast taps. */
+[data-layout='portrait'] .cash-line {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
 /* Income big and green, wages small under it; both per second and from the same selector as the Operation view. */
 .cash .rate {
   font-family: var(--title);
@@ -616,7 +623,7 @@ input {
   background: #1d2029;
   color: var(--muted);
 }
-.biz.flash {
+.biz.bought {
   animation: rowflash 0.35s steps(2);
 }
 @keyframes rowflash {
@@ -637,7 +644,8 @@ input {
   font-size: var(--b-s);
   color: #b7c9a9;
 }
-.biz .closed {
+.biz .closed,
+.biz .meta.lock-why {
   color: var(--warn);
 }
 .biz .buy {
@@ -686,15 +694,56 @@ input {
   flex-direction: column;
   gap: 8px;
 }
+.visit-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .visit-overlay {
   position: absolute;
   left: 10px;
   right: 10px;
   bottom: 10px;
   z-index: 5;
+  /* visit.tsx lowers this so the box never rises over the visitor's head and shoulders. */
   max-height: calc(100% - 20px);
   overflow-y: auto;
   animation: rise 0.25s steps(5);
+}
+.visit-overlay .portrait {
+  width: 56px;
+  height: 56px;
+}
+/* A wide office (desktop): who and what on the left, the answers on the right, so the box stays low enough for
+   the visitor to show above it. */
+.landscape-left {
+  container: scene / inline-size;
+}
+@container scene (min-width: 500px) {
+  .visit-overlay {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .visit-overlay > .who,
+  .visit-overlay > .visit-body {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  /* Face and name on one line, the speech under both: the text gets the column's full width. */
+  .visit.visit-overlay .who {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .visit.visit-overlay .who > .grow {
+    display: contents;
+  }
+  .visit.visit-overlay .who .speaker {
+    margin: 0;
+  }
+  .visit.visit-overlay .who .text {
+    grid-column: 1 / -1;
+  }
 }
 @keyframes rise {
   from {
@@ -1072,6 +1121,16 @@ input {
 .origin.on {
   outline: 4px solid var(--gold);
 }
+.origin-art {
+  height: 84px;
+  margin: -8px -8px 0;
+  border-bottom: 3px solid var(--ink);
+  flex: none;
+}
+[data-layout='portrait'] .origin-art,
+[data-layout='short'] .origin-art {
+  height: 64px;
+}
 .origin .diff {
   font-family: var(--title);
   font-size: var(--t-xs);
@@ -1120,32 +1179,31 @@ input {
 }
 
 /* ---------- toasts, flashes, floaters ---------- */
-.toasts {
+.toast-stack {
+  /* Placed by toasts.tsx after every render: the first spot that hides nothing the player needs. */
   position: fixed;
   top: calc(64px + var(--safe-t));
-  left: 50%;
-  transform: translateX(-50%);
+  right: 8px;
   z-index: 70;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   pointer-events: none;
-  width: min(440px, 92vw);
+  width: min(340px, calc(100vw - 16px));
 }
-/* In landscape, centre toasts over the office so they never cover the cash readout in the right column. */
-[data-layout='portrait'] .toasts {
-  top: auto;
-  bottom: calc(64px + var(--safe-b));
+.toast-stack:empty,
+.toast-stack:has(> .toasts:empty:only-child) {
+  display: none;
 }
-[data-layout='landscape'] .toasts,
-[data-layout='short'] .toasts {
-  --rc: clamp(300px, 36vw, 480px);
-  left: calc((100vw - var(--rc)) / 2);
-  width: min(440px, calc(100vw - var(--rc) - 40px));
+.toasts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .toast {
-  padding: 8px 16px;
-  font-size: var(--b-m);
+  padding: 4px 8px;
+  font-size: var(--b-s);
+  line-height: 1.25;
   background: var(--navy);
   border: 4px solid var(--ink);
   animation: rise 0.2s steps(4);
@@ -1157,20 +1215,20 @@ input {
 .toast.good {
   background: var(--felt);
 }
-.flash {
+.screen-flash {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 65;
-  animation: flash 0.6s steps(3) forwards;
+  animation: screenflash 0.6s steps(3) forwards;
 }
-.flash.red {
+.screen-flash.red {
   background: rgba(201, 88, 60, 0.45);
 }
-.flash.gold {
+.screen-flash.gold {
   background: rgba(212, 166, 74, 0.35);
 }
-@keyframes flash {
+@keyframes screenflash {
   to {
     opacity: 0;
   }
@@ -1398,7 +1456,9 @@ input {
   border: 4px solid var(--ink);
   background: var(--felt-dark);
 }
-.racket.flash .store-bar {
+/* "bought", never "flash": .screen-flash is a fixed full-screen overlay, and sharing its name once turned the bought
+   row into an invisible click-through layer for 0.6 s, so fast BUY clicks fell through. */
+.racket.bought .store-bar {
   animation: rowflash 0.35s steps(2);
 }
 .store-bar {
@@ -1497,17 +1557,41 @@ input {
   color: var(--good);
   white-space: nowrap;
 }
-.op-label .strip-chip {
+.op-label .strip-chip,
+.store-bar .strip-chip {
   position: static;
   background: none;
   border: 0;
   padding: 0;
+}
+.store-bar .name-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.store-bar .strip-chip {
+  max-width: none;
+  flex-wrap: wrap;
 }
 .badge-sprite {
   display: inline-block;
   flex: none;
   image-rendering: pixelated;
   background-repeat: no-repeat;
+}
+.strip-empty {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  font-size: var(--b-s);
+  color: var(--cream);
+  background: rgba(8, 10, 14, 0.7);
+  border: 2px solid var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
 }
 .strip-count {
   position: absolute;
@@ -1624,16 +1708,31 @@ input {
   cursor: pointer;
   text-align: left;
 }
-/* Portrait: the stage is too narrow for the chip and the OFFICE | OPERATION toggle on one row, so the chip sits
-   on the desk edge and the offer toast drops below the toggle. */
+/* Portrait: the chip takes the top-left corner, off the desk, beside OFFICE | OPERATION. The row is narrow, so the
+   chip turns into two rows (label and progress, then the goal on up to two lines). */
 [data-layout='portrait'] .goals-chip {
-  top: auto;
-  bottom: 8px;
-  max-width: calc(100% - 16px);
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: 'k p' 'v v';
+  justify-content: space-between;
+  gap: 2px 8px;
+  max-width: calc(100% - 210px);
+  min-width: 120px;
+  padding: 2px 6px;
 }
-[data-layout='portrait'] .offer-toast {
-  bottom: auto;
-  top: 52px;
+[data-layout='portrait'] .goals-chip .k {
+  grid-area: k;
+}
+[data-layout='portrait'] .goals-chip .p {
+  grid-area: p;
+}
+[data-layout='portrait'] .goals-chip .v {
+  grid-area: v;
+  white-space: normal;
+  line-height: 1.1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 .goals-chip .k {
   font-family: var(--title);
@@ -1687,26 +1786,37 @@ input {
 /* ---------- offers and the active boost ---------- */
 /* Bottom-right of the scene: the event toasts use the top centre, so the two never stack. */
 .offer-toast {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 6;
-  width: min(300px, calc(100% - 16px));
-  padding: 8px;
+  pointer-events: auto;
+  padding: 4px 4px 4px 8px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
   animation: offerin 0.3s steps(5);
 }
 .offer-toast .offer-title {
   flex: 1;
+  min-width: 0;
   font-size: var(--b-s);
+  line-height: 1.15;
   color: var(--gold);
 }
+.offer-toast .offer-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.offer-toast .offer-btns .px-btn {
+  min-height: 40px;
+  padding: 4px 8px;
+}
 .offer-toast .close {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 32px;
   padding: 0;
+}
+/* No clean spot (short landscape phones): only the newest toast stays. */
+.toast-stack.tight .toast:not(:last-child) {
+  display: none;
 }
 @keyframes offerin {
   from {
@@ -1800,6 +1910,39 @@ input {
 .reduced-motion .tut-ring,
 .reduced-motion .offer-toast {
   animation: none;
+}
+
+/* ---------- HQ office page ---------- */
+.hq-office {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.hq-office-view {
+  flex: 0 0 clamp(240px, 42%, 800px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+}
+.hq-office-view > .stage {
+  max-height: 70vh;
+}
+.hq-office-items {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-layout='portrait'] .hq-office {
+  flex-direction: column;
+  align-items: stretch;
+}
+[data-layout='portrait'] .hq-office-view {
+  flex: none;
+  position: static;
 }
 
 /* ---------- HQ shop cards ---------- */

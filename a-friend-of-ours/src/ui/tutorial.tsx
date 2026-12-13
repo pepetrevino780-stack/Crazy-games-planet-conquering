@@ -8,6 +8,7 @@ import { money, t } from '../i18n';
 import { data, dispatch, hasGame, S, save, tab } from '../store';
 import { layout } from './layout';
 import { modals, sceneView, story } from './uistate';
+import { POP_MS } from './strips/draw';
 
 type Place = 'below' | 'above' | 'right' | 'left';
 interface Base {
@@ -46,9 +47,11 @@ const STEPS: StepDef[] = [
     target: () => 'biz-protection',
     order: ['below', 'above', 'left', 'right'],
     done: (s, b) => (s.businesses.protection?.owned ?? 0) > b.protection,
-    hold: 1200,
+    // The first storefront pops in, then stays in view for 1.5 s before the next step dims the screen.
+    hold: POP_MS + 1500,
   },
-  { id: 'money', target: () => 'cash', order: ['below', 'left', 'above', 'right'] },
+  // Beside the cash panel (over the office in landscape, above it in portrait), never over the new street.
+  { id: 'money', target: () => 'cash', order: ['left', 'above', 'right', 'below'] },
   { id: 'heat', target: () => 'heat-group', order: ['below', 'above'] },
   {
     id: 'visit',

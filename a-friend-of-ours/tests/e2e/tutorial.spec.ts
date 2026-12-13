@@ -1,7 +1,7 @@
 // The spotlight tutorial (SPEC §13.6): step 1 on a new game, every action moves it on, Skip ends it, and once it
 // is over a reload never brings it back. Also: How to Play opens in every viewport, and Settings can replay it.
 import { expect, test, type Page } from '@playwright/test';
-import { answerVisit, hustle, newGame, watchErrors } from './helpers';
+import { answerVisit, hustle, newGame, overlapArea, watchErrors } from './helpers';
 
 const tut = (page: Page) => page.locator('#tutorial');
 
@@ -24,7 +24,14 @@ test('the tutorial walks through all seven steps and stays done after a reload',
 
   await page.locator('#biz-protection button.buy').click();
   await expect(page.locator('[data-strip="protection"]')).toHaveAttribute('data-shown', '1');
+  // The first storefront stays in view for ~1.5 s after its pop-in before the screen dims again.
+  await page.waitForTimeout(1300);
+  await expect(tut(page)).toHaveAttribute('data-id', 'buy');
   await expectStep(page, 'money');
+  // The Money box sits beside the cash panel, never over the racket list and the new street.
+  const tutBox = await page.locator('.tut-box').boundingBox();
+  expect(overlapArea(tutBox, await page.locator('#biz-protection').boundingBox())).toBe(0);
+  expect(overlapArea(tutBox, await page.locator('#cash').boundingBox())).toBe(0);
   await page.click('#tut-next');
   await expectStep(page, 'heat');
   await page.click('#tut-next');

@@ -2,6 +2,7 @@
 // the next rank and how far along it you are, and the next few short goals.
 import { effect } from '@preact/signals';
 import type { GoalDef } from '../content/types';
+import type { GameState } from '../sim/state';
 import { currentBeat } from '../sim/chapters';
 import { goalProgress, openGoals, type GoalProgress } from '../sim/goals';
 import { nextRankGate } from '../sim/ranks';
@@ -28,11 +29,18 @@ function progressText(p: GoalProgress): string {
   return `${Math.floor(p.have)}/${p.need}`;
 }
 
+/** The one "what next" line: the next short goal, else the story goal. The chip and the goal toast both use it. */
+export function chipGoal(s: GameState): string | null {
+  const next = openGoals(s, data, 1)[0];
+  if (next) return goalText(next.goal);
+  const beat = currentBeat(s, data);
+  return beat && !s.chapter.completed ? L(beat.goal) : null;
+}
+
 export function GoalsChip() {
   const s = S();
   const next = openGoals(s, data, 1)[0];
-  const beat = currentBeat(s, data);
-  const label = next ? goalText(next.goal) : beat ? L(beat.goal) : t('goals.none');
+  const label = chipGoal(s) ?? t('goals.none');
   const prog = next ? progressText(next) : '';
   return (
     <button
@@ -123,7 +131,14 @@ export function watchGoals(): void {
     // One toast per update even if a big buy finishes several goals at once: a stack of toasts is noise.
     const fresh = data.chapters.goals.find((g) => now.has(g.id) && !done.has(g.id));
     if (fresh) {
-      toast(t('goals.done', { goal: goalText(fresh) }), 'good');
+      // "Next" is read from the same place as the Goals chip, so the toast and the chip always agree.
+      const next = chipGoal(s);
+      toast(
+        next
+          ? t('goals.done_next', { goal: goalText(fresh), next })
+          : t('goals.done', { goal: goalText(fresh) }),
+        'good',
+      );
       sfx('coin');
     }
     done = now;

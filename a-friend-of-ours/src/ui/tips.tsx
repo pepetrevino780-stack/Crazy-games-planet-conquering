@@ -1,6 +1,7 @@
 // Tooltips for anything with data-tip: hover with a mouse, long-press on touch, or tap a disabled button to see why
-// it is disabled. One bubble at a time, placed above its element (below when there is no room).
+// it is disabled. One bubble at a time, placed below its element (above when there is no room).
 import { signal } from '@preact/signals';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 interface TipState {
   text: string;
@@ -97,17 +98,27 @@ export function installTips(): void {
 
 export function TipLayer() {
   const tip = tipState.value;
+  const ref = useRef<HTMLDivElement>(null);
+  // Below its element, so a BUY button's "Need $X" never covers the ×1/×10/MAX bar above the list; above only when
+  // the bubble would run off the bottom of the screen (the tab bar, the last rows).
+  const [flip, setFlip] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !tip) return;
+    const h = el.offsetHeight;
+    const want = tip.rect.bottom + 8 + h > window.innerHeight - 8 && tip.rect.top - 8 - h >= 8;
+    if (want !== flip) setFlip(want);
+  });
   if (!tip) return null;
   const vw = window.innerWidth;
   const W = Math.min(280, vw - 16);
   const r = tip.rect;
   const left = Math.max(8, Math.min(vw - W - 8, r.left + r.width / 2 - W / 2));
-  const above = r.top > 120;
-  const style = above
+  const style = flip
     ? { left: `${left}px`, bottom: `${window.innerHeight - r.top + 8}px`, width: `${W}px` }
     : { left: `${left}px`, top: `${r.bottom + 8}px`, width: `${W}px` };
   return (
-    <div class="tip-bubble" role="tooltip" style={style}>
+    <div class="tip-bubble" role="tooltip" style={style} ref={ref}>
       {tip.text}
     </div>
   );

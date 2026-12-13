@@ -1,5 +1,6 @@
 // The visit dialogue (SPEC §8, §15.1): portrait, name, text, numbered options with effect arrows,
 // then the result. Used for office visits and city encounters; scene cards get a cinematic frame.
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Card, Condition } from '../content/types';
 import { speakerPortraitKey } from '../assets';
 import { L, money, t } from '../i18n';
@@ -13,8 +14,10 @@ import { adsEnabled, rewardedAd } from '../platform';
 import { Arrows, Btn, VideoTag } from './components';
 import { PixelImage } from './gfx';
 import { NpcFace } from './faces';
-import { toast } from './uistate';
+import { toast, visitDocked } from './uistate';
+import { viewport } from './layout';
 import { sfx } from '../audio';
+import { officeArtRect, SHOULDERS_Y } from '../scenes/officeArt';
 
 /** Player-facing reason for a locked option (the common shapes; anything else is "not possible yet"). */
 export function reqText(c: Condition | undefined): string {
@@ -85,9 +88,42 @@ function FavorButton() {
   );
 }
 
+/** Which visit, at which window size: a docked box goes back to the office after a resize or a new visitor. */
+export function visitDockKey(v: VisitState): string {
+  const vp = viewport.peek();
+  return `${v.cardId}:${v.startedMs}:${vp.w}x${vp.h}`;
+}
+
+/**
+ * Landscape draws the visit box over the office, capped so its top stays under the seated visitor's shoulders
+ * (SHOULDERS_Y in the art). If the card still does not fit there, the visit moves to the right column (desk.tsx)
+ * rather than hide answers behind a scroll bar.
+ */
+function useFitUnderVisitor(key: string | null): (el: HTMLDivElement | null) => void {
+  const el = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const box = el.current;
+      const slot = document.getElementById('stage-office')?.getBoundingClientRect();
+      if (!box || !slot || !slot.width) return;
+      const art = officeArtRect(slot);
+      const line = art.top + SHOULDERS_Y * art.px;
+      box.style.maxHeight = `${Math.max(120, box.getBoundingClientRect().bottom - line)}px`;
+      if (key && box.scrollHeight > box.clientHeight + 1) visitDocked.value = key;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  });
+  return (node) => {
+    el.current = node;
+  };
+}
+
 export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?: boolean }) {
   const s = S();
   const v = getVisit(s, target);
+  const fitRef = useFitUnderVisitor(overlay && v && !v.empty ? visitDockKey(v) : null);
   if (!v) return null;
   if (v.empty) return <EmptyVisit v={v} overlay={overlay} />;
   const card = data.card.get(v.cardId);
@@ -100,7 +136,11 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
       : null;
   let n = 0;
   return (
-    <div class={`visit px-panel${overlay ? ' visit-overlay' : ''}`} id="visit">
+    <div
+      class={`visit px-panel${overlay ? ' visit-overlay' : ''}`}
+      id="visit"
+      ref={overlay ? fitRef : undefined}
+    >
       <div class="who">
         <div class="portrait">
           <NpcFace npc={s.npcs[v.speakerId ?? card.speaker]} fallback={portraitKey(s, card)} />
@@ -113,61 +153,63 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
           <div class="text">{L(card.text, params)}</div>
         </div>
       </div>
-      {v.stage === 'waiting' ? (
-        <>
-          <div class="col" style={{ gap: '4px' }}>
-            {card.options.map((opt, i) => {
-              if (!optionVisible(s, data, card, i)) return null;
-              const num = ++n;
-              const ok = optionAllowed(s, data, card, i);
-              return (
-                <button
-                  class="px-btn opt block"
-                  disabled={!ok}
-                  data-opt={num}
-                  onClick={() => {
-                    sfx('click');
-                    dispatch({ type: 'chooseOption', target, index: i });
-                  }}
-                >
-                  <span class="lbl">
-                    <span class="gold-t">{num}</span>
-                    <span>
-                      {L(opt.label, params)}
-                      {!ok && <span class="why"> · {reqText(opt.requires)}</span>}
+      <div class="visit-body">
+        {v.stage === 'waiting' ? (
+          <>
+            <div class="col opts" style={{ gap: '4px' }}>
+              {card.options.map((opt, i) => {
+                if (!optionVisible(s, data, card, i)) return null;
+                const num = ++n;
+                const ok = optionAllowed(s, data, card, i);
+                return (
+                  <button
+                    class="px-btn opt block"
+                    disabled={!ok}
+                    data-opt={num}
+                    onClick={() => {
+                      sfx('click');
+                      dispatch({ type: 'chooseOption', target, index: i });
+                    }}
+                  >
+                    <span class="lbl">
+                      <span class="gold-t">{num}</span>
+                      <span>
+                        {L(opt.label, params)}
+                        {!ok && <span class="why"> · {reqText(opt.requires)}</span>}
+                      </span>
                     </span>
-                  </span>
-                  <Arrows arrows={previewEffects(opt.effects)} />
-                </button>
-              );
-            })}
-          </div>
-          <div class="row wrap" style={{ justifyContent: 'space-between' }}>
-            {target === 'office' && <FavorButton />}
-            {card.priority <= 0 && (
-              <Btn class="ghost" onClick={() => dispatch({ type: 'ignoreVisit', target })}>
-                {card.kind === 'note' ? t('visit.ignore_note') : t('visit.send_away')}
-              </Btn>
-            )}
-          </div>
-          {waitLeft !== null && (
-            <div class="timer" aria-hidden="true">
-              <div style={{ width: `${Math.max(0, Math.min(1, waitLeft)) * 100}%` }} />
+                    <Arrows arrows={previewEffects(opt.effects)} />
+                  </button>
+                );
+              })}
             </div>
-          )}
-        </>
-      ) : (
-        <>
-          <div class="result">{L(card.options[v.chosen ?? 0]?.result, params)}</div>
-          <Btn
-            class="gold block"
-            id="visit-continue"
-            onClick={() => dispatch({ type: 'dismissVisit', target })}
-          >
-            {t('ui.continue')}
-          </Btn>
-        </>
-      )}
+            <div class="row wrap" style={{ justifyContent: 'space-between' }}>
+              {target === 'office' && <FavorButton />}
+              {card.priority <= 0 && (
+                <Btn class="ghost" onClick={() => dispatch({ type: 'ignoreVisit', target })}>
+                  {card.kind === 'note' ? t('visit.ignore_note') : t('visit.send_away')}
+                </Btn>
+              )}
+            </div>
+            {waitLeft !== null && (
+              <div class="timer" aria-hidden="true">
+                <div style={{ width: `${Math.max(0, Math.min(1, waitLeft)) * 100}%` }} />
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div class="result">{L(card.options[v.chosen ?? 0]?.result, params)}</div>
+            <Btn
+              class="gold block"
+              id="visit-continue"
+              onClick={() => dispatch({ type: 'dismissVisit', target })}
+            >
+              {t('ui.continue')}
+            </Btn>
+          </>
+        )}
+      </div>
     </div>
   );
 }

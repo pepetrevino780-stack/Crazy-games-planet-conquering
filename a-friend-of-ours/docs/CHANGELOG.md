@@ -1,5 +1,78 @@
 # Changelog
 
+## 0.3.1 — Playtest fixes: every click counts, one toast stack, visitor stays in view (2026-12-13)
+
+Fixes from the playtest of build `index-BoUItUdI.js` (1150 × 687 desktop and 390 × 844 portrait, fresh save and an
+old save). Audio, settings, credits, the tutorial and the strips already worked with no console errors.
+
+### Fixed
+- [x] **Fast BUY clicks were dropped (3 quick clicks bought 1).** Cause: a CSS class name clash. A bought row got
+  the class `flash`, and `.flash` was also the full-screen hit flash (`position: fixed; inset: 0;
+  pointer-events: none`, fading to opacity 0). For 0.6 s after every buy, the whole row became an invisible,
+  click-through layer, so the next clicks fell through to whatever lay under the BUY button. The row now uses
+  `.bought` and the overlay `.screen-flash`. No debounce anywhere: 3 instant clicks buy 3, 10 clicks 50 ms apart
+  buy 10. Also fixed: in portrait the cash line wrapped at the first income and pushed BUY down 18 px between two
+  clicks; the line now stacks in portrait so the panel keeps its height.
+- [x] **Toasts covered the Goal chip, the OFFICE toggle, the HQ sub-tabs, the Crew header and the desk.** All toasts
+  and the Hot streak offer now live in one stack (`src/ui/toasts.tsx`), at most 2 toasts at a time (the newest
+  pushes the oldest out), each gone after 4 s. The stack measures the screen and takes the first spot that covers
+  nothing it must keep clear: on the Desk, the office wall under the toggle and the chip (never the desk, where the
+  hustle clicks land); else under the top bar on the right; else above the tab bar. It keeps clear of the top bar,
+  tab bar, Goal chip, toggle, cash panel, racket header, store bars and BUY buttons, sub-tabs, visit box, tutorial
+  box, dialogs and every section header. If nothing fits, only the newest toast shows. The offer is now one
+  compact row (title, Watch, price, ✕).
+- [x] **The visit box covered the visitor's face in landscape (only Lou's hair showed).** The box is capped so its
+  top stays under the seated visitor's shoulders (the seat and shoulder rows now live in `src/scenes/officeArt.ts`,
+  shared with the Office scene). On a wide office the box opens in two columns (who and what on the left, the
+  answers on the right) so it stays low. When a card still cannot fit under the shoulders (small windows such as
+  907 × 510), the visit opens in the right column instead, as it does in short landscape, rather than hide answers
+  behind a scroll bar. A new visitor or a resize tries the office again. Portrait is unchanged.
+- [x] **The income chip covered the first storefront.** The chip ($0.1/s each, the upgrade badge and ×N, closed
+  counts) moved out of the street to a line under the racket's name in the store bar. The store bar keeps its
+  52 px height and the street is clear from its first pixel.
+- [x] **Tutorial step 3 moved on ~1 s after buying, and the step-4 box covered the new street.** Step 3 now waits
+  1.5 s after the pop-in (150 ms + 1500 ms) before the screen dims. The Money box goes beside the cash panel (over
+  the office in landscape, above the panel in portrait), never over the racket list.
+- [x] **Two different "next" messages.** The "Next: earn your first $100" toast came from the story beat while the
+  Goal chip showed the short goal. Both now come from one function, `chipGoal()` in `src/ui/goals.tsx`: the toast
+  says "Goal done: {goal}. Next: {next}" with exactly what the chip shows next. The separate beat toast is gone.
+- [x] **"Need $26" covered the ×1/×10/MAX buttons.** Tooltips open below their element now, and above only when
+  they would run off the bottom of the screen.
+- [x] **Crew: Bookkeeper and Lawyer only said LOCKED.** A locked role's button says what opens it ("Get made"), and a
+  line under the role gives the full reason ("Rise to Soldier first"), also on hover and tap.
+- [x] **HQ cards looked cut off mid-sentence.** The text was all there, but the office picture filled the top of the
+  page and the page edge cut every card after its first line. In landscape the office now sits on the left and the
+  item cards beside it, so a full row of cards is on screen (checked at 1150 × 687, 1150 × 631, 1280 × 720,
+  1366 × 768 and 1920 × 1080). Portrait is unchanged; short landscape (844 × 390) still scrolls, since a card is
+  taller than the page there.
+- [x] **Polish.** Origin cards show a crop of their intro scene (`scene_origin_*`, integer scale). An empty street
+  shows a faint ghost of its first copy and "Buy your first". In portrait the Goal chip moved to the top-left corner
+  of the scene, off the desk.
+
+### Tests
+- New e2e spec `tests/e2e/layout.spec.ts`, in all four viewports: every fast BUY click counts (3 instant clicks → 3,
+  10 clicks 50 ms apart → 13 in all) and the button does not move; the toast stack, with up to 3 toasts pushed,
+  holds at most 2 and covers none of the keep-clear elements, section headers or the desk (Desk with a visit, Desk
+  after a purchase, Crew, HQ), and is empty again after ~4 s; the "Need $X" bubble opens below BUY, clear of the
+  ×1/×10/MAX bar.
+- The tutorial e2e now checks that step 3 is still up 1.3 s after the first storefront shows, and that the step-4
+  box covers neither the cash panel nor the protection row.
+- The e2e hustle helper clicks a point of the office where the canvas is on top (it had clicked the Goal chip
+  after the chip moved to the top-left in portrait).
+- Results: `npm test` 138 passed; `npm run validate` OK (111 cards); `npm run lint` and both typechecks clean;
+  `npm run e2e` 57 passed and 11 skipped (tests that run in one viewport only) across desktop 1280 × 720,
+  desktop-small 1150 × 631, portrait 390 × 844 and phone landscape 844 × 390, no console errors.
+
+### Data changes
+- No balance numbers changed. Toasts: at most 2 on screen, 4000 ms each (was: up to 3, 3500 ms, and 5000 ms for
+  "the city is open" and "block attacked").
+- Strings (en + es): new `goals.done_next` and `biz.buy_first`; removed `toast.beat` (the beat's "Next:" toast).
+
+### Known
+- A white band over the top of the office canvas shows in some headless Chromium screenshots. The last release
+  (0.3.0) shows the same band in the same headless runs, so it is a capture artifact of headless WebGL, not a
+  change in this build. The playtest in a real browser did not show it.
+
 ## 0.3.0 — Release readiness for CrazyGames: SDK v3 pass, music, mute, credits, budgets (2026-12-12)
 
 The release readiness check for ROADMAP M11–M14 (SPEC §22–23). Status with proof, what was fixed, and what still

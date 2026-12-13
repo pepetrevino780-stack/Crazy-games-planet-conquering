@@ -179,6 +179,10 @@ export function OriginPicker() {
               id={`origin-${o.id}`}
               onClick={() => (sfx('click'), setPick(o.id))}
             >
+              {/* A crop of the origin's intro scene, at an integer scale. */}
+              <div class="origin-art" aria-hidden="true">
+                <PixelImage k={`scene_origin_${o.id}`} w={256} h={144} fit="cover" fill="#0b0b0b" />
+              </div>
               <div class="h-title" style={{ margin: 0 }}>
                 {L(o.name)}
               </div>
