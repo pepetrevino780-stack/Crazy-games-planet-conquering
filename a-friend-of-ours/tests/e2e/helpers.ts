@@ -14,17 +14,13 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
-/** Title → creator → intro skipped. With `tutorial` the spotlight tutorial is left running; otherwise it is skipped. */
+/**
+ * A first visit: every test runs in a fresh browser profile (no save), so opening the page lands in the game with
+ * the tutorial at step 1, with no title, creator or intro (SPEC §23, CrazyGames Full Launch). With `tutorial` the
+ * tutorial is left running; otherwise it is skipped and the first visitor is waiting.
+ */
 export async function newGame(page: Page, opts: { tutorial?: boolean } = {}): Promise<void> {
   await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await page.click('#btn-new');
-  await page.fill('#name-input', 'Vince');
-  await page.click('#btn-next');
-  await page.click('#btn-start');
-  await page.waitForSelector('#story');
-  await page.click('#story-skip');
   await expect(page.locator('#tutorial')).toHaveAttribute('data-step', '1');
   if (opts.tutorial) return;
   await page.click('#tut-skip');

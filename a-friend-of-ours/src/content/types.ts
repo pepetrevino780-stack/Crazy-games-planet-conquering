@@ -606,7 +606,8 @@ export interface RawData {
   economy: EconomyData;
   agencies: AgenciesData;
   factions: FactionsData;
-  origins: { origins: OriginDef[] };
+  /** `quickStart`: the origin a first visit starts as, with no title or creator (screens.tsx → quickStart). */
+  origins: { quickStart: string; origins: OriginDef[] };
   crew: CrewData;
   npcs: NpcsData;
   city: CityData;

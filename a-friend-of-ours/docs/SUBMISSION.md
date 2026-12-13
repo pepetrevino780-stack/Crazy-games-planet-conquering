@@ -1,4 +1,4 @@
-# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.3.1)
+# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.3.2)
 
 Everything the CrazyGames developer portal asks for, plus what was checked and what still blocks release.
 Requirements as read on docs.crazygames.com (SDK v3 intro, game, video ads, data, user, requirements, covers,
@@ -12,7 +12,7 @@ preview videos) in December 2026.
 | Engine | HTML5 (Phaser 4 + Preact, Vite build) |
 | Orientation | **Both** (landscape and portrait). The game never locks orientation. |
 | Progress Save | **On.** Saves go through `SDK.data`; if the toggle is off the SDK throws `dataModuleDisabled` and the game falls back to localStorage without breaking. |
-| Launch type | Basic Launch is ready now. Full Launch needs one decision (see §8, item 3). |
+| Launch type | Built for **Full Launch**. Every new game starts in Basic Launch (7–21 days, at least 500 plays, ads off, no revenue) and is invited to Full Launch, the only stage with ads and revenue share, if its metrics meet the benchmarks (§10). New players land in gameplay with zero clicks (Full Launch rule), which also feeds Basic Launch's conversion score. |
 | Age rating | PEGI 12 (see §4) |
 | Languages | English, Spanish (Latin American). The game follows `SDK.user.systemInfo.locale` on a first visit. |
 
@@ -118,17 +118,19 @@ every SDK call. CrazyGames' own QA tool has not been run yet (§8).
 
 ## 8. Still blocking release
 
-Rebuilt for v0.3.1 (playtest fixes: fast clicks, toast stack, visit box, tutorial timing; see CHANGELOG). The
-zip was smoke-tested from `vite preview` at 1150 × 687 and 390 × 844: new game, origin pictures, buy, HQ, Crew,
-no console errors. Nothing in this list changed with 0.3.1.
+Rebuilt for v0.3.2 (a first visit lands in gameplay in zero clicks; see CHANGELOG and §10). The zip was checked
+from `vite preview` with the real SDK in local mode: first visit as a logged-in user, a logged-out user and with no
+account system; tutorial on screen in 0.6–0.8 s; SDK calls in the right order (`loadingStop` before
+`gameplayStart`); no console errors. Item 3 is done; the rest is unchanged.
 
 1. **58 draft story cards need your review**: `docs/DRAFT_CARDS.md` (regenerate with `npm run drafts`). Start with
    the 10 ★ beat cards. Each has approve / edit / cut boxes.
 2. **Origin variants for beats 2 and 3** (ROADMAP M11) are pitched, not written: they are new story and wait for
    your approval.
-3. **Full Launch: "new players reach gameplay in at most one click."** Today a first-time player goes title → New
-   game → name → Start → intro (skippable). That's fine for Basic Launch. Full Launch needs a choice: skip the title
-   and creator on a first visit (default look, random name, editable later), or submit as Basic Launch first.
+3. ~~Full Launch: new players in gameplay within one click.~~ **Done in 0.3.2:** a first visit skips the title,
+   creator, origin and intro and lands on the Desk with the tutorial (zero clicks), as The Kid, with the
+   CrazyGames username as the name (a 1970s name for guests). Name in Settings, look in HQ → Wardrobe, other
+   origins through Back to the title → New game.
 4. **Run the CrazyGames QA tool** on the uploaded zip, including its mobile view (ROADMAP M12, M14).
 5. **Play on a real phone** in both orientations: rotate mid-visit, mid-war and during an ad (ROADMAP M14).
    Mid-visit rotation is covered by the e2e test; a real device isn't.
@@ -152,3 +154,23 @@ Not blocking:
 | Time to playable, 4G mid phone | ≤ 4 s | ≈ 1 s of CPU to the title at 4× CPU slowdown; plus download ≈ 0.6 s on fast 4G (9 Mbps) or ≈ 3.5 s on slow 4G (1.6 Mbps). Real phone not measured. |
 | FPS | 60 | 52–60 fps at 4× CPU slowdown in headless Chromium (software GL); real phone not measured |
 | Sim step | < 1 ms | avg 0.019 ms, p99 0.059 ms, max 2.9 ms over a 4-hour run (`npm run sim`) |
+
+## 10. Getting from Basic Launch to Full Launch (where the ad money is)
+
+From docs.crazygames.com (home, requirements/ads, resources/basic-launch-metrics), December 2026:
+- **Basic Launch has no ads and no revenue.** "Monetization (video ads, banners, in-game purchases) is disabled."
+  It runs 7–21 days for a limited audience and ends after 7 days and 500 plays. The game must run smoothly with ads
+  off: ours hides every video button when ads are unavailable, so no rewarded button is left without effect.
+- **Full Launch is by invitation**, on four Basic Launch metrics: average playtime (benchmark 10+ minutes), day-1
+  retention (10–15 %), conversion to gameplay (80 %+) and click-through rate on the thumbnail (top 20 % of its
+  category). Basic Launch can be restarted once, in its first 7 days.
+- What this build does for each: conversion, zero clicks to gameplay on a first visit; playtime and retention, an
+  idle loop that earns while away, story visits, the "while you were away" report and cloud saves; CTR, the three
+  covers in `docs/store/` (pick the strongest as the main thumbnail).
+- At Full Launch: midgame ads only at natural breaks (the SDK enforces at most one every 3 minutes, and ours waits 3
+  minutes from load); rewarded ads are optional, rate-limited (the Hot streak comes back after a cooldown, a ✕
+  snoozes it) and never chained.
+- **QA risk to watch:** the ads requirements say a rewarded request button "should not appear on an active gameplay
+  screen". The Hot streak offer sits on the Desk, which is the main screen of an idle game. If Full QA objects, the
+  fix is to move the offer off the Desk (for example into the "while you were away" report and the HQ tab); the
+  favor and bail offers already sit inside visits and the Crew tab.

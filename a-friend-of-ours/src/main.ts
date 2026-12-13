@@ -9,9 +9,10 @@ import {
   loadingStart,
   loadingStop,
   platformLocale,
+  platformUsername,
   setMidgameGuardMinutes,
 } from './platform';
-import { continueGame } from './ui/screens';
+import { continueGame, quickStart } from './ui/screens';
 import {
   data,
   hasSave,
@@ -100,12 +101,17 @@ async function boot(): Promise<void> {
   window.addEventListener('keydown', gesture);
   setInterval(() => audioOn && playMoment(pickMoment()), 1000);
 
+  // A first visit starts a game at once (SPEC §23): asked here, while the loading screen is still up.
+  const saved = hasSave();
+  const username = saved ? null : await platformUsername();
   document.getElementById('boot')?.remove();
-  // Loading ends before the first gameplayStart, which a returning player's Continue below sends at once.
+  // Loading ends before the first gameplayStart, which a new game or a returning player's Continue sends at once.
   loadingStop();
-  // Returning players on CrazyGames land straight in their game (SPEC §23); elsewhere the title greets them.
+  // No save: straight into gameplay on every portal (CrazyGames Full Launch: "land new users in gameplay
+  // immediately"). Returning players on CrazyGames land in their game; elsewhere the title greets them.
   // "local" is the SDK's localhost test mode, so the CrazyGames build behaves the same when tested locally.
-  if (!(env !== 'none' && hasSave() && continueGame())) screen.value = 'title';
+  if (!saved) quickStart(username);
+  else if (!(env !== 'none' && continueGame())) screen.value = 'title';
   render(h(App, {}), document.getElementById('app')!);
   startLoop();
   console.info(

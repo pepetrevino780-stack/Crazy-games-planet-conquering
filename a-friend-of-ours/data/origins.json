@@ -1,4 +1,6 @@
 {
+ "quickStart": "kid",
+ "quickStartNote": "A first visit (no save) skips the title and creator and starts as this origin (CrazyGames Full Launch: land new players in gameplay). The Kid starts at $0, which is what the tutorial is paced for.",
  "origins": [
   {
    "id": "kid",

@@ -1,7 +1,7 @@
 // Music, mute and credits (SPEC §16, ROADMAP M13), on a fresh save. Music files load only after the first gesture
 // and only the track a moment needs; M mutes from anywhere; the credits screen names every shipped track.
 import { expect, test } from '@playwright/test';
-import { newGame, watchErrors } from './helpers';
+import { answerVisit, watchErrors } from './helpers';
 
 test('music streams after a gesture, M mutes, credits list the shipped tracks', async ({ page }) => {
   const errors = watchErrors(page);
@@ -12,15 +12,17 @@ test('music streams after a gesture, M mutes, credits list the shipped tracks', 
     const m = /\/(music_[a-z_]+)\.mp3/.exec(r.url());
     if (m && !music.includes(m[1])) music.push(m[1]);
   });
+  // A first visit lands in the game, but nothing loads before the player touches it.
   await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await page.waitForSelector('#btn-new');
-  expect(music).toEqual([]); // nothing loads before the player touches the game
+  await expect(page.locator('#tutorial')).toHaveAttribute('data-step', '1');
+  await page.waitForTimeout(500);
+  expect(music).toEqual([]);
 
-  await newGame(page);
-  await expect.poll(() => music.includes('music_title'), { timeout: 10_000 }).toBe(true);
-  // A visit is on the desk after the tutorial, so the story cue follows; the office loop plays once it is answered.
+  // The first tap (Skip tutorial) starts the music: the first visitor is waiting, so the story cue plays; the
+  // office loop follows once the visit is answered.
+  await page.click('#tut-skip');
+  await expect.poll(() => music.length, { timeout: 10_000 }).toBeGreaterThan(0);
+  await answerVisit(page);
   await expect.poll(() => music.length, { timeout: 10_000 }).toBeGreaterThan(1);
   expect(music.every((k) => k.startsWith('music_'))).toBe(true);
 

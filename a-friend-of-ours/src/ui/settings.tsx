@@ -1,14 +1,15 @@
-// Settings (SPEC §15.5, §18, §19): language, sound, volumes, text size, reduced motion, save export/import/reset,
-// and the way to the credits screen.
+// Settings (SPEC §15.5, §18, §19): language, sound, volumes, text size, reduced motion, your name, save
+// export/import/reset, and the way to the credits screen.
 import { useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { exportSave, importSave } from '../sim/save';
-import { adoptState, hasGame, prefs, S, save, screen, setPrefs, wipeSave } from '../store';
+import { adoptState, dispatch, hasGame, prefs, S, save, screen, setPrefs, wipeSave } from '../store';
 import { platformMuted } from '../platform';
 import { Btn, Modal } from './components';
 import { openModal, toast } from './uistate';
 import { resetHints } from './hints';
 import { replayTutorial } from './tutorial';
+import { cleanName } from './names';
 
 function Seg<T extends string | number | boolean>({
   value,
@@ -45,6 +46,44 @@ function Slider({ label, value, onChange }: { label: string; value: number; onCh
         style={{ width: '100%', minHeight: '44px', accentColor: '#d4a64a' }}
       />
     </label>
+  );
+}
+
+/** A first visit starts with a given name and look (screens.tsx → quickStart): both can change here and in HQ. */
+function NameSection() {
+  const current = S().player.name;
+  const [name, setName] = useState(current);
+  const clean = cleanName(name);
+  const rename = () => {
+    if (!clean) toast(t('creator.need_name'), 'bad');
+    else if (dispatch({ type: 'setName', name: clean })) {
+      setName(clean);
+      toast(t('settings.renamed'), 'good');
+    }
+  };
+  return (
+    <div class="col">
+      <div class="h-title">{t('settings.you')}</div>
+      <div class="row wrap">
+        <input
+          class="name-input"
+          id="settings-name"
+          maxLength={12}
+          value={name}
+          autoComplete="off"
+          spellcheck={false}
+          aria-label={t('creator.name')}
+          onInput={(e) => setName((e.target as HTMLInputElement).value)}
+          onKeyDown={(e) => e.key === 'Enter' && rename()}
+        />
+        <Btn class="navy" id="btn-rename" disabled={!clean || clean === current} onClick={rename}>
+          {t('settings.rename')}
+        </Btn>
+      </div>
+      <div class="dim">
+        {t('settings.you_hint', { hq: t('tab.hq'), wardrobe: t('hq.wardrobe'), newGame: t('title.new') })}
+      </div>
+    </div>
   );
 }
 
@@ -180,6 +219,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         ]}
         onPick={(v) => setPrefs({ reducedMotion: v })}
       />
+      {hasGame() && screen.value === 'game' && <NameSection />}
       {hasGame() && screen.value === 'game' && (
         <Btn
           id="btn-replay-tutorial"

@@ -86,6 +86,11 @@ describe('reducer: every player intent', () => {
     act({ type: 'setOfficePick', slot: 'desk', id: 'desk_oak' });
     act({ type: 'setAppearance', appearance: { hair: 2 } });
     expect(s.player.appearance.hair).toBe(2);
+    expect(act({ type: 'setName', name: '  Sal Rizzo ' })).toBe(true);
+    expect(s.player.name).toBe('Sal Rizzo');
+    expect(act({ type: 'setName', name: '   ' })).toBe(false);
+    expect(act({ type: 'setName', name: 'Bartholomew Rizzo' })).toBe(false);
+    expect(s.player.name).toBe('Sal Rizzo');
     expect(s.lifestyle.officeItems.length).toBeGreaterThan(0);
   });
   it('visits places, accepts offers, pays tribute and saves settings', () => {

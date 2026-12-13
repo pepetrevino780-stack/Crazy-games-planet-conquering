@@ -204,6 +204,8 @@ for (const { card, file } of cards) {
     err(`${where}: story card where every option has a requirement`);
 }
 
+if (!raw.origins.origins.some((o) => o.id === raw.origins.quickStart))
+  err(`origins.json: quickStart "${raw.origins.quickStart}" is not an origin`);
 for (const o of raw.origins.origins)
   if (!cardIds.has(o.firstCard)) err(`origins.json: ${o.id} firstCard "${o.firstCard}" missing`);
 for (const e of raw.endings.endings) walkCondition(e.when, `endings.json:${e.id}`);
