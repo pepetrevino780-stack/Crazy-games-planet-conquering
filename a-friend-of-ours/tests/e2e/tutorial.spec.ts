@@ -51,23 +51,45 @@ test('the tutorial walks through all seven steps and stays done after a reload',
   expect(errors).toEqual([]);
 });
 
-test('a brand-new browser profile starts the tutorial on a new game', async ({ browser }, info) => {
+test('a brand-new browser profile lands in the game in zero clicks, with the tutorial', async ({
+  browser,
+}, info) => {
   // A fresh context is a fresh profile: no save, no prefs, nothing cleared by hand.
   const ctx = await browser.newContext({ ...info.project.use, baseURL: 'http://localhost:5173/' });
   const page = await ctx.newPage();
   const errors = watchErrors(page);
   await page.goto('/');
-  expect(await page.evaluate(() => localStorage.length)).toBe(0);
-  await expect(page.locator('#btn-continue')).toHaveCount(0);
-  await page.click('#btn-new');
-  await page.fill('#name-input', 'Vince');
-  await page.click('#btn-next');
-  await page.click('#btn-start');
-  await page.click('#story-skip');
+  // CrazyGames Full Launch: "land new users in gameplay immediately". No title, creator, origin or intro panels.
   await expect(tut(page)).toHaveAttribute('data-step', '1');
-  await expect(page.locator('#tut-next')).toBeVisible();
+  await expect(page.locator('#btn-new, #btn-continue, #name-input, #story')).toHaveCount(0);
+  await expect(page.locator('#tab-desk')).toHaveClass(/on/);
+  const player = await page.evaluate(() => {
+    const hook = (
+      window as unknown as { __afoo?: { S: () => { player: { name: string; originId?: string } } } }
+    ).__afoo;
+    return hook?.S().player;
+  });
+  expect(player?.name.length).toBeGreaterThan(1);
+  expect(player?.originId).toBe('kid'); // data/origins.json → quickStart
+  // The game was saved at once: a reload is a returning player (the title, outside CrazyGames).
+  await page.reload();
+  await expect(page.locator('#btn-continue')).toBeVisible();
   expect(errors).toEqual([]);
   await ctx.close();
+});
+
+test('the name can change in Settings', async ({ page }) => {
+  const errors = watchErrors(page);
+  await newGame(page);
+  await page.click('#btn-settings');
+  await page.fill('#settings-name', 'Sal Rizzo');
+  await page.click('#btn-rename');
+  await expect(page.locator('.toast').last()).toContainText('Name changed');
+  const name = await page.evaluate(
+    () => (window as unknown as { __afoo: { S: () => { player: { name: string } } } }).__afoo.S().player.name,
+  );
+  expect(name).toBe('Sal Rizzo');
+  expect(errors).toEqual([]);
 });
 
 test('New game over an existing save starts the tutorial again', async ({ page }) => {

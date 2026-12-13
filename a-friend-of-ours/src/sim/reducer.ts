@@ -60,6 +60,7 @@ export type Action =
   | { type: 'buyOfficeItem'; id: string }
   | { type: 'setOfficePick'; slot: string; id: string }
   | { type: 'setAppearance'; appearance: Partial<Appearance> }
+  | { type: 'setName'; name: string }
   | { type: 'acceptOffer'; offer: OfferId; viaAd: boolean; npcId?: string }
   | { type: 'payTribute'; kind: 'cash' | 'block' | 'capo' }
   | { type: 'settings'; settings: Partial<GameState['settings']> }
@@ -213,6 +214,14 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
       return setOfficePick(s, data, a.slot, a.id);
     case 'setAppearance':
       return setAppearance(s, a.appearance);
+    case 'setName': {
+      // A first visit starts with a given name (screens.tsx → quickStart); Settings lets the player change it.
+      // The UI cleans the name (letters, 12 at most, block list); the sim only refuses empty or overlong ones.
+      const name = a.name.trim();
+      if (!name || name.length > 12 || name === s.player.name) return false;
+      s.player.name = name;
+      return true;
+    }
     case 'acceptOffer':
       return acceptOffer(s, ctx, a.offer, a.viaAd, a.npcId);
     case 'payTribute':

@@ -20,7 +20,7 @@ import { layout } from './layout';
 import { LookEditor, randomLook } from './look';
 import { openModal, story, toast } from './uistate';
 import { midgameAd } from '../platform';
-import { cleanName } from './names';
+import { cleanName, periodName } from './names';
 
 /** Loads the save and lands in the game, with the away report if time passed. False when the save is unusable. */
 export function continueGame(): boolean {
@@ -94,11 +94,26 @@ export function Title() {
   );
 }
 
+/**
+ * A first visit (no save) lands in gameplay at once, as CrazyGames' Full Launch asks ("land new users in gameplay
+ * immediately"; a slow start also costs Basic Launch's conversion-to-gameplay score). The player starts as the
+ * quick-start origin (data/origins.json) with a random look and their CrazyGames username, or a period name for
+ * guests. No intro panels: the tutorial starts on the Desk. The name changes in Settings, the look in
+ * HQ → Wardrobe, and New game on the title still offers the creator and every origin.
+ */
+export function quickStart(username: string | null): void {
+  const look = randomLook(Math.random, data.lifestyle.appearance.startOutfits);
+  const fromProfile = username ? cleanName(username) : '';
+  const name = fromProfile.length >= 2 ? fromProfile : periodName(look.gender, Math.random);
+  startNewGame({ name, appearance: look, originId: data.origins.quickStart });
+  screen.value = 'game';
+}
+
 // The creator keeps its draft between the two setup screens.
 let draft: { name: string; look: Appearance; origin: string } = {
   name: '',
   look: { ...DEFAULT_APPEARANCE },
-  origin: 'kid',
+  origin: data.origins.quickStart,
 };
 
 export function Creator() {
@@ -163,7 +178,7 @@ export function OriginPicker() {
     draft = {
       name: '',
       look: randomLook(Math.random, data.lifestyle.appearance.startOutfits),
-      origin: 'kid',
+      origin: data.origins.quickStart,
     };
   };
   return (

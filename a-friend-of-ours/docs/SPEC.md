@@ -444,7 +444,8 @@ The map is the "open world": the player opens the City tab, picks a place anywhe
 ---
 
 ## 13. New game flow & onboarding
-1. **Title screen:** Continue / New game / Settings.
+0. **First visit (no save), on every portal:** no title, creator, origin or intro. The game starts at once as the quick-start origin (`origins.json → quickStart`, The Kid) with a random look and the player's CrazyGames username (`SDK.user.getUser()`, cleaned like any name), or a 1970s name from the crew name pools for guests and other portals, and lands on the Desk with the spotlight tutorial (step 6 below). This is CrazyGames Full Launch's "land new users in gameplay immediately" (a slow start also lowers Basic Launch's conversion-to-gameplay score, which decides whether a game reaches Full Launch, the only stage with ad revenue). The name changes in Settings → You, the look in HQ → Wardrobe, and Back to the title → New game offers steps 2–4 and every origin.
+1. **Title screen** (returning players outside CrazyGames, and Settings → Back to the title): Continue / New game / Settings.
 2. **Who are you:** name (12 chars, profanity-filtered list), man/woman, quick look picker (face, skin, hair style and color, outfit; randomize button) built from the portrait parts (§12).
 3. **Origin:** five cards (The Kid, The Heir, The Exile, The Veteran, The Debtor) with a one-line pitch and difficulty, plus "Surprise me".
 4. **Intro scene** (3–5 short panels of text over the origin's illustration `scene_origin_<id>`; skippable) → lands on the Desk with the first visit already in the office.
@@ -610,7 +611,7 @@ Use texture atlases, OGG/MP3 at 96 kbps, lazy-load chapter art and music after t
 ## 23. Build, release & submission checklist
 - `npm run build:crazygames` → `dist/` → `npm run check:size` → `npm run zip`.
 - Vite `base: './'`; no absolute URLs; all assets local.
-- CrazyGames submission: Basic Launch works with ads disabled and no SDK features required; mute setting present; no custom fullscreen button; game lands straight into gameplay for returning players (Continue skips the title on CrazyGames); progress saved via the data module; description, controls, supported orientations **both**, the three cover images (ready in `docs/store/`) and the gameplay videos (one landscape 16:9 at 1080p and one portrait 2:3 at 1080p, recorded from the real game; no logo or black-screen intro).
+- CrazyGames submission: Basic Launch works with ads disabled and no SDK features required; mute setting present; no custom fullscreen button; game lands straight into gameplay: new players with zero clicks (§13, item 0), returning players too (Continue skips the title on CrazyGames); progress saved via the data module; description, controls, supported orientations **both**, the three cover images (ready in `docs/store/`) and the gameplay videos (one landscape 16:9 at 1080p and one portrait 2:3 at 1080p, recorded from the real game; no logo or black-screen intro).
 - itch.io: `build:itch` zipped as HTML5, "This file will be played in the browser", viewport 1280 × 720 with fullscreen allowed by itch.
 - Before each release: full test suite, sim report attached to the CHANGELOG, manual playthrough of Chapter 1 on desktop and a phone, Spanish pass.
 

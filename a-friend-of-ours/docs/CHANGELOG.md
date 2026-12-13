@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.3.2 — Full Launch first visit: new players land in gameplay in zero clicks (2026-12-13)
+
+Choice made for the most ad revenue: build for CrazyGames **Full Launch**. From docs.crazygames.com (December 2026):
+Basic Launch, where every new game starts, has monetization disabled ("video ads, banners, in-game purchases"), so
+a game earns nothing until CrazyGames invites it to Full Launch. The invitation goes by four Basic Launch metrics:
+average playtime (10+ min), day-1 retention (10–15 %), conversion to gameplay (80 %+) and thumbnail click-through
+(top 20 %). Full Launch also requires that "games should land new users in gameplay immediately", with at most
+one click if that is not feasible. A first visit went through four screens (title, creator, origin picker, intro
+panels) before any gameplay, so it failed the requirement and lost players before the first gameplay event. A
+first visit now takes zero clicks.
+
+### Changed
+- [x] **A first visit (no save) skips the title, creator, origin picker and intro panels** and lands on the Desk
+  with the tutorial, on every portal. Measured on the CrazyGames build with the real SDK (v3.8.2, local mode): SDK
+  `init` 0.49 s after load, tutorial step 1 on screen at 0.64 s; the SDK log shows `loadingStart` → `getUser` →
+  `loadingStop` → first save → `gameplayStart`, all within 15 ms of `init`.
+- [x] The player starts as The Kid (`data/origins.json` → `quickStart`), the origin the tutorial is paced for
+  ($0 start), with a random look from the start outfits.
+- [x] **The name is the player's CrazyGames username** when an account is available and the player is logged in
+  (`SDK.user.isUserAccountAvailable`, then `SDK.user.getUser()`, both checked against the SDK v3 user docs), passed
+  through the same filter as typed names (letters only, 12 characters, block list). Guests, players without an
+  account and slow answers (over 1.5 s) get a 1970s name from the crew name pools, such as "Ray DeLuca". Checked in
+  local mode: default user → "User"; `?user_response=logged_out` and `?user_account_available=false` → period
+  names. The game never asks guests to log in.
+- [x] **Settings → You** (in-game only): change the name (Rename), with a hint that the look changes in HQ →
+  Wardrobe and that another start is on the title under New game.
+- [x] Returning players are unchanged: Continue straight into the game on CrazyGames, the title elsewhere. New game
+  on the title still walks the creator, every origin and the intro.
+
+### Tests
+- e2e: "a brand-new browser profile lands in the game in zero clicks, with the tutorial" (no title, name field or
+  story panel; Desk tab on; a name is set; origin `kid`; a reload shows Continue). New: "the name can change in
+  Settings". The `newGame()` helper now opens `/` in a fresh context and uses the quick start. The audio spec
+  checks that no music plays before the first gesture on the quick-started game.
+- Unit: the `setName` action trims, and refuses blank, over-12 and unchanged names.
+- Production check (CrazyGames build, `vite preview`, real SDK, 3 account cases): no console errors. An earlier run
+  logged dozens of "CrazySDK is not initialized yet" errors; they came from the test's own spy, which read
+  `SDK.game` before `init()` finished. Without it, there were none.
+- Results: `npm test` 138 passed; `npm run validate` OK (111 cards); `npm run lint` and both typechecks clean;
+  `npm run e2e` 61 passed and 11 skipped (tests that run in one viewport only) across
+  desktop 1280 × 720, desktop-small 1150 × 631, portrait 390 × 844 and phone landscape 844 × 390.
+
+### Data changes
+- `data/origins.json`: new `quickStart: "kid"` (validated as an origin id) and `quickStartNote`. No balance
+  numbers changed.
+- Strings (en + es): new `settings.you`, `settings.rename`, `settings.renamed`, `settings.you_hint`.
+- Sim: new action `setName` (1–12 characters after trimming).
+
+### Docs
+- SPEC §13 (item 0, first visit) and §23 (zero clicks). SUBMISSION §1 (built for Full Launch), §8 item 3 (done)
+  and new §10, "Getting from Basic Launch to Full Launch".
+
+### Known
+- **QA risk:** the ad requirements say a rewarded request button "should not appear on an active gameplay screen",
+  and the Hot streak offer sits on the Desk. If Full Launch QA objects, move the offer off the Desk (into the "while
+  you were away" report and HQ). Not changed now: no ads show in Basic Launch, and the offer is one of the main
+  rewarded placements.
+
 ## 0.3.1 — Playtest fixes: every click counts, one toast stack, visitor stays in view (2026-12-13)
 
 Fixes from the playtest of build `index-BoUItUdI.js` (1150 × 687 desktop and 390 × 844 portrait, fresh save and an

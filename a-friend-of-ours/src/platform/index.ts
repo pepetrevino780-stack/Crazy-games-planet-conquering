@@ -36,7 +36,13 @@ interface CgSdk {
     ): void;
     hasAdblock?(): Promise<boolean>;
   };
-  user?: { systemInfo?: { locale?: string; device?: { type?: string } } };
+  user?: {
+    systemInfo?: { locale?: string; device?: { type?: string } };
+    /** A property, not a method (sdk/user: "Check availability"). */
+    isUserAccountAvailable?: boolean;
+    /** Resolves null when the player is not logged in to CrazyGames (sdk/user: "Get current user"). */
+    getUser?(): Promise<{ username?: string } | null>;
+  };
   data?: KV;
 }
 
@@ -54,6 +60,8 @@ const SDK_INIT_WAIT = 15000;
 // callback is ever lost: the UI stays blocked while the request is out, as the ad requirements ask.
 const AD_REQUEST_SAFETY_MS = 20000;
 const AD_PLAY_SAFETY_MS = 120000;
+// A first visit asks CrazyGames for the player's username; past this it starts with a period name instead.
+const USER_WAIT_MS = 1500;
 
 let sdk: CgSdk | null = null;
 let active = false;
@@ -148,6 +156,24 @@ export const reportProgress = (pct: number) =>
 /** Attached to player feedback on CrazyGames, so a report says where in the story the player was. */
 export const setGameContext = (ctx: Record<string, string | number>) =>
   call((s) => s.game.setGameContext?.(ctx));
+/**
+ * The CrazyGames username of a logged-in player, for the name of a first-visit character (requirements/
+ * account-integration: "Use CrazyGames profile"; guests play as guests). Null for guests, on other portals, if
+ * accounts are unavailable, or if the answer takes longer than USER_WAIT_MS: the game never waits on it for long.
+ */
+export async function platformUsername(): Promise<string | null> {
+  const pending = call((s) => (s.user?.isUserAccountAvailable ? s.user.getUser?.() : undefined));
+  if (!pending) return null;
+  try {
+    const timeout = new Promise<null>((r) => setTimeout(() => r(null), USER_WAIT_MS));
+    const user = await Promise.race([pending, timeout]);
+    return typeof user?.username === 'string' ? user.username : null;
+  } catch (e) {
+    console.warn('[platform]', e);
+    return null;
+  }
+}
+
 /** The player's locale from CrazyGames (the docs ask games to follow it, falling back to English). */
 export const platformLocale = (): string | undefined => call((s) => s.user?.systemInfo?.locale);
 
