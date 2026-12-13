@@ -42,6 +42,8 @@ arrive with the request; A1–A7, the P2 numbers and the "Never" list tests wait
   there; the midgame guard (5 min per session, 3 min between ads, a return restarts the session, the away report
   is no natural break); every flash timing, the neon rule, the screen-flash throttle, every repeating CSS
   animation that changes light, and every looping map sprite stay at 3 Hz or less.
+- Results: `npm test` 160 passed; `npm run validate` OK (111 cards); `npm run lint` and both typechecks clean;
+  `npm run e2e` 61 passed and 11 skipped (single-viewport tests) across 4 viewports.
 
 ### Data changes
 - `economy.json`: `rewarded.hotStreak.cashIncomeMinutes` 20 → 5 (F2); new `rewarded.favor.hiddenOnKinds`
