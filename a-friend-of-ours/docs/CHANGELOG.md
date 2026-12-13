@@ -39,7 +39,8 @@ first visit now takes zero clicks.
   logged dozens of "CrazySDK is not initialized yet" errors; they came from the test's own spy, which read
   `SDK.game` before `init()` finished. Without it, there were none.
 - Results: `npm test` 138 passed; `npm run validate` OK (111 cards); `npm run lint` and both typechecks clean;
-  `npm run e2e` E2E_RESULT.
+  `npm run e2e` 61 passed and 11 skipped (tests that run in one viewport only) across
+  desktop 1280 × 720, desktop-small 1150 × 631, portrait 390 × 844 and phone landscape 844 × 390.
 
 ### Data changes
 - `data/origins.json`: new `quickStart: "kid"` (validated as an origin id) and `quickStartNote`. No balance
