@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased — Retention P0 fixes (F1–F5)
+## 0.3.3 — Retention P0 fixes: time away costs nothing, fair offers, calmer ads, no fast flashes (2026-12-13)
 
-The P0 fixes from the retention research (F1–F5), as listed in the request. `docs/RETENTION.md` itself did not
-arrive with the request; A1–A7, the P2 numbers and the "Never" list tests wait for it. Not deployed yet.
+The P0 fixes from the retention research (F1–F5), as listed in the request, deployed on their own. The report
+itself (`docs/RETENTION.md`) did not arrive with the request; A1–A7, the P2 numbers and the "Never" list tests
+wait for it.
 
 ### Fixed
 - [x] **F1: a visitor waits only while the game is visible.** A tab switch shorter than a minute ran up to 60 s of
@@ -51,12 +52,12 @@ arrive with the request; A1–A7, the P2 numbers and the "Never" list tests wait
   5 (F4).
 
 ### SPEC
-- Updated (no conflict): §8.4 (only visible play counts toward onIgnore), §15.4 (3 Hz flash limit), §17 (where
-  the favor shows).
-- **Conflicts, flagged and not yet changed in the SPEC:** §17 Hot streak cash alternative (SPEC: 20 min of income;
-  now 5); §17 midgame placements (SPEC lists "when returning from the While you were away screen"; removed); §5.9
-  offline (SPEC formula allows negative earnings and lets suspicion move all the way to its target; now never
-  negative and capped under the raid line).
+- §8.4: only visible play counts toward onIgnore. §15.4: 3 Hz flash limit. §17: where the favor shows.
+- Three conflicts, flagged first and then approved for this release: §17 Hot streak cash alternative 20 → 5 min of
+  income; §17 midgame placements: no ad on return from the "While you were away" screen, and none in a session's
+  first 5 minutes; §5.9 offline: earnings are never negative and suspicion never rises past the raid line while
+  away ("being away never costs the player anything").
+- `docs/SUBMISSION.md` §7 and §10 updated to match the new midgame rules.
 
 ## 0.3.2 — Full Launch first visit: new players land in gameplay in zero clicks (2026-12-13)
 
