@@ -204,6 +204,16 @@ for (const { card, file } of cards) {
     err(`${where}: story card where every option has a requirement`);
 }
 
+{
+  // "Call in a favor" is hidden on these: a typo would silently offer it on notes or crises.
+  const F = raw.economy.rewarded.favor;
+  const pools = new Set(cards.map((c) => c.card.pool));
+  const kinds = new Set<string>(cards.map((c) => c.card.kind));
+  for (const p of F.hiddenOnPools)
+    if (!pools.has(p)) err(`economy.json: favor.hiddenOnPools "${p}" is no card pool`);
+  for (const k of F.hiddenOnKinds)
+    if (!kinds.has(k)) err(`economy.json: favor.hiddenOnKinds "${k}" is no card kind`);
+}
 if (!raw.origins.origins.some((o) => o.id === raw.origins.quickStart))
   err(`origins.json: quickStart "${raw.origins.quickStart}" is not an origin`);
 for (const o of raw.origins.origins)

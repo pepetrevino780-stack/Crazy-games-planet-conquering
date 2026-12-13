@@ -351,7 +351,7 @@ Options auto-generate an **effect preview**: arrows for each meter/stat touched 
 - Cards with a `place` field are never candidates for office visits; only that place's Visit action draws them (§11.1).
 - Otherwise: candidates = cards whose `when` passes, chapter ≤ current, profile allowed, not `once`-seen, not on cooldown. Weight = `weight × (0.25 if same pool as either of the last 2 visits) × (0.3 if speaker appeared in the last 3)`. Weighted pick with the state RNG.
 - If no candidate: skip and retry in 60 s.
-- **Waiting:** the visitor sits in the office; a badge pulses on the Desk tab. After **180 s** unanswered, apply `onIgnore` and the NPC gets tag `ignored_me`.
+- **Waiting:** the visitor sits in the office; a badge pulses on the Desk tab. After **180 s** unanswered, apply `onIgnore` and the NPC gets tag `ignored_me`. Only **visible** play counts: time with the tab hidden or the game closed is held (`VisitState.heldMs`), no new visitor arrives while hidden, and returning from any absence, up to the 8 h offline cap, never fires `onIgnore`.
 - **Notes** (The Shepherd): `kind: "note"`, a courier sprite drops a folded paper; usually 1–2 options; ignoring a note always lowers Patience by 15.
 - `explain.ts` returns, for any card id, which predicates pass or fail (used by the debug panel and tests).
 
@@ -502,7 +502,7 @@ One column, top to bottom: safe-area padding, the **top bar in two rows** (meter
 - **Disabled buttons always say why** ("Need $370", "Get made"), as a tooltip on hover / long-press and when tapped.
 - Integer scaling in device pixels for every pixel-art canvas (§15.1; Phaser `pixelArt: true`, `roundPixels: true`).
 ### 15.4 Feedback ("juice")
-Purchase: coin burst + row flash, and the new copy **pops in** on its street (drops 6 px with a 150 ms bounce and a sparkle; a ×10 buy pops them in 30 ms apart, at most 10 animated); people on the strips bob 1 px every ~1.5 s and neon flickers rarely; rank-up: full-screen stamp; raid: red flash, siren SFX, a "CLOSED" board over the newest sprite on the racket's strip; meter thresholds: shake the meter; news: slide-in. `reducedMotion` turns all motion off.
+**Photosensitivity:** nothing flashes more than **3 times a second** (WCAG 2.3.1); every repeating light change takes its timing from `src/ui/flashrate.ts`, and a unit test checks those timings, the repeating CSS animations and the looping map sprites. Purchase: coin burst + row flash, and the new copy **pops in** on its street (drops 6 px with a 150 ms bounce and a sparkle; a ×10 buy pops them in 30 ms apart, at most 10 animated); people on the strips bob 1 px every ~1.5 s and neon flickers rarely; rank-up: full-screen stamp; raid: red flash, siren SFX, a "CLOSED" board over the newest sprite on the racket's strip; meter thresholds: shake the meter; news: slide-in. `reducedMotion` turns all motion off.
 ### 15.5 Accessibility
 Meters always show an icon and a number, and a tooltip on hover/long-press; colorblind-safe (icons + patterns); text scale 100/125/150%; all buttons are real `<button>` elements; keyboard: Space = hustle, 1–3 = visit options, Tab cycles.
 
@@ -561,7 +561,7 @@ interface Platform {
 |---|---|---|---|
 | Hot streak | Income ×2 for 10 min | 15 min after it ends | 20 min of current income |
 | Double it | Double the offline earnings | once per return | — (decline is the alternative) |
-| Call in a favor | Re-roll the current visit | 3 per day | $ = 2 min of income |
+| Call in a favor | Re-roll the current visit (everyday visitors only: never story cards (`priority > 0`), follow-ups, notes or crisis pools, `economy.json → rewarded.favor`) | 3 per day | $ = 2 min of income |
 | Make bail | Free a jailed crew member now | per event | Lawyer or $ = 5 min of income |
 - **Ad blockers:** never block play; hide rewarded buttons (or show the cash alternative only) and keep everything working.
 

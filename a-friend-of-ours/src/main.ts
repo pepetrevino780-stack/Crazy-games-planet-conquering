@@ -49,7 +49,7 @@ async function boot(): Promise<void> {
   const env = await initPlatform();
   loadingStart();
   initPrefs(platformLocale());
-  setMidgameGuardMinutes(data.economy.midgameGuardMinutes);
+  setMidgameGuardMinutes(data.economy.midgameGuardMinutes, data.economy.midgameSessionGuardMinutes);
   await loadFonts();
   document.documentElement.lang = lang.value;
   document.title = t('game.title');

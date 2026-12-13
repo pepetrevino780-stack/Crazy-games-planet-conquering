@@ -3,7 +3,7 @@ import type { GameState } from './state';
 import { computeEconomy } from './economy';
 import { addCash, now, spend } from './helpers';
 import { releaseJailed } from './crew';
-import { rerollVisit } from './storylets/visits';
+import { favorAllowed, rerollVisit } from './storylets/visits';
 
 /** Rewarded offers (§17). Each has a cash alternative except "Double it", whose alternative is declining. */
 export type OfferId = 'hotStreak' | 'favor' | 'bail' | 'double';
@@ -31,9 +31,7 @@ export function offerAvailable(s: GameState, ctx: SimContext, offer: OfferId, np
     case 'favor': {
       const v = s.visits.current;
       const card = v ? ctx.data.card.get(v.cardId) : undefined;
-      return (
-        !!v && v.stage === 'waiting' && !!card && card.priority <= 0 && s.offers.favorsUsed < R.favor.perDay
-      );
+      return favorAllowed(ctx.data, v, card) && s.offers.favorsUsed < R.favor.perDay;
     }
     case 'bail':
       return !!npcId && s.npcs[npcId]?.status === 'jailed' && s.crew.includes(npcId);

@@ -5,6 +5,7 @@ import { effect } from '@preact/signals';
 import type { GameState } from '../../sim/state';
 import { hasGame, prefs, S, version } from '../../store';
 import { NEON, PEOPLE, POP_MS } from './draw';
+import { FLASH, nextNeonDark } from '../flashrate';
 
 /** Racket id → (copy index → pop start, performance.now clock). */
 export const pops = new Map<string, Map<number, number>>();
@@ -70,11 +71,11 @@ function ensureTicker(): void {
       if (NEON.has(st.id)) {
         const was = flicker.has(st.id);
         if (was) flicker.delete(st.id);
-        else if (Math.random() < 0.05) flicker.set(st.id, Math.floor(Math.random() * 12));
+        else if (nextNeonDark(was, Math.random())) flicker.set(st.id, Math.floor(Math.random() * 12));
         if (was || flicker.has(st.id)) st.redraw();
       } else if (PEOPLE.has(st.id)) st.redraw();
     }
-  }, 250);
+  }, FLASH.neonTickMs);
 }
 
 let watching = false;

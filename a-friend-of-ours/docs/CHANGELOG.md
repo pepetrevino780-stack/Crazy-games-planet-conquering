@@ -1,5 +1,61 @@
 # Changelog
 
+## Unreleased — Retention P0 fixes (F1–F5)
+
+The P0 fixes from the retention research (F1–F5), as listed in the request. `docs/RETENTION.md` itself did not
+arrive with the request; A1–A7, the P2 numbers and the "Never" list tests wait for it. Not deployed yet.
+
+### Fixed
+- [x] **F1: a visitor waits only while the game is visible.** A tab switch shorter than a minute ran up to 60 s of
+  normal steps on return, waiting visitor included, so a visitor near 180 s could be ignored (Respect lost,
+  `ignored_me` tag) while the player was away. Those catch-up steps are now marked hidden: income, meters and the
+  calendar still move, but the waiting visitor's clock is held (`VisitState.heldMs`, shown in the patience bar
+  too) and no new visitor arrives. The first frame back no longer counts up to 1 s of hidden time a second time.
+  Longer absences were already offline progress with no visits. Being away also never costs anything now:
+  offline earnings are never negative (wages above income earn $0 instead of taking cash), and suspicion never
+  drifts up past the raid line while away (so no raid fires the moment the player returns). Falling suspicion
+  still falls.
+- [x] **F2: the Hot streak cash price is 5 minutes of income** (was 20; `economy.json → rewarded.hotStreak.
+  cashIncomeMinutes`).
+- [x] **F3: "Call in a favor" only on everyday visitors.** Hidden on story cards (`priority > 0`, as before), on
+  follow-ups (visits from the follow-up queue are now marked `followUp`), on notes and on crisis pools. The game
+  has no "crisis" card type, so crisis pools are a list in data: `war` (a war's aftermath) and `paranoid` (high
+  anxiety), in `economy.json → rewarded.favor.hiddenOnPools`; notes in `hiddenOnKinds`. `npm run validate` checks
+  both lists against the cards. The sim refuses the swap too, paid or by video.
+- [x] **F4: no midgame ad when the player returns, or in a session's first 5 minutes.** Closing the "While you were
+  away" report is no longer a natural break. A return from time away (any absence long enough for the report)
+  starts a new session, and no midgame ad plays in a session's first 5 minutes (`midgameSessionGuardMinutes`, new;
+  was 3 minutes from page load only). At least 3 minutes between two midgame ads, as before
+  (`midgameGuardMinutes`). The rules live in one pure function, `src/platform/adguard.ts`.
+- [x] **F5: nothing flashes faster than 3 Hz.** The City war effect fired a muzzle flash every 140 ms (about 7 a
+  second); now every 350 ms. The office police lights after a raid swapped red/blue every 180 ms (2.8 Hz); now
+  every 250 ms (2 Hz). Full-screen flashes closer than 400 ms apart (two raids in one step) are dropped. Neon
+  flicker (2 Hz at most), the Desk badge pulse (1.25 Hz), the tutorial ring (0.8 Hz) and the looping map sprites
+  (≤ 2.7 Hz) were already under the limit. All timings live in `src/ui/flashrate.ts`.
+
+### Tests
+- New `tests/unit/retention-p0.test.ts` (22 tests): hidden seconds never count toward onIgnore and no visitor
+  arrives while hidden; an 8-hour gap keeps the visitor, their wait, Respect, NPC tags, businesses, boosts and
+  the day, and pays cash; wages above income cost nothing offline; suspicion stops under the raid line offline
+  and no raid fires on return; the Hot streak price is income × 300 s; the favor is hidden on story cards,
+  follow-ups (a due follow-up is marked as one), every note and every war/paranoid card, and the sim refuses it
+  there; the midgame guard (5 min per session, 3 min between ads, a return restarts the session, the away report
+  is no natural break); every flash timing, the neon rule, the screen-flash throttle, every repeating CSS
+  animation that changes light, and every looping map sprite stay at 3 Hz or less.
+
+### Data changes
+- `economy.json`: `rewarded.hotStreak.cashIncomeMinutes` 20 → 5 (F2); new `rewarded.favor.hiddenOnKinds`
+  (`["note"]`) and `rewarded.favor.hiddenOnPools` (`["war", "paranoid"]`) (F3); new `midgameSessionGuardMinutes`
+  5 (F4).
+
+### SPEC
+- Updated (no conflict): §8.4 (only visible play counts toward onIgnore), §15.4 (3 Hz flash limit), §17 (where
+  the favor shows).
+- **Conflicts, flagged and not yet changed in the SPEC:** §17 Hot streak cash alternative (SPEC: 20 min of income;
+  now 5); §17 midgame placements (SPEC lists "when returning from the While you were away screen"; removed); §5.9
+  offline (SPEC formula allows negative earnings and lets suspicion move all the way to its target; now never
+  negative and capped under the raid line).
+
 ## 0.3.2 — Full Launch first visit: new players land in gameplay in zero clicks (2026-12-13)
 
 Choice made for the most ad revenue: build for CrazyGames **Full Launch**. From docs.crazygames.com (December 2026):

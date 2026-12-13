@@ -8,6 +8,7 @@ import { data, hasGame, onSimEvent, S } from '../store';
 import { citySel } from '../ui/uistate';
 import { composePortrait } from '../ui/gfx';
 import { L } from '../i18n';
+import { FLASH } from '../ui/flashrate';
 
 const W = 384;
 const H = 280;
@@ -326,7 +327,7 @@ export class CityScene extends Phaser.Scene {
   private syncWar(on: boolean): void {
     if (on && !this.warFx && !S().settings.reducedMotion) {
       this.warFx = this.time.addEvent({
-        delay: 140,
+        delay: FLASH.warShotMs, // under 3 flashes a second: see flashrate.ts
         loop: true,
         callback: () => {
           const w = S().war;

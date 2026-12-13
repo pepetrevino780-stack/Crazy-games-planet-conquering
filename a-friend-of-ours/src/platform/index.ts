@@ -4,6 +4,7 @@
 // blocked by an ad blocker or disabled (any domain that is not CrazyGames or localhost).
 import { computed, signal } from '@preact/signals';
 import { safeKV, type KV } from './storage';
+import { midgameAllowed, type AdGuard, type AdGuardRules } from './adguard';
 
 export type AdKind = 'midgame' | 'rewarded';
 export type { KV } from './storage';
@@ -66,9 +67,9 @@ const USER_WAIT_MS = 1500;
 let sdk: CgSdk | null = null;
 let active = false;
 let gameplayOn = false;
-// Measured from page load (performance.now), so no midgame ad can play in the first few minutes.
-let lastMidgameAt = 0;
-let midgameGuardMs = 3 * 60000;
+// performance.now() ms: the page load starts the first session, a return from time away starts a new one.
+const adGuard: AdGuard = { sessionStartMs: 0, lastMidgameMs: null };
+const adRules: AdGuardRules = { sessionMs: 5 * 60000, betweenMs: 3 * 60000 };
 
 /** True while an ad is on screen: the store pauses the sim, the audio mutes, input is blocked. */
 export const adPlaying = signal(false);
@@ -142,8 +143,15 @@ function call<T>(fn: (s: CgSdk) => T): T | undefined {
   }
 }
 
-export function setMidgameGuardMinutes(m: number): void {
-  midgameGuardMs = m * 60000;
+/** economy.json → midgameGuardMinutes (between ads) and midgameSessionGuardMinutes (start of a session). */
+export function setMidgameGuardMinutes(betweenMin: number, sessionMin: number): void {
+  adRules.betweenMs = betweenMin * 60000;
+  adRules.sessionMs = sessionMin * 60000;
+}
+
+/** The player is back from time away: a new session, so no midgame ad for its first minutes (SPEC §17). */
+export function startAdSession(nowMs: number): void {
+  adGuard.sessionStartMs = nowMs;
 }
 
 export const loadingStart = () => call((s) => s.game.loadingStart());
@@ -273,10 +281,10 @@ function sdkRequest(kind: AdKind): Promise<boolean> {
   });
 }
 
-/** A midgame ad at a natural break (SPEC §17). Our own 3-minute guard on top of the portal's. */
+/** A midgame ad at a natural break (SPEC §17), only when the guard allows it (adguard.ts). */
 export async function midgameAd(nowMs: number): Promise<void> {
-  if (!adsEnabled() || nowMs - lastMidgameAt < midgameGuardMs) return;
-  lastMidgameAt = nowMs;
+  if (!adsEnabled() || !midgameAllowed(adGuard, nowMs, adRules)) return;
+  adGuard.lastMidgameMs = nowMs;
   await (ADS === 'fake' ? fakeRequest('midgame') : sdkRequest('midgame'));
 }
 

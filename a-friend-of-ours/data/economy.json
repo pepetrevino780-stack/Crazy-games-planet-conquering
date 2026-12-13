@@ -405,11 +405,18 @@
    "mult": 2,
    "minutes": 10,
    "cooldownMinutes": 15,
-   "cashIncomeMinutes": 20
+   "cashIncomeMinutes": 5
   },
   "favor": {
    "perDay": 3,
-   "cashIncomeMinutes": 2
+   "cashIncomeMinutes": 2,
+   "hiddenOnKinds": [
+    "note"
+   ],
+   "hiddenOnPools": [
+    "war",
+    "paranoid"
+   ]
   },
   "bail": {
    "cashIncomeMinutes": 5
@@ -417,5 +424,6 @@
   "minCash": 100
  },
  "midgameGuardMinutes": 3,
+ "midgameSessionGuardMinutes": 5,
  "autosaveMs": 15000
 }
