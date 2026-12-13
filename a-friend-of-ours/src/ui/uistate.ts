@@ -5,6 +5,7 @@ import type { WarResult } from '../sim/state';
 import type { WeekSummary } from '../sim/context';
 import type { OfflineReport } from '../sim/offline';
 import type { BuyMode } from '../sim/economy';
+import { screenFlashAllowed } from './flashrate';
 
 export type ModalSpec =
   | { kind: 'settings' }
@@ -67,8 +68,12 @@ export function toast(text: string, tone?: 'good' | 'bad', ms = 4000): void {
 }
 
 export const flash = signal<{ id: number; tone: 'red' | 'gold' } | null>(null);
+let lastFlashAt: number | null = null;
+/** A full-screen flash; one that would start within FLASH.screenFlashGapMs of the last is dropped (flashrate.ts). */
 export function doFlash(tone: 'red' | 'gold'): void {
   const id = Date.now();
+  if (!screenFlashAllowed(lastFlashAt, id)) return;
+  lastFlashAt = id;
   flash.value = { id, tone };
   setTimeout(() => {
     if (flash.value?.id === id) flash.value = null;

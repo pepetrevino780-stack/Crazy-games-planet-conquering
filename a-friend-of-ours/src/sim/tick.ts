@@ -64,8 +64,8 @@ function checkBreakdown(s: GameState, ctx: SimContext): void {
   s.queue.unshift({ cardId: BREAKDOWN_CARD, dueDay: s.clock.day });
 }
 
-/** One fixed 100 ms step of active play (§3.2). */
-export function step(s: GameState, ctx: SimContext, dtMs = STEP_MS): void {
+/** One fixed 100 ms step of play (§3.2). `hidden`: the tab was hidden (short absences only, see offline.ts). */
+export function step(s: GameState, ctx: SimContext, dtMs = STEP_MS, hidden = false): void {
   const data = ctx.data;
   const before = s.clock.activeMs;
   s.clock.activeMs += dtMs;
@@ -82,15 +82,21 @@ export function step(s: GameState, ctx: SimContext, dtMs = STEP_MS): void {
   if (s.war && now(s) >= s.war.resolveAtMs) resolveWar(s, ctx);
   if (Math.floor(before / 1000) !== Math.floor(s.clock.activeMs / 1000)) {
     checkBreakdown(s, ctx);
-    tickVisits(s, ctx);
+    tickVisits(s, ctx, hidden);
     // Businesses reopen on whole seconds; nobody notices the 100 ms.
     reopenBusinesses(s);
   }
 }
 
 /** Runs as many fixed steps as fit in elapsedMs (the store caps it at 50 per frame). */
-export function advance(s: GameState, ctx: SimContext, elapsedMs: number, maxSteps = 50): number {
+export function advance(
+  s: GameState,
+  ctx: SimContext,
+  elapsedMs: number,
+  maxSteps = 50,
+  hidden = false,
+): number {
   const steps = Math.min(maxSteps, Math.floor(elapsedMs / STEP_MS));
-  for (let i = 0; i < steps; i++) step(s, ctx);
+  for (let i = 0; i < steps; i++) step(s, ctx, STEP_MS, hidden);
   return steps * STEP_MS;
 }

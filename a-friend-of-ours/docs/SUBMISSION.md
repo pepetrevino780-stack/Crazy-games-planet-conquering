@@ -1,4 +1,4 @@
-# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.3.2)
+# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.3.3)
 
 Everything the CrazyGames developer portal asks for, plus what was checked and what still blocks release.
 Requirements as read on docs.crazygames.com (SDK v3 intro, game, video ads, data, user, requirements, covers,
@@ -110,7 +110,7 @@ every SDK call. CrazyGames' own QA tool has not been run yet (§8).
 | Saves through the data module | `storage()` wraps `SDK.data` (falls back to localStorage on `dataModuleDisabled`; throws on `dataLimitExcedeed`) | 24 saves in a session; save is 18.7 KB at chapter end (limit 1 MB) |
 | Mute setting | `settings.muteAudio` + listener; wins over the in-game Sound setting; Settings says so | `?muteAudio=true` mutes and shows the note |
 | Rewarded ads | Video icon, cash price always next to it; input blocked and clock paused from the request; muted only once the ad starts; reward only on `adFinished` | hot streak granted after the ad; nothing on error |
-| Midgame ads | Only at natural breaks (SPEC §17), never from menu buttons; CrazyGames enforces the 3-minute spacing, we add our own guard | — |
+| Midgame ads | Only at natural breaks (SPEC §17), never from menu buttons, never on return from time away, none in a session's first 5 minutes; CrazyGames enforces the 3-minute spacing, we add our own guard | — |
 | Ad blocker / ads disabled | `hasAdblock()` and `adsDisabled`/`adblock` errors hide every video button; cash alternatives stay | SDK script blocked: game plays, 0 video buttons |
 | Progress | `reportGameCompletedPercentage` (beats done ÷ beats, 100 only at chapter end) and `setGameContext` | 0 → 8 % at beat 2 |
 | Language | `SDK.user.systemInfo.locale` picks es for any Spanish locale, else en | unit-tested |
@@ -118,10 +118,11 @@ every SDK call. CrazyGames' own QA tool has not been run yet (§8).
 
 ## 8. Still blocking release
 
-Rebuilt for v0.3.2 (a first visit lands in gameplay in zero clicks; see CHANGELOG and §10). The zip was checked
-from `vite preview` with the real SDK in local mode: first visit as a logged-in user, a logged-out user and with no
-account system; tutorial on screen in 0.6–0.8 s; SDK calls in the right order (`loadingStop` before
-`gameplayStart`); no console errors. Item 3 is done; the rest is unchanged.
+Rebuilt for v0.3.3 (retention P0 fixes: time away costs nothing, Hot streak price, favor only on everyday
+visitors, no midgame ad on return or early in a session, no fast flashes; see CHANGELOG). v0.3.2 made a first
+visit land in gameplay in zero clicks (§10). The zip was checked from `vite preview` with the real SDK in local
+mode: first visit lands in the tutorial with no title, SDK calls in the right order (`loadingStop` before
+`gameplayStart`), no console errors. Item 3 is done; the rest is unchanged.
 
 1. **58 draft story cards need your review**: `docs/DRAFT_CARDS.md` (regenerate with `npm run drafts`). Start with
    the 10 ★ beat cards. Each has approve / edit / cut boxes.
@@ -167,9 +168,10 @@ From docs.crazygames.com (home, requirements/ads, resources/basic-launch-metrics
 - What this build does for each: conversion, zero clicks to gameplay on a first visit; playtime and retention, an
   idle loop that earns while away, story visits, the "while you were away" report and cloud saves; CTR, the three
   covers in `docs/store/` (pick the strongest as the main thumbnail).
-- At Full Launch: midgame ads only at natural breaks (the SDK enforces at most one every 3 minutes, and ours waits 3
-  minutes from load); rewarded ads are optional, rate-limited (the Hot streak comes back after a cooldown, a ✕
-  snoozes it) and never chained.
+- At Full Launch: midgame ads only at natural breaks (the SDK enforces at most one every 3 minutes; ours also waits 3
+  minutes between ads, never plays one when the player returns, and plays none in a session's first 5 minutes);
+  rewarded ads are optional, rate-limited (the Hot streak comes back after a cooldown, a ✕ snoozes it) and never
+  chained.
 - **QA risk to watch:** the ads requirements say a rewarded request button "should not appear on an active gameplay
   screen". The Hot streak offer sits on the Desk, which is the main screen of an idle game. If Full QA objects, the
   fix is to move the offer off the Desk (for example into the "while you were away" report and the HQ tab); the

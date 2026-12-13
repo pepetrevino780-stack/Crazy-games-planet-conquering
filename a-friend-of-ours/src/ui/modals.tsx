@@ -20,9 +20,7 @@ import { BribeTable } from './hq';
 import { LuxuryList, PetList } from './shopcards';
 import { HireList, npcPortrait, roleName } from './crew';
 import { ownerName } from './city';
-
-/** Closing these is a natural break: a midgame ad may follow (SPEC §17; our own 3-minute guard applies). */
-const NATURAL_BREAKS = new Set<ModalSpec['kind']>(['war', 'week', 'away', 'chapterEnd']);
+import { NATURAL_BREAKS } from './adbreaks';
 
 function close(adBreak = true): void {
   const m = closeModal();

@@ -56,8 +56,10 @@ export function startOfficeVisit(
   ctx: SimContext,
   card: Card,
   context?: Record<string, string>,
+  followUp = false,
 ): void {
   s.visits.current = makeVisit(s, ctx.data, card, context);
+  if (followUp) s.visits.current.followUp = true;
   markShown(s, card);
   ctx.events.push({
     type: 'visitStarted',
@@ -167,12 +169,31 @@ export function ignoreVisit(s: GameState, ctx: SimContext, target: VisitTarget):
   return true;
 }
 
-/** "Call in a favor": swap the visitor for someone else (§17). Story visits can't be re-rolled. */
+/** How long a visitor has waited while the game was visible: hidden time is held, never counted (§8.4). */
+export function visitWaitedMs(s: GameState, v: VisitState): number {
+  return now(s) - v.startedMs - (v.heldMs ?? 0);
+}
+
+/**
+ * Whether "Call in a favor" may swap this visitor (§17). Never on story cards (priority > 0), follow-ups, notes
+ * or crisis pools (economy.json → rewarded.favor): those are the visits the story or a crisis depends on.
+ */
+export function favorAllowed(data: GameData, v: VisitState | null, card: Card | undefined): boolean {
+  if (!v || !card || v.stage !== 'waiting') return false;
+  const F = data.economy.rewarded.favor;
+  return (
+    card.priority <= 0 &&
+    !v.followUp &&
+    !F.hiddenOnKinds.includes(card.kind) &&
+    !F.hiddenOnPools.includes(card.pool)
+  );
+}
+
+/** "Call in a favor": swap the visitor for someone else (§17), only where favorAllowed says so. */
 export function rerollVisit(s: GameState, ctx: SimContext): boolean {
   const v = s.visits.current;
-  if (!v || v.stage !== 'waiting') return false;
-  const card = ctx.data.card.get(v.cardId);
-  if (!card || card.priority > 0) return false;
+  const card = v ? ctx.data.card.get(v.cardId) : undefined;
+  if (!v || !card || !favorAllowed(ctx.data, v, card)) return false;
   const next = pickOfficeCard(s, ctx, card.id);
   if (!next || next.priority > 0) return false;
   if (s.visits.seen[card.id] && s.visits.seen[card.id] <= 1) delete s.visits.seen[card.id];
@@ -203,20 +224,25 @@ function takeDueFollowUp(
   return null;
 }
 
-/** Called once per second of active play. */
-export function tickVisits(s: GameState, ctx: SimContext): void {
+/**
+ * Called once per second of play. `hidden` seconds (a short tab switch, caught up on return) hold the waiting
+ * visitor's clock and start no new visitor: only visible time counts toward onIgnore (§8.4, §5.9).
+ */
+export function tickVisits(s: GameState, ctx: SimContext, hidden = false): void {
   const V = ctx.data.economy.visits;
   const t = now(s);
   const cur = s.visits.current;
   if (cur) {
     const card = ctx.data.card.get(cur.cardId);
-    if (cur.stage === 'waiting' && card && card.priority <= 0 && t - cur.startedMs >= V.waitMs)
-      ignoreVisit(s, ctx, 'office');
+    if (cur.stage !== 'waiting') return;
+    if (hidden) cur.heldMs = (cur.heldMs ?? 0) + 1000;
+    else if (card && card.priority <= 0 && visitWaitedMs(s, cur) >= V.waitMs) ignoreVisit(s, ctx, 'office');
     return;
   }
+  if (hidden) return;
   const due = takeDueFollowUp(s, ctx);
   if (due) {
-    startOfficeVisit(s, ctx, due.card, due.context);
+    startOfficeVisit(s, ctx, due.card, due.context, true);
     return;
   }
   // A story visitor arrives within storyDelayMs of becoming eligible, but never on the heels of the last one.

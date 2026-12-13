@@ -212,8 +212,8 @@ Bribes (§6.2), crew wages (§9), soldiers and safehouses (§11), lifestyle and 
 
 ### 5.9 Offline progress (`offline.ts`)
 - Elapsed real time `t`, capped at **8 h**.
-- Earnings = `netIncomePerSecAtSave × t × 0.5` (50% offline efficiency). Wages are already in net income.
-- Suspicion moves toward its target with the normal rate; Anxiety drops 20% of its value; no visits, no wars, no raids, no calendar advance (story pacing stays tied to active play).
+- Earnings = `max(0, netIncomePerSecAtSave × t × 0.5)` (50% offline efficiency). Wages are already in net income; when they exceed income, time away earns $0 and never takes cash.
+- Suspicion moves toward its target with the normal rate, but never rises past the raid line (raid threshold − 1) while away, so no raid is waiting on return; falling suspicion falls all the way. Anxiety drops 20% of its value; no visits, no wars, no raids, no calendar advance (story pacing stays tied to active play). **Being away never costs the player anything**: a waiting visitor keeps their place and their wait (§8.4), boosts keep their minutes.
 - On return, show **"While you were away"**: hours, cash earned, 1–3 flavor headlines, and the rewarded offer "Double it" (§17).
 
 ### 5.10 Pacing targets (tune with `npm run sim`)
@@ -351,7 +351,7 @@ Options auto-generate an **effect preview**: arrows for each meter/stat touched 
 - Cards with a `place` field are never candidates for office visits; only that place's Visit action draws them (§11.1).
 - Otherwise: candidates = cards whose `when` passes, chapter ≤ current, profile allowed, not `once`-seen, not on cooldown. Weight = `weight × (0.25 if same pool as either of the last 2 visits) × (0.3 if speaker appeared in the last 3)`. Weighted pick with the state RNG.
 - If no candidate: skip and retry in 60 s.
-- **Waiting:** the visitor sits in the office; a badge pulses on the Desk tab. After **180 s** unanswered, apply `onIgnore` and the NPC gets tag `ignored_me`.
+- **Waiting:** the visitor sits in the office; a badge pulses on the Desk tab. After **180 s** unanswered, apply `onIgnore` and the NPC gets tag `ignored_me`. Only **visible** play counts: time with the tab hidden or the game closed is held (`VisitState.heldMs`), no new visitor arrives while hidden, and returning from any absence, up to the 8 h offline cap, never fires `onIgnore`.
 - **Notes** (The Shepherd): `kind: "note"`, a courier sprite drops a folded paper; usually 1–2 options; ignoring a note always lowers Patience by 15.
 - `explain.ts` returns, for any card id, which predicates pass or fail (used by the debug panel and tests).
 
@@ -502,7 +502,7 @@ One column, top to bottom: safe-area padding, the **top bar in two rows** (meter
 - **Disabled buttons always say why** ("Need $370", "Get made"), as a tooltip on hover / long-press and when tapped.
 - Integer scaling in device pixels for every pixel-art canvas (§15.1; Phaser `pixelArt: true`, `roundPixels: true`).
 ### 15.4 Feedback ("juice")
-Purchase: coin burst + row flash, and the new copy **pops in** on its street (drops 6 px with a 150 ms bounce and a sparkle; a ×10 buy pops them in 30 ms apart, at most 10 animated); people on the strips bob 1 px every ~1.5 s and neon flickers rarely; rank-up: full-screen stamp; raid: red flash, siren SFX, a "CLOSED" board over the newest sprite on the racket's strip; meter thresholds: shake the meter; news: slide-in. `reducedMotion` turns all motion off.
+**Photosensitivity:** nothing flashes more than **3 times a second** (WCAG 2.3.1); every repeating light change takes its timing from `src/ui/flashrate.ts`, and a unit test checks those timings, the repeating CSS animations and the looping map sprites. Purchase: coin burst + row flash, and the new copy **pops in** on its street (drops 6 px with a 150 ms bounce and a sparkle; a ×10 buy pops them in 30 ms apart, at most 10 animated); people on the strips bob 1 px every ~1.5 s and neon flickers rarely; rank-up: full-screen stamp; raid: red flash, siren SFX, a "CLOSED" board over the newest sprite on the racket's strip; meter thresholds: shake the meter; news: slide-in. `reducedMotion` turns all motion off.
 ### 15.5 Accessibility
 Meters always show an icon and a number, and a tooltip on hover/long-press; colorblind-safe (icons + patterns); text scale 100/125/150%; all buttons are real `<button>` elements; keyboard: Space = hustle, 1–3 = visit options, Tab cycles.
 
@@ -555,13 +555,13 @@ interface Platform {
 - **CrazyGames adapter:** the `build:crazygames` template adds `<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>` in `<head>`; `await window.CrazyGames.SDK.init()` during boot; `SDK.game.loadingStart()` / `loadingStop()`; `SDK.game.gameplayStart()` / `gameplayStop()` on every pause/resume (menus, modals, ads, chapter summary); `SDK.game.happytime()` sparingly; ads with `SDK.ad.requestAd('midgame' | 'rewarded', { adStarted, adFinished, adError })`; saves with `SDK.data.getItem/setItem` (same API as localStorage, preloaded at init, ~1 MB limit, debounced sync). If `SDK.environment` is `'disabled'`, fall back to the Local adapter. Check the mute/settings API in the official docs at implementation time.
 - **Local adapter:** localStorage; dev builds show a fake 3-second ad overlay; itch/mature builds have no ads.
 - **Ad pause rule:** on `adStarted` → `gameplayStop()`, pause sim, block input, mute audio. On finish/error → resume. On error (including cooldown) → continue silently; for rewarded, show "No video available right now, try again later".
-- **Midgame placements (natural breaks only):** after an intro or chapter scene closes; after a turf-war result popup closes; after the weekly summary (every 7 days) closes; when returning from the "While you were away" screen. Never from tab/menu buttons. CrazyGames caps frequency (≈ 1 per 3 min); we also enforce our own 3-minute minimum.
+- **Midgame placements (natural breaks only):** after an intro or chapter scene closes; after a turf-war result popup closes; after the weekly summary (every 7 days) closes. Never from tab/menu buttons, and **never when the player returns**: closing the "While you were away" screen is not a break. **No midgame ad in a session's first 5 minutes** (`economy.json → midgameSessionGuardMinutes`); a page load starts a session, and so does a return from time away (any absence long enough for the away report). CrazyGames caps frequency (≈ 1 per 3 min); we also enforce our own 3-minute minimum between midgame ads (`midgameGuardMinutes`). Rules in `src/platform/adguard.ts`.
 - **Rewarded offers** (each shows a video icon, a timer or hides when unavailable, and a **cash alternative**):
 | Offer | Reward | Cooldown | Cash alternative |
 |---|---|---|---|
-| Hot streak | Income ×2 for 10 min | 15 min after it ends | 20 min of current income |
+| Hot streak | Income ×2 for 10 min | 15 min after it ends | 5 min of current income |
 | Double it | Double the offline earnings | once per return | — (decline is the alternative) |
-| Call in a favor | Re-roll the current visit | 3 per day | $ = 2 min of income |
+| Call in a favor | Re-roll the current visit (everyday visitors only: never story cards (`priority > 0`), follow-ups, notes or crisis pools, `economy.json → rewarded.favor`) | 3 per day | $ = 2 min of income |
 | Make bail | Free a jailed crew member now | per event | Lawyer or $ = 5 min of income |
 - **Ad blockers:** never block play; hide rewarded buttons (or show the cash alternative only) and keep everything working.
 

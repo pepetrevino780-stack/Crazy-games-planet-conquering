@@ -8,9 +8,9 @@ import { makeContext } from './sim/context';
 import { createInitialState, type GameState, type NewGameOptions } from './sim/state';
 import { reduce, type Action } from './sim/reducer';
 import { advance, STEP_MS } from './sim/tick';
-import { applyOffline, type OfflineReport } from './sim/offline';
+import { catchUpAway, type OfflineReport } from './sim/offline';
 import { BACKUP_KEY, CORRUPT_KEY, deserialize, SAVE_KEY, serialize } from './sim/save';
-import { gameplayStart, gameplayStop, storage } from './platform';
+import { gameplayStart, gameplayStop, startAdSession, storage } from './platform';
 import { defaultLang, lang } from './i18n';
 
 export type Screen = 'boot' | 'title' | 'creator' | 'origin' | 'game';
@@ -189,14 +189,9 @@ export function startNewGame(opts: NewGameOptions): void {
 /** Applies time away; returns the report for the "While you were away" screen. */
 export function catchUp(elapsedMs: number): OfflineReport | null {
   if (!s) return null;
-  if (elapsedMs <= data.economy.offline.minSeconds * 1000) {
-    // Short absences just run the normal steps (no visits are lost; capped at a minute of play).
-    advance(s, ctx, Math.min(elapsedMs, 60000), 600);
-    drain();
-    bump();
-    return null;
-  }
-  const r = applyOffline(s, ctx, elapsedMs);
+  const r = catchUpAway(s, ctx, elapsedMs);
+  // Back from time away (the away report): a new session, so no midgame ad in its first minutes (SPEC §17).
+  if (r) startAdSession(performance.now());
   drain();
   bump();
   return r;
@@ -247,6 +242,7 @@ export function installLifecycle(): void {
     // No gameplayStop/Start here: CrazyGames tracks tab switches itself and asks games not to report them.
     if (document.hidden) {
       hiddenAt = Date.now();
+      last = 0; // the first frame back must not count the hidden time again (catchUp below covers it)
       save();
     } else if (hiddenAt && s && screen.value === 'game') {
       const r = catchUp(Date.now() - hiddenAt);

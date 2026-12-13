@@ -9,6 +9,7 @@ import { data, dispatch, hasGame, onSimEvent, S } from '../store';
 import { money } from '../i18n';
 
 import { OFFICE_H as H, OFFICE_W as W, SEAT_X, SEAT_Y } from './officeArt';
+import { FLASH } from '../ui/flashrate';
 
 // The wallpaper's dark edge (office_bg at its borders), so the margin around the art reads as more wall.
 const WALL = 0x5e1c17;
@@ -274,7 +275,7 @@ export class OfficeScene extends Phaser.Scene {
     if (!l || S().settings.reducedMotion) return;
     let n = 0;
     this.time.addEvent({
-      delay: 180,
+      delay: FLASH.policeSwapMs, // 2 Hz at most: see flashrate.ts
       repeat: 13,
       callback: () => {
         n++;

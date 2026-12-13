@@ -53,6 +53,10 @@ export interface VisitState {
   cardId: string;
   speakerId: string;
   startedMs: number;
+  /** Time the game was hidden while this visitor waited: it never counts toward onIgnore (§8.4). */
+  heldMs?: number;
+  /** Came from the follow-up queue (a due follow-up, a war's aftermath, the breakdown): never re-rolled. */
+  followUp?: boolean;
   context?: Record<string, string>;
   stage: 'waiting' | 'result';
   chosen?: number;

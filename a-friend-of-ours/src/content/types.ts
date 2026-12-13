@@ -148,11 +148,15 @@ export interface EconomyData {
   };
   rewarded: {
     hotStreak: { mult: number; minutes: number; cooldownMinutes: number; cashIncomeMinutes: number };
-    favor: { perDay: number; cashIncomeMinutes: number };
+    /** Never offered on story cards or follow-ups; nor on these card kinds and pools (notes, crises). */
+    favor: { perDay: number; cashIncomeMinutes: number; hiddenOnKinds: string[]; hiddenOnPools: string[] };
     bail: { cashIncomeMinutes: number };
     minCash: number;
   };
+  /** At least this long between two midgame ads (on top of the portal's own cap). */
   midgameGuardMinutes: number;
+  /** No midgame ad in a session's first minutes; a return from time away starts a new session. */
+  midgameSessionGuardMinutes: number;
   autosaveMs: number;
 }
 

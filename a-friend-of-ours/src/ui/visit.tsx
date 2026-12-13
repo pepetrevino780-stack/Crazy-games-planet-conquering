@@ -5,7 +5,13 @@ import type { Card, Condition } from '../content/types';
 import { speakerPortraitKey } from '../assets';
 import { L, money, t } from '../i18n';
 import { previewEffects } from '../sim/storylets/preview';
-import { getVisit, optionAllowed, optionVisible, type VisitTarget } from '../sim/storylets/visits';
+import {
+  getVisit,
+  optionAllowed,
+  optionVisible,
+  visitWaitedMs,
+  type VisitTarget,
+} from '../sim/storylets/visits';
 import type { GameState, VisitState } from '../sim/state';
 import { offerAvailable, offerCashCost } from '../sim/offers';
 import { npcName } from '../sim/helpers';
@@ -131,9 +137,7 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
   const params = visitParams(s, v);
   const label = kindLabel(card);
   const waitLeft =
-    card.priority <= 0 && target === 'office'
-      ? 1 - (s.clock.activeMs - v.startedMs) / data.economy.visits.waitMs
-      : null;
+    card.priority <= 0 && target === 'office' ? 1 - visitWaitedMs(s, v) / data.economy.visits.waitMs : null;
   let n = 0;
   return (
     <div
