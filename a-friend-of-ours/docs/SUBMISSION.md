@@ -118,6 +118,10 @@ every SDK call. CrazyGames' own QA tool has not been run yet (§8).
 
 ## 8. Still blocking release
 
+Rebuilt for v0.3.1 (playtest fixes: fast clicks, toast stack, visit box, tutorial timing; see CHANGELOG). The
+zip was smoke-tested from `vite preview` at 1150 × 687 and 390 × 844: new game, origin pictures, buy, HQ, Crew,
+no console errors. Nothing in this list changed with 0.3.1.
+
 1. **58 draft story cards need your review**: `docs/DRAFT_CARDS.md` (regenerate with `npm run drafts`). Start with
    the 10 ★ beat cards. Each has approve / edit / cut boxes.
 2. **Origin variants for beats 2 and 3** (ROADMAP M11) are pitched, not written: they are new story and wait for
@@ -143,8 +147,8 @@ Not blocking:
 
 | Budget | Target | Measured |
 |---|---|---|
-| Initial download (gz) | ≤ 5 MB | 1.27 MB by `check:size` (counts all art); 661 KB actually fetched before the title, 959 KB before the Desk is playable |
-| Total build | ≤ 25 MB | 14.08 MB, 169 files (CrazyGames limit 250 MB / 1500 files) |
+| Initial download (gz) | ≤ 5 MB | 1.28 MB by `check:size` (counts all art); 661 KB actually fetched before the title, 959 KB before the Desk is playable |
+| Total build | ≤ 25 MB | 14.09 MB, 169 files (CrazyGames limit 250 MB / 1500 files) |
 | Time to playable, 4G mid phone | ≤ 4 s | ≈ 1 s of CPU to the title at 4× CPU slowdown; plus download ≈ 0.6 s on fast 4G (9 Mbps) or ≈ 3.5 s on slow 4G (1.6 Mbps). Real phone not measured. |
 | FPS | 60 | 52–60 fps at 4× CPU slowdown in headless Chromium (software GL); real phone not measured |
 | Sim step | < 1 ms | avg 0.019 ms, p99 0.059 ms, max 2.9 ms over a 4-hour run (`npm run sim`) |
