@@ -10,7 +10,8 @@ import { Crew } from './crew';
 import { HQ } from './hq';
 import { Creator, OriginPicker, StoryOverlay, Title } from './screens';
 import { ModalHost } from './modals';
-import { FakeAdOverlay, Flash, Toasts } from './components';
+import { FakeAdOverlay, Flash } from './components';
+import { ToastStack } from './toasts';
 import { HintLayer } from './hints';
 import { modals, showDebug, story } from './uistate';
 import { chooseByNumber } from './visit';
@@ -91,7 +92,7 @@ export function App() {
       <ModalHost />
       {sc === 'game' && hasGame() && <HintLayer />}
       {sc === 'game' && hasGame() && <Tutorial />}
-      <Toasts />
+      <ToastStack />
       {hasGame() && <Flash />}
       <TipLayer />
       <FakeAdOverlay />

@@ -5,10 +5,10 @@ import { L, money, perSec, t } from '../i18n';
 import { data, dispatch, S, sim } from '../store';
 import { adsEnabled, rewardedAd } from '../platform';
 import { Btn, Icon, VideoTag } from './components';
-import { layout } from './layout';
+import { layout, viewport } from './layout';
 import { Stage } from './Stage';
-import { newsFresh, openModal, toast } from './uistate';
-import { SceneVisit, VisitPanel } from './visit';
+import { newsFresh, openModal, toast, visitDocked } from './uistate';
+import { SceneVisit, VisitPanel, visitDockKey } from './visit';
 import { BusinessList } from './racketlist';
 import { OperationView, SceneToggle, showingOperation } from './operation';
 import { GoalsChip } from './goals';
@@ -83,8 +83,9 @@ const OFFER_SNOOZE_MS = 5 * 60_000;
 const snoozedUntil = signal(0);
 
 /**
- * Optional offers (the hot streak) slide in as a toast pinned over the scene, so the racket list never moves under
- * the player's finger. Ads only show the video button when they can play; the cash price is always there.
+ * Optional offers (the hot streak) ride at the top of the toast stack (toasts.tsx): never on the desk where the
+ * player hustles, and the racket list never moves under the player's finger. Ads only show the video button when
+ * they can play; the cash price is always there.
  */
 export function OfferToast() {
   const { s, ctx } = sim();
@@ -95,17 +96,9 @@ export function OfferToast() {
   const hs = data.economy.rewarded.hotStreak;
   return (
     <div class="offer-toast px-panel" id="offer-hot" role="status">
-      <div class="row" style={{ gap: '8px' }}>
-        <span class="offer-title">{t('offer.hot', { mult: hs.mult, minutes: hs.minutes })}</span>
-        <button
-          class="px-btn ghost close"
-          aria-label={t('ui.close')}
-          onClick={() => (snoozedUntil.value = s.clock.activeMs + OFFER_SNOOZE_MS)}
-        >
-          ✕
-        </button>
-      </div>
-      <div class="row" style={{ gap: '8px' }}>
+      {/* One row (title, then the buttons) so the offer and two toasts still fit above the desk. */}
+      <span class="offer-title">{t('offer.hot', { mult: hs.mult, minutes: hs.minutes })}</span>
+      <div class="offer-btns">
         {adsEnabled() && (
           <Btn
             class="gold"
@@ -126,6 +119,13 @@ export function OfferToast() {
         >
           {money(cost)}
         </Btn>
+        <button
+          class="px-btn ghost close"
+          aria-label={t('ui.close')}
+          onClick={() => (snoozedUntil.value = s.clock.activeMs + OFFER_SNOOZE_MS)}
+        >
+          ✕
+        </button>
       </div>
     </div>
   );
@@ -145,8 +145,6 @@ function SceneArea({ portrait }: { portrait?: boolean }) {
         <>
           <Stage which="office" />
           <SceneToggle floating />
-          {/* Offers wait on the Office: nothing is drawn over the strips. */}
-          <OfferToast />
         </>
       )}
       <GoalsChip />
@@ -176,15 +174,18 @@ export function Desk() {
     );
   }
   const short = lo === 'short';
+  // Short landscape always, and a landscape office too small for this card under the visitor (visit.tsx).
+  void viewport.value; // a resize re-tries a docked visit in the office
+  const inColumn = short || (!!v && visitDocked.value === visitDockKey(v));
   return (
     <div class="main">
       <div class="landscape-left">
         <SceneArea />
-        {v && !scene && !short && <VisitPanel target="office" overlay />}
+        {v && !scene && !inColumn && <VisitPanel target="office" overlay />}
       </div>
       <div class="right-col">
         <CashPanel compact={short} />
-        {short && v && !scene ? (
+        {inColumn && v && !scene ? (
           <div class="scroll" style={{ flex: 1, minHeight: 0 }}>
             <VisitPanel target="office" />
           </div>

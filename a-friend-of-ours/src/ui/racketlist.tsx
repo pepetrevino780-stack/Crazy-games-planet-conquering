@@ -32,7 +32,7 @@ function incomeText(row: BizRow): string {
   return row.owned ? perSec(rowIncome(row)) : `${perSec(perUnitIncome(row))} ${t('biz.each')}`;
 }
 
-/** Milestone badge + multiplier + income, in the sky corner of the street. */
+/** Milestone badge + multiplier + income: under the racket's name (store bar) and in the Operation labels. */
 export function StripChip({ row }: { row: BizRow }) {
   const n = row.upgrades;
   const badge = n > 0 && stripAtlas ? stripAtlas.badges[Math.min(n, stripAtlas.badges.length) - 1] : null;
@@ -110,10 +110,14 @@ function RacketRow({ row, fit }: { row: BizRow; fit: StripFit }) {
   const fx = rowFx.value[row.def.id];
   const fresh = fx && Date.now() - fx.at < 600 && fx.kind === 'buy';
   return (
-    <div class={`racket${fresh ? ' flash' : ''}`} id={`biz-${row.def.id}`}>
+    <div class={`racket${fresh ? ' bought' : ''}`} id={`biz-${row.def.id}`}>
       <div class="store-bar">
         <Icon k={`biz_${row.def.id}`} />
-        <span class="name">{L(row.def.name)}</span>
+        {/* The income sits under the name, not on the street, so the first copy is never hidden. */}
+        <div class="name-col">
+          <span class="name">{L(row.def.name)}</span>
+          <StripChip row={row} />
+        </div>
         <span class="owned num" data-owned={row.owned}>
           {row.owned}
         </span>
@@ -126,9 +130,7 @@ function RacketRow({ row, fit }: { row: BizRow; fit: StripFit }) {
         inactive={row.closed + row.shuttered}
         board={closedNow(row)}
         fit={fit}
-      >
-        <StripChip row={row} />
-      </StripCanvas>
+      />
     </div>
   );
 }

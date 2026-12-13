@@ -8,10 +8,7 @@ import type { SimEvent } from '../sim/context';
 import { data, dispatch, hasGame, onSimEvent, S } from '../store';
 import { money } from '../i18n';
 
-const W = 384;
-const H = 280;
-const SEAT_X = 160;
-const SEAT_Y = 92;
+import { OFFICE_H as H, OFFICE_W as W, SEAT_X, SEAT_Y } from './officeArt';
 
 // The wallpaper's dark edge (office_bg at its borders), so the margin around the art reads as more wall.
 const WALL = 0x5e1c17;

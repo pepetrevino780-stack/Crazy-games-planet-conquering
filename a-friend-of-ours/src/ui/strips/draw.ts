@@ -1,5 +1,6 @@
 // Draws one racket strip into a canvas at an integer scale in device pixels: tiled street, one sprite per owned
-// copy (placement.ts), pop-ins, a little idle life, dimmed closed copies and the CLOSED board after a raid.
+// copy (placement.ts), pop-ins, a little idle life, dimmed closed copies and the CLOSED board after a raid. An empty
+// street gets a ghost of its first copy.
 import { placeCopies, type StripAtlas } from './placement';
 
 export interface StripDraw {
@@ -25,6 +26,7 @@ export const PEOPLE = new Set(['numbers', 'union_local', 'gun_running']);
 export const NEON = new Set(['bar', 'nightclub', 'casino_hotel']);
 
 export const POP_MS = 150;
+const GHOST_ALPHA = 0.32;
 const BOB_MS = 1500;
 
 /** 3 × 5 pixel glyphs: the board only ever says CLOSED, so only these six letters exist. */
@@ -93,6 +95,18 @@ export function drawStrip(
   const [bx, by, bw, bh] = atlas.frames[R.bg];
   for (let x = 0; x < canvas.width / k; x += bw) g.drawImage(sheet, bx, by, bw, bh, x, 0, bw, bh);
 
+  if (o.owned === 0) {
+    // An empty street shows a faint ghost of the first copy where it will stand (StripCanvas adds "Buy your first").
+    const ghost = placeCopies(atlas, o.id, 1, width).placed[0];
+    if (ghost) {
+      const [fx, fy, fw, fh] = atlas.frames[ghost.frame];
+      g.globalAlpha = GHOST_ALPHA;
+      g.drawImage(sheet, fx, fy, fw, fh, ghost.x, ghost.y, fw, fh);
+      g.globalAlpha = 1;
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    return 0;
+  }
   const { placed, shown } = placeCopies(atlas, o.id, o.owned, width);
   // The newest active-looking copy carries the board; the newest `inactive` copies are dimmed.
   const firstDim = Math.max(0, Math.min(shown, o.owned - o.inactive));

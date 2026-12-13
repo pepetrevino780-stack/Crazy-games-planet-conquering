@@ -2,7 +2,6 @@
 import type { SimEvent } from '../sim/context';
 import { L, money, t } from '../i18n';
 import { npcName } from '../sim/helpers';
-import { currentBeat } from '../sim/chapters';
 import { data, onSimEvent, S, tab } from '../store';
 import { happyTime } from '../platform';
 import { sfx } from '../audio';
@@ -91,9 +90,8 @@ function onEvent(e: SimEvent): void {
       openModal({ kind: 'rankUp', rank: e.rank });
       return;
     case 'beat': {
-      const b = currentBeat(s, data);
-      if (e.beat === 3) toast(t('toast.city_open'), 'good', 5000);
-      else if (b) toast(t('toast.beat', { goal: L(b.goal) }), 'good', 5000);
+      // The next step is the Goals chip's job (one source); only the city opening gets its own toast.
+      if (e.beat === 3) toast(t('toast.city_open'), 'good');
       return;
     }
     case 'chapterEnd':
@@ -106,7 +104,7 @@ function onEvent(e: SimEvent): void {
     case 'warStarted':
       if (!e.playerAttacked) {
         sfx('siren');
-        toast(t('toast.attacked', { block: data.block.get(e.blockId)?.name ?? e.blockId }), 'bad', 5000);
+        toast(t('toast.attacked', { block: data.block.get(e.blockId)?.name ?? e.blockId }), 'bad');
       } else sfx('thud');
       return;
     case 'warResolved':
