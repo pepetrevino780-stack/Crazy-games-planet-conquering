@@ -45,6 +45,7 @@ export function GoalsChip() {
   return (
     <button
       id="goals-chip"
+      data-tip={t('tip.goals')}
       class="goals-chip"
       aria-label={`${t('goals.title')}: ${label}`}
       onClick={() => openModal({ kind: 'goals' })}

@@ -10,7 +10,10 @@ import { activityWhy, signed } from './shopcards';
 /** Why an activity costs what it does: its price follows your income tier (escalation.activity). */
 export function activityRose(net: number): string {
   const tier = incomeTier(net);
-  return t('why.activity_rose', { tier, pct: Math.round(data.economy.escalation.activity.perTier * tier * 100) });
+  return t('why.activity_rose', {
+    tier,
+    pct: Math.round(data.economy.escalation.activity.perTier * tier * 100),
+  });
 }
 
 export function ActivityButton({ id }: { id: string }) {

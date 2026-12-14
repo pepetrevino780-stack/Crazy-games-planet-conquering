@@ -8,6 +8,7 @@ import { hasGame, screen, tab } from '../store';
 import { layout } from './layout';
 import { OfferToast } from './desk';
 import { BreakNudge, TipoffPanel } from './retention';
+import { FirstHint } from './guides';
 import { showingOperation } from './operation';
 import { toasts } from './uistate';
 import { DESK_TOP, officeArtRect } from '../scenes/officeArt';
@@ -172,6 +173,7 @@ export function ToastStack() {
   });
   return (
     <div class="toast-stack" id="toast-stack" ref={ref}>
+      {inGame && <FirstHint />}
       {inGame && <TipoffPanel />}
       {inGame && <BreakNudge />}
       {offer && <OfferToast />}

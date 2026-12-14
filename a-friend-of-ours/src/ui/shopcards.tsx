@@ -80,13 +80,14 @@ export function ShopCard(props: {
   );
 }
 
-function BuyFor({ cost, onBuy }: { cost: number; onBuy: () => void }) {
+function BuyFor({ cost, onBuy, effects }: { cost: number; onBuy: () => void; effects: string[] }) {
   const s = S();
   return (
     <Btn
       class="gold buy"
       disabled={s.cash < cost}
       why={t('why.need', { amount: money(cost) })}
+      tip={t('tip.buy_item', { effects: effects.join(' · ') })}
       onClick={onBuy}
     >
       {money(cost)}
@@ -111,7 +112,13 @@ export function LuxuryList({ items }: { items?: string[] }) {
               flavor={t(`lux.${l.id}.desc`)}
               owned={s.lifestyle.owned.includes(l.id)}
               lockedWhy={s.chapter.id < l.chapter ? t('lock.chapter', { chapter: l.chapter }) : null}
-              action={<BuyFor cost={cost} onBuy={() => dispatch({ type: 'buyLuxury', id: l.id })} />}
+              action={
+                <BuyFor
+                  cost={cost}
+                  effects={effectWords({ anxiety: l.anxiety, greed: l.greed, fedsSpike: l.fedsSpike })}
+                  onBuy={() => dispatch({ type: 'buyLuxury', id: l.id })}
+                />
+              }
             />
           );
         })}
@@ -130,6 +137,7 @@ export function PetList({ items }: { items?: string[] }) {
           class="red block"
           disabled={s.cash < feedCost}
           why={t('why.need', { amount: money(feedCost) })}
+          tip={t('tip.feed')}
           onClick={() => dispatch({ type: 'feedPets' })}
         >
           {t('pets.feed', { cost: money(feedCost) })}
@@ -151,6 +159,7 @@ export function PetList({ items }: { items?: string[] }) {
                 note={st && st.unfedDays > 0 ? <div class="bad-t">{t('pets.hungry')}</div> : undefined}
                 action={
                   <BuyFor
+                    effects={effectWords(p.effects as Effects, p.upkeepPerDay)}
                     cost={lifestyleCost(s, data, p.cost)}
                     onBuy={() => dispatch({ type: 'buyPet', id: p.id })}
                   />
@@ -177,6 +186,7 @@ export function OfficeItemList() {
           owned={s.lifestyle.officeItems.includes(it.id)}
           action={
             <BuyFor
+              effects={effectWords(it.effects as Effects, it.upkeepPerDay)}
               cost={lifestyleCost(s, data, it.cost)}
               onBuy={() => dispatch({ type: 'buyOfficeItem', id: it.id })}
             />

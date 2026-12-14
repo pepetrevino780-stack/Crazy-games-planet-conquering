@@ -7,6 +7,7 @@ import { happyTime } from '../platform';
 import { sfx } from '../audio';
 import { doFlash, markRow, newsFresh, openModal, shake, toast } from './uistate';
 import { layout } from './layout';
+import { meetFirst } from './guides';
 
 let lastCoin = 0;
 
@@ -50,6 +51,7 @@ function onEvent(e: SimEvent): void {
     case 'raid':
       if (!prefs.peek().calm) sfx('siren'); // Calm mode: no alarms
       doFlash('red');
+      meetFirst('raid');
       if (e.businessId) markRow(e.businessId, 'raid');
       if (s.stats.raids <= 1)
         openModal({
@@ -118,6 +120,7 @@ function onEvent(e: SimEvent): void {
     case 'crew': {
       const name = npcName(s, data, e.npcId);
       const bad = ['snitch', 'defect', 'jailed', 'unpaid'].includes(e.kind);
+      if (e.kind === 'hired') meetFirst('hire');
       if (bad) sfx('thud');
       toast(t(`toast.crew.${e.kind}`, { name }), bad ? 'bad' : 'good');
       return;

@@ -2124,3 +2124,25 @@ input {
   font-family: 'Press Start 2P', monospace;
   font-size: var(--t-s);
 }
+
+/* ---------- page guides and first-time hints ---------- */
+.guide-corner {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+}
+.guide-btn {
+  min-width: 36px;
+  min-height: 36px;
+}
+.guide .tut-ring {
+  position: fixed;
+  pointer-events: none;
+  z-index: 80;
+}
+.guide .tut-box {
+  position: fixed;
+  z-index: 81;
+  max-width: min(320px, calc(100vw - 16px));
+}

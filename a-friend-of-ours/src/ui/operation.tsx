@@ -2,6 +2,7 @@
 // for every owned racket stacked as full-width streets, with the total income on top. Same strips as the list.
 import { computeEconomy, incomeSummary } from '../sim/economy';
 import { L, perSec, t } from '../i18n';
+import { GuideButton } from './guides';
 import { effect } from '@preact/signals';
 import { data, hasGame, S, version } from '../store';
 import { Btn } from './components';
@@ -30,6 +31,7 @@ export function SceneToggle({ floating }: { floating?: boolean }) {
           pressed={v === k}
           disabled={k === 'operation' && busy}
           why={t('scene.visit_first')}
+          tip={t(`tip.scene.${k}`)}
           onClick={() => (sceneView.value = k)}
         >
           {t(`scene.${k}`)}
@@ -62,6 +64,7 @@ export function OperationView() {
     <div class="operation" id="operation">
       <div class="op-head">
         <span class="h-title">{t('op.title')}</span>
+        <GuideButton page="operation" />
         <span class="op-income" id="op-income">
           {t(inc.copies === 1 ? 'op.income_one' : 'op.income', {
             rate: perSec(inc.incomePerSec, true),

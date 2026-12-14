@@ -77,6 +77,7 @@ function FavorButton() {
       {adsEnabled() && (
         <Btn
           class="navy"
+          tip={t('tip.favor')}
           onClick={async () => {
             const ok = await rewardedAd();
             if (ok) dispatch({ type: 'acceptOffer', offer: 'favor', viaAd: true });
@@ -89,6 +90,8 @@ function FavorButton() {
       <Btn
         class="navy"
         disabled={s.cash < cost}
+        why={t('why.need', { amount: money(cost) })}
+        tip={t('tip.favor')}
         onClick={() => dispatch({ type: 'acceptOffer', offer: 'favor', viaAd: false })}
       >
         {money(cost)}
@@ -185,6 +188,7 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
                 return (
                   <button
                     class="px-btn opt block"
+                    data-tip={ok ? t('tip.option') : reqText(opt.requires)}
                     disabled={!ok}
                     data-opt={num}
                     onClick={() => {
@@ -207,7 +211,11 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
             <div class="row wrap" style={{ justifyContent: 'space-between' }}>
               {target === 'office' && <FavorButton />}
               {card.priority <= 0 && (
-                <Btn class="ghost" onClick={() => dispatch({ type: 'ignoreVisit', target })}>
+                <Btn
+                  class="ghost"
+                  tip={card.kind === 'note' ? t('tip.ignore_note') : t('tip.ignore')}
+                  onClick={() => dispatch({ type: 'ignoreVisit', target })}
+                >
                   {card.kind === 'note' ? t('visit.ignore_note') : t('visit.send_away')}
                 </Btn>
               )}
@@ -224,6 +232,7 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
             <Btn
               class="gold block"
               id="visit-continue"
+              tip={t('tip.continue')}
               onClick={() => dispatch({ type: 'dismissVisit', target })}
             >
               {t('ui.continue')}
@@ -243,7 +252,7 @@ function EmptyVisit({ v, overlay }: { v: VisitState; overlay?: boolean }) {
     <div class={`visit px-panel${overlay ? ' visit-overlay' : ''}`}>
       <div class="speaker">{L(place?.name)}</div>
       <div class="text">{line ? L(line) : t('place.quiet')}</div>
-      <Btn class="gold block" onClick={() => dispatch({ type: 'leavePlace' })}>
+      <Btn class="gold block" tip={t('tip.leave_place')} onClick={() => dispatch({ type: 'leavePlace' })}>
         {t('ui.continue')}
       </Btn>
     </div>

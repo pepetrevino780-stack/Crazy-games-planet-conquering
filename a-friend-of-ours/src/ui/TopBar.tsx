@@ -17,7 +17,7 @@ function RivalTags({ compact }: { compact?: boolean }) {
     return (
       <button
         class="rival-mini"
-        title={t('ui.rivals')}
+        data-tip={t('tip.rivals')}
         aria-label={t('ui.rivals')}
         onClick={() => openModal({ kind: 'rival', rivalId: '' })}
       >
@@ -41,7 +41,11 @@ function RivalTags({ compact }: { compact?: boolean }) {
           <button
             class={`rival-tag ${r.phase}`}
             style={{ borderColor: r.phase === 'rising' ? undefined : fac?.color }}
-            title={`${npc?.name ?? r.id} · ${L(fac?.name)} · ${t(`rival.phase.${r.phase}`)}`}
+            data-tip={t('tip.rival', {
+              name: npc?.name ?? r.id,
+              family: L(fac?.name),
+              phase: t(`rival.phase.${r.phase}`),
+            })}
             aria-label={npc?.name ?? r.id}
             onClick={() => openModal({ kind: 'rival', rivalId: r.id })}
           >
@@ -100,7 +104,9 @@ export function TopBar() {
   // YOU: how you are doing; HEAT: how close each agency is to coming through the door.
   const you = (
     <div class="group" id="you-group" role="group" aria-label={t('topbar.you')}>
-      <span class="glabel">{t('topbar.you')}</span>
+      <span class="glabel" data-tip={t('tip.topbar.you')}>
+        {t('topbar.you')}
+      </span>
       {meter('fear', s.meters.fear, t('meter.fear'))}
       {meter('respect', respectLevel, t('meter.respect'), { shown: Math.floor(s.respect) })}
       {meter('greed', s.meters.greed, t('meter.greed'))}
@@ -111,7 +117,9 @@ export function TopBar() {
   );
   const heat = (
     <div class="group" id="heat-group" role="group" aria-label={t('topbar.heat')}>
-      <span class="glabel">{t('topbar.heat')}</span>
+      <span class="glabel" data-tip={t('tip.topbar.heat', { raid: data.agencies.thresholds.raid })}>
+        {t('topbar.heat')}
+      </span>
       {AGENCIES.map((a) =>
         meter(a, s.suspicion[a], `${t(`agency.short.${a}`)} (${L(data.agency.get(a)?.name)})`, {
           warnAt: data.agencies.thresholds.raid,
@@ -166,7 +174,7 @@ export function TabBar() {
             id={`tab-${id}`}
             class={tab.value === id ? 'on' : ''}
             disabled={locked}
-            title={locked ? t('tab.city_locked') : undefined}
+            data-tip={locked ? t('tab.city_locked') : t(`tip.tab.${id}`)}
             onClick={() => {
               sfx('click');
               tab.value = id;

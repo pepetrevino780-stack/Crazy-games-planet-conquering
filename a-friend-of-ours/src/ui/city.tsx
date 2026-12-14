@@ -12,6 +12,7 @@ import { Btn, Icon } from './components';
 import { ActivityButton } from './activities';
 import { layout } from './layout';
 import { Stage } from './Stage';
+import { GuideButton } from './guides';
 import { citySel, openModal } from './uistate';
 import { SceneVisit, VisitPanel } from './visit';
 
@@ -32,6 +33,7 @@ function PlaceActionView({ action, placeId }: { action: PlaceAction; placeId: st
           class="gold block"
           id="place-visit"
           disabled={!!reason}
+          tip={t('tip.place_visit')}
           onClick={() => dispatch({ type: 'visitPlace', placeId })}
         >
           {reason ? t(`place.${reason}`) : t('place.visit')}
@@ -44,6 +46,7 @@ function PlaceActionView({ action, placeId }: { action: PlaceAction; placeId: st
       return (
         <Btn
           class="navy block"
+          tip={t('tip.place_shop')}
           onClick={() => openModal({ kind: 'shop', shop: action.kind ?? 'luxury', items: action.items })}
         >
           {t(action.kind === 'pets' ? 'place.shop_pets' : 'place.shop')}
@@ -51,13 +54,21 @@ function PlaceActionView({ action, placeId }: { action: PlaceAction; placeId: st
       );
     case 'bribe':
       return (
-        <Btn class="navy block" onClick={() => openModal({ kind: 'bribes', agencies: action.agencies })}>
+        <Btn
+          class="navy block"
+          tip={t('tip.place_bribes')}
+          onClick={() => openModal({ kind: 'bribes', agencies: action.agencies })}
+        >
           {t('place.bribe')}
         </Btn>
       );
     case 'recruit':
       return (
-        <Btn class="navy block" onClick={() => openModal({ kind: 'hire', roles: action.roles })}>
+        <Btn
+          class="navy block"
+          tip={t('tip.place_hire')}
+          onClick={() => openModal({ kind: 'hire', roles: action.roles })}
+        >
           {t('place.recruit')}
         </Btn>
       );
@@ -88,7 +99,9 @@ function PlacePanel({ id }: { id: string }) {
       {enc && enc.place === id ? (
         <VisitPanel target="encounter" />
       ) : locked ? (
-        <div class="tag">🔒 {t('place.locked_rank')}</div>
+        <div class="tag" data-tip={t('tip.place.locked')}>
+          🔒 {t('place.locked_rank')}
+        </div>
       ) : (
         <div class="col" style={{ gap: '4px' }}>
           {p.actions.map((a) => (
@@ -104,7 +117,12 @@ function AttackForm({ blockId }: { blockId: string }) {
   const s = S();
   const [sent, setSent] = useState(Math.max(1, Math.ceil(s.soldiers * 0.6)));
   const reason = attackBlockReason(s, data, blockId);
-  if (reason) return <div class="tag">{t(`attack.${reason}`)}</div>;
+  if (reason)
+    return (
+      <div class="tag" data-tip={t('tip.attack.blocked')}>
+        {t(`attack.${reason}`)}
+      </div>
+    );
   const n = Math.max(1, Math.min(sent, s.soldiers));
   const odds = attackOdds(s, data, blockId, n);
   return (
@@ -123,10 +141,12 @@ function AttackForm({ blockId }: { blockId: string }) {
         onInput={(e) => setSent(Number((e.target as HTMLInputElement).value))}
         style={{ width: '100%', minHeight: '44px', accentColor: '#d4a64a' }}
         aria-label={t('attack.soldiers')}
+        data-tip={t('tip.attack', { n, pct: Math.round(odds.pWin * 100) })}
       />
       <Btn
         class="red block"
         id="attack-go"
+        tip={t('tip.attack', { n, pct: Math.round(odds.pWin * 100) })}
         onClick={() => dispatch({ type: 'startAttack', blockId, soldiers: n })}
       >
         {t('attack.go')}
@@ -153,13 +173,27 @@ function BlockPanel({ id }: { id: string }) {
         {L(data.district.get(def.district)?.name)} · {ownerName(b.owner)}
       </div>
       <div class="row wrap">
-        <span class="tag">{t('block.defenders', { n: b.defenders })}</span>
-        <span class="tag">{t('block.lots', { n: def.lots })}</span>
-        <span class="tag">{t('block.busy', { n: def.busyness })}</span>
-        {b.safehouse && <span class="tag">{t('block.safehouse')}</span>}
+        <span class="tag" data-tip={t('tip.block.defenders')}>
+          {t('block.defenders', { n: b.defenders })}
+        </span>
+        <span class="tag" data-tip={t('tip.block.lots')}>
+          {t('block.lots', { n: def.lots })}
+        </span>
+        <span class="tag" data-tip={t('tip.block.busy')}>
+          {t('block.busy', { n: def.busyness })}
+        </span>
+        {b.safehouse && (
+          <span class="tag" data-tip={t('tip.block.safehouse')}>
+            {t('block.safehouse')}
+          </span>
+        )}
       </div>
       {places.map((p) => (
-        <Btn class="navy block" onClick={() => (citySel.value = { kind: 'place', id: p.id })}>
+        <Btn
+          class="navy block"
+          tip={t('tip.place', { name: L(p.name), district: L(data.district.get(p.district)?.name) })}
+          onClick={() => (citySel.value = { kind: 'place', id: p.id })}
+        >
           {L(p.name)}
         </Btn>
       ))}
@@ -169,6 +203,7 @@ function BlockPanel({ id }: { id: string }) {
             <Btn
               class="navy"
               disabled={b.defenders <= 0}
+              tip={t('tip.garrison_less')}
               onClick={() => dispatch({ type: 'garrison', blockId: id, delta: -1 })}
             >
               −1
@@ -179,6 +214,7 @@ function BlockPanel({ id }: { id: string }) {
             <Btn
               class="navy"
               disabled={s.soldiers <= 0}
+              tip={t('tip.garrison_more')}
               onClick={() => dispatch({ type: 'garrison', blockId: id, delta: 1 })}
             >
               +1
@@ -211,7 +247,7 @@ function Soldiers() {
     pct: Math.round((soldierHeldMult(s, data) - 1) * 100),
   });
   return (
-    <div class="px-panel card">
+    <div class="px-panel card" id="city-soldiers">
       <div class="row">
         <Icon k="meter_fear" />
         <div class="grow">
@@ -259,13 +295,14 @@ function WarStatus() {
 function PlaceList() {
   const s = S();
   return (
-    <div class="col" style={{ gap: '4px' }}>
+    <div class="col" style={{ gap: '4px' }} id="city-places">
       <div class="h-title">{t('city.places')}</div>
       {data.city.places.map((p) => {
         const locked = p.unlock && !evalCondition(s, data, p.unlock, { roll: false });
         return (
           <button
             class="biz"
+            data-tip={t('tip.place', { name: L(p.name), district: L(data.district.get(p.district)?.name) })}
             style={{ cursor: 'pointer', textAlign: 'left', color: 'inherit' }}
             onClick={() => (citySel.value = { kind: 'place', id: p.id })}
           >
@@ -294,6 +331,7 @@ function SelPanel() {
           class="px-btn ghost"
           style={{ minHeight: '36px' }}
           aria-label={t('ui.close')}
+          data-tip={t('tip.close_panel')}
           onClick={() => (citySel.value = null)}
         >
           ✕
@@ -316,6 +354,9 @@ export function City() {
       <div class="main">
         <div class="stage city" style={{ aspectRatio: '384 / 280', flex: 'none' }}>
           <Stage which="city" />
+          <div class="guide-corner">
+            <GuideButton page="city" />
+          </div>
         </div>
         <WarStatus />
         {encOutsidePanel && !encCard?.scene && <VisitPanel target="encounter" />}
@@ -337,6 +378,9 @@ export function City() {
       <div class="landscape-left">
         <div class="stage city">
           <Stage which="city" />
+          <div class="guide-corner">
+            <GuideButton page="city" />
+          </div>
         </div>
         {encOutsidePanel && !encCard?.scene && lo !== 'short' && <VisitPanel target="encounter" overlay />}
       </div>

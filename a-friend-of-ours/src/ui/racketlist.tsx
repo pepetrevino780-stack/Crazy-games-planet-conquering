@@ -16,6 +16,8 @@ import { Btn, Icon } from './components';
 import { lockText, lockShort } from './locks';
 import { buyMode, rowFx } from './uistate';
 import { layout } from './layout';
+import { meetFirst } from './guides';
+import { useEffect } from 'preact/hooks';
 import { StripCanvas } from './strips/StripCanvas';
 import { frameStyle, stripAtlas, stripsUsable } from './strips/atlas';
 import { FIT_FULL, FIT_SHORT, type StripFit } from './strips/placement';
@@ -26,12 +28,34 @@ const MODES: BuyMode[] = [1, 10, 'max'];
 export function buyWhy(reason: string | null, cost: number): string | undefined {
   if (!reason) return undefined;
   if (reason === 'cash') return t('why.need', { amount: money(cost) });
-  if (reason === 'lots') return t('lock.lots');
+  if (reason === 'lots') return lockText('lots');
   return lockText(reason);
 }
 
 function perUnitIncome(row: BizRow): number {
   return row.def.baseIncome * row.mult * Math.pow(data.economy.upgrade.incomeMult, row.upgrades);
+}
+
+const HEAT = ['cops', 'vice', 'da'] as const;
+
+/** Heat dots per agency from the racket's pressure (0: ○○○ … 3+: ●●●). */
+function heatDots(def: BizRow['def']): string {
+  return HEAT.map((a) => {
+    const p = def.pressure[a] ?? 0;
+    const n = p <= 0 ? 0 : p < 1 ? 1 : p < 3 ? 2 : 3;
+    return `${t(`heat.${a}`)} ${'●'.repeat(n)}${'○'.repeat(3 - n)}`;
+  }).join(' · ');
+}
+
+/** The racket tooltip: what it is, $/s per copy and per lot, its heat, and what opens it if locked. */
+export function racketTip(row: BizRow): string {
+  const each = perUnitIncome(row);
+  const lines = [
+    t(`biz.${row.def.id}.desc`),
+    t('tip.biz.stats', { each: money(each), perLot: money(each / row.def.lots), heat: heatDots(row.def) }),
+  ];
+  if (!row.unlocked && row.lockReason) lines.push(t('tip.biz.unlock', { why: lockText(row.lockReason) }));
+  return lines.join('\n');
 }
 
 /** "$2.5/s" for an owned racket (after skim, the same number the cash panel adds up), else "$1.1/s each". */
@@ -85,7 +109,7 @@ function UpgradeBtn({ row }: { row: BizRow }) {
   return (
     <Btn
       class="upg gold"
-      title={t('biz.upgrade', { cost: money(cost) })}
+      tip={`${t('biz.upgrade', { cost: money(cost) })}\n${t('tip.upgrade')}`}
       disabled={s.cash < cost}
       why={t('why.need', { amount: money(cost) })}
       onClick={() => dispatch({ type: 'buyUpgrade', id: row.def.id })}
@@ -100,11 +124,15 @@ function BuyBtn({ row }: { row: BizRow }) {
   const s = S();
   const mode = buyMode.value;
   const q = quoteBuy(s, data, row.def.id, mode);
+  useEffect(() => {
+    if (q.reason === 'lots') meetFirst('lots');
+  }, [q.reason]);
   return (
     <Btn
       class={`buy${q.reason ? '' : ' gold'}`}
       disabled={!!q.reason}
       why={buyWhy(q.reason, q.cost)}
+      tip={racketTip(row)}
       onClick={() => dispatch({ type: 'buyBusiness', id: row.def.id, mode })}
     >
       <span class="lbl">
@@ -119,7 +147,7 @@ function BuyBtn({ row }: { row: BizRow }) {
 function LockedBar({ row }: { row: BizRow }) {
   return (
     <div class="racket locked" id={`biz-${row.def.id}`}>
-      <div class="store-bar">
+      <div class="store-bar" data-tip={racketTip(row)}>
         <Icon k={`biz_${row.def.id}`} />
         <span class="name">{L(row.def.name)}</span>
         <span class="lock" title={lockText(row.lockReason ?? '')}>
@@ -139,12 +167,12 @@ function RacketRow({ row, fit }: { row: BizRow; fit: StripFit }) {
       <div class="store-bar">
         <Icon k={`biz_${row.def.id}`} />
         {/* The income sits under the name, not on the street, so the first copy is never hidden. */}
-        <div class="name-col">
+        <div class="name-col" data-tip={racketTip(row)}>
           <span class="name">{L(row.def.name)}</span>
           <StripChip row={row} />
           <X2Bar row={row} />
         </div>
-        <span class="owned num" data-owned={row.owned}>
+        <span class="owned num" data-owned={row.owned} data-tip={t('tip.owned')}>
           {row.owned}
         </span>
         <UpgradeBtn row={row} />
@@ -218,6 +246,7 @@ function ClickUpgrades() {
         class="buy gold"
         disabled={s.cash < next.cost}
         why={t('why.need', { amount: money(next.cost) })}
+        tip={t('tip.click_upgrade', { name: L(next.name), effect: '' })}
         onClick={() => dispatch({ type: 'buyClickUpgrade', id: next.id })}
       >
         <span class="lbl">{t('biz.buy')}</span>
@@ -245,11 +274,14 @@ export function BusinessList() {
       <div class="biz-head">
         <span class="h-title">
           {t('biz.title')}{' '}
-          <span class="lots">{t('biz.lots', { used: econ.lotsUsed, cap: econ.capacity })}</span>
+          <span class="lots" data-tip={t('tip.lots')}>
+            {t('biz.lots', { used: econ.lotsUsed, cap: econ.capacity })}
+          </span>
         </span>
         <div class="mode-toggle">
           {MODES.map((m) => (
             <button
+              data-tip={t(`tip.mode.${m}`)}
               class={`px-btn ${buyMode.value === m ? 'gold' : 'navy'}`}
               onClick={() => (buyMode.value = m)}
             >

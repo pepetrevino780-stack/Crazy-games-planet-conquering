@@ -17,11 +17,11 @@ function Stepper({ label, value, onStep }: { label: string; value: string; onSte
   return (
     <div class="stepper">
       <span>{label}</span>
-      <Btn class="navy" onClick={() => onStep(-1)} title={`${label} −`}>
+      <Btn class="navy" onClick={() => onStep(-1)} tip={t('tip.look_prev', { part: label })}>
         ◀
       </Btn>
       <span class="val">{value}</span>
-      <Btn class="navy" onClick={() => onStep(1)} title={`${label} +`}>
+      <Btn class="navy" onClick={() => onStep(1)} tip={t('tip.look_next', { part: label })}>
         ▶
       </Btn>
     </div>
@@ -137,6 +137,7 @@ export function LookEditor({
         ))}
         <Btn
           class="gold"
+          tip={t('tip.randomize')}
           onClick={() =>
             onChange({
               ...randomLook(Math.random, outfits),

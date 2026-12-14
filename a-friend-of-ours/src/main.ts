@@ -30,6 +30,7 @@ import { installLayout } from './ui/layout';
 import { App } from './ui/app';
 import { installEventHandlers } from './ui/events';
 import { markSession } from './ui/retention';
+import { watchFirstHints } from './ui/guides';
 import { modals, openModal, showDebug, story } from './ui/uistate';
 import { playMoment, setMuted, setVolumes, unlockAudio } from './audio';
 import { pickMoment } from './ui/moments';
@@ -82,6 +83,7 @@ async function boot(): Promise<void> {
   void pauseReasons;
 
   installEventHandlers();
+  watchFirstHints();
   installLifecycle();
 
   const debugAllowed =

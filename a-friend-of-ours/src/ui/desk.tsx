@@ -42,7 +42,9 @@ export function CashPanel({ compact }: { compact?: boolean }) {
     <div class={`px-panel felt cash${compact ? ' compact' : ''}`} id="cash">
       {!compact && <Icon k="meter_cash" />}
       <div class="grow col" style={{ gap: '4px' }}>
-        <div class="big num">{money(s.cash)}</div>
+        <div class="big num" data-tip={t('tip.cash')}>
+          {money(s.cash)}
+        </div>
         <div class="cash-line">
           <span class="rate" id="cash-income" data-tip={t('cash.income_tip', { net: perSec(inc.netPerSec) })}>
             {perSec(inc.incomePerSec, true)}
@@ -70,6 +72,7 @@ export function NewsBox() {
       class={`news${newsFresh.value ? ' fresh' : ''}`}
       key={newsFresh.value}
       id="news"
+      data-tip={t('tip.news')}
       onClick={() => openModal({ kind: 'news' })}
     >
       <div class="paper">{t('news.paper')}</div>
@@ -104,6 +107,7 @@ export function OfferToast() {
         {adsEnabled() && (
           <Btn
             class="gold"
+            tip={t('tip.hot_watch')}
             onClick={async () => {
               const ok = await rewardedAd();
               if (ok) dispatch({ type: 'acceptOffer', offer: 'hotStreak', viaAd: true });
@@ -117,6 +121,7 @@ export function OfferToast() {
           class="navy"
           disabled={s.cash < cost}
           why={t('why.need', { amount: money(cost) })}
+          tip={t('tip.hot_cash')}
           onClick={() => dispatch({ type: 'acceptOffer', offer: 'hotStreak', viaAd: false })}
         >
           {money(cost)}
@@ -124,6 +129,7 @@ export function OfferToast() {
         <button
           class="px-btn ghost close"
           aria-label={t('ui.close')}
+          data-tip={t('tip.hot_close')}
           onClick={() => (snoozedUntil.value = s.clock.activeMs + OFFER_SNOOZE_MS)}
         >
           ✕

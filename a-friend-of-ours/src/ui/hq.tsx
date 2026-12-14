@@ -1,5 +1,6 @@
 // HQ tab (SPEC §12): the office and its picks, lifestyle, pets, wardrobe and the bribe ledger.
 import { AGENCIES, type AgencyId } from '../content/types';
+import { GuideButton } from './guides';
 import { L, money, t } from '../i18n';
 import { bribeCost, bribesActive } from '../sim/meters';
 import { bribeMult } from '../sim/prices';
@@ -37,6 +38,7 @@ function OfficePage() {
               {owned.map((id) => (
                 <Btn
                   class={s.lifestyle.picks[slot] === id ? 'gold' : 'navy'}
+                  tip={t('tip.office_pick')}
                   onClick={() => dispatch({ type: 'setOfficePick', slot, id })}
                 >
                   {L(data.item.get(id)?.name ?? data.pet.get(id)?.name)}
@@ -112,7 +114,11 @@ export function BribeTable({ agencies }: { agencies?: AgencyId[] }) {
                   );
                 })}
                 {b.level > 0 && (
-                  <Btn class="red" onClick={() => dispatch({ type: 'payBribe', agency: a, level: 0 })}>
+                  <Btn
+                    class="red"
+                    tip={t('tip.bribe_stop')}
+                    onClick={() => dispatch({ type: 'payBribe', agency: a, level: 0 })}
+                  >
                     {t('bribe.stop')}
                   </Btn>
                 )}
@@ -132,10 +138,12 @@ export function HQ() {
   return (
     <div class="main">
       <div class="page">
-        <div class="subtabs">
+        <div class="subtabs" id="hq-tabs">
+          <GuideButton page="hq" />
           {PAGES.map((p) => (
             <button
               id={`hq-page-${p}`}
+              data-tip={t(`tip.hq.${p}`)}
               class={`px-btn ${page === p ? 'on' : 'navy'}`}
               onClick={() => (hqPage.value = p)}
             >

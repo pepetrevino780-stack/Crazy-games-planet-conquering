@@ -107,7 +107,12 @@ export function Modal({
         <div class="modal-title">
           <span>{title}</span>
           {onClose && (
-            <button class="px-btn ghost" aria-label={t('ui.close')} onClick={onClose}>
+            <button
+              class="px-btn ghost"
+              aria-label={t('ui.close')}
+              data-tip={t('tip.close')}
+              onClick={onClose}
+            >
               ✕
             </button>
           )}
