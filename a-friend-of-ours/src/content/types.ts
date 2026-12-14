@@ -106,6 +106,8 @@ export interface BusinessDef {
   baseCost: number;
   baseIncome: number;
   lots: number;
+  /** Extra owned counts that unlock a ×2 upgrade on top of economy.upgrade.thresholds (low tiers: [100]). */
+  extraUpgradeAt?: number[];
   unlock: { rank?: number; faction?: FactionId; flag?: string; chapter?: number };
   pressure: Partial<Record<AgencyId, number>>;
   profiles: Profile[];
@@ -606,6 +608,26 @@ export interface AudioData {
 export type Strings = Record<string, string>;
 
 // ---------- the loaded bundle ----------
+// ---------- retention.json (docs/RETENTION.md A1–A7, F4) ----------
+export interface RetentionData {
+  favor: { nextVisitMinSec: number; nextVisitMaxSec: number };
+  tipoff: {
+    warnAt: number;
+    cooldownMinutes: number;
+    minActiveMinutes: number;
+    expireSec: number;
+    lieLow: { closeMinutes: number; suspicionDrop: number };
+    grease: { incomeMinutes: number; minCash: number; suspicionDrop: number };
+  };
+  away: { heatChangeMin: number };
+  progress: { nearPct: number };
+  restPoint: { projectHours: number[] };
+  bookkeeper: { offlineEfficiency: number; capHours: number };
+  breakNudge: { afterMinutes: number; snoozeMinutes: number };
+  calm: { tipoffExtraSec: number };
+  callbacks: { memory: number };
+}
+
 export interface RawData {
   economy: EconomyData;
   agencies: AgenciesData;
@@ -619,6 +641,7 @@ export interface RawData {
   chapters: ChaptersData;
   endings: EndingsData;
   audio: AudioData;
+  retention: RetentionData;
   cards: Card[];
   strings: { en: Strings; es: Strings };
 }

@@ -192,7 +192,7 @@ export function computeEconomy(s: GameState, data: GameData): EconomySnapshot {
       closed,
       shuttered,
       upgrades: b.upgrades,
-      upgradesAvailable: F.upgradesAvailable(b.owned, data.economy.upgrade.thresholds),
+      upgradesAvailable: F.upgradesAvailable(b.owned, upgradeThresholds(def, data)),
       mult,
       gross,
       skim,
@@ -294,11 +294,23 @@ export function buyBusiness(s: GameState, ctx: SimContext, id: string, mode: Buy
   return true;
 }
 
+/** Owned counts that unlock a ×2 upgrade: the shared 1/10/25/50 plus the racket's own extra ones (the low tiers
+ *  get a fifth at 100, so the cheap rackets keep paying off late; docs/RETENTION.md P2). */
+export function upgradeThresholds(def: BusinessDef, data: GameData): number[] {
+  const extra = def.extraUpgradeAt;
+  return extra?.length ? [...data.economy.upgrade.thresholds, ...extra] : data.economy.upgrade.thresholds;
+}
+
+/** The owned count of the next ×2 milestone (null when all are reached), for the store bar's progress bar. */
+export function nextUpgradeAt(def: BusinessDef, data: GameData, owned: number): number | null {
+  return upgradeThresholds(def, data).find((t) => owned < t) ?? null;
+}
+
 export function nextUpgradeCost(s: GameState, data: GameData, id: string): number | null {
   const def = data.business.get(id);
   const b = s.businesses[id];
   if (!def || !b) return null;
-  const avail = F.upgradesAvailable(b.owned, data.economy.upgrade.thresholds);
+  const avail = F.upgradesAvailable(b.owned, upgradeThresholds(def, data));
   if (b.upgrades >= avail) return null;
   const u = data.economy.upgrade;
   return F.upgradeCost(def.baseCost, b.upgrades, u.baseCostMult, u.costGrowthPerUpgrade);

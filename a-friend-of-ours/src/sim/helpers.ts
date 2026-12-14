@@ -1,9 +1,14 @@
 import type { AgencyId, GameData, LocalizedText, MeterId } from '../content/types';
 import type { SimContext } from './context';
-import type { GameState, NpcState } from './state';
+import type { GameState, NpcState, RetentionState } from './state';
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 export const now = (s: GameState) => s.clock.activeMs;
+
+/** The retention state (docs/RETENTION.md), created on first use so older saves need no migration. */
+export function retention(s: GameState): RetentionState {
+  return (s.retention ??= { tipoff: null, tipoffAtMs: {}, tipoffs: 0, memory: [] });
+}
 
 export function addMeter(s: GameState, id: MeterId, delta: number, data?: GameData): void {
   let d = delta;

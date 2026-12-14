@@ -81,6 +81,9 @@
    "baseCost": 15,
    "baseIncome": 0.1,
    "lots": 1,
+   "extraUpgradeAt": [
+    100
+   ],
    "unlock": {
     "rank": 0
    },
@@ -102,6 +105,9 @@
    "baseCost": 120,
    "baseIncome": 0.9,
    "lots": 1,
+   "extraUpgradeAt": [
+    100
+   ],
    "unlock": {
     "rank": 0
    },
@@ -124,6 +130,9 @@
    "baseCost": 1500,
    "baseIncome": 9,
    "lots": 1,
+   "extraUpgradeAt": [
+    100
+   ],
    "unlock": {
     "rank": 0
    },

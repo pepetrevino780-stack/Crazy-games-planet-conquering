@@ -106,7 +106,7 @@ export function applyEffect(s: GameState, ctx: SimContext, e: Effect): void {
   }
   if ('followUp' in o) {
     const f = o.followUp as { card: string; inDays: number };
-    s.queue.push({ cardId: f.card, dueDay: s.clock.day + f.inDays });
+    s.queue.push({ cardId: f.card, dueDay: s.clock.day + f.inDays, from: ctx.cause });
     return;
   }
   if ('news' in o) {

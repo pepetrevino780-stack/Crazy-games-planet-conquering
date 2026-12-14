@@ -3,7 +3,7 @@ import type { GameState } from './state';
 import { computeEconomy } from './economy';
 import { addCash, now, spend } from './helpers';
 import { releaseJailed } from './crew';
-import { favorAllowed, rerollVisit } from './storylets/visits';
+import { favorAllowed, sendAwayVisit } from './storylets/favor';
 
 /** Rewarded offers (§17). Each has a cash alternative except "Double it", whose alternative is declining. */
 export type OfferId = 'hotStreak' | 'favor' | 'bail' | 'double';
@@ -68,7 +68,7 @@ export function acceptOffer(
     return true;
   }
   if (offer === 'favor') {
-    if (!rerollVisit(s, ctx)) return false;
+    if (!sendAwayVisit(s, ctx)) return false;
     spend(s, cost);
     s.offers.favorsUsed += 1;
     return true;

@@ -12,6 +12,7 @@ import {
   LABEL_LIMIT,
   Npcs,
   RESULT_LIMIT,
+  Retention,
   Strings,
   TEXT_LIMIT,
 } from '../src/content/schemas';
@@ -40,6 +41,7 @@ check('npcs.json', Npcs);
 check('city.json', City);
 check('chapters.json', Chapters);
 check('endings.json', Endings);
+check('retention.json', Retention);
 check('strings/en.json', Strings);
 check('strings/es.json', Strings);
 const cardFiles = readdirSync(join(DATA, 'cards')).filter((f) => f.endsWith('.json'));
@@ -213,6 +215,21 @@ for (const { card, file } of cards) {
     if (!pools.has(p)) err(`economy.json: favor.hiddenOnPools "${p}" is no card pool`);
   for (const k of F.hiddenOnKinds)
     if (!kinds.has(k)) err(`economy.json: favor.hiddenOnKinds "${k}" is no card kind`);
+}
+{
+  const R = raw.retention;
+  if (R.favor.nextVisitMinSec > R.favor.nextVisitMaxSec)
+    err('retention.json: favor.nextVisitMinSec > nextVisitMaxSec');
+  if (R.tipoff.warnAt >= raw.agencies.thresholds.raid)
+    err(
+      `retention.json: tipoff.warnAt ${R.tipoff.warnAt} must sit below the raid line ${raw.agencies.thresholds.raid}`,
+    );
+  // An extra ×2 milestone must come after the shared ones, or it would double up an existing step.
+  const top = Math.max(...raw.economy.upgrade.thresholds);
+  for (const b of raw.economy.businesses)
+    for (const n of b.extraUpgradeAt ?? [])
+      if (n <= top)
+        err(`economy.json: ${b.id}.extraUpgradeAt ${n} must be above the shared thresholds (${top})`);
 }
 if (!raw.origins.origins.some((o) => o.id === raw.origins.quickStart))
   err(`origins.json: quickStart "${raw.origins.quickStart}" is not an origin`);

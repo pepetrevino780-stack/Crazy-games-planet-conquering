@@ -8,6 +8,7 @@ import { dailyBribes, stepMeters } from './meters';
 import { dailyRivals, weeklyRivals } from './rivals';
 import { resolveWar } from './turf';
 import { tickVisits } from './storylets/visits';
+import { tickTipoff } from './tipoff';
 
 export const STEP_MS = 100;
 export const BREAKDOWN_CARD = 'ch1_story_breakdown';
@@ -83,6 +84,7 @@ export function step(s: GameState, ctx: SimContext, dtMs = STEP_MS, hidden = fal
   if (Math.floor(before / 1000) !== Math.floor(s.clock.activeMs / 1000)) {
     checkBreakdown(s, ctx);
     tickVisits(s, ctx, hidden);
+    tickTipoff(s, ctx, hidden);
     // Businesses reopen on whole seconds; nobody notices the 100 ms.
     reopenBusinesses(s);
   }

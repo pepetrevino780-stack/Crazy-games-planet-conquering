@@ -10,6 +10,7 @@ import { crisis, payBribe, raid } from './meters';
 import { payTribute, rivalForFaction } from './rivals';
 import { buildSafehouse, garrison, recruitSoldiers, rivalAttack, startAttack } from './turf';
 import { acceptOffer, type OfferId } from './offers';
+import { answerTipoff, type TipoffChoice } from './tipoff';
 import {
   chooseOption,
   dismissVisit,
@@ -61,6 +62,7 @@ export type Action =
   | { type: 'setOfficePick'; slot: string; id: string }
   | { type: 'setAppearance'; appearance: Partial<Appearance> }
   | { type: 'setName'; name: string }
+  | { type: 'answerTipoff'; choice: TipoffChoice }
   | { type: 'acceptOffer'; offer: OfferId; viaAd: boolean; npcId?: string }
   | { type: 'payTribute'; kind: 'cash' | 'block' | 'capo' }
   | { type: 'settings'; settings: Partial<GameState['settings']> }
@@ -214,6 +216,8 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
       return setOfficePick(s, data, a.slot, a.id);
     case 'setAppearance':
       return setAppearance(s, a.appearance);
+    case 'answerTipoff':
+      return answerTipoff(s, ctx, a.choice);
     case 'setName': {
       // A first visit starts with a given name (screens.tsx → quickStart); Settings lets the player change it.
       // The UI cleans the name (letters, 12 at most, block list); the sim only refuses empty or overlong ones.
@@ -239,6 +243,7 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
         sfx: st.sfx !== undefined ? clamp(st.sfx, 0, 1) : s.settings.sfx,
         reducedMotion: st.reducedMotion ?? s.settings.reducedMotion,
         textScale: st.textScale !== undefined ? clamp(st.textScale, 1, 1.5) : s.settings.textScale,
+        calm: st.calm ?? s.settings.calm,
       };
       return true;
     }

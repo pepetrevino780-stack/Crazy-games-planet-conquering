@@ -49,14 +49,42 @@ export interface RivalState {
   startBlocks: number;
 }
 
+/** One answered visit: which card, which option, on which day (A7 choice callbacks). */
+export interface ChoiceRef {
+  card: string;
+  option: number;
+  day: number;
+}
+
+/** A1: a messenger warns that an agency is about to raid a racket. */
+export interface TipoffState {
+  agency: AgencyId;
+  businessId: string;
+  startedMs: number;
+  /** Hidden time while waiting, never counted toward leaving (like a visitor's). */
+  heldMs?: number;
+}
+
+/** Retention systems (docs/RETENTION.md). Missing on older saves until first used: read it through retention(s). */
+export interface RetentionState {
+  tipoff: TipoffState | null;
+  /** activeMs of each agency's last tip-off (for the cooldown). */
+  tipoffAtMs: Partial<Record<AgencyId, number>>;
+  tipoffs: number;
+  /** Most recent first, per named NPC: their last answered card (A7). */
+  memory: (ChoiceRef & { npc: string })[];
+}
+
 export interface VisitState {
   cardId: string;
   speakerId: string;
   startedMs: number;
   /** Time the game was hidden while this visitor waited: it never counts toward onIgnore (§8.4). */
   heldMs?: number;
-  /** Came from the follow-up queue (a due follow-up, a war's aftermath, the breakdown): never re-rolled. */
+  /** Came from the follow-up queue (a due follow-up, a war's aftermath, the breakdown): no favor on it. */
   followUp?: boolean;
+  /** The earlier choice that scheduled this follow-up, shown as a callback (docs/RETENTION.md A7). */
+  cause?: ChoiceRef;
   context?: Record<string, string>;
   stage: 'waiting' | 'result';
   chosen?: number;
@@ -137,7 +165,7 @@ export interface GameState {
     recentSpeakers: string[];
     storyCheckAtMs: number;
   };
-  queue: { cardId: string; dueDay: number; context?: Record<string, string> }[];
+  queue: { cardId: string; dueDay: number; context?: Record<string, string>; from?: ChoiceRef }[];
   news: NewsItem[];
   lifestyle: {
     owned: string[];
@@ -180,12 +208,15 @@ export interface GameState {
     reducedMotion: boolean;
     textScale: number;
     muted?: boolean;
+    /** Calm mode (A6): visitors wait as long as you like, the messenger waits longer, alarm flashes are off. */
+    calm?: boolean;
   };
   /**
    * The spotlight tutorial (SPEC §13.6): which step is showing, or done. Missing on saves from before the
    * tutorial existed (those players are past it) and on headless runs, which never show one.
    */
   tutorial?: { step: number; done: boolean };
+  retention?: RetentionState;
 }
 
 export interface NewGameOptions {

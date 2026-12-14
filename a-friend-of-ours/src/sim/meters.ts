@@ -89,7 +89,7 @@ export function activeThreats(s: GameState): number {
 }
 
 /** Most pressured business type for an agency (fronts are never raided). */
-function raidTarget(s: GameState, data: GameData, a: AgencyId): string | null {
+export function raidTarget(s: GameState, data: GameData, a: AgencyId): string | null {
   let best: string | null = null;
   let bestP = 0;
   for (const def of data.economy.businesses) {

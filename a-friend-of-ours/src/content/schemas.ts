@@ -171,6 +171,7 @@ export const BusinessDef = z.looseObject({
   baseCost: z.number().positive(),
   baseIncome: z.number().positive(),
   lots: z.number().int().min(1),
+  extraUpgradeAt: z.array(z.number().int().positive()).optional(),
   unlock: z.looseObject({}),
   profiles: z.array(Profile).optional(),
 });
@@ -185,6 +186,28 @@ export const Economy = z.looseObject({
   }),
   visits: z.looseObject({ minGapMs: z.number(), maxGapMs: z.number(), waitMs: z.number() }),
   rewarded: z.looseObject({ minCash: z.number() }),
+});
+export const Retention = z.looseObject({
+  favor: z.looseObject({ nextVisitMinSec: z.number().positive(), nextVisitMaxSec: z.number().positive() }),
+  tipoff: z.looseObject({
+    warnAt: z.number().min(0).max(100),
+    cooldownMinutes: z.number().positive(),
+    minActiveMinutes: z.number().min(0),
+    expireSec: z.number().positive(),
+    lieLow: z.looseObject({ closeMinutes: z.number().positive(), suspicionDrop: z.number().positive() }),
+    grease: z.looseObject({
+      incomeMinutes: z.number().positive(),
+      minCash: z.number().min(0),
+      suspicionDrop: z.number().positive(),
+    }),
+  }),
+  away: z.looseObject({ heatChangeMin: z.number().min(0) }),
+  progress: z.looseObject({ nearPct: z.number().gt(0).lte(1) }),
+  restPoint: z.looseObject({ projectHours: z.array(z.number().positive()).min(1) }),
+  bookkeeper: z.looseObject({ offlineEfficiency: z.number().gt(0).lte(1), capHours: z.number().positive() }),
+  breakNudge: z.looseObject({ afterMinutes: z.number().positive(), snoozeMinutes: z.number().positive() }),
+  calm: z.looseObject({ tipoffExtraSec: z.number().min(0) }),
+  callbacks: z.looseObject({ memory: z.number().int().positive() }),
 });
 export const Npcs = z.looseObject({
   npcs: z.array(z.looseObject({ id: z.string(), name: z.string(), traits: z.array(z.string()) })),
