@@ -12,6 +12,7 @@ import {
   LABEL_LIMIT,
   Npcs,
   RESULT_LIMIT,
+  Office,
   Retention,
   Strings,
   TEXT_LIMIT,
@@ -42,6 +43,7 @@ check('city.json', City);
 check('chapters.json', Chapters);
 check('endings.json', Endings);
 check('retention.json', Retention);
+check('office.json', Office);
 check('strings/en.json', Strings);
 check('strings/es.json', Strings);
 const cardFiles = readdirSync(join(DATA, 'cards')).filter((f) => f.endsWith('.json'));
@@ -230,6 +232,24 @@ for (const { card, file } of cards) {
     for (const n of b.extraUpgradeAt ?? [])
       if (n <= top)
         err(`economy.json: ${b.id}.extraUpgradeAt ${n} must be above the shared thresholds (${top})`);
+}
+{
+  // Hustle tiers: ordered by cost, flat steps before % steps, and every tier has a desk spot inside the office.
+  const ups = raw.economy.click.upgrades;
+  ups.forEach((u, i) => {
+    if (i > 0 && u.cost <= ups[i - 1].cost)
+      err(`economy.json: click.upgrades ${u.id} must cost more than ${ups[i - 1].id}`);
+    if (!!u.effect.flat === !!u.effect.pct)
+      err(`economy.json: click.upgrades ${u.id} needs exactly one of flat or pct`);
+    if (i > 0 && u.effect.flat && ups[i - 1].effect.pct)
+      err(`economy.json: click.upgrades ${u.id} is flat after a % tier`);
+    const box = raw.office.hustleItems[u.id];
+    if (!box) err(`office.json: hustleItems has no spot for click upgrade ${u.id}`);
+    else if (box.x + box.w > 384 || box.y + box.h > 280)
+      err(`office.json: hustleItems.${u.id} leaves the office art`);
+  });
+  for (const id of Object.keys(raw.office.hustleItems))
+    if (!ups.some((u) => u.id === id)) err(`office.json: hustleItems.${id} is no click upgrade`);
 }
 if (!raw.origins.origins.some((o) => o.id === raw.origins.quickStart))
   err(`origins.json: quickStart "${raw.origins.quickStart}" is not an origin`);

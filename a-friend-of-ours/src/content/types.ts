@@ -121,6 +121,8 @@ export interface BusinessDef {
 export interface ClickUpgrade {
   id: string;
   name: LocalizedText;
+  /** What the tier is, for its tooltip (0.4.0 Hustle row). */
+  desc: LocalizedText;
   cost: number;
   effect: { flat?: number; pct?: number };
 }
@@ -638,6 +640,18 @@ export interface RetentionData {
   callbacks: { memory: number };
 }
 
+// ---------- office.json (0.4.0: Hustle desk items, office condition) ----------
+export interface ArtBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export interface OfficeData {
+  /** Hustle tier id → where its desk item (office_hustle_<id>) sits in office art pixels. */
+  hustleItems: Record<string, ArtBox>;
+}
+
 export interface RawData {
   economy: EconomyData;
   agencies: AgenciesData;
@@ -652,6 +666,7 @@ export interface RawData {
   endings: EndingsData;
   audio: AudioData;
   retention: RetentionData;
+  office: OfficeData;
   cards: Card[];
   strings: { en: Strings; es: Strings };
 }

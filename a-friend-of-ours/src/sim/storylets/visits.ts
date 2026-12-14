@@ -214,7 +214,8 @@ export function tickVisits(s: GameState, ctx: SimContext, hidden = false): void 
     const card = ctx.data.card.get(cur.cardId);
     if (cur.stage !== 'waiting') return;
     if (hidden) cur.heldMs = (cur.heldMs ?? 0) + 1000;
-    else if (s.settings.calm) return; // Calm mode (A6): visitors wait as long as you like
+    else if (s.settings.calm)
+      return; // Calm mode (A6): visitors wait as long as you like
     else if (card && card.priority <= 0 && visitWaitedMs(s, cur) >= V.waitMs) ignoreVisit(s, ctx, 'office');
     return;
   }

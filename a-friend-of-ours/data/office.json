@@ -1,0 +1,15 @@
+{
+ "note": "Office layout numbers in office art pixels (384×280). hustleItems: where each Hustle tier's desk item sits; the art key is office_hustle_<id>, and until that art exists the scene draws a placeholder of this size here.",
+ "hustleItems": {
+  "better_shoes": { "x": 6, "y": 262, "w": 24, "h": 12 },
+  "phone_line": { "x": 34, "y": 264, "w": 14, "h": 10 },
+  "know_the_beat": { "x": 52, "y": 258, "w": 22, "h": 14 },
+  "rolodex": { "x": 8, "y": 234, "w": 18, "h": 16 },
+  "street_rep": { "x": 30, "y": 238, "w": 24, "h": 14 },
+  "a_driver": { "x": 60, "y": 240, "w": 10, "h": 8 },
+  "silver_tongue": { "x": 76, "y": 248, "w": 12, "h": 8 },
+  "second_phone": { "x": 4, "y": 204, "w": 26, "h": 18 },
+  "the_ledger": { "x": 78, "y": 260, "w": 13, "h": 16 },
+  "friends_downtown": { "x": 285, "y": 206, "w": 12, "h": 16 }
+ }
+}

@@ -2,6 +2,7 @@ import type { BusinessDef, GameData } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState } from './state';
 import * as F from './formulas';
+import { clickStats, clickValueFrom } from './hustle';
 import { wageMult } from './prices';
 import {
   activeCrew,
@@ -156,17 +157,6 @@ export function upkeepPerDay(s: GameState, data: GameData): number {
   return total;
 }
 
-export function clickStats(s: GameState, data: GameData): { flat: number; pct: number } {
-  let flat = 0;
-  let pct = 0;
-  for (const u of data.economy.click.upgrades) {
-    if (!s.unlocked[`click:${u.id}`]) continue;
-    flat += u.effect.flat ?? 0;
-    pct += u.effect.pct ?? 0;
-  }
-  return { flat, pct };
-}
-
 export function computeEconomy(s: GameState, data: GameData): EconomySnapshot {
   const gm = globalMult(s, data);
   const nightlife = factionPerk(s, data, 'nightlifeIncomeMult', 1);
@@ -209,7 +199,6 @@ export function computeEconomy(s: GameState, data: GameData): EconomySnapshot {
   const wages = wagesPerDay(s, data);
   const upkeep = upkeepPerDay(s, data);
   const daySec = data.economy.dayLengthMs / 1000;
-  const click = clickStats(s, data);
   return {
     rows,
     byId: new Map(rows.map((r) => [r.def.id, r])),
@@ -221,7 +210,7 @@ export function computeEconomy(s: GameState, data: GameData): EconomySnapshot {
     lotsUsed: used,
     capacity,
     globalMult: gm,
-    clickValue: F.clickValue(click.flat + data.economy.click.flat - 1, 1, gross, click.pct),
+    clickValue: clickValueFrom(data, clickStats(s, data), gross),
   };
 }
 
@@ -325,14 +314,6 @@ export function buyUpgrade(s: GameState, ctx: SimContext, id: string): boolean {
   if (cost === null || !spend(s, cost)) return false;
   s.businesses[id].upgrades += 1;
   ctx.events.push({ type: 'upgrade', id });
-  return true;
-}
-
-export function buyClickUpgrade(s: GameState, ctx: SimContext, id: string): boolean {
-  const u = ctx.data.economy.click.upgrades.find((x) => x.id === id);
-  if (!u || s.unlocked[`click:${id}`] || !spend(s, u.cost)) return false;
-  s.unlocked[`click:${id}`] = true;
-  ctx.events.push({ type: 'upgrade', id: `click:${id}` });
   return true;
 }
 

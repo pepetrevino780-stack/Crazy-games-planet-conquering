@@ -17,6 +17,7 @@ import { lockText, lockShort } from './locks';
 import { buyMode, rowFx } from './uistate';
 import { layout } from './layout';
 import { meetFirst } from './guides';
+import { HustleRow } from './hustle';
 import { useEffect } from 'preact/hooks';
 import { StripCanvas } from './strips/StripCanvas';
 import { frameStyle, stripAtlas, stripsUsable } from './strips/atlas';
@@ -227,35 +228,6 @@ export function visibleRows(rows: BizRow[]): BizRow[] {
     });
 }
 
-function ClickUpgrades() {
-  const s = S();
-  const next = data.economy.click.upgrades.find((u) => !s.unlocked[`click:${u.id}`]);
-  if (!next) return null;
-  return (
-    <div class="biz" id="click-upgrade">
-      <Icon k="meter_cash" />
-      <div class="grow">
-        <div class="name">{L(next.name)}</div>
-        <div class="meta">
-          {next.effect.flat
-            ? t('click.flat', { n: next.effect.flat })
-            : t('click.pct', { n: Math.round((next.effect.pct ?? 0) * 100) })}
-        </div>
-      </div>
-      <Btn
-        class="buy gold"
-        disabled={s.cash < next.cost}
-        why={t('why.need', { amount: money(next.cost) })}
-        tip={t('tip.click_upgrade', { name: L(next.name), effect: '' })}
-        onClick={() => dispatch({ type: 'buyClickUpgrade', id: next.id })}
-      >
-        <span class="lbl">{t('biz.buy')}</span>
-        <span class="cost">{money(next.cost)}</span>
-      </Btn>
-    </div>
-  );
-}
-
 /** Streets are ×2 on desktops and phones (80 CSS px on a 1× screen); short landscape phones get a lower row. */
 /** Rows are sized for ×2 on desktop and phones; only the short landscape layout (a phone on its side, under 500 px
  *  tall) lets the street drop to ×1 so more than one racket fits. */
@@ -290,11 +262,11 @@ export function BusinessList() {
           ))}
         </div>
       </div>
+      <HustleRow econ={econ} />
       <div class={`biz-list scroll${strips ? ' strips' : ''}`}>
         {rows.map((r) =>
           strips ? <RacketRow key={r.def.id} row={r} fit={fit} /> : <IconRow key={r.def.id} row={r} />,
         )}
-        <ClickUpgrades />
       </div>
     </div>
   );

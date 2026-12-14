@@ -39,7 +39,12 @@ export interface SimReport {
   beats: Record<number, number>;
   visits: number;
   /** What the bot holds when beat 12 starts: crew per role, copies per racket, soldiers, blocks. */
-  atBeat12?: { crew: Record<string, number>; copies: Record<string, number>; soldiers: number; blocks: number };
+  atBeat12?: {
+    crew: Record<string, number>;
+    copies: Record<string, number>;
+    soldiers: number;
+    blocks: number;
+  };
   wars: number;
   raids: number;
   final: {
@@ -173,7 +178,8 @@ function holdings(s: GameState): NonNullable<SimReport['atBeat12']> {
   const crew: Record<string, number> = {};
   for (const id of s.crew) {
     const n = s.npcs[id];
-    if (n && n.status !== 'gone' && n.status !== 'defected') crew[n.role ?? '?'] = (crew[n.role ?? '?'] ?? 0) + 1;
+    if (n && n.status !== 'gone' && n.status !== 'defected')
+      crew[n.role ?? '?'] = (crew[n.role ?? '?'] ?? 0) + 1;
   }
   const copies: Record<string, number> = {};
   for (const [id, b] of Object.entries(s.businesses)) if (b.owned) copies[id] = b.owned;

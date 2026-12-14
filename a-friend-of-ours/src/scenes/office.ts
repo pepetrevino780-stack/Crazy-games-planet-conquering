@@ -3,6 +3,7 @@
 import * as Phaser from 'phaser';
 import { entry, handAtlas, speakerPortraitKey, seatedKeyFor } from '../assets';
 import { officeLayout } from '../sim/lifestyle';
+import { ownedClickUpgrades } from '../sim/hustle';
 import type { Appearance } from '../sim/state';
 import type { SimEvent } from '../sim/context';
 import { data, dispatch, hasGame, onSimEvent, S } from '../store';
@@ -11,6 +12,7 @@ import { money } from '../i18n';
 import { OFFICE_H as H, OFFICE_W as W, SEAT_X, SEAT_Y } from './officeArt';
 import { FLASH } from '../ui/flashrate';
 import { alarmsQuiet, motionReduced } from '../ui/motion';
+import { drawHustleItems } from './officeDecor';
 
 // The wallpaper's dark edge (office_bg at its borders), so the margin around the art reads as more wall.
 const WALL = 0x5e1c17;
@@ -47,6 +49,8 @@ export class OfficeScene extends Phaser.Scene {
   private visitKey = '';
   private lastPointer: { x: number; y: number; t: number } | null = null;
   private floaters = 0;
+  private decor: Phaser.GameObjects.GameObject[] = [];
+  private decorKey = '';
   private off: (() => void) | null = null;
 
   constructor() {
@@ -113,6 +117,14 @@ export class OfficeScene extends Phaser.Scene {
           .setDepth((fgLayer ? 310 : 10) + (e.z ?? 0));
         this.extras.push(img);
       }
+    }
+    // Desk items for the Hustle tiers you own (0.4.0).
+    const owned = ownedClickUpgrades(s, data).map((u) => u.id);
+    const dk = owned.join(',');
+    if (force || dk !== this.decorKey) {
+      this.decorKey = dk;
+      this.decor.forEach((o) => o.destroy());
+      this.decor = drawHustleItems(this, owned, data.office.hustleItems);
     }
     const a = s.player.appearance;
     const hk = JSON.stringify([a.gender, a.skin, a.outfit, a.accessories, a.tattoos, a.scars]);
@@ -224,7 +236,8 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private floater(amount: number): void {
-    if (this.floaters > 14) return;
+    // Every click gets its +$; the cap only guards the frame budget against autoclickers.
+    if (this.floaters > 40) return;
     const p =
       this.lastPointer && this.time.now - this.lastPointer.t < 400
         ? this.lastPointer

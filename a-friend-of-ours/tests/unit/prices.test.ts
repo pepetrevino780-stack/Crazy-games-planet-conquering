@@ -47,7 +47,10 @@ describe('crew hires and wages escalate per member of the same role', () => {
     hireCrew(s, ctx, 'muscle');
     const one = wagesPerDay(s, data);
     const n = roleCount(s, 'muscle');
-    expect(nextWage(s, data, 'muscle')).toBeCloseTo(data.role.get('muscle')!.wagePerDay * Math.pow(1.1, n), 6);
+    expect(nextWage(s, data, 'muscle')).toBeCloseTo(
+      data.role.get('muscle')!.wagePerDay * Math.pow(1.1, n),
+      6,
+    );
     hireCrew(s, ctx, 'muscle');
     const two = wagesPerDay(s, data);
     // Traits change wages per person, so compare the second member's share against its own trait-free base.

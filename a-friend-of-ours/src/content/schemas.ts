@@ -186,6 +186,25 @@ export const Economy = z.looseObject({
   }),
   visits: z.looseObject({ minGapMs: z.number(), maxGapMs: z.number(), waitMs: z.number() }),
   rewarded: z.looseObject({ minCash: z.number() }),
+  click: z.looseObject({
+    flat: z.number().min(0),
+    upgrades: z
+      .array(
+        z.looseObject({
+          id: z.string(),
+          name: Localized,
+          desc: Localized,
+          cost: z.number().positive(),
+          effect: z.looseObject({
+            flat: z.number().positive().optional(),
+            pct: z.number().positive().optional(),
+          }),
+        }),
+      )
+      .min(1),
+    respectPerClick: z.number().min(0),
+    respectFromClicksCap: z.number().min(0),
+  }),
   escalation: z.looseObject({
     hire: z.looseObject({ growth: z.record(z.string(), z.number().min(1)), wageGrowth: z.number().min(1) }),
     soldiers: z.looseObject({ perBlock: z.number().min(0) }),
@@ -193,6 +212,15 @@ export const Economy = z.looseObject({
     bribe: z.looseObject({ perRank: z.number().min(0), heatFrom: z.number(), perHeat: z.number().min(0) }),
     activity: z.looseObject({ perTier: z.number().min(0) }),
   }),
+});
+const ArtBox = z.looseObject({
+  x: z.number().int().min(0),
+  y: z.number().int().min(0),
+  w: z.number().int().positive(),
+  h: z.number().int().positive(),
+});
+export const Office = z.looseObject({
+  hustleItems: z.record(z.string(), ArtBox),
 });
 export const Retention = z.looseObject({
   favor: z.looseObject({ nextVisitMinSec: z.number().positive(), nextVisitMaxSec: z.number().positive() }),

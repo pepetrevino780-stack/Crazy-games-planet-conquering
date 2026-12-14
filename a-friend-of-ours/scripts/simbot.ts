@@ -5,6 +5,7 @@ import type { GameData } from '../src/content/types';
 import type { GameState } from '../src/sim/state';
 import type { Action } from '../src/sim/reducer';
 import { computeEconomy, nextUpgradeCost, quoteBuy } from '../src/sim/economy';
+import { nextClickUpgrade } from '../src/sim/hustle';
 import { attackOdds, attackBlockReason, soldierPrice } from '../src/sim/turf';
 import { optionAllowed } from '../src/sim/storylets/visits';
 import { bribeCost } from '../src/sim/meters';
@@ -119,10 +120,10 @@ function buy(env: BotEnv, P: BotProfile, econ: Econ): void {
       if (uc !== null && row.gross > 0)
         opts.push({ ratio: uc / row.gross, cost: uc, a: { type: 'buyUpgrade', id: row.def.id } });
     }
-    for (const u of data.economy.click.upgrades) {
-      if (!s.unlocked[`click:${u.id}`] && u.cost < s.cash * 0.25)
-        opts.push({ ratio: 0, cost: u.cost, a: { type: 'buyClickUpgrade', id: u.id } });
-    }
+    // The Hustle row sells one tier at a time, in order.
+    const u = nextClickUpgrade(s, data);
+    if (u && u.cost < s.cash * 0.25)
+      opts.push({ ratio: 0, cost: u.cost, a: { type: 'buyClickUpgrade', id: u.id } });
     if (!opts.length) return;
     opts.sort((a, b) => a.ratio - b.ratio);
     const best = opts[0].ratio;

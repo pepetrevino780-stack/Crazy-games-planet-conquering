@@ -1459,6 +1459,27 @@ input {
 .biz-list.strips {
   gap: 8px;
 }
+/* The Hustle row stays pinned above the scrolling racket list. */
+.hustle-row {
+  flex: none;
+  border: 4px solid var(--ink);
+  background: #2b2416;
+}
+.hustle-row .hustle-per {
+  color: var(--gold);
+}
+.hustle-row .meta {
+  font-size: var(--b-s);
+  color: #d9c79a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-layout='short'] .hustle-row {
+  min-height: 44px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
 .racket {
   flex: none;
   border: 4px solid var(--ink);

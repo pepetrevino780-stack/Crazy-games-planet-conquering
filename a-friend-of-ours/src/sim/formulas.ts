@@ -261,7 +261,13 @@ export function perHeldMult(per: number, n: number): number {
 }
 
 /** Bribes cost more as you rise and as the agency gets hotter. */
-export function bribeEscalation(rank: number, heat: number, perRank: number, heatFrom: number, perHeat: number): number {
+export function bribeEscalation(
+  rank: number,
+  heat: number,
+  perRank: number,
+  heatFrom: number,
+  perHeat: number,
+): number {
   return (1 + perRank * Math.max(0, rank)) * (1 + perHeat * Math.max(0, heat - heatFrom));
 }
 

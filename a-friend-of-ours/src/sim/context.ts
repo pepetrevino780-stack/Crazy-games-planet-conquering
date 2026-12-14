@@ -13,7 +13,12 @@ export type SimEvent =
       /** The favor sent them away with no hard feelings (F4). */
       sentAway?: boolean;
     }
-  | { type: 'tipoff'; kind: 'arrived' | 'lieLow' | 'grease' | 'ignored' | 'left'; agency: AgencyId; businessId: string }
+  | {
+      type: 'tipoff';
+      kind: 'arrived' | 'lieLow' | 'grease' | 'ignored' | 'left';
+      agency: AgencyId;
+      businessId: string;
+    }
   | { type: 'remember'; npcId: string }
   | { type: 'purchase'; id: string; count: number; cost: number }
   | { type: 'upgrade'; id: string }

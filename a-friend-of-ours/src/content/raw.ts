@@ -11,6 +11,7 @@ import chapters from '../../data/chapters.json';
 import endings from '../../data/endings.json';
 import audio from '../../data/audio.json';
 import retention from '../../data/retention.json';
+import office from '../../data/office.json';
 import cardsStory from '../../data/cards/ch1_story.json';
 import cardsSample from '../../data/cards/ch1_sample.json';
 import cardsPlaces from '../../data/cards/ch1_places.json';
@@ -46,6 +47,7 @@ export function rawData(): RawData {
     endings,
     audio,
     retention,
+    office,
     cards,
     strings: { en: stringsEn, es: stringsEs },
   } as unknown as RawData;
