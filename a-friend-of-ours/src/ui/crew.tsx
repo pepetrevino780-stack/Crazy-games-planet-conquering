@@ -13,7 +13,9 @@ import { adsEnabled, rewardedAd } from '../platform';
 import { Btn, Icon, VideoTag } from './components';
 import { NpcFace } from './faces';
 import { lockShort, lockText } from './locks';
-import { openModal, toast } from './uistate';
+import { openModal, openModalOnTop, toast } from './uistate';
+import { earnerOptions } from '../sim/earners';
+import { EarnerLine } from './earnerpicker';
 
 export function roleName(id: string | undefined): string {
   return id ? L(data.role.get(id)?.name) : '';
@@ -134,25 +136,7 @@ function CrewCard({ n }: { n: NpcState }) {
         </>
       )}
       {n.unpaidDays > 0 && <div class="bad">{t('crew.unpaid', { n: n.unpaidDays })}</div>}
-      {n.role === 'earner' && n.status === 'active' && (
-        <label class="row">
-          <span>{t('crew.works')}</span>
-          <select
-            class="px-btn navy grow"
-            style={{ textTransform: 'none', fontFamily: 'var(--body)', fontSize: '1.1rem' }}
-            value={n.assignment}
-            onChange={(e) =>
-              dispatch({ type: 'assignCrew', npcId: n.id, target: (e.target as HTMLSelectElement).value })
-            }
-          >
-            {computeEconomy(s, data)
-              .rows.filter((r) => r.owned > 0)
-              .map((r) => (
-                <option value={r.def.id}>{L(r.def.name)}</option>
-              ))}
-          </select>
-        </label>
-      )}
+      {n.role === 'earner' && n.status === 'active' && <EarnerLine npcId={n.id} />}
       {(n.role === 'capo' || canPromote) && n.status === 'active' && (
         <label class="row">
           <span>{n.role === 'capo' ? t('crew.runs') : t('crew.promote')}</span>
@@ -246,7 +230,14 @@ export function HireList({ roles }: { roles?: string[] }) {
               disabled={!open || s.cash < price}
               why={open ? t('why.need', { amount: money(price) }) : lockText(lock)}
               tip={rose}
-              onClick={() => dispatch({ type: 'hireCrew', roleId: r.id })}
+              onClick={() => {
+                if (!dispatch({ type: 'hireCrew', roleId: r.id }) || r.id !== 'earner') return;
+                // A new Earner starts on "Best money"; with more than one racket to choose from, show the picker.
+                const now = S();
+                const id = now.crew[now.crew.length - 1];
+                if (id && earnerOptions(now, data, id).length > 1)
+                  openModalOnTop({ kind: 'earner', npcId: id });
+              }}
             >
               {open ? money(price) : lockShort(lock)}
             </Btn>

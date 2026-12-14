@@ -40,7 +40,7 @@ function perUnitIncome(row: BizRow): number {
 const HEAT = ['cops', 'vice', 'da'] as const;
 
 /** Heat dots per agency from the racket's pressure (0: ○○○ … 3+: ●●●). */
-function heatDots(def: BizRow['def']): string {
+export function heatDots(def: BizRow['def']): string {
   return HEAT.map((a) => {
     const p = def.pressure[a] ?? 0;
     const n = p <= 0 ? 0 : p < 1 ? 1 : p < 3 ? 2 : 3;

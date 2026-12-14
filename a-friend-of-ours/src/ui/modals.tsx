@@ -22,6 +22,7 @@ import { HireList, npcPortrait, roleName } from './crew';
 import { ownerName } from './city';
 import { NATURAL_BREAKS } from './adbreaks';
 import { AwayDetails, RestButton, RestModal } from './retention';
+import { EarnerPicker } from './earnerpicker';
 
 function close(adBreak = true): void {
   const m = closeModal();
@@ -578,6 +579,8 @@ export function ModalHost() {
       );
     case 'npc':
       return <NpcInfo id={m.npcId} />;
+    case 'earner':
+      return <EarnerPicker npcId={m.npcId} />;
     case 'confirm':
       return <Confirm m={m} />;
   }

@@ -27,6 +27,7 @@ export type ModalSpec =
   | { kind: 'hire'; roles?: string[] }
   | { kind: 'shop'; shop: 'luxury' | 'pets'; items?: string[] }
   | { kind: 'npc'; npcId: string }
+  | { kind: 'earner'; npcId: string }
   | { kind: 'goals' }
   | { kind: 'howto' }
   | { kind: 'confirm'; title: string; text: string; yes: string; onYes: () => void; danger?: boolean };
@@ -44,6 +45,11 @@ export function openModal(m: ModalSpec): void {
     m.kind === 'howto';
   if (single && modals.value.some((x) => x.kind === m.kind)) return;
   modals.value = [...modals.value, m];
+}
+
+/** Shows `m` on top of whatever is open (closing it goes back there): a picker opened from inside a sheet. */
+export function openModalOnTop(m: ModalSpec): void {
+  modals.value = [m, ...modals.value];
 }
 
 export function closeModal(): ModalSpec | undefined {

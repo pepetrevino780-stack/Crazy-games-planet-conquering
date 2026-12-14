@@ -983,6 +983,38 @@ input {
   border: 2px solid var(--ink);
 }
 
+/* Earner picker (0.4.0) */
+.earner-opt .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.earner-opt .tag {
+  font-family: var(--body);
+  text-transform: none;
+}
+.earner-opt .gold-tag {
+  background: var(--gold);
+  color: var(--ink);
+}
+.earner-opt .cool-tag {
+  background: #3a6a8a;
+  color: var(--cream);
+}
+.earner-opt.current {
+  outline: 2px solid var(--gold);
+  outline-offset: -6px;
+}
+.earner-opt .px-btn {
+  min-height: 44px;
+  max-width: 40%;
+  white-space: normal;
+}
+.earner-line .grow {
+  min-width: 0;
+}
+
 /* ---------- full-screen screens ---------- */
 .screen {
   position: absolute;

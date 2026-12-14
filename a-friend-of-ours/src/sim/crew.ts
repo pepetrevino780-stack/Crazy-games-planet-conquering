@@ -15,6 +15,7 @@ import {
 } from './helpers';
 import { pick, pickN, rand } from './rng';
 import { hirePrice } from './prices';
+import { bestEarnerTarget } from './earners';
 
 export function traitLoyaltyBase(data: GameData, traits: string[]): number {
   return traits.reduce((a, t) => a + (data.trait.get(t)?.loyaltyBase ?? 0), 0);
@@ -59,21 +60,6 @@ export function roleUnlocked(s: GameState, data: GameData, roleId: string): bool
   return !!role && effectiveRank(s) >= role.unlock.rank;
 }
 
-/** The business an Earner works by default: the one making the most money. */
-export function bestAssignment(s: GameState, data: GameData): string {
-  let best = 'protection';
-  let bestV = -1;
-  for (const def of data.economy.businesses) {
-    const b = s.businesses[def.id];
-    const v = (b?.owned ?? 0) * def.baseIncome * Math.pow(2, b?.upgrades ?? 0);
-    if (v > bestV) {
-      bestV = v;
-      best = def.id;
-    }
-  }
-  return best;
-}
-
 export function joinCrew(s: GameState, ctx: SimContext, npc: NpcState, roleId: string): void {
   npc.role = roleId;
   npc.status = 'active';
@@ -82,7 +68,8 @@ export function joinCrew(s: GameState, ctx: SimContext, npc: NpcState, roleId: s
   const role = ctx.data.role.get(roleId);
   const soldiers = Number(role?.effect.soldiers ?? 0);
   if (soldiers) s.soldiers += soldiers;
-  if (roleId === 'earner') npc.assignment = bestAssignment(s, ctx.data);
+  // "Best money": the racket where he adds the most, measured by the same picker the Crew page shows.
+  if (roleId === 'earner') npc.assignment = bestEarnerTarget(s, ctx.data, npc.id) ?? 'protection';
   ctx.events.push({ type: 'crew', kind: 'hired', npcId: npc.id });
 }
 

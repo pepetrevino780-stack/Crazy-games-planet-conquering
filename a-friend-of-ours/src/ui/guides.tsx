@@ -142,12 +142,14 @@ export function resetFirstHints(): void {
 
 export function FirstHint() {
   const k = firstHint.value;
+  // Waits behind an open sheet (it would sit on the sheet's close button); its 12 s start once it is on screen.
+  const hidden = modals.value.length > 0;
   useEffect(() => {
-    if (!k) return;
+    if (!k || hidden) return;
     const id = setTimeout(() => (firstHint.value = null), 12000);
     return () => clearTimeout(id);
-  }, [k]);
-  if (!k) return null;
+  }, [k, hidden]);
+  if (!k || hidden) return null;
   return (
     <div class="offer-toast first-hint px-panel" id="first-hint" role="status">
       <span class="offer-title">
