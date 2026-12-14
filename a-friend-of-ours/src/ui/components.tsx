@@ -5,8 +5,9 @@ import { assetUrl } from '../assets';
 import { t } from '../i18n';
 import { fakeAd } from '../platform';
 import type { PreviewArrow } from '../sim/storylets/preview';
-import { data, S } from '../store';
+import { data, prefs } from '../store';
 import { flash, shaking } from './uistate';
+import { alarmsQuiet, motionReduced } from './motion';
 import { sfx } from '../audio';
 import { showTip } from './tips';
 
@@ -146,10 +147,11 @@ export function Arrows({ arrows }: { arrows: PreviewArrow[] }) {
   );
 }
 
+/** The full-screen hit flash. Read prefs.value so a Settings change re-renders it; red is an alarm (Calm mode). */
 export function Flash() {
   const f = flash.value;
-  if (!f) return null;
-  if (S().settings.reducedMotion) return null;
+  const p = prefs.value;
+  if (!f || p.reducedMotion || motionReduced() || (f.tone === 'red' && alarmsQuiet())) return null;
   return <div key={f.id} class={`screen-flash ${f.tone}`} />;
 }
 

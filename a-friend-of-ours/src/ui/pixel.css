@@ -1299,9 +1299,16 @@ input {
   * {
     animation: none !important;
   }
+  .screen-flash {
+    display: none;
+  }
 }
 .reduced-motion * {
   animation: none !important;
+}
+/* With its fade turned off a flash would sit there at full strength for its whole 0.7 s: never show it. */
+.reduced-motion .screen-flash {
+  display: none;
 }
 
 /* Phone on its side: a little more room for the right column, where the visit dialogue also opens. */

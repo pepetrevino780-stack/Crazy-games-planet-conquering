@@ -9,6 +9,7 @@ import { citySel } from '../ui/uistate';
 import { composePortrait } from '../ui/gfx';
 import { L } from '../i18n';
 import { FLASH } from '../ui/flashrate';
+import { alarmsQuiet, motionReduced } from '../ui/motion';
 
 const W = 384;
 const H = 280;
@@ -23,6 +24,8 @@ interface Car {
   dir: 1 | -1;
   speed: number;
   police: boolean;
+  /** Its looping animation (police light bar, wheels), paused on frame 0 when motion or alarms are off. */
+  anim: string | null;
 }
 
 function ownerColor(owner: string): number | null {
@@ -241,14 +244,17 @@ export class CityScene extends Phaser.Scene {
     }
     const img = this.add.sprite(x, y, 'map_sprites', `${name}#0`).setDepth(20);
     if (sp) img.setOrigin(sp.anchor[0] / sp.frames[0][2], sp.anchor[1] / sp.frames[0][3]);
-    if (sp && sp.frames.length > 1 && this.anims.exists(name)) img.play(name);
-    return { img, axis, dir, speed: (police ? 22 : 10) + rnd.frac() * 12, police };
+    const anim = sp && sp.frames.length > 1 && this.anims.exists(name) ? name : null;
+    if (anim && !(police ? alarmsQuiet() : motionReduced())) img.play(anim);
+    return { img, axis, dir, speed: (police ? 22 : 10) + rnd.frac() * 12, police, anim };
   }
 
   update(_t: number, dtMs: number): void {
     if (!hasGame()) return;
     const dt = Math.min(0.1, dtMs / 1000);
-    const reduce = S().settings.reducedMotion;
+    const reduce = motionReduced();
+    const quiet = alarmsQuiet();
+    for (const c of this.cars) if (c.anim) this.loopAnim(c, c.police ? quiet : reduce);
     if (!reduce) {
       for (const c of this.cars) {
         if (c.axis === 'h') {
@@ -264,6 +270,15 @@ export class CityScene extends Phaser.Scene {
       }
     }
     this.redraw(false);
+  }
+
+  /** A car's loop plays only while allowed; stopped, it rests on its first frame (light bar off). */
+  private loopAnim(c: Car, still: boolean): void {
+    const a = c.img.anims;
+    if (still && a.isPlaying) {
+      a.stop();
+      c.img.setFrame(`${c.anim}#0`);
+    } else if (!still && !a.isPlaying && c.anim) c.img.play(c.anim);
   }
 
   /** Ownership colors, the selection, police patrols, your marker: redrawn when they change. */
@@ -325,7 +340,10 @@ export class CityScene extends Phaser.Scene {
   }
 
   private syncWar(on: boolean): void {
-    if (on && !this.warFx && !S().settings.reducedMotion) {
+    if (on && this.warFx && alarmsQuiet()) {
+      this.warFx.remove();
+      this.warFx = null;
+    } else if (on && !this.warFx && !alarmsQuiet()) {
       this.warFx = this.time.addEvent({
         delay: FLASH.warShotMs, // under 3 flashes a second: see flashrate.ts
         loop: true,
@@ -398,7 +416,7 @@ export class CityScene extends Phaser.Scene {
     if (!this.scene.isActive()) return;
     if (e.type === 'warResolved' && e.result.won) {
       const b = data.block.get(e.result.blockId);
-      if (!b || S().settings.reducedMotion) return;
+      if (!b || motionReduced()) return;
       const r = this.add
         .rectangle(
           b.x * CW + 3,

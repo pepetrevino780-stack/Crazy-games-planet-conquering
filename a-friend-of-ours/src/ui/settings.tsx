@@ -219,6 +219,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         ]}
         onPick={(v) => setPrefs({ reducedMotion: v })}
       />
+      <div class="h-title">{t('settings.calm')}</div>
+      <Seg
+        value={!!p.calm}
+        options={[
+          { v: false, label: t('ui.off') },
+          { v: true, label: t('ui.on') },
+        ]}
+        onPick={(v) => setPrefs({ calm: v })}
+      />
+      <div class="dim" style={{ fontSize: 'var(--b-s)' }}>
+        {t('settings.calm_note')}
+      </div>
       {hasGame() && screen.value === 'game' && <NameSection />}
       {hasGame() && screen.value === 'game' && (
         <Btn

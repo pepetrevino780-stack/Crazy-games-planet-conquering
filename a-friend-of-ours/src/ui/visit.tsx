@@ -61,7 +61,8 @@ function kindLabel(card: Card): string | null {
   return null;
 }
 
-/** "Call in a favor": re-roll the visitor (rewarded ad or cash). Hidden for story visits. */
+/** "Send them away, no hard feelings" (rewarded ad or cash): the visitor leaves with no ignore effects and someone
+ *  new comes in 90–150 s later. Hidden on story, follow-up and crisis visits (favorAllowed). */
 function FavorButton() {
   const { s, ctx } = sim();
   if (!offerAvailable(s, ctx, 'favor')) return null;

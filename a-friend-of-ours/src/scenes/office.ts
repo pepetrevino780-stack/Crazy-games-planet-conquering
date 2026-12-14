@@ -10,6 +10,7 @@ import { money } from '../i18n';
 
 import { OFFICE_H as H, OFFICE_W as W, SEAT_X, SEAT_Y } from './officeArt';
 import { FLASH } from '../ui/flashrate';
+import { alarmsQuiet, motionReduced } from '../ui/motion';
 
 // The wallpaper's dark edge (office_bg at its borders), so the margin around the art reads as more wall.
 const WALL = 0x5e1c17;
@@ -146,7 +147,7 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private showVisit(kind: string | null, portrait: string | null, animate: boolean): void {
-    const reduce = S().settings.reducedMotion;
+    const reduce = motionReduced();
     if (this.visitor) {
       const old = this.visitor;
       this.visitor = null;
@@ -239,7 +240,7 @@ export class OfficeScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(800);
     this.floaters++;
-    const reduce = S().settings.reducedMotion;
+    const reduce = motionReduced();
     this.tweens.add({
       targets: txt,
       y: txt.y - (reduce ? 0 : 20),
@@ -254,7 +255,7 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private coinBurst(): void {
-    if (S().settings.reducedMotion) return;
+    if (motionReduced()) return;
     for (let i = 0; i < 10; i++) {
       const r = this.add.rectangle(192, 226, 3, 3, i % 3 ? 0xd4a64a : 0xefe3c2).setDepth(790);
       const ang = (Math.PI * 2 * i) / 10;
@@ -272,14 +273,16 @@ export class OfficeScene extends Phaser.Scene {
 
   private policeLights(): void {
     const l = this.siren;
-    if (!l || S().settings.reducedMotion) return;
+    if (!l || alarmsQuiet()) return;
     let n = 0;
     this.time.addEvent({
       delay: FLASH.policeSwapMs, // 2 Hz at most: see flashrate.ts
       repeat: 13,
       callback: () => {
         n++;
-        l.setFillStyle(n % 2 ? 0xff2020 : 0x2040ff, n >= 14 ? 0 : 0.22);
+        // Turned on mid-siren (Settings or Calm mode): go dark at once.
+        const off = n >= 14 || alarmsQuiet();
+        l.setFillStyle(n % 2 ? 0xff2020 : 0x2040ff, off ? 0 : 0.22);
       },
     });
   }

@@ -29,3 +29,13 @@ export function nextNeonDark(wasDark: boolean, roll: number, chance = 0.05): boo
 export function screenFlashAllowed(lastAtMs: number | null, nowMs: number): boolean {
   return lastAtMs === null || nowMs - lastAtMs >= FLASH.screenFlashGapMs;
 }
+
+/** Which effects may play (docs/RETENTION.md F5, A6). Reduced motion, from Settings or the system, stops every
+ *  flash and blinking light; Calm mode stops the alarms (raid flash, police light bars, war muzzle flashes). */
+export function effectsAllowed(
+  p: { reducedMotion: boolean; calm?: boolean },
+  systemReduce: boolean,
+): { motion: boolean; alarms: boolean } {
+  const motion = !(p.reducedMotion || systemReduce);
+  return { motion, alarms: motion && !p.calm };
+}
