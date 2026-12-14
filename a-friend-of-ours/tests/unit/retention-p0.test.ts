@@ -208,6 +208,10 @@ describe('F5: nothing flashes faster than 3 Hz', () => {
     expect(flashHz(FLASH.warShotMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
     expect(flashHz(FLASH.neonTickMs * 2)).toBeLessThanOrEqual(MAX_FLASH_HZ);
     expect(flashHz(FLASH.screenFlashGapMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
+    // 0.4.0 City: rival pings, blocks changing hands, the threatened-block plaque.
+    expect(flashHz(FLASH.pingPulseMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
+    expect(flashHz(FLASH.handsShotMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
+    expect(flashHz(FLASH.threatCycleMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
   });
   it('a neon sign is never dark two ticks running', () => {
     let dark = false;

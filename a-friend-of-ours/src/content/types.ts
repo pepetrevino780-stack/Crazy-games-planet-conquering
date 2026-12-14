@@ -287,6 +287,12 @@ export interface FactionsData {
     attackSizeFromNeighbors: number;
     attackSizeFlat: number;
     silenceEndPatience: number;
+    /** 0.4.0: a rival's odds of taking a border block at which it shows a warning marker. */
+    threatAt: number;
+    /** 0.4.0: daily attack chance at which a family reads as wary / hostile. */
+    attitude: { wary: number; hostile: number };
+    movesKept: number;
+    historyDays: number;
   };
   kidTitle: LocalizedText;
 }

@@ -17,7 +17,7 @@ import {
   spend,
 } from './helpers';
 import { rand, randRange } from './rng';
-import { addRivalStat, rivalForFaction, rivalPhaseMult } from './rivals';
+import { addRivalStat, recordMove, rivalForFaction, rivalPhaseMult } from './rivals';
 
 export function isAdjacentToPlayer(s: GameState, data: GameData, blockId: string): boolean {
   return !!data.block.get(blockId)?.neighbors.some((n) => s.blocks[n]?.owner === 'player');
@@ -137,6 +137,7 @@ export function resolveWar(s: GameState, ctx: SimContext): WarResult | null {
     s.stats.blocksTaken += 1;
     const rival = rivalForFaction(s, data, previous);
     if (rival) rival.scars += 1;
+    recordMove(s, ctx, previous, 'lost', war.blockId);
   } else {
     block.defenders = Math.max(0, block.defenders - lossDef);
     s.soldiers += survivors;
@@ -174,19 +175,17 @@ export function resolveWar(s: GameState, ctx: SimContext): WarResult | null {
   return result;
 }
 
-/** A rival family hits one of the player's blocks; resolved at once (§10 rival AI). */
-export function rivalAttack(
+/** How a family's hit on one of your blocks would go: the men it sends and its odds (also the threat marker). */
+export function rivalHitOdds(
   s: GameState,
-  ctx: SimContext,
+  data: GameData,
   attacker: Owner,
   blockId: string,
-): WarResult | null {
-  const data = ctx.data;
-  s.week.wars += 1;
-  const W = data.city.war;
+): { sent: number; pRival: number } | null {
   const def = data.block.get(blockId);
   const block = s.blocks[blockId];
   if (!def || block?.owner !== 'player') return null;
+  const W = data.city.war;
   const neighborDef = def.neighbors
     .filter((n) => s.blocks[n]?.owner === attacker)
     .reduce((a, n) => a + s.blocks[n].defenders, 0);
@@ -201,7 +200,24 @@ export function rivalAttack(
     : 1;
   const att = F.attackStrength(sent, 0, rivalPhaseMult(s, data, attacker));
   const dfn = F.defenseStrength(block.defenders + muscle, block.safehouse, 1, capoDef);
-  const pRival = F.winProbability(att, dfn);
+  return { sent, pRival: F.winProbability(att, dfn) };
+}
+
+/** A rival family hits one of the player's blocks; resolved at once (§10 rival AI). */
+export function rivalAttack(
+  s: GameState,
+  ctx: SimContext,
+  attacker: Owner,
+  blockId: string,
+): WarResult | null {
+  const data = ctx.data;
+  s.week.wars += 1;
+  const W = data.city.war;
+  const def = data.block.get(blockId);
+  const block = s.blocks[blockId];
+  const odds = rivalHitOdds(s, data, attacker, blockId);
+  if (!def || !odds || block?.owner !== 'player') return null;
+  const { sent, pRival } = odds;
   const rivalWon = rand(s) < pRival;
   const lossDef = F.defenderLosses(block.defenders, pRival, randRange(s, 0.7, 1.3));
   const lossAtt = F.attackerLosses(sent, pRival, randRange(s, 0.7, 1.3));
@@ -253,6 +269,7 @@ export function rivalAttack(
     dueDay: s.clock.day,
     context: { block: def.name, family: fname.en, family_es: fname.es ?? fname.en },
   });
+  recordMove(s, ctx, attacker, rivalWon ? 'took' : 'attack', blockId);
   ctx.events.push({ type: 'warResolved', result });
   return result;
 }

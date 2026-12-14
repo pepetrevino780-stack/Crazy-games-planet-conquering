@@ -23,6 +23,7 @@ import { ownerName } from './city';
 import { NATURAL_BREAKS } from './adbreaks';
 import { AwayDetails, RestButton, RestModal } from './retention';
 import { EarnerPicker } from './earnerpicker';
+import { FamiliesModal } from './families';
 
 function close(adBreak = true): void {
   const m = closeModal();
@@ -344,50 +345,6 @@ function MeterHelp({ id }: { id: string }) {
   );
 }
 
-function RivalInfo({ id }: { id: string }) {
-  const s = S();
-  const ids = id ? [id] : Object.keys(s.rivals).filter((r) => s.rivals[r].factionId !== s.player.factionId);
-  return (
-    <Modal title={t('rival.title')} onClose={() => close()}>
-      {ids.map((rid) => {
-        const r = s.rivals[rid];
-        const def = data.rival.get(rid);
-        if (!r || !def) return null;
-        const fac = data.faction.get(r.factionId);
-        const npc = data.npc.get(def.npc);
-        const blocks = Object.values(s.blocks).filter((b) => b.owner === r.factionId).length;
-        return (
-          <div class="row" style={{ alignItems: 'flex-start' }}>
-            <div
-              style={{
-                width: '64px',
-                height: '64px',
-                border: `3px solid ${fac?.color ?? '#0b0b0b'}`,
-                flex: 'none',
-              }}
-            >
-              <PixelImage k={npc?.portrait ?? 'portrait_civilian_generic'} w={64} h={64} fill="#16352a" />
-            </div>
-            <div class="col" style={{ gap: '4px' }}>
-              <div class="h-title" style={{ margin: 0 }}>
-                {npc?.name}
-              </div>
-              <div>
-                {L(fac?.name)} · {t(`rival.phase.${r.phase}`)}
-              </div>
-              <div class="dim">
-                {t('rival.blocks', { n: blocks })} · {t(`rival.stat.${def.stat}`)}:{' '}
-                {Math.round(r.stats[def.stat] ?? 0)}
-              </div>
-              <div class="dim">{L(fac?.feel)}</div>
-            </div>
-          </div>
-        );
-      })}
-    </Modal>
-  );
-}
-
 function NpcInfo({ id }: { id: string }) {
   const s = S();
   const n = s.npcs[id];
@@ -558,7 +515,7 @@ export function ModalHost() {
     case 'meter':
       return <MeterHelp id={m.id} />;
     case 'rival':
-      return <RivalInfo id={m.rivalId} />;
+      return <FamiliesModal focus={m.rivalId || undefined} />;
     case 'bribes':
       return (
         <Modal title={t('hq.bribes')} onClose={() => close()}>

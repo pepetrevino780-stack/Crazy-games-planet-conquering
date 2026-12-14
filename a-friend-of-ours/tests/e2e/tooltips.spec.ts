@@ -70,6 +70,17 @@ test('every button, link and control on the main pages has a tooltip', async ({ 
   for (const t of ['city', 'crew', 'hq']) {
     await tab(page, t);
     missing[t] = await untipped(page);
+    if (t === 'city') {
+      // The Families panel and a block/place panel are where most of the city's numbers live.
+      await page.click('#families-open', { timeout: 5000 });
+      await page.waitForTimeout(200);
+      missing['city:families'] = await untipped(page);
+      await closeModals(page);
+      await page.locator('#city-places button.biz').first().click({ timeout: 5000 });
+      await page.waitForTimeout(200);
+      missing['city:place'] = await untipped(page);
+      await page.click('#city-panel button[aria-label]', { timeout: 5000 });
+    }
     if (t === 'hq')
       for (const p of await page.locator('[id^="hq-page-"]').all()) {
         await p.click({ timeout: 5000 });

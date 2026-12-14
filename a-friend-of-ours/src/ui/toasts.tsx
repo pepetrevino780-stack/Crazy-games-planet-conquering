@@ -28,6 +28,8 @@ const KEEP_CLEAR = [
   '#visit',
   '.tut-box',
   '.modal',
+  // The City legend holds the Families button.
+  '#city-legend',
 ];
 const HEADERS = '.h-title';
 const GAP = 8;
@@ -113,6 +115,13 @@ function candidates(): Spot[] {
     const chipClash = chip && chip.right > vw - right - w;
     out.push({ top: Math.max(below, chipClash ? chip.bottom : 0) + GAP, right, width: w });
   }
+  // 1b. On the City: the map's top-right corner. The right column is all legend, soldiers and places there.
+  if (stage && tab.peek() === 'city')
+    out.push({
+      top: stage.top + GAP,
+      right: vw - stage.right + GAP,
+      width: Math.min(width, stage.width - 2 * GAP),
+    });
   // 2. Under the top bar, on the right.
   if (bar) out.push({ top: bar.bottom + GAP, right: GAP, width });
   // 3. Just above the tab bar, on the right (the stack is then measured from its bottom edge).

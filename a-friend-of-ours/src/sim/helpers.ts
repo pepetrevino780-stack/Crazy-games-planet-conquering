@@ -52,6 +52,21 @@ export function spend(s: GameState, amount: number): boolean {
   return true;
 }
 
+/** A Herald line from data/strings (en and es), with params that may themselves be localized (0.4.0). */
+export function newsFrom(
+  data: GameData,
+  key: string,
+  params: Record<string, string | number | LocalizedText> = {},
+): LocalizedText {
+  const fill = (lang: 'en' | 'es') =>
+    (data.strings[lang][key] ?? data.strings.en[key] ?? key).replace(/\{(\w+)\}/g, (m, k: string) => {
+      const v = params[k];
+      if (v === undefined) return m;
+      return typeof v === 'object' ? ((lang === 'es' ? v.es : undefined) ?? v.en) : String(v);
+    });
+  return { en: fill('en'), es: fill('es') };
+}
+
 export function pushNews(s: GameState, ctx: SimContext, text: LocalizedText): void {
   s.news.unshift({ day: s.clock.day, text });
   if (s.news.length > 30) s.news.length = 30;

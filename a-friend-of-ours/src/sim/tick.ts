@@ -13,15 +13,19 @@ import { tickTipoff } from './tipoff';
 export const STEP_MS = 100;
 export const BREAKDOWN_CARD = 'ch1_story_breakdown';
 
-function newDay(s: GameState, ctx: SimContext): void {
+/**
+ * `hidden`: a short tab switch being caught up (offline.ts). The calendar, wages and income move, but nothing bad
+ * happens out of sight (docs/RETENTION.md): no betrayal rolls, no family moves or attacks.
+ */
+function newDay(s: GameState, ctx: SimContext, hidden: boolean): void {
   const data = ctx.data;
   s.clock.day += 1;
   const econ = computeEconomy(s, data);
   const paid = payWages(s, ctx, econ.wagesPerDay);
   const upkeepPaid = econ.upkeepPerDay <= 0 || spend(s, econ.upkeepPerDay);
-  dailyCrew(s, ctx, paid);
+  dailyCrew(s, ctx, paid, hidden);
   dailyBribes(s, ctx);
-  dailyRivals(s, ctx);
+  dailyRivals(s, ctx, hidden);
   dailyPets(s, ctx, upkeepPaid);
   s.offers.favorsDay = s.clock.day;
   s.offers.favorsUsed = 0;
@@ -73,14 +77,15 @@ export function step(s: GameState, ctx: SimContext, dtMs = STEP_MS, hidden = fal
   s.clock.dayMs += dtMs;
   while (s.clock.dayMs >= data.economy.dayLengthMs) {
     s.clock.dayMs -= data.economy.dayLengthMs;
-    newDay(s, ctx);
+    newDay(s, ctx, hidden);
   }
   expireBoosts(s, ctx);
   const econ = computeEconomy(s, data);
   const earn = (econ.gross - econ.skim) * (dtMs / 1000);
   if (earn > 0) addCash(s, earn);
-  stepMeters(s, ctx, dtMs / 1000);
-  if (s.war && now(s) >= s.war.resolveAtMs) resolveWar(s, ctx);
+  stepMeters(s, ctx, dtMs / 1000, hidden);
+  // A fight in progress waits for the player to be watching.
+  if (!hidden && s.war && now(s) >= s.war.resolveAtMs) resolveWar(s, ctx);
   if (Math.floor(before / 1000) !== Math.floor(s.clock.activeMs / 1000)) {
     checkBreakdown(s, ctx);
     tickVisits(s, ctx, hidden);

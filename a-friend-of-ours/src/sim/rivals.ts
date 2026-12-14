@@ -1,6 +1,6 @@
 import type { GameData, Owner } from '../content/types';
 import type { SimContext } from './context';
-import type { GameState, RivalState } from './state';
+import type { GameState, RivalMove, RivalState } from './state';
 import * as F from './formulas';
 import {
   activeCrew,
@@ -9,6 +9,7 @@ import {
   bossRivalId,
   clamp,
   dayLength,
+  newsFrom,
   pushNews,
   spend,
 } from './helpers';
@@ -25,6 +26,32 @@ export function rivalPhaseMult(s: GameState, data: GameData, owner: Owner | stri
   const r = rivalForFaction(s, data, owner);
   if (!r) return 1;
   return data.factions.ai.phaseStrengthMult[r.phase] ?? 1;
+}
+
+/**
+ * A family's move on the map (0.4.0): kept for the Families panel (last few, newest first) and sent to the City
+ * to ping the block. Only called from active play: rival AI never runs while the game is hidden or closed.
+ */
+export function recordMove(
+  s: GameState,
+  ctx: SimContext,
+  faction: Owner | string,
+  kind: RivalMove['kind'],
+  blockId: string,
+): void {
+  const r = rivalForFaction(s, ctx.data, faction);
+  if (!r) return;
+  r.moves = [{ day: s.clock.day, kind, blockId }, ...(r.moves ?? [])].slice(
+    0,
+    ctx.data.factions.ai.movesKept,
+  );
+  ctx.events.push({ type: 'rivalMove', kind, faction: r.factionId, blockId });
+}
+
+/** End of a day: each family's strength, for the trend arrow. */
+function noteStrength(s: GameState, data: GameData): void {
+  for (const r of Object.values(s.rivals))
+    r.history = [...(r.history ?? []), r.strength].slice(-data.factions.ai.historyDays);
 }
 
 export function factionBlocks(s: GameState, faction: string): string[] {
@@ -133,11 +160,12 @@ export function updatePhases(s: GameState, data: GameData): void {
   }
 }
 
-function traitAggression(data: GameData, r: RivalState): number {
+export function traitAggression(data: GameData, r: RivalState): number {
   return r.traits.reduce((m, t) => m * (data.factions.ai.traitAggression[t] ?? 1), 1);
 }
 
-export function dailyRivals(s: GameState, ctx: SimContext): void {
+/** `hidden`: a short tab switch being caught up. Defenders still regrow, but no family moves or attacks then. */
+export function dailyRivals(s: GameState, ctx: SimContext, hidden = false): void {
   const data = ctx.data;
   const A = data.factions.ai;
   const boss = bossRivalId(s, data);
@@ -147,6 +175,12 @@ export function dailyRivals(s: GameState, ctx: SimContext): void {
     if (b.owner === 'player') continue;
     const regen = b.owner === 'neutral' ? data.city.war.neutralDefenderRegen : A.defenderRegenPerDay;
     if (b.defenders < def.startDefenders) b.defenders = Math.min(def.startDefenders, b.defenders + regen);
+  }
+  if (hidden) {
+    updatePhases(s, data);
+    noteStrength(s, data);
+    if (s.silence && s.clock.day >= s.silence.untilDay) endSilence(s, ctx);
+    return;
   }
   if (s.clock.day >= A.expandFromDay) {
     for (const r of Object.values(s.rivals)) {
@@ -158,6 +192,13 @@ export function dailyRivals(s: GameState, ctx: SimContext): void {
       if (!targets.length) continue;
       const t = pick(s, [...new Set(targets)].sort());
       s.blocks[t] = { owner: r.factionId, defenders: 3, safehouse: false };
+      recordMove(s, ctx, r.factionId, 'expand', t);
+      const fname = data.faction.get(r.factionId)?.name ?? { en: r.factionId };
+      pushNews(
+        s,
+        ctx,
+        newsFrom(data, 'news.rival.expand', { family: fname, block: data.block.get(t)?.name ?? t }),
+      );
     }
   }
   // Attacks on the player's blocks, once the story has introduced turf wars.
@@ -185,6 +226,7 @@ export function dailyRivals(s: GameState, ctx: SimContext): void {
     }
   }
   updatePhases(s, data);
+  noteStrength(s, data);
   if (s.silence && s.clock.day >= s.silence.untilDay) endSilence(s, ctx);
 }
 

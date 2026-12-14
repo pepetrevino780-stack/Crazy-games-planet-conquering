@@ -33,6 +33,8 @@ export type SimEvent =
   | { type: 'ending'; id: string }
   | { type: 'warStarted'; blockId: string; playerAttacked: boolean }
   | { type: 'warResolved'; result: WarResult }
+  /** A family moved on the map (0.4.0): the City pings the block and animates a change of hands. */
+  | { type: 'rivalMove'; kind: 'expand' | 'attack' | 'took' | 'lost'; faction: string; blockId: string }
   | {
       type: 'crew';
       kind: 'hired' | 'fired' | 'snitch' | 'defect' | 'jailed' | 'released' | 'unpaid' | 'promoted';

@@ -983,6 +983,73 @@ input {
   border: 2px solid var(--ink);
 }
 
+/* City legend, block summary, families (0.4.0) */
+.city-legend {
+  gap: 4px 10px;
+  padding: 4px 8px;
+  background: var(--navy);
+  border: 4px solid var(--ink);
+  font-size: var(--b-s);
+  align-items: center;
+  flex: none;
+}
+.city-legend .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.city-legend .swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  outline: 1px dashed var(--muted);
+  outline-offset: -4px;
+}
+.city-legend .px-btn {
+  min-height: 36px;
+  margin-left: auto;
+}
+img.emblem {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+  flex: none;
+}
+.block-summary .sum-title,
+.family-card .sum-title {
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.sum-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--b-s);
+  line-height: 1.25;
+}
+.boss-face {
+  width: 64px;
+  height: 64px;
+  border: 3px solid var(--ink);
+  flex: none;
+}
+.family-card {
+  border-width: 4px;
+}
+.attitude.hostile {
+  color: var(--bad);
+}
+.attitude.wary {
+  color: var(--gold);
+}
+.attitude.calm,
+.attitude.family {
+  color: var(--good);
+}
+
 /* Earner picker (0.4.0) */
 .earner-opt .name {
   display: flex;

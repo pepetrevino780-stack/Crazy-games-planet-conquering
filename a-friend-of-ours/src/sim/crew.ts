@@ -154,7 +154,7 @@ export function payWages(s: GameState, ctx: SimContext, total: number): boolean 
   return false;
 }
 
-export function dailyCrew(s: GameState, ctx: SimContext, paid: boolean): void {
+export function dailyCrew(s: GameState, ctx: SimContext, paid: boolean, hidden = false): void {
   const data = ctx.data;
   const L = data.crew.loyalty;
   const anx = data.agencies.meters.anxiety;
@@ -182,7 +182,8 @@ export function dailyCrew(s: GameState, ctx: SimContext, paid: boolean): void {
       l -= sunnyDef.loyaltyDrainPerDay ?? 0.5;
     npc.loyalty = Math.max(0, Math.min(100, l));
   }
-  // Betrayals roll after loyalty moves; greed makes everyone hungrier (§6.3).
+  // Betrayals roll after loyalty moves; greed makes everyone hungrier (§6.3). Never while hidden.
+  if (hidden) return;
   const betray =
     F.betrayalMult(s.meters.greed) *
     (s.meters.fear > data.agencies.meters.fear.highCrisis ? L.highFearRatMult : 1);

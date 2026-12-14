@@ -47,6 +47,17 @@ export interface RivalState {
   scars: number;
   stats: Record<string, number>;
   startBlocks: number;
+  /** 0.4.0: the family's last moves, newest first (Families panel). Saves from before have none. */
+  moves?: RivalMove[];
+  /** 0.4.0: strength at the end of each recent day, oldest first (the trend arrow). */
+  history?: number[];
+}
+
+export interface RivalMove {
+  day: number;
+  /** expand: took a neutral block · attack: hit yours and failed · took: took yours · lost: you took theirs. */
+  kind: 'expand' | 'attack' | 'took' | 'lost';
+  blockId: string;
 }
 
 /** One answered visit: which card, which option, on which day (A7 choice callbacks). */

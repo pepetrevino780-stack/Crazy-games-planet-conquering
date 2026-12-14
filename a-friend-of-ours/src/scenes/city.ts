@@ -10,6 +10,9 @@ import { composePortrait } from '../ui/gfx';
 import { L } from '../i18n';
 import { FLASH } from '../ui/flashrate';
 import { alarmsQuiet, motionReduced } from '../ui/motion';
+import { threatenedBlocks } from '../sim/families';
+import { emblemColor } from '../ui/emblems';
+import { changeHands, paintEmblem, paintThreat, ping, threatAlpha, type Cell } from './cityMarks';
 
 const W = 384;
 const H = 280;
@@ -28,6 +31,10 @@ interface Car {
   anim: string | null;
 }
 
+function cellOf(b: { x: number; y: number }): Cell {
+  return { x: b.x * CW, y: b.y * CH, w: CW, h: CH };
+}
+
 function ownerColor(owner: string): number | null {
   if (owner === 'player') return 0xd4a64a;
   if (owner === 'neutral') return null;
@@ -38,6 +45,9 @@ function ownerColor(owner: string): number | null {
 export class CityScene extends Phaser.Scene {
   private tint!: Phaser.GameObjects.Graphics;
   private sel!: Phaser.GameObjects.Graphics;
+  /** Warning plaques on threatened border blocks (0.4.0); their alpha breathes in update(). */
+  private threats!: Phaser.GameObjects.Graphics;
+  private emblemArt: Phaser.GameObjects.Image[] = [];
   private markers: { id: string; img: Phaser.GameObjects.Image; x: number; y: number }[] = [];
   private cars: Car[] = [];
   private tip: Phaser.GameObjects.Text | null = null;
@@ -59,6 +69,7 @@ export class CityScene extends Phaser.Scene {
     if (this.textures.exists('city_map')) this.add.image(0, 0, 'city_map').setOrigin(0).setDepth(0);
     this.tint = this.add.graphics().setDepth(5);
     this.sel = this.add.graphics().setDepth(40);
+    this.threats = this.add.graphics().setDepth(35);
     for (const p of data.city.places) {
       const key = `place_${p.id}`;
       if (!this.textures.exists(key)) continue;
@@ -270,6 +281,7 @@ export class CityScene extends Phaser.Scene {
       }
     }
     this.redraw(false);
+    this.threats.setAlpha(threatAlpha(this.time.now));
   }
 
   /** A car's loop plays only while allowed; stopped, it rests on its first frame (light bar off). */
@@ -284,8 +296,10 @@ export class CityScene extends Phaser.Scene {
   /** Ownership colors, the selection, police patrols, your marker: redrawn when they change. */
   private redraw(force: boolean): void {
     const s = S();
+    const threatened = [...threatenedBlocks(s, data).keys()];
     const ok = JSON.stringify([
       Object.values(s.blocks).map((b) => b.owner),
+      threatened,
       s.war?.blockId ?? '',
       citySel.value,
       s.suspicion.cops >= 50,
@@ -294,6 +308,8 @@ export class CityScene extends Phaser.Scene {
     if (force || ok !== this.ownKey) {
       this.ownKey = ok;
       this.tint.clear();
+      this.emblemArt.forEach((o) => o.destroy());
+      this.emblemArt = [];
       for (const b of data.city.blocks) {
         const st = s.blocks[b.id];
         const col = st ? ownerColor(st.owner) : null;
@@ -302,6 +318,16 @@ export class CityScene extends Phaser.Scene {
         const y = b.y * CH + 3;
         this.tint.fillStyle(col, st.owner === 'player' ? 0.28 : 0.34).fillRect(x, y, CW - 7, CH - 7);
         this.tint.lineStyle(1, col, 0.95).strokeRect(x + 0.5, y + 0.5, CW - 8, CH - 8);
+        // Each family marks its turf with its emblem (0.4.0); the legend under the map names them.
+        if (st.owner !== 'player') {
+          const art = paintEmblem(this, this.tint, st.owner, cellOf(b));
+          if (art) this.emblemArt.push(art);
+        }
+      }
+      this.threats.clear();
+      for (const id of threatened) {
+        const b = data.block.get(id);
+        if (b) paintThreat(this.threats, cellOf(b));
       }
       this.sel.clear();
       const sel = citySel.value;
@@ -416,19 +442,15 @@ export class CityScene extends Phaser.Scene {
     if (!this.scene.isActive()) return;
     if (e.type === 'warResolved' && e.result.won) {
       const b = data.block.get(e.result.blockId);
-      if (!b || motionReduced()) return;
-      const r = this.add
-        .rectangle(
-          b.x * CW + 3,
-          b.y * CH + 3,
-          CW - 7,
-          CH - 7,
-          e.result.playerAttacked ? 0xd4a64a : 0xefe3c2,
-          0.7,
-        )
-        .setOrigin(0)
-        .setDepth(45);
-      this.tweens.add({ targets: r, alpha: 0, duration: 2000, onComplete: () => r.destroy() });
+      if (!b) return;
+      // You took it: your gold washes over; you held it: a pale flash of relief.
+      changeHands(this, cellOf(b), e.result.playerAttacked ? 0xd4a64a : 0xefe3c2);
+    } else if (e.type === 'rivalMove') {
+      const b = data.block.get(e.blockId);
+      if (!b) return;
+      const color = emblemColor(e.faction);
+      ping(this, cellOf(b), color);
+      if (e.kind === 'expand' || e.kind === 'took') changeHands(this, cellOf(b), color);
     }
   }
 }
