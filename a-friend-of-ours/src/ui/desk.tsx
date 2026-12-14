@@ -7,7 +7,7 @@ import { adsEnabled, rewardedAd } from '../platform';
 import { Btn, Icon, VideoTag } from './components';
 import { layout, viewport } from './layout';
 import { Stage } from './Stage';
-import { newsFresh, openModal, toast, visitDocked } from './uistate';
+import { modals, newsFresh, openModal, story, toast, visitDocked } from './uistate';
 import { SceneVisit, VisitPanel, visitDockKey } from './visit';
 import { BusinessList } from './racketlist';
 import { OperationView, SceneToggle, showingOperation } from './operation';
@@ -91,7 +91,9 @@ export function OfferToast() {
   const { s, ctx } = sim();
   if (tutorialActive() || s.clock.activeMs < snoozedUntil.value) return null;
   if (!offerAvailable(s, ctx, 'hotStreak') || computeEconomy(s, data).gross <= 0) return null;
-  if (s.visits.current) return null; // never on top of a decision: it shares the bottom of the scene with the visit
+  // Never on top of a decision (a visit, a place encounter, a modal, a story panel) or next to the tip-off.
+  if (s.visits.current || s.places.encounter || modals.value.length || story.value || s.retention?.tipoff)
+    return null;
   const cost = offerCashCost(s, ctx, 'hotStreak');
   const hs = data.economy.rewarded.hotStreak;
   return (

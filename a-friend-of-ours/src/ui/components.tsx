@@ -181,6 +181,8 @@ export function Btn(props: {
   title?: string;
   /** Why it is disabled ("Need $370", "Get made to unlock"). */
   why?: string;
+  /** What it does, in 1–2 lines (hover, long-press, focus). Shown after `why` when disabled. */
+  tip?: string;
   silent?: boolean;
   id?: string;
   style?: Record<string, string>;
@@ -188,7 +190,8 @@ export function Btn(props: {
   pressed?: boolean;
 }) {
   const off = !!props.disabled;
-  const tip = off ? (props.why ?? props.title) : props.title;
+  const does = props.tip ?? props.title;
+  const tip = off ? [props.why, does].filter(Boolean).join('\n') || undefined : does;
   return (
     <button
       id={props.id}

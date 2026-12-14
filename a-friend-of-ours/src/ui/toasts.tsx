@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { hasGame, screen, tab } from '../store';
 import { layout } from './layout';
 import { OfferToast } from './desk';
+import { BreakNudge, TipoffPanel } from './retention';
 import { showingOperation } from './operation';
 import { toasts } from './uistate';
 import { DESK_TOP, officeArtRect } from '../scenes/officeArt';
@@ -153,7 +154,8 @@ function best(stack: HTMLElement): number {
 export function ToastStack() {
   const ref = useRef<HTMLDivElement>(null);
   const list = toasts.value;
-  const offer = hasGame() && screen.value === 'game' && tab.value === 'desk' && !showingOperation();
+  const inGame = hasGame() && screen.value === 'game';
+  const offer = inGame && tab.value === 'desk' && !showingOperation();
   void layout.value; // re-place on rotation
   useLayoutEffect(() => {
     const el = ref.current;
@@ -170,6 +172,8 @@ export function ToastStack() {
   });
   return (
     <div class="toast-stack" id="toast-stack" ref={ref}>
+      {inGame && <TipoffPanel />}
+      {inGame && <BreakNudge />}
       {offer && <OfferToast />}
       <div class="toasts" aria-live="polite">
         {list.map((x) => (

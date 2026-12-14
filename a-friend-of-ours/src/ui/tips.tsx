@@ -1,5 +1,6 @@
-// Tooltips for anything with data-tip: hover with a mouse, long-press on touch, or tap a disabled button to see why
-// it is disabled. One bubble at a time, placed below its element (above when there is no room).
+// The one tooltip for anything with data-tip (docs: "hover to learn, everywhere"): hover 300 ms with a mouse,
+// long-press on touch, keyboard focus, or a tap on a disabled button to see why. One bubble at a time, placed below
+// its element or above it, never over it, so it never covers what it explains.
 import { signal } from '@preact/signals';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
@@ -89,6 +90,14 @@ export function installTips(): void {
     },
     true,
   );
+  // Keyboard: a tab onto anything with a tip shows it (mouse focus does not, so clicks stay quiet).
+  document.addEventListener('focusin', (e) => {
+    const el = tipTarget(e.target);
+    if (el && el.matches(':focus-visible')) showTip(el, el.dataset.tip ?? '');
+  });
+  document.addEventListener('focusout', () => {
+    if (tipState.value && !hideTimer) hideTip();
+  });
   document.addEventListener('scroll', () => tipState.value && hideTip(), true);
   // Long-press on touch would otherwise open the browser's context menu over the game.
   document.addEventListener('contextmenu', (e) => {

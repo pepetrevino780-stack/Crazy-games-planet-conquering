@@ -205,6 +205,14 @@ export function HireList({ roles }: { roles?: string[] }) {
               <div class="meta">
                 {t(`role.${r.id}.desc`)} · {t('crew.wage', { amount: money(r.wagePerDay) })}
               </div>
+              {r.id === 'bookkeeper' && (
+                <div class="meta">
+                  {t('role.bookkeeper.away', {
+                    pct: Math.round(data.retention.bookkeeper.offlineEfficiency * 100),
+                    h: data.retention.bookkeeper.capHours,
+                  })}
+                </div>
+              )}
               {!open && <div class="meta lock-why">{lockText(lock)}</div>}
             </div>
             {/* A locked role says what opens it ("Get made"), not just "Locked". */}

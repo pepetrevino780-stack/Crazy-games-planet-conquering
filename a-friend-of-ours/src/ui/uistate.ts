@@ -11,6 +11,7 @@ export type ModalSpec =
   | { kind: 'settings' }
   | { kind: 'credits' }
   | { kind: 'away'; report: OfflineReport }
+  | { kind: 'rest' }
   | { kind: 'rankUp'; rank: number }
   | { kind: 'raid'; agency: AgencyId; businessId: string | null; copies: number; cashLost: number }
   | { kind: 'crisis'; agency: AgencyId; crisisId: string; detail?: string }

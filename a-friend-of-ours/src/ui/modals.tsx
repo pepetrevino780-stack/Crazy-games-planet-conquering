@@ -21,6 +21,7 @@ import { LuxuryList, PetList } from './shopcards';
 import { HireList, npcPortrait, roleName } from './crew';
 import { ownerName } from './city';
 import { NATURAL_BREAKS } from './adbreaks';
+import { AwayDetails, RestButton, RestModal } from './retention';
 
 function close(adBreak = true): void {
   const m = closeModal();
@@ -80,6 +81,7 @@ function Away({ m }: { m: Extract<ModalSpec, { kind: 'away' }> }) {
         {r.earned >= 0 ? '+' : ''}
         {money(r.earned)}
       </div>
+      <AwayDetails r={r} />
       {r.headlines.map((k) => (
         <div class="news" style={{ cursor: 'default' }}>
           <div class="headline">{t(k)}</div>
@@ -179,9 +181,12 @@ function WeekModal({ m }: { m: Extract<ModalSpec, { kind: 'week' }> }) {
       title={t('week.title', { n: w.week })}
       onClose={() => close()}
       foot={
-        <Btn class="gold" onClick={() => close()}>
-          {t('ui.continue')}
-        </Btn>
+        <>
+          <RestButton before={() => close(false)} />
+          <Btn class="gold" onClick={() => close()}>
+            {t('ui.continue')}
+          </Btn>
+        </>
       }
     >
       <div class="row wrap">
@@ -219,9 +224,12 @@ function ChapterEnd() {
       wide
       onClose={() => close()}
       foot={
-        <Btn class="gold" onClick={() => close()}>
-          {t('chapter.keep_playing')}
-        </Btn>
+        <>
+          <RestButton before={() => close(false)} />
+          <Btn class="gold" onClick={() => close()}>
+            {t('chapter.keep_playing')}
+          </Btn>
+        </>
       }
     >
       <div style={{ aspectRatio: '256 / 144', width: '100%' }}>
@@ -458,6 +466,8 @@ export function ModalHost() {
       );
     case 'away':
       return <Away m={m} />;
+    case 'rest':
+      return <RestModal />;
     case 'rankUp': {
       const s = S();
       return (

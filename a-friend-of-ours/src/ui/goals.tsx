@@ -52,13 +52,19 @@ export function GoalsChip() {
       <span class="k">{t('goals.chip')}</span>
       <span class="v">{label}</span>
       {prog && <span class="p num">{prog}</span>}
+      {next && next.need > 0 && (
+        <span class="chip-bar">
+          <Bar value={next.have / next.need} near={data.retention.progress.nearPct} />
+        </span>
+      )}
     </button>
   );
 }
 
-function Bar({ value }: { value: number }) {
+/** A progress bar; it turns gold (no animation) once past `near` (retention.json → progress.nearPct). */
+export function Bar({ value, near }: { value: number; near?: number }) {
   return (
-    <span class="goal-bar" aria-hidden="true">
+    <span class={`goal-bar${near !== undefined && value >= near ? ' near' : ''}`} aria-hidden="true">
       <span style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` }} />
     </span>
   );

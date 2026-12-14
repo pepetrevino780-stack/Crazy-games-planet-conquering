@@ -2,7 +2,14 @@
 // next cost) over its street, where every owned copy stands as its own sprite. Locked rackets collapse to a dimmed
 // bar that says why. If the strip art is missing, the plain icon rows from before come back.
 import type { BuyMode, BizRow } from '../sim/economy';
-import { computeEconomy, nextUpgradeCost, quoteBuy, rowIncome } from '../sim/economy';
+import {
+  computeEconomy,
+  nextUpgradeAt,
+  nextUpgradeCost,
+  quoteBuy,
+  rowIncome,
+  upgradeThresholds,
+} from '../sim/economy';
 import { L, money, perSec, t } from '../i18n';
 import { data, dispatch, S } from '../store';
 import { Btn, Icon } from './components';
@@ -44,6 +51,24 @@ export function StripChip({ row }: { row: BizRow }) {
       <span>{incomeText(row)}</span>
       {row.closed > 0 && <span class="bad-t">{t('biz.closed_n', { n: row.closed })}</span>}
       {row.shuttered > 0 && <span class="bad-t">{t('biz.shuttered_n', { n: row.shuttered })}</span>}
+    </span>
+  );
+}
+
+/** A3: how far to the next ×2 milestone (1/10/25/50, +100 for the low tiers); gold when close, never animated. */
+function X2Bar({ row }: { row: BizRow }) {
+  const need = nextUpgradeAt(row.def, data, row.owned);
+  if (need === null) return null;
+  const prev = [0, ...upgradeThresholds(row.def, data)].filter((n) => n <= row.owned).pop() ?? 0;
+  const v = (row.owned - prev) / (need - prev);
+  const label = t('biz.next_x2', { have: row.owned, need });
+  return (
+    <span
+      class={`x2-bar${v >= data.retention.progress.nearPct ? ' near' : ''}`}
+      data-tip={label}
+      aria-label={label}
+    >
+      <span style={{ width: `${Math.round(Math.min(1, v) * 100)}%` }} />
     </span>
   );
 }
@@ -117,6 +142,7 @@ function RacketRow({ row, fit }: { row: BizRow; fit: StripFit }) {
         <div class="name-col">
           <span class="name">{L(row.def.name)}</span>
           <StripChip row={row} />
+          <X2Bar row={row} />
         </div>
         <span class="owned num" data-owned={row.owned}>
           {row.owned}

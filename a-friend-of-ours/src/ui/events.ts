@@ -137,6 +137,12 @@ function onEvent(e: SimEvent): void {
     case 'week':
       openModal({ kind: 'week', summary: e.summary });
       return;
+    case 'tipoff':
+      if (e.kind === 'arrived') sfx('paper');
+      return;
+    case 'remember':
+      toast(t('remember.toast', { name: npcName(s, data, e.npcId) }));
+      return;
     case 'toast': {
       const params = { ...(e.params ?? {}) };
       if (typeof params.agency === 'string') params.agency = agencyName(params.agency);

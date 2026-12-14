@@ -15,6 +15,8 @@ import {
 import type { GameState, VisitState } from '../sim/state';
 import { offerAvailable, offerCashCost } from '../sim/offers';
 import { npcName } from '../sim/helpers';
+import { lastChoiceWith } from '../sim/memory';
+import type { ChoiceRef } from '../sim/state';
 import { data, dispatch, S, sim } from '../store';
 import { adsEnabled, rewardedAd } from '../platform';
 import { Arrows, Btn, VideoTag } from './components';
@@ -95,6 +97,13 @@ function FavorButton() {
   );
 }
 
+/** A7: "Last time: …" / "Because you chose …", so a visitor's history with the player shows. */
+function Callback({ k, ref: c, params }: { k: string; ref: ChoiceRef; params: Record<string, string> }) {
+  const label = data.card.get(c.card)?.options[c.option]?.label;
+  if (!label) return null;
+  return <div class="callback">{t(k, { label: L(label, params), day: c.day })}</div>;
+}
+
 /** Which visit, at which window size: a docked box goes back to the office after a resize or a new visitor. */
 export function visitDockKey(v: VisitState): string {
   const vp = viewport.peek();
@@ -137,8 +146,13 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
   if (!card) return null;
   const params = visitParams(s, v);
   const label = kindLabel(card);
+  // Calm mode: visitors wait as long as it takes, so there is no patience bar.
   const waitLeft =
-    card.priority <= 0 && target === 'office' ? 1 - visitWaitedMs(s, v) / data.economy.visits.waitMs : null;
+    card.priority <= 0 && target === 'office' && !s.settings.calm
+      ? 1 - visitWaitedMs(s, v) / data.economy.visits.waitMs
+      : null;
+  const speaker = v.speakerId ?? card.speaker;
+  const last = v.stage === 'waiting' && !v.cause ? lastChoiceWith(s, speaker, card.id) : null;
   let n = 0;
   return (
     <div
@@ -156,6 +170,8 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
             {speakerName(s, card, v)}
           </div>
           <div class="text">{L(card.text, params)}</div>
+          {v.cause && <Callback k="visit.because" ref={v.cause} params={params} />}
+          {last && <Callback k="visit.last_time" ref={last} params={params} />}
         </div>
       </div>
       <div class="visit-body">

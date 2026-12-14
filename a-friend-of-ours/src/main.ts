@@ -24,10 +24,12 @@ import {
   setPaused,
   startLoop,
   awayReport,
+  S,
 } from './store';
 import { installLayout } from './ui/layout';
 import { App } from './ui/app';
 import { installEventHandlers } from './ui/events';
+import { markSession } from './ui/retention';
 import { modals, openModal, showDebug, story } from './ui/uistate';
 import { playMoment, setMuted, setVolumes, unlockAudio } from './audio';
 import { pickMoment } from './ui/moments';
@@ -74,6 +76,7 @@ async function boot(): Promise<void> {
     if (r) {
       awayReport.value = null;
       openModal({ kind: 'away', report: r });
+      markSession(S().clock.activeMs); // back from time away: a new session for the break nudge
     }
   });
   void pauseReasons;
