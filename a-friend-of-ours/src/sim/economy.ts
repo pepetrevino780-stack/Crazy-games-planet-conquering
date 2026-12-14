@@ -2,6 +2,7 @@ import type { BusinessDef, GameData } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState } from './state';
 import * as F from './formulas';
+import { wageMult } from './prices';
 import {
   activeCrew,
   addCash,
@@ -135,10 +136,13 @@ export function wagesPerDay(s: GameState, data: GameData): number {
     data.economy.wageScaling.exponent,
   );
   let total = 0;
+  const seen: Record<string, number> = {};
   for (const npc of activeCrew(s)) {
     const role = data.role.get(npc.role ?? 'muscle');
     if (!role) continue;
-    let mult = 1;
+    // Each extra member of a role is paid more than the one before (escalation.hire.wageGrowth).
+    const index = (seen[role.id] = (seen[role.id] ?? -1) + 1);
+    let mult = wageMult(data, index);
     for (const t of npc.traits) mult *= data.trait.get(t)?.wageMult ?? 1;
     total += role.wagePerDay * mult;
   }

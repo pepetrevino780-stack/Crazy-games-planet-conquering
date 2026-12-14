@@ -1,4 +1,5 @@
 // Crew tab (SPEC §9): who works for you, what they think of you, and what they cost.
+import { hireGrowth, hirePrice, nextWage, roleCount } from '../sim/prices';
 import { L, money, t } from '../i18n';
 import { capoSlots, roleUnlocked } from '../sim/crew';
 import { computeEconomy } from '../sim/economy';
@@ -187,6 +188,12 @@ export function HireList({ roles }: { roles?: string[] }) {
       {list.map((r) => {
         const open = roleUnlocked(s, data, r.id);
         const lock = `rank:${r.unlock.rank}`;
+        const price = hirePrice(s, data, r.id);
+        const have = roleCount(s, r.id);
+        const g = hireGrowth(data, r.id);
+        const rose = have
+          ? t('why.crew_rose', { n: have, role: L(r.name), g, w: data.economy.escalation.hire.wageGrowth })
+          : t('why.crew_first', { role: L(r.name), g });
         return (
           <div class={`biz${open ? '' : ' locked'}`}>
             <Icon
@@ -203,7 +210,10 @@ export function HireList({ roles }: { roles?: string[] }) {
             <div class="grow">
               <div class="name">{L(r.name)}</div>
               <div class="meta">
-                {t(`role.${r.id}.desc`)} · {t('crew.wage', { amount: money(r.wagePerDay) })}
+                {t(`role.${r.id}.desc`)} ·{' '}
+                {have
+                  ? t('crew.next_wage', { amount: money(nextWage(s, data, r.id)) })
+                  : t('crew.wage', { amount: money(r.wagePerDay) })}
               </div>
               {r.id === 'bookkeeper' && (
                 <div class="meta">
@@ -219,11 +229,12 @@ export function HireList({ roles }: { roles?: string[] }) {
             <Btn
               class={`buy${open ? ' gold' : ''}`}
               id={`hire-${r.id}`}
-              disabled={!open || s.cash < r.hireCost}
-              why={open ? t('why.need', { amount: money(r.hireCost) }) : lockText(lock)}
+              disabled={!open || s.cash < price}
+              why={open ? t('why.need', { amount: money(price) }) : lockText(lock)}
+              tip={rose}
               onClick={() => dispatch({ type: 'hireCrew', roleId: r.id })}
             >
-              {open ? money(r.hireCost) : lockShort(lock)}
+              {open ? money(price) : lockShort(lock)}
             </Btn>
           </div>
         );

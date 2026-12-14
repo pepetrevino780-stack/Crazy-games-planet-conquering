@@ -434,5 +434,32 @@
  },
  "midgameGuardMinutes": 3,
  "midgameSessionGuardMinutes": 5,
- "autosaveMs": 15000
+ "autosaveMs": 15000,
+ "escalation": {
+  "note": "Everything bought again costs more (SPEC §5 addition, 0.4.0). hire.growth: hire price = base × growth^(members of that role on the crew). wageGrowth: each extra member of a role is paid ×1.1 over the one before. soldiers/safehouse: × (1 + perBlock × blocks owned); safehouse also × perOwned^(safehouses already built). bribe: × (1 + perRank × rank) × (1 + perHeat × max(0, heat − heatFrom)). activity: × (1 + perTier × income tier), tier = floor(log10(net $/s)). Rackets keep costGrowth.",
+  "hire": {
+   "growth": {
+    "muscle": 1.35,
+    "earner": 1.35,
+    "bookkeeper": 1.5,
+    "lawyer": 1.5
+   },
+   "wageGrowth": 1.1
+  },
+  "soldiers": {
+   "perBlock": 0.04
+  },
+  "safehouse": {
+   "perBlock": 0.1,
+   "perOwned": 1.25
+  },
+  "bribe": {
+   "perRank": 0.25,
+   "heatFrom": 40,
+   "perHeat": 0.015
+  },
+  "activity": {
+   "perTier": 0.15
+  }
+ }
 }

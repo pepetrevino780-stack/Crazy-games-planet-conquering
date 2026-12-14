@@ -2,6 +2,7 @@ import type { ActivityDef, GameData } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState } from './state';
 import * as F from './formulas';
+import { activityTierMult } from './prices';
 import { addMeter, addSuspicion, crewHasTrait, factionPerk, now, spend } from './helpers';
 import { rand } from './rng';
 import { evalCondition } from './storylets/conditions';
@@ -19,7 +20,7 @@ export function activityPrice(s: GameState, data: GameData, a: ActivityDef, netP
     netPerSec,
     a.cost.incomeSeconds,
     a.cost.min,
-    factionPerk(s, data, 'lifestyleCostMult', 1),
+    factionPerk(s, data, 'lifestyleCostMult', 1) * activityTierMult(data, netPerSec),
   );
 }
 

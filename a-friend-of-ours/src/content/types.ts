@@ -125,6 +125,15 @@ export interface ClickUpgrade {
   effect: { flat?: number; pct?: number };
 }
 
+/** economy.json → escalation: everything bought again costs more (0.4.0). */
+export interface EscalationData {
+  hire: { growth: Record<string, number>; wageGrowth: number };
+  soldiers: { perBlock: number };
+  safehouse: { perBlock: number; perOwned: number };
+  bribe: { perRank: number; heatFrom: number; perHeat: number };
+  activity: { perTier: number };
+}
+
 export interface EconomyData {
   costGrowth: number;
   upgrade: { thresholds: number[]; baseCostMult: number; costGrowthPerUpgrade: number; incomeMult: number };
@@ -137,6 +146,7 @@ export interface EconomyData {
   wageScaling: { divisor: number; exponent: number };
   soldiers: { baseCost: number; growthDivisor: number; exponent: number };
   safehouseCost: number;
+  escalation: EscalationData;
   visits: {
     minGapMs: number;
     maxGapMs: number;

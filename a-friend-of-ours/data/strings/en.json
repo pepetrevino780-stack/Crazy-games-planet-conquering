@@ -121,6 +121,7 @@
  "crew.hire": "Hire",
  "crew.jailed": "In jail until day {day}",
  "crew.loyalty": "Loyalty",
+ "crew.next_wage": "next wage {amount}/day",
  "crew.pick_district": "— pick a district —",
  "crew.promote": "Make capo of",
  "crew.runs": "Runs",
@@ -562,5 +563,11 @@
  "week.title": "Week {n}",
  "week.wages": "Wages {amount}",
  "week.wars": "Fights {n}",
- "why.need": "Need {amount}"
+ "why.activity_rose": "Priced to your income (tier {tier}: +{pct}%).",
+ "why.bribe_rose": "Your rank and their heat set the price (×{mult}).",
+ "why.crew_first": "Your first {role}. Each one after costs ×{g} more.",
+ "why.crew_rose": "{n} {role} on the payroll: the next costs ×{g} more, with a wage ×{w} higher.",
+ "why.need": "Need {amount}",
+ "why.safehouse_rose": "{built} safehouses built and {n} blocks held push the price up.",
+ "why.soldier_rose": "You hold {n} blocks: more ground to cover, so men cost {pct}% more."
 }

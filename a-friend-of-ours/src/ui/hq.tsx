@@ -2,6 +2,7 @@
 import { AGENCIES, type AgencyId } from '../content/types';
 import { L, money, t } from '../i18n';
 import { bribeCost, bribesActive } from '../sim/meters';
+import { bribeMult } from '../sim/prices';
 import { data, dispatch, S } from '../store';
 import { Btn, Icon } from './components';
 import { ActivityCards, LuxuryList, OfficeItemList, PetList } from './shopcards';
@@ -99,6 +100,8 @@ export function BribeTable({ agencies }: { agencies?: AgencyId[] }) {
                     <Btn
                       class={b.level === lv ? 'gold' : 'navy'}
                       disabled={!open || b.level === lv || s.cash < cost}
+                      why={t('why.need', { amount: money(cost) })}
+                      tip={t('why.bribe_rose', { mult: bribeMult(s, data, a).toFixed(2) })}
                       onClick={() => dispatch({ type: 'payBribe', agency: a, level: lv })}
                     >
                       {t('bribe.level', { n: lv, pct: Math.round(def.bribe!.reductionPerLevel * lv * 100) })}

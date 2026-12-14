@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import type { Owner, PlaceAction } from '../content/types';
 import { L, money, t } from '../i18n';
 import { attackBlockReason, attackOdds, soldierPrice } from '../sim/turf';
+import { safehousePrice, safehousesBuilt, soldierHeldMult } from '../sim/prices';
 import { placeVisitReason } from '../sim/storylets/visits';
 import { evalCondition } from '../sim/storylets/conditions';
 import { blocksOwned } from '../sim/helpers';
@@ -186,10 +187,12 @@ function BlockPanel({ id }: { id: string }) {
           {!b.safehouse && (
             <Btn
               class="gold block"
-              disabled={s.cash < data.economy.safehouseCost}
+              disabled={s.cash < safehousePrice(s, data)}
+              why={t('why.need', { amount: money(safehousePrice(s, data)) })}
+              tip={t('why.safehouse_rose', { built: safehousesBuilt(s), n: blocksOwned(s).length })}
               onClick={() => dispatch({ type: 'buildSafehouse', blockId: id })}
             >
-              {t('block.build_safehouse', { cost: money(data.economy.safehouseCost) })}
+              {t('block.build_safehouse', { cost: money(safehousePrice(s, data)) })}
             </Btn>
           )}
         </div>
@@ -203,6 +206,10 @@ function BlockPanel({ id }: { id: string }) {
 function Soldiers() {
   const s = S();
   const price = soldierPrice(s, data);
+  const rose = t('why.soldier_rose', {
+    n: blocksOwned(s).length,
+    pct: Math.round((soldierHeldMult(s, data) - 1) * 100),
+  });
   return (
     <div class="px-panel card">
       <div class="row">
@@ -217,6 +224,8 @@ function Soldiers() {
           <Btn
             class="gold"
             disabled={s.cash < price}
+            why={t('why.need', { amount: money(price) })}
+            tip={rose}
             onClick={() => dispatch({ type: 'recruitSoldiers', count: n })}
           >
             +{n}

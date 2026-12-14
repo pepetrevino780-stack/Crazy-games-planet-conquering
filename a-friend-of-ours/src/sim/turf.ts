@@ -2,6 +2,7 @@ import type { GameData, LocalizedText, Owner } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState, WarResult } from './state';
 import * as F from './formulas';
+import { safehousePrice, soldierHeldMult } from './prices';
 import {
   activeCrew,
   addMeter,
@@ -285,7 +286,8 @@ export function storyWar(s: GameState, ctx: SimContext, target: string): boolean
 
 export function soldierPrice(s: GameState, data: GameData): number {
   const S = data.economy.soldiers;
-  let mult = factionPerk(s, data, 'soldierCostMult', 1);
+  // More ground to hold, dearer men (escalation.soldiers.perBlock).
+  let mult = factionPerk(s, data, 'soldierCostMult', 1) * soldierHeldMult(s, data);
   for (const b of data.agencies.meters.greed.bonuses)
     if (b.soldierCostMult && s.meters.greed >= b.at) mult *= b.soldierCostMult;
   return F.soldierCost(s.soldiers, S.baseCost, S.growthDivisor, S.exponent, mult);
@@ -305,7 +307,7 @@ export function recruitSoldiers(s: GameState, ctx: SimContext, count: number): n
 export function buildSafehouse(s: GameState, ctx: SimContext, blockId: string): boolean {
   const b = s.blocks[blockId];
   if (!b || b.owner !== 'player' || b.safehouse) return false;
-  if (!spend(s, ctx.data.economy.safehouseCost)) return false;
+  if (!spend(s, safehousePrice(s, ctx.data))) return false;
   b.safehouse = true;
   return true;
 }

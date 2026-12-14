@@ -248,3 +248,24 @@ export function activityCost(
 ): number {
   return Math.max(min, Math.max(0, netIncomePerSecond) * incomeSeconds) * mult;
 }
+
+// ---------- 0.4.0 escalation: everything bought again costs more ----------
+/** The (n+1)th of something: base × growth^n (crew hires per role, safehouses built). */
+export function repeatCost(base: number, growth: number, n: number): number {
+  return base * Math.pow(growth, Math.max(0, n));
+}
+
+/** A price that grows with how much you hold: base × (1 + per × n) (soldiers and safehouses per block owned). */
+export function perHeldMult(per: number, n: number): number {
+  return 1 + per * Math.max(0, n);
+}
+
+/** Bribes cost more as you rise and as the agency gets hotter. */
+export function bribeEscalation(rank: number, heat: number, perRank: number, heatFrom: number, perHeat: number): number {
+  return (1 + perRank * Math.max(0, rank)) * (1 + perHeat * Math.max(0, heat - heatFrom));
+}
+
+/** Income tier: 0 under $10/s, 1 under $100/s, 2 under $1K/s … */
+export function incomeTier(netPerSecond: number): number {
+  return netPerSecond < 10 ? 0 : Math.floor(Math.log10(netPerSecond));
+}

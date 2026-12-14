@@ -3,6 +3,7 @@ import { AGENCIES } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState } from './state';
 import * as F from './formulas';
+import { bribeMult } from './prices';
 import { closeCopies } from './economy';
 import {
   activeCrew,
@@ -239,7 +240,7 @@ export function bribeCost(s: GameState, data: GameData, a: AgencyId, level: numb
     s.lifetimeEarnings,
     B.lifetimeDivisor,
     B.exponent,
-    factionPerk(s, data, 'bribeCostMult', 1),
+    factionPerk(s, data, 'bribeCostMult', 1) * bribeMult(s, data, a),
   );
 }
 

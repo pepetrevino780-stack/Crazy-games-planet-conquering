@@ -2,6 +2,7 @@
 // words ("Anxiety −10 · Greed +3"). Owned cards get a gold border and OWNED; locked ones say why.
 import type { ComponentChildren } from 'preact';
 import { L, money, t } from '../i18n';
+import { activityRose } from './activities';
 import { activityBlockReason, activityPrice, activityUnlocked, lifestyleCost } from '../sim/lifestyle';
 import { computeEconomy } from '../sim/economy';
 import { data, dispatch, S } from '../store';
@@ -225,6 +226,7 @@ export function ActivityCards() {
                   class="gold buy"
                   disabled={reason === 'cash'}
                   why={t('why.need', { amount: money(price) })}
+                  tip={activityRose(net)}
                   onClick={() => dispatch({ type: 'doActivity', id: a.id })}
                 >
                   {price > 0 ? money(price) : t('ui.go')}

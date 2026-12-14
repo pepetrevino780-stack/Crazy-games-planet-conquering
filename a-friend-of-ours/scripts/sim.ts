@@ -38,6 +38,8 @@ export interface SimReport {
   milestones: Record<string, number>; // minutes
   beats: Record<number, number>;
   visits: number;
+  /** What the bot holds when beat 12 starts: crew per role, copies per racket, soldiers, blocks. */
+  atBeat12?: { crew: Record<string, number>; copies: Record<string, number>; soldiers: number; blocks: number };
   wars: number;
   raids: number;
   final: {
@@ -82,6 +84,7 @@ export function runSim(opts: {
   const milestones: Record<string, number> = {};
   const beats: Record<number, number> = { 1: 0 };
   let visits = 0;
+  let atBeat12: SimReport['atBeat12'];
   let botRng = opts.seed * 7919 + 13;
   const botRand = () => (botRng = (botRng * 1103515245 + 12345) % 2147483648) / 2147483648;
   const totalSteps = Math.floor((opts.hours * 3600000) / STEP_MS);
@@ -101,6 +104,7 @@ export function runSim(opts: {
     for (const e of ctx.events) {
       if (e.type === 'visitStarted') visits++;
       if (e.type === 'beat' && beats[e.beat] === undefined) beats[e.beat] = Math.round(mins() * 10) / 10;
+      if (e.type === 'beat' && e.beat === 12 && !atBeat12) atBeat12 = holdings(s);
       if (e.type === 'rankUp') mark(`rank ${e.rank}`);
       if (e.type === 'chapterEnd') mark('chapter end');
       if (e.type === 'tipoff' && e.kind === 'arrived') mark('first tipoff');
@@ -147,6 +151,7 @@ export function runSim(opts: {
     milestones,
     beats,
     visits,
+    atBeat12,
     wars: s.stats.warsWon + s.stats.warsLost,
     raids: s.stats.raids,
     final: {
@@ -162,6 +167,17 @@ export function runSim(opts: {
       stepMs: stepStats(stepTimes),
     },
   };
+}
+
+function holdings(s: GameState): NonNullable<SimReport['atBeat12']> {
+  const crew: Record<string, number> = {};
+  for (const id of s.crew) {
+    const n = s.npcs[id];
+    if (n && n.status !== 'gone' && n.status !== 'defected') crew[n.role ?? '?'] = (crew[n.role ?? '?'] ?? 0) + 1;
+  }
+  const copies: Record<string, number> = {};
+  for (const [id, b] of Object.entries(s.businesses)) if (b.owned) copies[id] = b.owned;
+  return { crew, copies, soldiers: s.soldiers, blocks: blocksOwned(s).length };
 }
 
 function stepStats(t: Float64Array): { avg: number; p99: number; max: number } {
@@ -231,6 +247,7 @@ if (process.argv[1]?.includes('sim')) {
   for (const [k, v] of Object.entries(r.milestones)) console.log(`  ${k.padEnd(22)} ${v}`);
   console.log('Beats reached (minute):', JSON.stringify(r.beats));
   console.log(`Visits: ${r.visits}  wars: ${r.wars}  raids: ${r.raids}`);
+  if (r.atBeat12) console.log('At beat 12:', JSON.stringify(r.atBeat12));
   const f = r.final;
   console.log(
     `Final: day ${f.day}, cash ${formatMoney(f.cash)}, lifetime ${formatMoney(f.lifetime)}, respect ${Math.floor(f.respect)}, blocks ${f.blocks}, net ${formatMoney(f.netPerSec)}/s`,

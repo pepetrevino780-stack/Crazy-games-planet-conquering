@@ -121,6 +121,7 @@
  "crew.hire": "Contratar",
  "crew.jailed": "En la cárcel hasta el día {day}",
  "crew.loyalty": "Lealtad",
+ "crew.next_wage": "próximo sueldo {amount}/día",
  "crew.pick_district": "— elige un barrio —",
  "crew.promote": "Hacer capo de",
  "crew.runs": "Manda en",
@@ -562,5 +563,11 @@
  "week.title": "Semana {n}",
  "week.wages": "Sueldos {amount}",
  "week.wars": "Peleas {n}",
- "why.need": "Necesitas {amount}"
+ "why.activity_rose": "Según tus ingresos (nivel {tier}: +{pct}%).",
+ "why.bribe_rose": "Tu rango y su presión fijan el precio (×{mult}).",
+ "why.crew_first": "Tu primer {role}. Cada uno después cuesta ×{g} más.",
+ "why.crew_rose": "{n} de {role} en nómina: el siguiente cuesta ×{g} más, con un sueldo ×{w} mayor.",
+ "why.need": "Necesitas {amount}",
+ "why.safehouse_rose": "{built} pisos francos construidos y {n} manzanas en tu poder suben el precio.",
+ "why.soldier_rose": "Tienes {n} manzanas: más terreno que cubrir, así que los hombres cuestan un {pct}% más."
 }

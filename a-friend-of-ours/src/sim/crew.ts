@@ -14,6 +14,7 @@ import {
   spend,
 } from './helpers';
 import { pick, pickN, rand } from './rng';
+import { hirePrice } from './prices';
 
 export function traitLoyaltyBase(data: GameData, traits: string[]): number {
   return traits.reduce((a, t) => a + (data.trait.get(t)?.loyaltyBase ?? 0), 0);
@@ -88,7 +89,7 @@ export function joinCrew(s: GameState, ctx: SimContext, npc: NpcState, roleId: s
 export function hireCrew(s: GameState, ctx: SimContext, roleId: string): string | null {
   const role = ctx.data.role.get(roleId);
   if (!role || role.promoteFrom || !roleUnlocked(s, ctx.data, roleId)) return null;
-  if (!spend(s, role.hireCost)) return null;
+  if (!spend(s, hirePrice(s, ctx.data, roleId))) return null;
   const npc = generateCrewNpc(s, ctx.data, roleId);
   joinCrew(s, ctx, npc, roleId);
   return npc.id;
