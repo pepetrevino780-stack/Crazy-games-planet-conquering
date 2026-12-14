@@ -6,7 +6,8 @@ import { computed, signal } from '@preact/signals';
 import { safeKV, type KV } from './storage';
 import { midgameAllowed, type AdGuard, type AdGuardRules } from './adguard';
 
-export type AdKind = 'midgame' | 'rewarded';
+import { runAdRequest, type AdKind } from './adrequest';
+export type { AdKind };
 export type { KV } from './storage';
 
 interface CgSettings {
@@ -240,45 +241,22 @@ function fakeRequest(kind: AdKind): Promise<boolean> {
 }
 
 function sdkRequest(kind: AdKind): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (!active || !sdk) return resolve(false);
-    let started = false;
-    let settled = false;
-    let safety: ReturnType<typeof setTimeout>;
-    const end = (ok: boolean) => {
-      clearTimeout(safety);
-      adPending.value = false;
-      adPlaying.value = false;
-      if (!settled) {
-        settled = true;
-        resolve(ok);
-      }
-    };
-    adPending.value = true;
-    safety = setTimeout(() => end(false), AD_REQUEST_SAFETY_MS);
-    try {
-      sdk.ad.requestAd(kind, {
-        adStarted: () => {
-          // Mute and pause only once the video really plays (not on request), per the ad requirements.
-          started = true;
-          adPending.value = false;
-          adPlaying.value = true;
-          clearTimeout(safety);
-          safety = setTimeout(() => end(false), AD_PLAY_SAFETY_MS);
-        },
-        // A reward is granted only here: never on adError, never after the safety timer gave up.
-        adFinished: () => end(started || kind === 'midgame'),
-        adError: (e) => {
-          // adsDisabled: Basic Launch, kids mode or offline; adblock: a blocker. Hide video buttons for the session.
-          if (e?.code === 'adsDisabled' || e?.code === 'adblock') adsUnavailable.value = true;
-          end(false);
-        },
-      });
-    } catch (e) {
-      console.warn('[platform] ad request failed', e);
-      end(false);
-    }
-  });
+  if (!active || !sdk) return Promise.resolve(false);
+  const ad = sdk.ad;
+  return runAdRequest(
+    (k, cb) => ad.requestAd(k, cb),
+    kind,
+    {
+      // Mute and pause only once the video really plays (not on request), per the ad requirements.
+      pending: (on) => (adPending.value = on),
+      playing: (on) => (adPlaying.value = on),
+      unavailable: () => (adsUnavailable.value = true),
+      setTimer: (fn, ms) => setTimeout(fn, ms),
+      clearTimer: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
+      log: (msg, e) => console.warn(msg, e),
+    },
+    { requestMs: AD_REQUEST_SAFETY_MS, playMs: AD_PLAY_SAFETY_MS },
+  );
 }
 
 /** A midgame ad at a natural break (SPEC §17), only when the guard allows it (adguard.ts). */
