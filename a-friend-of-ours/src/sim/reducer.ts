@@ -6,6 +6,7 @@ import type { BuyMode } from './economy';
 import { buyBusiness, buyUpgrade, computeEconomy, hustle } from './economy';
 import { buyClickUpgrade } from './hustle';
 import { assignCrew, fireCrew, hireCrew, promoteCapo } from './crew';
+import { postSquad, setSquadChief } from './squads';
 import { letGo } from './letgo';
 import { repairOffice } from './office';
 import { buyLuxury, buyOfficeItem, buyPet, doActivity, feedPets, setOfficePick } from './lifestyle';
@@ -48,7 +49,9 @@ export type Action =
   | { type: 'ignoreVisit'; target: VisitTarget }
   | { type: 'visitPlace'; placeId: string }
   | { type: 'leavePlace' }
-  | { type: 'hireCrew'; roleId: string }
+  | { type: 'hireCrew'; roleId: string; topDollar?: boolean }
+  | { type: 'setSquadChief'; squadId: string; npcId: string }
+  | { type: 'postSquad'; squadId: string; blockId: string | null }
   | { type: 'fireCrew'; npcId: string }
   | { type: 'letGo'; npcId: string; option: LetGoOption }
   | { type: 'repairOffice'; id: string }
@@ -188,7 +191,11 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
       s.places.current = null;
       return true;
     case 'hireCrew':
-      return hireCrew(s, ctx, a.roleId) !== null;
+      return hireCrew(s, ctx, a.roleId, !!a.topDollar) !== null;
+    case 'setSquadChief':
+      return setSquadChief(s, a.squadId, a.npcId);
+    case 'postSquad':
+      return postSquad(s, a.squadId, a.blockId);
     case 'fireCrew':
       return fireCrew(s, ctx, a.npcId);
     case 'letGo':

@@ -307,6 +307,40 @@ for (const { card, file } of cards) {
   }
 }
 {
+  // Muscle grades and squads (0.4.0 §11): three grades climbing in strength, odds that sum to 1 and stay valid at
+  // every rank, heavy-hitter traits that exist and never come up on other hires, a squad limit for every rank.
+  const M = raw.crew.muscle;
+  const ids = M.grades.map((g) => g.id).join(',');
+  if (ids !== 'regular,tough,heavy')
+    err(`crew.json: muscle.grades must be regular, tough, heavy (got ${ids})`);
+  M.grades.forEach((g, i) => {
+    if (i > 0 && g.mult <= M.grades[i - 1].mult)
+      err(`crew.json: muscle grade ${g.id} must hit harder than the one before`);
+  });
+  for (const [k, odds] of Object.entries(M.odds)) {
+    const sum = odds.reduce((a, b) => a + b, 0);
+    if (Math.abs(sum - 1) > 1e-9) err(`crew.json: muscle.odds.${k} sums to ${sum}, not 1`);
+    const top = odds[1] + odds[2] + (M.rankShift.tough + M.rankShift.heavy) * 4;
+    if (top > 1) err(`crew.json: muscle.odds.${k} plus rankShift passes 100% by rank 4`);
+  }
+  if (M.odds.topDollar[0] >= M.odds.regular[0])
+    err('crew.json: a top-dollar hire must have better odds than a regular one');
+  const traitIds = new Map(raw.crew.traits.map((tr) => [tr.id, tr]));
+  for (const id of M.heavyTraits) {
+    const tr = traitIds.get(id);
+    if (!tr) err(`crew.json: muscle.heavyTraits names unknown trait ${id}`);
+    else if (!tr.heavyOnly) err(`crew.json: heavy-hitter trait ${id} must be heavyOnly`);
+  }
+  for (let r = 0; r <= 4; r++)
+    if (!Object.keys(M.squad.maxByRank).some((k) => Number(k) <= r))
+      err(`crew.json: muscle.squad.maxByRank has no limit for rank ${r}`);
+  for (const lang of ['en', 'es'] as const) {
+    if (!M.squad.name[lang]?.includes('{name}')) err(`crew.json: muscle.squad.name.${lang} needs {name}`);
+    for (const p of ['{name}', '{block}'])
+      if (!M.hurtHeadline[lang]?.includes(p)) err(`crew.json: muscle.hurtHeadline.${lang} needs ${p}`);
+  }
+}
+{
   // Pet and bodyguard idles: every sprite exists, every rect and point stays inside it, breathing splits it.
   const manifest = JSON.parse(readFileSync(join(DATA, '..', 'assets', 'manifest.json'), 'utf8')) as {
     assets: { key: string; w?: number; h?: number }[];

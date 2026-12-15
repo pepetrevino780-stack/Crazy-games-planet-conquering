@@ -26,6 +26,11 @@ export function hirePrice(s: GameState, data: GameData, roleId: string): number 
   return Math.round(F.repeatCost(role.hireCost, hireGrowth(data, roleId), roleCount(s, roleId)));
 }
 
+/** A "top dollar" Muscle hire (0.4.0 §11): the next hire price × topDollarCostMult. */
+export function topDollarPrice(s: GameState, data: GameData): number {
+  return Math.round(hirePrice(s, data, 'muscle') * data.crew.muscle.topDollarCostMult);
+}
+
 /** Wage multiplier of the (index+1)th member of a role: the first is paid the base, each later one ×wageGrowth. */
 export function wageMult(data: GameData, index: number): number {
   return F.repeatCost(1, data.economy.escalation.hire.wageGrowth, index);

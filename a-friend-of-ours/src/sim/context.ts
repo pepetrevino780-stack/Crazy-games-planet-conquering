@@ -50,7 +50,8 @@ export type SimEvent =
         | 'talked'
         | 'grudge'
         | 'quiet'
-        | 'returned';
+        | 'returned'
+        | 'hurt';
       npcId: string;
     }
   | { type: 'pet'; kind: 'unfed' | 'grown'; petId: string }

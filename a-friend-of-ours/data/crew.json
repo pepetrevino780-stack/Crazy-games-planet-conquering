@@ -204,6 +204,33 @@
     "es": "Listo"
    },
    "incomeMult": 1.05
+  },
+  {
+   "id": "Ex-boxer",
+   "name": {
+    "en": "Ex-boxer",
+    "es": "Exboxeador"
+   },
+   "heavyOnly": true,
+   "loyaltyBase": 0
+  },
+  {
+   "id": "Back from 'Nam",
+   "name": {
+    "en": "Back from 'Nam",
+    "es": "Volvió de Vietnam"
+   },
+   "heavyOnly": true,
+   "loyaltyBase": 5
+  },
+  {
+   "id": "Longshoreman",
+   "name": {
+    "en": "Longshoreman",
+    "es": "Estibador"
+   },
+   "heavyOnly": true,
+   "loyaltyBase": 0
   }
  ],
  "namePools": {
@@ -360,5 +387,78 @@
    12,
    24
   ]
+ },
+ "muscle": {
+  "note": "0.4.0 §11. Every Muscle hire rolls a grade with the seeded RNG; the grade multiplies the soldiers that hire brings (role effect soldiers) in attacks and defense. odds are [regular, tough, heavy] and sum to 1; rankShift moves that much per rank above Associate from regular to tough and heavy. topDollar costs topDollarCostMult × the hire price (cash only). Heavy hitters get one of heavyTraits (heavyOnly traits never come up on other hires). Every squad.size Muscle form a squad led by the best grade (the player can pick another chief); a full squad's men fight at +strengthBonus and the block it guards gets +guardDefenseBonus defense. squad.maxByRank: rank index → squads you may run. Below size the bonus stops until a hire refills it. Each soldier lost in a fight has hurtPerSoldierLost chance to put one Muscle out of the crew (active play only: fights never run offline). A chief with loyalty ≥ capoLoyalty shows as capo material.",
+  "grades": [
+   {
+    "id": "regular",
+    "mult": 1.0,
+    "name": {
+     "en": "Regular",
+     "es": "Normal"
+    }
+   },
+   {
+    "id": "tough",
+    "mult": 1.4,
+    "name": {
+     "en": "Tough",
+     "es": "Duro"
+    }
+   },
+   {
+    "id": "heavy",
+    "mult": 2.0,
+    "name": {
+     "en": "Heavy hitter",
+     "es": "Pesado"
+    }
+   }
+  ],
+  "odds": {
+   "regular": [
+    0.7,
+    0.25,
+    0.05
+   ],
+   "topDollar": [
+    0.5,
+    0.4,
+    0.1
+   ]
+  },
+  "rankShift": {
+   "tough": 0.02,
+   "heavy": 0.01
+  },
+  "topDollarCostMult": 2,
+  "heavyTraits": [
+   "Ex-boxer",
+   "Back from 'Nam",
+   "Longshoreman"
+  ],
+  "squad": {
+   "size": 5,
+   "strengthBonus": 0.25,
+   "guardDefenseBonus": 0.1,
+   "maxByRank": {
+    "0": 1,
+    "1": 2,
+    "2": 4,
+    "3": 4,
+    "4": 4
+   },
+   "name": {
+    "en": "{name}'s boys",
+    "es": "Los muchachos de {name}"
+   }
+  },
+  "hurtPerSoldierLost": 0.05,
+  "hurtHeadline": {
+   "en": "{name} was hurt in the trouble on {block} and has left the crew",
+   "es": "{name} salió herido del lío en {block} y dejó la banda"
+  },
+  "capoLoyalty": 60
  }
 }

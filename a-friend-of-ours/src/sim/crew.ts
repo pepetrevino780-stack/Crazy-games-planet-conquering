@@ -14,7 +14,8 @@ import {
   spend,
 } from './helpers';
 import { pick, pickN, rand } from './rng';
-import { hirePrice } from './prices';
+import { hirePrice, topDollarPrice } from './prices';
+import { rollGrade, settleSquads } from './squads';
 import { bestEarnerTarget } from './earners';
 
 export function traitLoyaltyBase(data: GameData, traits: string[]): number {
@@ -32,7 +33,7 @@ export function generateCrewNpc(s: GameState, data: GameData, roleId: string): N
   }
   const traits = pickN(
     s,
-    data.crew.traits.map((t) => t.id),
+    data.crew.traits.filter((t) => !t.heavyOnly).map((t) => t.id),
     2,
   );
   const base = data.crew.loyalty.baseLoyaltyGenerated + traitLoyaltyBase(data, traits);
@@ -67,17 +68,24 @@ export function joinCrew(s: GameState, ctx: SimContext, npc: NpcState, roleId: s
   if (!s.crew.includes(npc.id)) s.crew.push(npc.id);
   const role = ctx.data.role.get(roleId);
   const soldiers = Number(role?.effect.soldiers ?? 0);
-  if (soldiers) s.soldiers += soldiers;
+  if (soldiers) {
+    s.soldiers += soldiers;
+    npc.brought = soldiers;
+  }
   // "Best money": the racket where he adds the most, measured by the same picker the Crew page shows.
   if (roleId === 'earner') npc.assignment = bestEarnerTarget(s, ctx.data, npc.id) ?? 'protection';
+  if (roleId === 'muscle') settleSquads(s, ctx.data);
   ctx.events.push({ type: 'crew', kind: 'hired', npcId: npc.id });
 }
 
-export function hireCrew(s: GameState, ctx: SimContext, roleId: string): string | null {
+/** A hire: cash only. Muscle roll a grade (§11); "top dollar" pays more for better odds, never ads or real money. */
+export function hireCrew(s: GameState, ctx: SimContext, roleId: string, topDollar = false): string | null {
   const role = ctx.data.role.get(roleId);
   if (!role || role.promoteFrom || !roleUnlocked(s, ctx.data, roleId)) return null;
-  if (!spend(s, hirePrice(s, ctx.data, roleId))) return null;
+  if (topDollar && roleId !== 'muscle') return null;
+  if (!spend(s, topDollar ? topDollarPrice(s, ctx.data) : hirePrice(s, ctx.data, roleId))) return null;
   const npc = generateCrewNpc(s, ctx.data, roleId);
+  if (roleId === 'muscle') rollGrade(s, ctx.data, npc, topDollar);
   joinCrew(s, ctx, npc, roleId);
   return npc.id;
 }
@@ -86,12 +94,15 @@ export function fireCrew(s: GameState, ctx: SimContext, npcId: string): boolean 
   if (!s.crew.includes(npcId)) return false;
   s.crew = s.crew.filter((id) => id !== npcId);
   const npc = s.npcs[npcId];
+  // A Muscle's men walk out with them (from the free pool; men holding blocks stay at their posts).
+  if (npc?.role === 'muscle') s.soldiers = Math.max(0, s.soldiers - (npc.brought ?? 0));
   if (npc) {
     npc.status = npc.generated ? 'gone' : 'active';
     npc.role = undefined;
     npc.districtId = undefined;
     addTag(npc, 'fired_me');
   }
+  settleSquads(s, ctx.data);
   ctx.events.push({ type: 'crew', kind: 'fired', npcId });
   return true;
 }
@@ -111,6 +122,7 @@ export function promoteCapo(s: GameState, ctx: SimContext, npcId: string, distri
   npc.role = 'capo';
   npc.districtId = districtId;
   npc.assignment = undefined;
+  settleSquads(s, ctx.data);
   ctx.events.push({ type: 'crew', kind: 'promoted', npcId });
   return true;
 }

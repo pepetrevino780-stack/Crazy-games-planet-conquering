@@ -18,6 +18,7 @@ import {
 } from './helpers';
 import { rand, randRange } from './rng';
 import { noteWarSeen } from './letgo';
+import { forceMult, guardMult, hurtInFight } from './squads';
 import { addRivalStat, recordMove, rivalForFaction, rivalPhaseMult } from './rivals';
 
 export function isAdjacentToPlayer(s: GameState, data: GameData, blockId: string): boolean {
@@ -51,8 +52,9 @@ function capoIn(s: GameState, district: string | undefined): boolean {
 export function attackOdds(s: GameState, data: GameData, blockId: string, sent: number) {
   const def = data.block.get(blockId);
   const b = s.blocks[blockId];
+  // Grades and full squads make each man count for more (0.4.0 §11).
   const att = F.attackStrength(
-    sent,
+    sent * forceMult(s, data),
     s.meters.fear,
     factionPerk(s, data, 'attackMult', 1),
     capoIn(s, def?.district),
@@ -146,6 +148,7 @@ export function resolveWar(s: GameState, ctx: SimContext): WarResult | null {
     addMeter(s, 'fear', W.fearOnLoss, data);
     s.stats.warsLost += 1;
   }
+  hurtInFight(s, ctx, lossAtt, def?.name ?? war.blockId);
   warFallout(s, ctx, war.blockId, previous);
   const result: WarResult = {
     blockId: war.blockId,
@@ -201,7 +204,8 @@ export function rivalHitOdds(
     ? Number(data.role.get('capo')?.effect.districtDefenseMult ?? 1.25)
     : 1;
   const att = F.attackStrength(sent, 0, rivalPhaseMult(s, data, attacker));
-  const dfn = F.defenseStrength(block.defenders + muscle, block.safehouse, 1, capoDef);
+  const held = (block.defenders + muscle) * forceMult(s, data) * guardMult(s, data, blockId);
+  const dfn = F.defenseStrength(held, block.safehouse, 1, capoDef);
   return { sent, pRival: F.winProbability(att, dfn) };
 }
 
@@ -224,6 +228,7 @@ export function rivalAttack(
   noteWarSeen(s);
   const lossDef = F.defenderLosses(block.defenders, pRival, randRange(s, 0.7, 1.3));
   const lossAtt = F.attackerLosses(sent, pRival, randRange(s, 0.7, 1.3));
+  const lostDefenders = block.defenders;
   if (rivalWon) {
     block.owner = attacker;
     block.defenders = Math.max(1, sent - lossAtt);
@@ -235,6 +240,7 @@ export function rivalAttack(
     addMeter(s, 'fear', W.holdFear, data);
     s.stats.warsWon += 1;
   }
+  hurtInFight(s, ctx, rivalWon ? lostDefenders : lossDef, def.name);
   const busy = def.busyness;
   addSuspicion(s, 'cops', W.copsPerWar * (1 + busy) * 0.5);
   const velvet = data.rival.get('velvet');
@@ -247,7 +253,7 @@ export function rivalAttack(
     won: !rivalWon,
     playerAttacked: false,
     pWin: 1 - pRival,
-    lossesPlayer: rivalWon ? block.defenders : lossDef,
+    lossesPlayer: rivalWon ? lostDefenders : lossDef,
     lossesEnemy: lossAtt,
     garrison: rivalWon ? 0 : block.defenders,
     respect: rivalWon ? 0 : W.holdRespect,

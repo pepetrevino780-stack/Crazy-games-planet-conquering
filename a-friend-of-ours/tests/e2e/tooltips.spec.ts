@@ -93,6 +93,16 @@ test('every button, link and control on the main pages has a tooltip', async ({ 
       await expect(page.locator('#letgo-chance')).toBeVisible();
       missing['crew:letgo'] = await untipped(page);
       await closeModals(page);
+      // A full squad (0.4.0 §11): faces, grade badges, chief, post and strength all explain themselves.
+      await page.evaluate(() => {
+        const hook = (
+          window as unknown as { __afoo: { dispatch: (a: unknown) => void; S: () => { cash: number } } }
+        ).__afoo;
+        hook.S().cash = 1e7;
+        for (let i = 0; i < 5; i++) hook.dispatch({ type: 'hireCrew', roleId: 'muscle', topDollar: i === 0 });
+      });
+      await expect(page.locator('[id^="squad-"]').first()).toBeVisible();
+      missing['crew:squads'] = await untipped(page);
     }
     if (t === 'hq')
       for (const p of await page.locator('[id^="hq-page-"]').all()) {

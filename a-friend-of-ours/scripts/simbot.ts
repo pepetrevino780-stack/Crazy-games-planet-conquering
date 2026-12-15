@@ -168,7 +168,9 @@ function upkeep(env: BotEnv, P: BotProfile, econ: Econ): void {
       act({ type: 'payBribe', agency: a, level: next });
   }
   const crewCap = 2 + s.player.rankIndex * 2 + blocksOwned(s).length / 4;
-  for (const role of ['earner', 'muscle']) {
+  // Whichever of the two it has fewer of first, so Muscle lost in fights get replaced and squads fill (0.4.0 §11).
+  const have = (role: string) => s.crew.filter((id) => s.npcs[id]?.role === role).length;
+  for (const role of ['earner', 'muscle'].sort((a, b) => have(a) - have(b))) {
     const r = data.role.get(role)!;
     if (
       s.crew.length < crewCap &&

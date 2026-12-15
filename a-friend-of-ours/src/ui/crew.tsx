@@ -16,6 +16,7 @@ import { lockShort, lockText } from './locks';
 import { openModal, openModalOnTop, toast } from './uistate';
 import { earnerOptions } from '../sim/earners';
 import { EarnerLine } from './earnerpicker';
+import { MuscleHireRow, MuscleLine, Squads } from './squads';
 
 export function roleName(id: string | undefined): string {
   return id ? L(data.role.get(id)?.name) : '';
@@ -137,6 +138,7 @@ function CrewCard({ n }: { n: NpcState }) {
       )}
       {n.unpaidDays > 0 && <div class="bad">{t('crew.unpaid', { n: n.unpaidDays })}</div>}
       {n.role === 'earner' && n.status === 'active' && <EarnerLine npcId={n.id} />}
+      {n.role === 'muscle' && <MuscleLine n={n} />}
       {(n.role === 'capo' || canPromote) && n.status === 'active' && (
         <label class="row">
           <span>{n.role === 'capo' ? t('crew.runs') : t('crew.promote')}</span>
@@ -176,6 +178,7 @@ export function HireList({ roles }: { roles?: string[] }) {
   return (
     <div class="col" style={{ gap: '4px' }}>
       {list.map((r) => {
+        if (r.id === 'muscle') return <MuscleHireRow key={r.id} />;
         const open = roleUnlocked(s, data, r.id);
         const lock = `rank:${r.unlock.rank}`;
         const price = hirePrice(s, data, r.id);
@@ -186,17 +189,7 @@ export function HireList({ roles }: { roles?: string[] }) {
           : t('why.crew_first', { role: L(r.name), g });
         return (
           <div class={`biz${open ? '' : ' locked'}`}>
-            <Icon
-              k={
-                r.id === 'muscle'
-                  ? 'meter_fear'
-                  : r.id === 'earner'
-                    ? 'meter_cash'
-                    : r.id === 'lawyer'
-                      ? 'meter_da'
-                      : 'meter_feds'
-              }
-            />
+            <Icon k={r.id === 'earner' ? 'meter_cash' : r.id === 'lawyer' ? 'meter_da' : 'meter_feds'} />
             <div class="grow">
               <div class="name">{L(r.name)}</div>
               <div class="meta">
@@ -264,6 +257,7 @@ export function Crew() {
             })}
           </div>
         </div>
+        <Squads />
         <div class="cards" id="crew-list">
           {crew.map((n) => (
             <CrewCard key={n.id} n={n} />

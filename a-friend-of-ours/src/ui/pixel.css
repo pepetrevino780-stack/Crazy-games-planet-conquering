@@ -2321,3 +2321,43 @@ img.emblem {
   bottom: -4px;
   width: min(120px, 100%);
 }
+
+/* Muscle grades and squads (0.4.0 §11) */
+.tag.grade-tough {
+  background: #3a4f7a;
+}
+.tag.grade-heavy {
+  background: #7a3a2a;
+  color: #f0d08a;
+}
+.tag.chief {
+  background: var(--gold, #d4a64a);
+  color: var(--ink);
+}
+.squad-members {
+  gap: 6px;
+}
+.squad-member {
+  align-items: center;
+  gap: 2px;
+}
+.squad-face {
+  width: 48px;
+  height: 48px;
+  min-width: 44px;
+  padding: 0;
+  border: 3px solid var(--ink);
+  background: none;
+  cursor: pointer;
+}
+.squad-face > * {
+  width: 100%;
+  height: 100%;
+}
+.muscle-hire .px-btn {
+  min-width: 96px;
+}
+.squad .gold-tag {
+  background: #5a4416;
+  color: #f0d08a;
+}

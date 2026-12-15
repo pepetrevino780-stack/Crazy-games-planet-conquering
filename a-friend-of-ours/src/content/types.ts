@@ -351,6 +351,8 @@ export interface TraitDef {
   forbiddenRacketLoyaltyHit?: number;
   publicViolenceChance?: number;
   unlocksPool?: string;
+  /** 0.4.0 §11: only a heavy hitter Muscle comes with it; never rolled on other hires. */
+  heavyOnly?: boolean;
 }
 
 export interface CrewData {
@@ -372,6 +374,30 @@ export interface CrewData {
   traits: TraitDef[];
   namePools: { first: string[]; last: string[]; nicknames: string[]; women?: string[] };
   letGo: LetGoRules;
+  muscle: MuscleRules;
+}
+
+export type GradeId = 'regular' | 'tough' | 'heavy';
+
+/** 0.4.0 §11 (crew.json "muscle"): Muscle grades, top-dollar hires and squads. */
+export interface MuscleRules {
+  note: string;
+  grades: { id: GradeId; mult: number; name: LocalizedText }[];
+  /** [regular, tough, heavy], summing to 1. */
+  odds: { regular: [number, number, number]; topDollar: [number, number, number] };
+  rankShift: { tough: number; heavy: number };
+  topDollarCostMult: number;
+  heavyTraits: string[];
+  squad: {
+    size: number;
+    strengthBonus: number;
+    guardDefenseBonus: number;
+    maxByRank: Record<string, number>;
+    name: LocalizedText;
+  };
+  hurtPerSoldierLost: number;
+  hurtHeadline: LocalizedText;
+  capoLoyalty: number;
 }
 
 export type LetGoOption = 'plain' | 'envelope' | 'word' | 'away';

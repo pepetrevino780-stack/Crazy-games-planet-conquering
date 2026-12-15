@@ -1,4 +1,13 @@
-import type { AgencyId, FactionId, GameData, LocalizedText, MeterId, Owner, Profile } from '../content/types';
+import type {
+  AgencyId,
+  FactionId,
+  GameData,
+  GradeId,
+  LocalizedText,
+  MeterId,
+  Owner,
+  Profile,
+} from '../content/types';
 import { AGENCIES } from '../content/types';
 import { pickN } from './rng';
 
@@ -39,6 +48,20 @@ export interface NpcState {
   /** 0.4.0: what they were part of while on the crew (wars fought, crew visits sat in on); counts toward the
    *  chance they talk once let go. Saves from before have none. */
   seen?: { wars: number; visits: number };
+  /** 0.4.0 §11: a Muscle hire's grade (story joins and older saves: regular) and the soldiers they brought. */
+  grade?: GradeId;
+  brought?: number;
+}
+
+/** 0.4.0 §11: every five Muscle form a squad. `chief` leads (the best grade unless the player picked one);
+ *  `post` is the block it guards. Below five members the bonus stops until a hire refills it. */
+export interface Squad {
+  id: string;
+  members: string[];
+  chief: string;
+  /** True once the player picked this chief: kept until they leave the squad. */
+  picked?: boolean;
+  post?: string;
 }
 
 /** Someone you let go (0.4.0). The outcome was rolled when they left and lands on dueDay, in active play only. */
@@ -216,9 +239,11 @@ export interface GameState {
   office?: { stage: number; done: string[] };
   /** 0.4.0: rackets an ex-crew member told the cops about, drawing extra pressure until untilDay. */
   ratTips?: { businessId: string; untilDay: number }[];
+  /** 0.4.0 §11: the Muscle squads. Saves from before have none (formed on the next day or hire). */
+  squads?: Squad[];
   offers: { hotStreakReadyAtMs: number; favorsDay: number; favorsUsed: number; awayEarned: number };
   lastCrisisMs: number;
-  counters: { npc: number };
+  counters: { npc: number; squad?: number };
   week: {
     startDay: number;
     earned: number;

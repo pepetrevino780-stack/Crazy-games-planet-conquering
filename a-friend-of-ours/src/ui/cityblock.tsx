@@ -5,6 +5,7 @@ import type { Owner } from '../content/types';
 import { L, money, t } from '../i18n';
 import { blockInfo, rivalAttitude, strengthTrend } from '../sim/families';
 import { attackBlockReason, attackOdds } from '../sim/turf';
+import { forceMult } from '../sim/squads';
 import { safehousePrice, safehousesBuilt } from '../sim/prices';
 import { blocksOwned } from '../sim/helpers';
 import { factionBlocks, factionStrength, rivalForFaction } from '../sim/rivals';
@@ -180,6 +181,9 @@ function AttackForm({ blockId }: { blockId: string }) {
       >
         {t('attack.go')}
       </Btn>
+      <div class="dim" style={{ fontSize: 'var(--b-s)' }} id="attack-force" data-tip={t('tip.attack.force')}>
+        {t('attack.force', { mult: (Math.round(forceMult(s, data) * 100) / 100).toString() })}
+      </div>
       <div class="dim" style={{ fontSize: 'var(--b-s)' }}>
         {t('attack.heat')}
       </div>

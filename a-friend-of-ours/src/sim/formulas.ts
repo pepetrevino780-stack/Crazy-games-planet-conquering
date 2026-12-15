@@ -290,3 +290,35 @@ export function letGoTalkChance(
   const p = Math.min(r.max, Math.max(r.min, factors - (terrified ? 0 : (fear / 100) * r.fearWeight)));
   return terrified ? Math.min(1, p * highFearMult) : p;
 }
+
+// ---------- 0.4.0 §11 Muscle grades and squads ----------
+/** Grade odds [regular, tough, heavy] at a rank: each rank above Associate moves `shift` from regular. */
+export function gradeOdds(
+  base: readonly [number, number, number],
+  rank: number,
+  shift: { tough: number; heavy: number },
+): [number, number, number] {
+  const r = Math.max(0, rank);
+  const tough = base[1] + shift.tough * r;
+  const heavy = base[2] + shift.heavy * r;
+  return [Math.max(0, 1 - tough - heavy), tough, heavy];
+}
+
+/** Which grade a 0-1 roll lands on, given the odds. */
+export function rollGradeIndex(odds: readonly [number, number, number], roll: number): number {
+  if (roll < odds[0]) return 0;
+  if (roll < odds[0] + odds[1]) return 1;
+  return 2;
+}
+
+/**
+ * How hard the whole force hits per man: the Muscle's men at their grade (and squad) strength, every other
+ * soldier at 1. `men` is every soldier you have (free and on blocks), `brought` the men the Muscle brought and
+ * `strength` those men's summed strength. With fewer men than the Muscle brought (losses), the Muscle's average
+ * strength stands for all of them.
+ */
+export function forceQuality(men: number, brought: number, strength: number): number {
+  if (men <= 0 || brought <= 0) return 1;
+  if (men < brought) return strength / brought;
+  return (strength + (men - brought)) / men;
+}
