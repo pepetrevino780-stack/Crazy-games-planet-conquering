@@ -279,5 +279,86 @@
    "Lucia"
   ],
   "womenNote": "First names in 'first' that belong to women; the UI uses it to build their faces."
+ },
+ "letGo": {
+  "note": "Letting someone go (0.4.0). The chance they talk is base plus the factors below, clamped to [min, max]; Fear lowers it up to the high-Fear line (agencies meters.fear.highCrisis), above which it stops helping and the loyalty.highFearRatMult applies, as for the daily rat roll. A grudge (joins a rival) is rolled from the rest. The outcome is rolled once, when you let them go; it lands 1-3 in-game days later, and only during active play. Racket knowledge grows one racket type every knowsRacketEveryDays on the crew. Options multiply the talk and grudge chances; costs are in days of that member's wage.",
+  "base": 0.06,
+  "loyaltyPivot": 50,
+  "loyaltyWeight": 0.45,
+  "perDayOnCrew": 0.004,
+  "daysCap": 30,
+  "perRacketKnown": 0.025,
+  "knowsRacketEveryDays": 2,
+  "perWar": 0.03,
+  "perVisit": 0.015,
+  "perUnpaidDay": 0.04,
+  "traits": {
+   "Loudmouth": 0.12,
+   "Greedy": 0.06,
+   "Loyal": -0.12,
+   "Old-School": -0.08
+  },
+  "sawSomethingTag": "saw_something",
+  "sawSomething": 0.1,
+  "heatWeight": 0.15,
+  "fearWeight": 0.2,
+  "min": 0.02,
+  "max": 0.85,
+  "bands": {
+   "medium": 0.2,
+   "high": 0.4
+  },
+  "grudge": {
+   "base": 0.08,
+   "lowLoyaltyBelow": 40,
+   "lowLoyaltyAdd": 0.12,
+   "traits": {
+    "Greedy": 0.08,
+    "Ambitious": 0.1,
+    "Loyal": -0.06
+   },
+   "max": 0.45,
+   "rivalDefenders": 3
+  },
+  "options": {
+   "plain": {
+    "wageDays": 0,
+    "talkMult": 1,
+    "grudgeMult": 1
+   },
+   "envelope": {
+    "wageDays": 5,
+    "talkMult": 0.35,
+    "grudgeMult": 0.4
+   },
+   "word": {
+    "wageDays": 0,
+    "fearAtLeast": 50,
+    "talkMult": 0.5,
+    "grudgeMult": 0.8,
+    "backfireTalkMult": 1.6,
+    "backfireGrudgeMult": 1.5
+   },
+   "away": {
+    "wageDays": 12,
+    "talkMult": 0.25,
+    "grudgeMult": 0
+   }
+  },
+  "talk": {
+   "cops": 12,
+   "da": 10,
+   "pressureMult": 1.5,
+   "pressureDays": 4,
+   "racketsTold": 3
+  },
+  "consequenceDays": [
+   1,
+   3
+  ],
+  "returnAfterDays": [
+   12,
+   24
+  ]
  }
 }

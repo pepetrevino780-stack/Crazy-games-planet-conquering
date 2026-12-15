@@ -28,6 +28,7 @@ export type ModalSpec =
   | { kind: 'shop'; shop: 'luxury' | 'pets'; items?: string[] }
   | { kind: 'npc'; npcId: string }
   | { kind: 'earner'; npcId: string }
+  | { kind: 'letgo'; npcId: string }
   | { kind: 'goals' }
   | { kind: 'howto' }
   | { kind: 'confirm'; title: string; text: string; yes: string; onYes: () => void; danger?: boolean };

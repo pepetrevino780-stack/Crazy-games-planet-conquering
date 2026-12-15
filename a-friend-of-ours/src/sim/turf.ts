@@ -17,6 +17,7 @@ import {
   spend,
 } from './helpers';
 import { rand, randRange } from './rng';
+import { noteWarSeen } from './letgo';
 import { addRivalStat, recordMove, rivalForFaction, rivalPhaseMult } from './rivals';
 
 export function isAdjacentToPlayer(s: GameState, data: GameData, blockId: string): boolean {
@@ -118,6 +119,7 @@ export function resolveWar(s: GameState, ctx: SimContext): WarResult | null {
   const def = data.block.get(war.blockId);
   const block = s.blocks[war.blockId];
   const won = rand(s) < war.pWin;
+  noteWarSeen(s);
   const lossAtt = F.attackerLosses(war.sent, war.pWin, randRange(s, 0.7, 1.3));
   const lossDef = F.defenderLosses(block.defenders, war.pWin, randRange(s, 0.7, 1.3));
   const survivors = war.sent - lossAtt;
@@ -219,6 +221,7 @@ export function rivalAttack(
   if (!def || !odds || block?.owner !== 'player') return null;
   const { sent, pRival } = odds;
   const rivalWon = rand(s) < pRival;
+  noteWarSeen(s);
   const lossDef = F.defenderLosses(block.defenders, pRival, randRange(s, 0.7, 1.3));
   const lossAtt = F.attackerLosses(sent, pRival, randRange(s, 0.7, 1.3));
   if (rivalWon) {

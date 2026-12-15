@@ -23,6 +23,7 @@ import { ownerName } from './city';
 import { NATURAL_BREAKS } from './adbreaks';
 import { AwayDetails, RestButton, RestModal } from './retention';
 import { EarnerPicker } from './earnerpicker';
+import { LetGoDialog } from './letgo';
 import { FamiliesModal } from './families';
 
 function close(adBreak = true): void {
@@ -538,6 +539,8 @@ export function ModalHost() {
       return <NpcInfo id={m.npcId} />;
     case 'earner':
       return <EarnerPicker npcId={m.npcId} />;
+    case 'letgo':
+      return <LetGoDialog npcId={m.npcId} />;
     case 'confirm':
       return <Confirm m={m} />;
   }

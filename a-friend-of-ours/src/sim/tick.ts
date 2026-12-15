@@ -8,6 +8,7 @@ import { dailyBribes, stepMeters } from './meters';
 import { dailyRivals, weeklyRivals } from './rivals';
 import { resolveWar } from './turf';
 import { tickVisits } from './storylets/visits';
+import { dailyExCrew } from './letgo';
 import { tickTipoff } from './tipoff';
 
 export const STEP_MS = 100;
@@ -24,6 +25,7 @@ function newDay(s: GameState, ctx: SimContext, hidden: boolean): void {
   const paid = payWages(s, ctx, econ.wagesPerDay);
   const upkeepPaid = econ.upkeepPerDay <= 0 || spend(s, econ.upkeepPerDay);
   dailyCrew(s, ctx, paid, hidden);
+  dailyExCrew(s, ctx, hidden);
   dailyBribes(s, ctx);
   dailyRivals(s, ctx, hidden);
   dailyPets(s, ctx, upkeepPaid);

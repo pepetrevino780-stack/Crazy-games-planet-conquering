@@ -1051,7 +1051,8 @@ img.emblem {
 }
 
 /* Earner picker (0.4.0) */
-.earner-opt .name {
+.earner-opt .name,
+.letgo-opt .name {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1073,7 +1074,8 @@ img.emblem {
   outline: 2px solid var(--gold);
   outline-offset: -6px;
 }
-.earner-opt .px-btn {
+.earner-opt .px-btn,
+.letgo-opt .px-btn {
   min-height: 44px;
   max-width: 40%;
   white-space: normal;
@@ -1289,6 +1291,9 @@ img.emblem {
   gap: 4px;
   pointer-events: none;
   width: min(340px, calc(100vw - 16px));
+}
+.toast-stack.under-modal {
+  z-index: 45;
 }
 .toast-stack:empty,
 .toast-stack:has(> .toasts:empty:only-child) {

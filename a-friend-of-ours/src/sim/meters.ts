@@ -18,6 +18,7 @@ import {
 } from './helpers';
 import { pick } from './rng';
 import { jailCrewMember } from './crew';
+import { ratPressureMult } from './letgo';
 
 /** Crew and family modifiers on one agency's pressure (bookkeeper, lawyer, cautious, loudmouth, faction). */
 export function pressureMods(s: GameState, data: GameData, a: AgencyId): { mult: number; add: number } {
@@ -51,7 +52,7 @@ export function pressure(s: GameState, data: GameData, a: AgencyId): number {
     const owned = s.businesses[def.id]?.owned ?? 0;
     const p = def.pressure[a] ?? 0;
     if (!owned || !p) continue;
-    if (p > 0) positive += owned * p;
+    if (p > 0) positive += owned * p * ratPressureMult(s, data, def.id);
     else fronts += owned * p;
   }
   // Big cats draw the vice squad and the beat cops (SPEC §12).
@@ -97,7 +98,7 @@ export function raidTarget(s: GameState, data: GameData, a: AgencyId): string | 
     if (def.front) continue;
     const b = s.businesses[def.id];
     const active = (b?.owned ?? 0) - (b?.closedCopies ?? 0);
-    const p = active * (def.pressure[a] ?? 0);
+    const p = active * (def.pressure[a] ?? 0) * ratPressureMult(s, data, def.id);
     if (p > bestP) {
       bestP = p;
       best = def.id;

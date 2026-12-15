@@ -10,7 +10,7 @@ import { OfferToast } from './desk';
 import { BreakNudge, TipoffPanel } from './retention';
 import { FirstHint } from './guides';
 import { showingOperation } from './operation';
-import { toasts } from './uistate';
+import { modals, toasts } from './uistate';
 import { DESK_TOP, officeArtRect } from '../scenes/officeArt';
 
 /** Elements a toast must never cover. Headers count by their text, not their full-width box. */
@@ -130,10 +130,12 @@ function candidates(): Spot[] {
 }
 
 function place(stack: HTMLElement): void {
-  stack.classList.remove('tight');
+  stack.classList.remove('tight', 'under-modal');
   if (best(stack) > 0) {
     stack.classList.add('tight');
-    best(stack);
+    // A dialog that fills the screen (phones) leaves no clean spot: the toasts wait behind it rather than
+    // cover the line the player is reading. They are still there, dimmed, and the stack re-places on close.
+    if (best(stack) > 0 && document.querySelector('.modal')) stack.classList.add('under-modal');
   }
 }
 
@@ -167,6 +169,7 @@ export function ToastStack() {
   const inGame = hasGame() && screen.value === 'game';
   const offer = inGame && tab.value === 'desk' && !showingOperation();
   void layout.value; // re-place on rotation
+  void modals.value.length; // and when a dialog opens or closes over the stack
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;

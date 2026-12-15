@@ -1,4 +1,4 @@
-import type { AgencyId, MeterId, Owner } from '../content/types';
+import type { AgencyId, LetGoOption, MeterId, Owner } from '../content/types';
 import { AGENCIES } from '../content/types';
 import type { SimContext } from './context';
 import type { Appearance, GameState } from './state';
@@ -6,6 +6,7 @@ import type { BuyMode } from './economy';
 import { buyBusiness, buyUpgrade, computeEconomy, hustle } from './economy';
 import { buyClickUpgrade } from './hustle';
 import { assignCrew, fireCrew, hireCrew, promoteCapo } from './crew';
+import { letGo } from './letgo';
 import { buyLuxury, buyOfficeItem, buyPet, doActivity, feedPets, setOfficePick } from './lifestyle';
 import { crisis, payBribe, raid } from './meters';
 import { payTribute, rivalForFaction } from './rivals';
@@ -48,6 +49,7 @@ export type Action =
   | { type: 'leavePlace' }
   | { type: 'hireCrew'; roleId: string }
   | { type: 'fireCrew'; npcId: string }
+  | { type: 'letGo'; npcId: string; option: LetGoOption }
   | { type: 'assignCapo'; npcId: string; districtId: string }
   | { type: 'assignCrew'; npcId: string; target: string }
   | { type: 'payBribe'; agency: AgencyId; level: number }
@@ -187,6 +189,8 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
       return hireCrew(s, ctx, a.roleId) !== null;
     case 'fireCrew':
       return fireCrew(s, ctx, a.npcId);
+    case 'letGo':
+      return letGo(s, ctx, a.npcId, a.option);
     case 'assignCapo':
       return s.npcs[a.npcId]?.role === 'capo'
         ? assignCrew(s, data, a.npcId, a.districtId)

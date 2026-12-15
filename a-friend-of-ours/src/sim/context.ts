@@ -37,7 +37,19 @@ export type SimEvent =
   | { type: 'rivalMove'; kind: 'expand' | 'attack' | 'took' | 'lost'; faction: string; blockId: string }
   | {
       type: 'crew';
-      kind: 'hired' | 'fired' | 'snitch' | 'defect' | 'jailed' | 'released' | 'unpaid' | 'promoted';
+      kind:
+        | 'hired'
+        | 'fired'
+        | 'snitch'
+        | 'defect'
+        | 'jailed'
+        | 'released'
+        | 'unpaid'
+        | 'promoted'
+        | 'talked'
+        | 'grudge'
+        | 'quiet'
+        | 'returned';
       npcId: string;
     }
   | { type: 'pet'; kind: 'unfed' | 'grown'; petId: string }

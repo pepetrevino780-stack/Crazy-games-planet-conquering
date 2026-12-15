@@ -36,6 +36,23 @@ export interface NpcState {
   name?: string; // generated crew only
   portrait?: string;
   generated?: boolean;
+  /** 0.4.0: what they were part of while on the crew (wars fought, crew visits sat in on); counts toward the
+   *  chance they talk once let go. Saves from before have none. */
+  seen?: { wars: number; visits: number };
+}
+
+/** Someone you let go (0.4.0). The outcome was rolled when they left and lands on dueDay, in active play only. */
+export interface ExCrewRecord {
+  npcId: string;
+  option: 'plain' | 'envelope' | 'word' | 'away';
+  outcome: 'quiet' | 'grudge' | 'talk';
+  dueDay: number;
+  done: boolean;
+  rackets: string[];
+  rival?: FactionId;
+  /** Talkers can turn up again later (a headline for now; a visit once the draft card is approved). */
+  returnDay?: number;
+  returned?: boolean;
 }
 
 export interface RivalState {
@@ -192,6 +209,10 @@ export interface GameState {
   chapter: { id: number; beat: number; completed: boolean };
   ending: string | null;
   silence: { untilDay: number; closedId?: string } | null;
+  /** 0.4.0: people you let go, and what is still coming from them. Saves from before have none. */
+  exCrew?: ExCrewRecord[];
+  /** 0.4.0: rackets an ex-crew member told the cops about, drawing extra pressure until untilDay. */
+  ratTips?: { businessId: string; untilDay: number }[];
   offers: { hotStreakReadyAtMs: number; favorsDay: number; favorsUsed: number; awayEarned: number };
   lastCrisisMs: number;
   counters: { npc: number };

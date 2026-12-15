@@ -8,6 +8,7 @@ import { applyEffects } from './effects';
 import { evalCondition } from './conditions';
 import { cardEligible, pickFromPool, pickOfficeCard, readyStoryCard } from './selector';
 import { rememberChoice } from '../memory';
+import { noteVisitSeen } from '../letgo';
 
 export type VisitTarget = 'office' | 'encounter';
 
@@ -134,6 +135,7 @@ export function chooseOption(s: GameState, ctx: SimContext, target: VisitTarget,
   applyEffects(s, ctx, card.options[i].effects);
   ctx.cause = undefined;
   rememberChoice(s, ctx, card, i);
+  noteVisitSeen(s, card.speaker);
   s.stats.visitsAnswered += 1;
   if (target === 'office') {
     const oak = ctx.data.item.get('desk_oak');

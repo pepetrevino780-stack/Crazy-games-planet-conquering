@@ -158,18 +158,10 @@ function CrewCard({ n }: { n: NpcState }) {
       )}
       <div class="row" style={{ justifyContent: 'flex-end' }}>
         <Btn
+          id={`letgo-${n.id}`}
           class="red"
-          tip={t('tip.fire')}
-          onClick={() =>
-            openModal({
-              kind: 'confirm',
-              title: t('crew.fire'),
-              text: t('crew.fire_confirm', { name }),
-              yes: t('crew.fire'),
-              danger: true,
-              onYes: () => dispatch({ type: 'fireCrew', npcId: n.id }),
-            })
-          }
+          tip={t('tip.letgo.open', { name })}
+          onClick={() => openModal({ kind: 'letgo', npcId: n.id })}
         >
           {t('crew.fire')}
         </Btn>

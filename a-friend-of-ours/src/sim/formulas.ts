@@ -275,3 +275,18 @@ export function bribeEscalation(
 export function incomeTier(netPerSecond: number): number {
   return netPerSecond < 10 ? 0 : Math.floor(Math.log10(netPerSecond));
 }
+
+/** 0.4.0 §8: the chance someone you let go talks. `factors` is the summed risk (base, loyalty, time, what they
+ *  saw, traits, heat). Fear takes off up to fearWeight until the high-Fear line; past it Fear stops helping and the
+ *  daily rat roll's multiplier applies instead (people who are terrified talk to get away from you). */
+export function letGoTalkChance(
+  factors: number,
+  fear: number,
+  r: { fearWeight: number; min: number; max: number },
+  highFear: number,
+  highFearMult: number,
+): number {
+  const terrified = fear > highFear;
+  const p = Math.min(r.max, Math.max(r.min, factors - (terrified ? 0 : (fear / 100) * r.fearWeight)));
+  return terrified ? Math.min(1, p * highFearMult) : p;
+}

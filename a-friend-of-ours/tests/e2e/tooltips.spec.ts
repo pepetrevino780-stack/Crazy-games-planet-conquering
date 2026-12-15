@@ -81,6 +81,19 @@ test('every button, link and control on the main pages has a tooltip', async ({ 
       missing['city:place'] = await untipped(page);
       await page.click('#city-panel button[aria-label]', { timeout: 5000 });
     }
+    if (t === 'crew') {
+      // The Let go dialog: the risk line, its reasons and the four ways out all explain themselves.
+      await page.evaluate(() =>
+        (window as unknown as { __afoo: { dispatch: (a: unknown) => void } }).__afoo.dispatch({
+          type: 'hireCrew',
+          roleId: 'muscle',
+        }),
+      );
+      await page.locator('[id^="letgo-"]').first().click({ timeout: 5000 });
+      await expect(page.locator('#letgo-chance')).toBeVisible();
+      missing['crew:letgo'] = await untipped(page);
+      await closeModals(page);
+    }
     if (t === 'hq')
       for (const p of await page.locator('[id^="hq-page-"]').all()) {
         await p.click({ timeout: 5000 });

@@ -369,6 +369,54 @@ export interface CrewData {
   };
   traits: TraitDef[];
   namePools: { first: string[]; last: string[]; nicknames: string[]; women?: string[] };
+  letGo: LetGoRules;
+}
+
+export type LetGoOption = 'plain' | 'envelope' | 'word' | 'away';
+
+/** Letting someone go (0.4.0, crew.json "letGo"): the chance they talk, the options, what follows. */
+export interface LetGoRules {
+  note: string;
+  base: number;
+  loyaltyPivot: number;
+  loyaltyWeight: number;
+  perDayOnCrew: number;
+  daysCap: number;
+  perRacketKnown: number;
+  knowsRacketEveryDays: number;
+  perWar: number;
+  perVisit: number;
+  perUnpaidDay: number;
+  traits: Record<string, number>;
+  sawSomethingTag: string;
+  sawSomething: number;
+  heatWeight: number;
+  fearWeight: number;
+  min: number;
+  max: number;
+  bands: { medium: number; high: number };
+  grudge: {
+    base: number;
+    lowLoyaltyBelow: number;
+    lowLoyaltyAdd: number;
+    traits: Record<string, number>;
+    max: number;
+    rivalDefenders: number;
+  };
+  options: Record<
+    LetGoOption,
+    {
+      wageDays: number;
+      talkMult: number;
+      grudgeMult: number;
+      fearAtLeast?: number;
+      backfireTalkMult?: number;
+      backfireGrudgeMult?: number;
+    }
+  >;
+  talk: { cops: number; da: number; pressureMult: number; pressureDays: number; racketsTold: number };
+  consequenceDays: [number, number];
+  returnAfterDays: [number, number];
 }
 
 // ---------- npcs.json ----------
