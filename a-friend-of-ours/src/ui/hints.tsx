@@ -6,10 +6,9 @@ import { t } from '../i18n';
 import { storage } from '../platform';
 import type { GameState } from '../sim/state';
 import { data, S, tab } from '../store';
+import { DONE_KEY as KEY, parseDone } from './hintstore';
 import { tutorialActive } from './tutorial';
 import { modals, story } from './uistate';
-
-const KEY = 'afoo.hints';
 
 interface HintDef {
   id: string;
@@ -61,7 +60,7 @@ let lastSeen = 0;
 
 function loadDone(): Record<string, true> {
   try {
-    return JSON.parse(storage().getItem(KEY) ?? '{}') as Record<string, true>;
+    return parseDone(storage().getItem(KEY));
   } catch {
     return {};
   }

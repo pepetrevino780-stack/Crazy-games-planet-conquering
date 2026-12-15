@@ -24,10 +24,12 @@
   --good: #5fbf6a;
   --bad: #e0573f;
   --ui: 1;
-  --safe-t: env(safe-area-inset-top, 0px);
-  --safe-b: env(safe-area-inset-bottom, 0px);
-  --safe-l: env(safe-area-inset-left, 0px);
-  --safe-r: env(safe-area-inset-right, 0px);
+  /* Inside an iframe env() is 0 on Android and ignores the iframe's place on iOS: the CrazyGames SDK sets
+     --safe-area-inset-* for the part of each inset that covers the game (and updates it on rotation). */
+  --safe-t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-l: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --safe-r: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --title: 'Press Start 2P', monospace;
   --body: 'VT323', monospace;
   /* Type scale: Press Start 2P at 8/12/16/24 px for titles, numbers and buttons; VT323 at 18 px or more. */

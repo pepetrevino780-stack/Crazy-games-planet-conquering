@@ -1,14 +1,33 @@
-# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.4.0)
+# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.4.1)
 
 Everything the CrazyGames developer portal asks for, plus what was checked and what still blocks release.
 Requirements as read on docs.crazygames.com (SDK v3 intro, game, video ads, data, user, requirements, covers,
-preview videos) in December 2026.
+preview videos, Basic Launch metrics) in December 2026.
+
+## 0. Step by step in the developer portal
+
+1. **Build both zips:** `npm run release:crazygames`. It type-checks, builds, size-checks and zips twice:
+   - `a-friend-of-ours-basic-launch.zip`: SDK on (saves, gameplay events, locale, mute), **ads compiled out**.
+   - `a-friend-of-ours-full-launch.zip`: the same game with SDK video ads.
+2. **Basic Launch (now):** upload `a-friend-of-ours-basic-launch.zip`. Basic Launch disables ads, and the SDK only
+   reports that when a request fails, so the Full Launch build would show video buttons that do nothing until
+   tapped. The Basic build never shows one.
+3. Fill in the form from §1–§4: HTML5, **both orientations**, **Progress Save on**, PEGI 12, English and Spanish,
+   the description and controls.
+4. Upload the three covers from `docs/store/` (§5) and the two preview videos:
+   `preview_landscape_1920x1080.mp4` and `preview_portrait_1080x1620.mp4` (§6).
+5. **Run the CrazyGames QA tool** on the uploaded build, desktop and its mobile view; check that the SDK calls it
+   lists match §7.
+6. **Play it on a real phone** from the portal's preview link, in both orientations (rotate mid-visit).
+7. Submit. Basic Launch runs 7–21 days (500 plays); watch the four metrics in §10.
+8. **When invited to Full Launch:** upload `a-friend-of-ours-full-launch.zip` as the new version, run the QA tool
+   again (rewarded ads: Hot streak on the desk, favor in a visit, Double it on the away screen), then submit.
 
 ## 1. Upload
 
 | Field | Value |
 |---|---|
-| File | `a-friend-of-ours-crazygames.zip`, made with `npm run build:crazygames && npm run check:size && npm run zip` (rename the output). 169 files, 12.4 MB, `index.html` at the root, relative paths only, SDK v3 `<script>` in `<head>` before the game. |
+| File | Basic Launch: `a-friend-of-ours-basic-launch.zip`; Full Launch: `a-friend-of-ours-full-launch.zip`. Both made by `npm run release:crazygames` (§0); `index.html` at the root, relative paths only, SDK v3 `<script>` in `<head>` before the game. Sizes in §9. |
 | Engine | HTML5 (Phaser 4 + Preact, Vite build) |
 | Orientation | **Both** (landscape and portrait). The game never locks orientation. |
 | Progress Save | **On.** Saves go through `SDK.data`; if the toggle is off the SDK throws `dataModuleDisabled` and the game falls back to localStorage without breaking. |
@@ -75,26 +94,24 @@ Rules checked: no borders; no text except the title (the "PORT HAVEN · 1972" ta
 re-running `tools/art/title.py`); no icons, logos or buttons; sharp pixel art drawn at integer scale (not upscaled
 blur). The only other lettering is the "HOTEL" neon in the skyline art.
 
-## 6. Preview videos: shot list
+## 6. Preview videos (`docs/store/`)
 
-Two videos are required: **landscape 1920 × 1080 (16:9)** and **portrait 1080 × 1620 (2:3)**. Each 15–20 s,
-≤ 50 MB, no sound, real gameplay at real speed (no fast-forward). No black-screen or logo intro, no black bars, no
-mouse cursor, no "Play now" or promotional text, no app or social icons. The first frame is the static cover.
+| File | Size | Length |
+|---|---|---|
+| `preview_landscape_1920x1080.mp4` | 1920 × 1080 (16:9), H.264, 30 fps, no sound, 3.2 MB | 18.7 s |
+| `preview_portrait_1080x1620.mp4` | 1080 × 1620 (2:3), H.264, 30 fps, no sound, 2.3 MB | 18.7 s |
 
-**How to record:** use the itch build (`npm run build:itch`, then serve `dist/`; it has no ads and no SDK overlay)
-in a browser window sized exactly 1920 × 1080 (or 1080 × 1620) at zoom 100 %, with the cursor hidden. Prepare saves
-for the later shots with Settings → Export/Import rather than speeding footage up. Touch-style taps read better than
-clicks; a Playwright `recordVideo` session at those viewport sizes gives cursor-free footage.
+Recorded from the real game at real speed (no fast-forward) by `tools/video/record.cjs` (how to remake them in
+`tools/video/README.md`). The first frame is the static cover (1.5 s); no black or logo intro, no black bars, no
+cursor, no tooltips, no ad buttons, no "Play now" or promotional text.
 
-| # | Time | Landscape 16:9 | Portrait 2:3 |
-|---|---|---|---|
-| 1 | 0.0–1.5 s | The landscape cover as a still frame | The portrait cover as a still frame |
-| 2 | 1.5–4.0 s | Office: quick taps on the desk, "+$" pops, cash counter climbing | Same, office fills the top half, cash panel below |
-| 3 | 4.0–7.0 s | Buy Protection ×10, then switch to OPERATION: the new sprites pop onto the street, income /s rises | Same; the street strip runs full width |
-| 4 | 7.0–10.5 s | A visitor sits down (Lou with the envelope); pick an option; the meters tick | Visit card over the office; tap option 2 |
-| 5 | 10.5–13.5 s | City map: start a turf war on a block, the block flips to your color | Same, map scrolled to the waterfront |
-| 6 | 13.5–16.0 s | The newspaper headline slides in ("Raid on…"), then the raid scene | Same |
-| 7 | 16.0–18.5 s | Rank-up stamp ("Made"), back to the office at night with income ticking | Same; end on the office |
+| # | Time | Shot |
+|---|---|---|
+| 1 | 0.0–1.5 s | The cover as a still frame |
+| 2 | 1.5–4.8 s | The first minutes: taps on the desk, "+$" pops, the first two Protection routes bought, the street fills |
+| 3 | 4.8–8.8 s | An hour and a half in: the Operation at ×10, three rackets bought, income climbing |
+| 4 | 8.8–13.2 s | A visit: Velvet in a white suit sits down, an answer is picked |
+| 5 | 13.2–18.7 s | The City: a fight for a Bellini block, the block taken, back to the map |
 
 ## 7. SDK integration, as verified
 
@@ -118,6 +135,11 @@ every SDK call. CrazyGames' own QA tool has not been run yet (§8).
 
 ## 8. Still blocking release
 
+**v0.4.1 (launch pass):** two zips, one per launch (§0); mature-only content and its icons stripped from the
+bundle; safe areas from the SDK; crisis lines with nothing to take; seen hints stay seen; preview videos (§6).
+Both zips were played through the UI with the real SDK in local mode, including a return 2 hours later: no
+console errors, Basic zip with zero video buttons, Full zip with a rewarded ad paid only on `adFinished`.
+
 Rebuilt for v0.4.0 (the "Big update": engagement features, escalating prices, tooltips on everything, the
 Hustle row, the Earner picker, families and City zoom, Let go, office stages, pet idles, Muscle squads; see
 CHANGELOG). Ads are unchanged since v0.3.3 (retention P0 fixes: time away costs nothing, Hot streak price, favor
@@ -139,8 +161,11 @@ mode: first visit lands in the tutorial with no title, SDK calls in the right or
 5. **Play on a real phone** in both orientations: rotate mid-visit, mid-war and during an ad (ROADMAP M14).
    Mid-visit rotation is covered by the e2e test; a real device isn't.
 6. **One manual Chapter 1 run** to beat 12 (ROADMAP M11; the sim reaches it at 188 min).
-7. **Record the two preview videos** (§6).
+7. ~~Record the two preview videos.~~ **Done in 0.4.1** (§6).
 8. **Turn on Progress Save** in the submission form (§1).
+9. **Two layout calls waiting for you** (CHANGELOG 0.4.1, "Not changed"): the office art at ×1 leaves about half
+   the stage empty at three common iframe sizes (a SPEC §15.1 change), and heat can still rise while away
+   (SPEC §5.9).
 
 Not blocking:
 - Sound effects are synthesized in-game (original). CC0 packs (Kenney) can replace any of them by dropping files
@@ -153,8 +178,8 @@ Not blocking:
 
 | Budget | Target | Measured |
 |---|---|---|
-| Initial download (gz) | ≤ 5 MB | 1.28 MB by `check:size` (counts all art); 661 KB actually fetched before the title, 959 KB before the Desk is playable |
-| Total build | ≤ 25 MB | 14.09 MB, 169 files (CrazyGames limit 250 MB / 1500 files) |
+| Initial download (gz) | ≤ 5 MB | 1.33 MB by `check:size` (counts all art); about 0.7 MB actually fetched before the title, under 1 MB before the Desk is playable (measured at 0.3.x) |
+| Total build | ≤ 25 MB | 14.24 MB unzipped, 166 files; each zip 12.43 MB (CrazyGames limits: 50 MB initial, 250 MB / 1500 files total) |
 | Time to playable, 4G mid phone | ≤ 4 s | ≈ 1 s of CPU to the title at 4× CPU slowdown; plus download ≈ 0.6 s on fast 4G (9 Mbps) or ≈ 3.5 s on slow 4G (1.6 Mbps). Real phone not measured. |
 | FPS | 60 | 52–60 fps at 4× CPU slowdown in headless Chromium (software GL); real phone not measured |
 | Sim step | < 1 ms | avg 0.019 ms, p99 0.059 ms, max 2.9 ms over a 4-hour run (`npm run sim`) |
