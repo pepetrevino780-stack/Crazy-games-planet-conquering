@@ -7,6 +7,7 @@ import { blockInfo, rivalAttitude, strengthTrend, threatenedBlocks } from '../..
 import { rivalHitOdds } from '../../src/sim/turf';
 import { blocksOwned } from '../../src/sim/helpers';
 import type { GameState } from '../../src/sim/state';
+import type { FactionId } from '../../src/content/types';
 import { data, fresh } from './setup';
 
 /** A mid-game state where families may move and attack: the city open, past the beat that starts attacks. */
@@ -19,7 +20,7 @@ function warTime(seed = 5): ReturnType<typeof fresh> {
 }
 
 /** One of your blocks bordering a hostile family (set up if the start has none), stripped of defenders. */
-function exposedBlock(s: GameState): { block: string; faction: string } {
+function exposedBlock(s: GameState): { block: string; faction: FactionId } {
   const faction = Object.values(s.rivals).find(
     (r) => r.factionId !== s.player.factionId && r.id !== data.faction.get(s.player.factionId!)?.rivalId,
   )!.factionId;

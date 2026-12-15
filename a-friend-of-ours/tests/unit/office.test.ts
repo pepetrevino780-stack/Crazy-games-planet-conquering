@@ -133,11 +133,11 @@ describe('office: what needs the stage', () => {
     s.respect = 500;
     s.lifetimeEarnings = 1e6;
     s.player.factionId = 'ferro';
-    expect(evalCondition(s, data, ceremony.when)).toBe(false);
+    expect(evalCondition(s, data, ceremony.when, { roll: false })).toBe(false);
     expect(nextRankGate(s, data)?.office).toEqual({ have: 0, need: 1 });
     s.cash = 1e6;
     repairStage(s, ctx);
-    expect(evalCondition(s, data, ceremony.when)).toBe(true);
+    expect(evalCondition(s, data, ceremony.when, { roll: false })).toBe(true);
     const capo = data.card.get('ch1_story_capo');
     if (!capo) throw new Error('no capo');
     expect(JSON.stringify(capo.when)).toContain('"officeStage","gte":3');
