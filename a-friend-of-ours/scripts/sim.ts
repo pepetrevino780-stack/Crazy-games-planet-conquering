@@ -1,28 +1,50 @@
-// npm run sim -- --hours 4 [--origin kid] [--seed 7] [--cps 3] [--faction ferro]
-// Headless balance simulation (SPEC §5.10): a "normal player" bot plays Chapter 1 and prints a pacing report.
+// npm run sim -- --hours 4 [--origin kid] [--seed 7] [--cps 3] [--faction ferro] [--bot greedy|casual]
+//                 [--costGrowth 1.10] [--no-extra100] [--compare]
+// Headless balance simulation (SPEC §5.10): a player bot plays Chapter 1 and prints a pacing report. --compare
+// runs both bots on both origins at the data's costGrowth and at --costGrowth, side by side (docs/RETENTION.md P2).
+import type { GameData } from '../src/content/types';
 import { loadGameData } from '../src/content/load';
 import { makeContext } from '../src/sim/context';
 import { createInitialState, DEFAULT_APPEARANCE, type GameState } from '../src/sim/state';
 import { reduce, type Action } from '../src/sim/reducer';
 import { step, STEP_MS } from '../src/sim/tick';
-import { computeEconomy, nextUpgradeCost, quoteBuy } from '../src/sim/economy';
-import { attackOdds, attackBlockReason, soldierPrice } from '../src/sim/turf';
-import { optionAllowed } from '../src/sim/storylets/visits';
-import { bribeCost } from '../src/sim/meters';
+import { computeEconomy } from '../src/sim/economy';
 import { formatMoney } from '../src/sim/formulas';
 import { blocksOwned } from '../src/sim/helpers';
-import { roleUnlocked } from '../src/sim/crew';
+import { nextRankGate } from '../src/sim/ranks';
 import { serialize } from '../src/sim/save';
+import { BOTS, think, type BotKind } from './simbot';
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 }
 
+/** The game data with the sim's what-if overrides (never written back: loadGameData's copy stays untouched). */
+function simData(costGrowth?: number, extra100 = true): GameData {
+  const base = loadGameData('portal12');
+  if (costGrowth === undefined && extra100) return base;
+  const strip = (d: GameData['economy']['businesses'][number]) =>
+    extra100 ? d : { ...d, extraUpgradeAt: [] };
+  const businesses = base.economy.businesses.map(strip);
+  return {
+    ...base,
+    economy: { ...base.economy, costGrowth: costGrowth ?? base.economy.costGrowth, businesses },
+    business: new Map(businesses.map((d) => [d.id, d])),
+  };
+}
+
 export interface SimReport {
   milestones: Record<string, number>; // minutes
   beats: Record<number, number>;
   visits: number;
+  /** What the bot holds when beat 12 starts: crew per role, copies per racket, soldiers, blocks. */
+  atBeat12?: {
+    crew: Record<string, number>;
+    copies: Record<string, number>;
+    soldiers: number;
+    blocks: number;
+  };
   wars: number;
   raids: number;
   final: {
@@ -48,8 +70,15 @@ export function runSim(opts: {
   cps: number;
   faction: 'ferro' | 'bellini';
   quiet?: boolean;
+  /** Player bot (default greedy, the reference player the pacing tests pin). */
+  bot?: BotKind;
+  /** What-if business cost growth (default: data/economy.json). */
+  costGrowth?: number;
+  /** The low tiers' extra ×2 at 100 owned (default on, as in data). */
+  extra100?: boolean;
 }): SimReport {
-  const data = loadGameData('portal12');
+  const data = simData(opts.costGrowth, opts.extra100 ?? true);
+  const bot = opts.bot ?? 'greedy';
   const ctx = makeContext(data);
   const s: GameState = createInitialState(
     { name: 'Bot', appearance: DEFAULT_APPEARANCE, originId: opts.origin },
@@ -60,6 +89,7 @@ export function runSim(opts: {
   const milestones: Record<string, number> = {};
   const beats: Record<number, number> = { 1: 0 };
   let visits = 0;
+  let atBeat12: SimReport['atBeat12'];
   let botRng = opts.seed * 7919 + 13;
   const botRand = () => (botRng = (botRng * 1103515245 + 12345) % 2147483648) / 2147483648;
   const totalSteps = Math.floor((opts.hours * 3600000) / STEP_MS);
@@ -79,111 +109,25 @@ export function runSim(opts: {
     for (const e of ctx.events) {
       if (e.type === 'visitStarted') visits++;
       if (e.type === 'beat' && beats[e.beat] === undefined) beats[e.beat] = Math.round(mins() * 10) / 10;
+      if (e.type === 'beat' && e.beat === 12 && !atBeat12) atBeat12 = holdings(s);
       if (e.type === 'rankUp') mark(`rank ${e.rank}`);
       if (e.type === 'chapterEnd') mark('chapter end');
+      if (e.type === 'tipoff' && e.kind === 'arrived') mark('first tipoff');
+      if (e.type === 'beat' && e.beat >= 3) mark('beat 3');
+    }
+    if (s.player.rankIndex === 0 && milestones['made 30%'] === undefined && i % 10 === 0) {
+      if ((nextRankGate(s, data)?.progress ?? 0) >= 0.3) mark('made 30%');
     }
     ctx.events.length = 0;
-    // Clicking: busy at the start, occasional later (like the reference sim).
-    const cps = mins() < 20 ? opts.cps : mins() < 60 ? 1 : 0.3;
-    clickDebt += cps * (STEP_MS / 1000);
+    // Clicking: busy at the start, occasional later (per bot).
+    clickDebt += BOTS[bot].cps(mins(), opts.cps) * (STEP_MS / 1000);
     while (clickDebt >= 1) {
       act({ type: 'hustleClick' });
       clickDebt -= 1;
     }
-    if (i % 10 !== 0) continue; // the bot thinks once a second
-    const econ = computeEconomy(s, data);
-
-    // Visits: read for ~6 s, pick an allowed option (prefers the first), read the result for 3 s.
-    for (const target of ['office', 'encounter'] as const) {
-      const v = target === 'office' ? s.visits.current : s.places.encounter;
-      if (!v) continue;
-      const age = s.clock.activeMs - v.startedMs;
-      if (v.empty) act({ type: 'leavePlace' });
-      else if (v.stage === 'waiting' && age > 6000) {
-        const card = data.card.get(v.cardId)!;
-        const allowed = card.options.map((_, k) => k).filter((k) => optionAllowed(s, data, card, k));
-        // The family offer joins the family asked for (--faction), so both families' paths get simulated.
-        const joins = allowed.find((k) =>
-          card.options[k].effects.some((e) => 'setFaction' in e && e.setFaction === opts.faction),
-        );
-        const pick =
-          joins ??
-          (allowed.length > 1 && botRand() < 0.35
-            ? allowed[1 + Math.floor(botRand() * (allowed.length - 1))]
-            : allowed[0]);
-        if (pick !== undefined) act({ type: 'chooseOption', target, index: pick });
-      } else if (v.stage === 'result' && age > 9000) act({ type: 'dismissVisit', target });
-    }
-
-    // Buying: best payback first (businesses and upgrades), within 1.6× of the best, like the reference.
-    for (let n = 0; n < 20; n++) {
-      const opts2: { ratio: number; cost: number; a: Action }[] = [];
-      for (const row of econ.rows) {
-        if (!row.unlocked) continue;
-        const q = quoteBuy(s, data, row.def.id, 1);
-        const per = row.def.baseIncome * Math.pow(2, row.upgrades) * row.mult;
-        if (q.count > 0 || q.reason === 'cash')
-          opts2.push({
-            ratio: q.cost / per,
-            cost: q.cost,
-            a: { type: 'buyBusiness', id: row.def.id, mode: 1 },
-          });
-        const uc = nextUpgradeCost(s, data, row.def.id);
-        if (uc !== null && row.gross > 0)
-          opts2.push({ ratio: uc / row.gross, cost: uc, a: { type: 'buyUpgrade', id: row.def.id } });
-      }
-      for (const u of data.economy.click.upgrades) {
-        if (!s.unlocked[`click:${u.id}`] && u.cost < s.cash * 0.25)
-          opts2.push({ ratio: 0, cost: u.cost, a: { type: 'buyClickUpgrade', id: u.id } });
-      }
-      if (!opts2.length) break;
-      opts2.sort((a, b) => a.ratio - b.ratio);
-      const best = opts2[0].ratio;
-      const choice = opts2.find((o) => o.cost <= s.cash && o.ratio <= best * 1.6);
-      if (!choice || !act(choice.a)) break;
-    }
+    if (i % BOTS[bot].thinkEvery !== 0) continue; // the bot looks at the game every second (casual: 5 s)
+    const econ = think({ s, ctx, data, act, rand: botRand, faction: opts.faction }, bot);
     for (const row of econ.rows) if (s.businesses[row.def.id]?.owned) mark(`first ${row.def.id}`);
-
-    // Turf: expand when the lots are nearly full.
-    if (s.flags.city_unlocked && !s.war && econ.lotsUsed >= econ.capacity * 0.75) {
-      const targets = Object.keys(s.blocks)
-        .filter((id) => !attackBlockReason(s, data, id) || attackBlockReason(s, data, id) === 'no_soldiers')
-        .sort((a, b) => s.blocks[a].defenders - s.blocks[b].defenders);
-      const t = targets[0];
-      if (t) {
-        let need = 1;
-        while (need < 200 && attackOdds(s, data, t, need).pWin < 0.75) need++;
-        if (s.soldiers < need) {
-          const price = soldierPrice(s, data);
-          if (price * (need - s.soldiers) < s.cash * 0.5)
-            act({ type: 'recruitSoldiers', count: need - s.soldiers });
-        }
-        if (s.soldiers >= need) act({ type: 'startAttack', blockId: t, soldiers: need });
-      }
-    }
-    // Bribes and crew: simple thresholds.
-    for (const a of ['cops', 'vice', 'da'] as const) {
-      if (
-        s.suspicion[a] > 45 &&
-        s.bribes[a].level < 2 &&
-        bribeCost(s, data, a, s.bribes[a].level + 1) < s.cash * 0.2
-      ) {
-        act({ type: 'payBribe', agency: a, level: s.bribes[a].level + 1 });
-      }
-    }
-    const crewCap = 2 + s.player.rankIndex * 2 + blocksOwned(s).length / 4;
-    for (const role of ['earner', 'muscle']) {
-      const r = data.role.get(role)!;
-      if (
-        s.crew.length < crewCap &&
-        roleUnlocked(s, data, role) &&
-        r.hireCost < s.cash * 0.1 &&
-        r.wagePerDay * 3 < econ.netPerSec * 120
-      ) {
-        act({ type: 'hireCrew', roleId: role });
-      }
-    }
-    if (s.lifestyle.pets && s.meters.anxiety > 70) act({ type: 'doActivity', id: 'church' });
 
     if (i % (10 * 60 * Number(arg('every', '20'))) === 0 && !opts.quiet) {
       log.push(
@@ -212,6 +156,7 @@ export function runSim(opts: {
     milestones,
     beats,
     visits,
+    atBeat12,
     wars: s.stats.warsWon + s.stats.warsLost,
     raids: s.stats.raids,
     final: {
@@ -229,6 +174,18 @@ export function runSim(opts: {
   };
 }
 
+function holdings(s: GameState): NonNullable<SimReport['atBeat12']> {
+  const crew: Record<string, number> = {};
+  for (const id of s.crew) {
+    const n = s.npcs[id];
+    if (n && n.status !== 'gone' && n.status !== 'defected')
+      crew[n.role ?? '?'] = (crew[n.role ?? '?'] ?? 0) + 1;
+  }
+  const copies: Record<string, number> = {};
+  for (const [id, b] of Object.entries(s.businesses)) if (b.owned) copies[id] = b.owned;
+  return { crew, copies, soldiers: s.soldiers, blocks: blocksOwned(s).length };
+}
+
 function stepStats(t: Float64Array): { avg: number; p99: number; max: number } {
   const sorted = Float64Array.from(t).sort();
   const sum = t.reduce((a, b) => a + b, 0);
@@ -239,20 +196,64 @@ function stepStats(t: Float64Array): { avg: number; p99: number; max: number } {
   };
 }
 
+const TARGETS =
+  'Targets (SPEC §5.10): protection <10 s · numbers <1 min · bar 5–8 min · made 25–40 min · capo 80–110 min · chapter 3–4 h · 60–90 visits';
+
+/** --compare: both bots × both origins at the data's growth and at --costGrowth, as one table. */
+function compare(hours: number, alt: number): void {
+  const keys = [
+    'first numbers',
+    'first bar',
+    'first tipoff',
+    'beat 3',
+    'made 30%',
+    'rank 1',
+    'rank 2',
+    'chapter end',
+  ];
+  const head = ['bot', 'origin', 'growth', ...keys, 'visits', 'raids'];
+  console.log(head.join(' | '));
+  for (const bot of ['greedy', 'casual'] as const)
+    for (const origin of ['kid', 'heir'])
+      for (const g of [loadGameData('portal12').economy.costGrowth, alt]) {
+        const r = runSim({
+          hours,
+          origin,
+          seed: Number(arg('seed', '7')),
+          cps: 3,
+          faction: 'ferro',
+          quiet: true,
+          bot,
+          costGrowth: g,
+        });
+        const cells = keys.map((k) => (r.milestones[k] === undefined ? '—' : String(r.milestones[k])));
+        console.log([bot, origin, g.toFixed(2), ...cells, r.visits, r.raids].join(' | '));
+      }
+  console.log(`\n${TARGETS} (minutes of active play; — = not reached in ${hours} h)`);
+}
+
 if (process.argv[1]?.includes('sim')) {
   const hours = Number(arg('hours', '4'));
-  const origin = arg('origin', 'heir');
+  const growth = arg('costGrowth', '');
+  if (process.argv.includes('--compare')) {
+    compare(hours, Number(growth || '1.10'));
+    process.exit(0);
+  }
   const r = runSim({
     hours,
-    origin,
+    origin: arg('origin', 'heir'),
     seed: Number(arg('seed', '7')),
     cps: Number(arg('cps', '3')),
     faction: arg('faction', 'ferro') as 'ferro',
+    bot: arg('bot', 'greedy') as BotKind,
+    costGrowth: growth ? Number(growth) : undefined,
+    extra100: !process.argv.includes('--no-extra100'),
   });
   console.log('\nMilestones (active minutes):');
   for (const [k, v] of Object.entries(r.milestones)) console.log(`  ${k.padEnd(22)} ${v}`);
   console.log('Beats reached (minute):', JSON.stringify(r.beats));
   console.log(`Visits: ${r.visits}  wars: ${r.wars}  raids: ${r.raids}`);
+  if (r.atBeat12) console.log('At beat 12:', JSON.stringify(r.atBeat12));
   const f = r.final;
   console.log(
     `Final: day ${f.day}, cash ${formatMoney(f.cash)}, lifetime ${formatMoney(f.lifetime)}, respect ${Math.floor(f.respect)}, blocks ${f.blocks}, net ${formatMoney(f.netPerSec)}/s`,
@@ -264,7 +265,5 @@ if (process.argv[1]?.includes('sim')) {
   console.log(
     `Sim step: avg ${st.avg.toFixed(3)} ms · p99 ${st.p99.toFixed(3)} ms · max ${st.max.toFixed(2)} ms (SPEC §22: < 1 ms, hard fail > 4 ms)`,
   );
-  console.log(
-    '\nTargets (SPEC §5.10): protection <10 s · numbers <1 min · bar 5–8 min · made 25–40 min · capo 80–110 min · chapter 3–4 h · 60–90 visits',
-  );
+  console.log(`\n${TARGETS}`);
 }

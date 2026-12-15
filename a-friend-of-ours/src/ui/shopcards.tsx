@@ -2,12 +2,14 @@
 // words ("Anxiety −10 · Greed +3"). Owned cards get a gold border and OWNED; locked ones say why.
 import type { ComponentChildren } from 'preact';
 import { L, money, t } from '../i18n';
+import { activityRose } from './activities';
 import { activityBlockReason, activityPrice, activityUnlocked, lifestyleCost } from '../sim/lifestyle';
 import { computeEconomy } from '../sim/economy';
 import { data, dispatch, S } from '../store';
 import type { ActivityDef } from '../content/types';
 import { Btn, Icon } from './components';
 import { rankGoal } from './locks';
+import { officeLockWhy } from './officerepairs';
 
 /** "+5" / "−10" with a real minus sign. */
 export function signed(n: number): string {
@@ -79,13 +81,25 @@ export function ShopCard(props: {
   );
 }
 
-function BuyFor({ cost, onBuy }: { cost: number; onBuy: () => void }) {
+function BuyFor({
+  cost,
+  onBuy,
+  effects,
+  lock,
+}: {
+  cost: number;
+  onBuy: () => void;
+  effects: string[];
+  /** Why it can't be bought yet, beyond cash (the office stage it needs). */
+  lock?: string | null;
+}) {
   const s = S();
   return (
     <Btn
       class="gold buy"
-      disabled={s.cash < cost}
-      why={t('why.need', { amount: money(cost) })}
+      disabled={!!lock || s.cash < cost}
+      why={lock ?? t('why.need', { amount: money(cost) })}
+      tip={t('tip.buy_item', { effects: effects.join(' · ') })}
       onClick={onBuy}
     >
       {money(cost)}
@@ -110,7 +124,13 @@ export function LuxuryList({ items }: { items?: string[] }) {
               flavor={t(`lux.${l.id}.desc`)}
               owned={s.lifestyle.owned.includes(l.id)}
               lockedWhy={s.chapter.id < l.chapter ? t('lock.chapter', { chapter: l.chapter }) : null}
-              action={<BuyFor cost={cost} onBuy={() => dispatch({ type: 'buyLuxury', id: l.id })} />}
+              action={
+                <BuyFor
+                  cost={cost}
+                  effects={effectWords({ anxiety: l.anxiety, greed: l.greed, fedsSpike: l.fedsSpike })}
+                  onBuy={() => dispatch({ type: 'buyLuxury', id: l.id })}
+                />
+              }
             />
           );
         })}
@@ -129,6 +149,7 @@ export function PetList({ items }: { items?: string[] }) {
           class="red block"
           disabled={s.cash < feedCost}
           why={t('why.need', { amount: money(feedCost) })}
+          tip={t('tip.feed')}
           onClick={() => dispatch({ type: 'feedPets' })}
         >
           {t('pets.feed', { cost: money(feedCost) })}
@@ -150,7 +171,9 @@ export function PetList({ items }: { items?: string[] }) {
                 note={st && st.unfedDays > 0 ? <div class="bad-t">{t('pets.hungry')}</div> : undefined}
                 action={
                   <BuyFor
+                    effects={effectWords(p.effects as Effects, p.upkeepPerDay)}
                     cost={lifestyleCost(s, data, p.cost)}
+                    lock={officeLockWhy(p.id)}
                     onBuy={() => dispatch({ type: 'buyPet', id: p.id })}
                   />
                 }
@@ -176,7 +199,9 @@ export function OfficeItemList() {
           owned={s.lifestyle.officeItems.includes(it.id)}
           action={
             <BuyFor
+              effects={effectWords(it.effects as Effects, it.upkeepPerDay)}
               cost={lifestyleCost(s, data, it.cost)}
+              lock={officeLockWhy(it.id)}
               onBuy={() => dispatch({ type: 'buyOfficeItem', id: it.id })}
             />
           }
@@ -225,6 +250,7 @@ export function ActivityCards() {
                   class="gold buy"
                   disabled={reason === 'cash'}
                   why={t('why.need', { amount: money(price) })}
+                  tip={activityRose(net)}
                   onClick={() => dispatch({ type: 'doActivity', id: a.id })}
                 >
                   {price > 0 ? money(price) : t('ui.go')}

@@ -2,6 +2,8 @@ import type { BusinessDef, GameData } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState } from './state';
 import * as F from './formulas';
+import { clickStats, clickValueFrom } from './hustle';
+import { wageMult } from './prices';
 import {
   activeCrew,
   addCash,
@@ -135,10 +137,13 @@ export function wagesPerDay(s: GameState, data: GameData): number {
     data.economy.wageScaling.exponent,
   );
   let total = 0;
+  const seen: Record<string, number> = {};
   for (const npc of activeCrew(s)) {
     const role = data.role.get(npc.role ?? 'muscle');
     if (!role) continue;
-    let mult = 1;
+    // Each extra member of a role is paid more than the one before (escalation.hire.wageGrowth).
+    const index = (seen[role.id] = (seen[role.id] ?? -1) + 1);
+    let mult = wageMult(data, index);
     for (const t of npc.traits) mult *= data.trait.get(t)?.wageMult ?? 1;
     total += role.wagePerDay * mult;
   }
@@ -150,17 +155,6 @@ export function upkeepPerDay(s: GameState, data: GameData): number {
   for (const id of Object.keys(s.lifestyle.pets)) total += data.pet.get(id)?.upkeepPerDay ?? 0;
   for (const id of s.lifestyle.officeItems) total += data.item.get(id)?.upkeepPerDay ?? 0;
   return total;
-}
-
-export function clickStats(s: GameState, data: GameData): { flat: number; pct: number } {
-  let flat = 0;
-  let pct = 0;
-  for (const u of data.economy.click.upgrades) {
-    if (!s.unlocked[`click:${u.id}`]) continue;
-    flat += u.effect.flat ?? 0;
-    pct += u.effect.pct ?? 0;
-  }
-  return { flat, pct };
 }
 
 export function computeEconomy(s: GameState, data: GameData): EconomySnapshot {
@@ -192,7 +186,7 @@ export function computeEconomy(s: GameState, data: GameData): EconomySnapshot {
       closed,
       shuttered,
       upgrades: b.upgrades,
-      upgradesAvailable: F.upgradesAvailable(b.owned, data.economy.upgrade.thresholds),
+      upgradesAvailable: F.upgradesAvailable(b.owned, upgradeThresholds(def, data)),
       mult,
       gross,
       skim,
@@ -205,7 +199,6 @@ export function computeEconomy(s: GameState, data: GameData): EconomySnapshot {
   const wages = wagesPerDay(s, data);
   const upkeep = upkeepPerDay(s, data);
   const daySec = data.economy.dayLengthMs / 1000;
-  const click = clickStats(s, data);
   return {
     rows,
     byId: new Map(rows.map((r) => [r.def.id, r])),
@@ -217,7 +210,7 @@ export function computeEconomy(s: GameState, data: GameData): EconomySnapshot {
     lotsUsed: used,
     capacity,
     globalMult: gm,
-    clickValue: F.clickValue(click.flat + data.economy.click.flat - 1, 1, gross, click.pct),
+    clickValue: clickValueFrom(data, clickStats(s, data), gross),
   };
 }
 
@@ -294,11 +287,23 @@ export function buyBusiness(s: GameState, ctx: SimContext, id: string, mode: Buy
   return true;
 }
 
+/** Owned counts that unlock a ×2 upgrade: the shared 1/10/25/50 plus the racket's own extra ones (the low tiers
+ *  get a fifth at 100, so the cheap rackets keep paying off late; docs/RETENTION.md P2). */
+export function upgradeThresholds(def: BusinessDef, data: GameData): number[] {
+  const extra = def.extraUpgradeAt;
+  return extra?.length ? [...data.economy.upgrade.thresholds, ...extra] : data.economy.upgrade.thresholds;
+}
+
+/** The owned count of the next ×2 milestone (null when all are reached), for the store bar's progress bar. */
+export function nextUpgradeAt(def: BusinessDef, data: GameData, owned: number): number | null {
+  return upgradeThresholds(def, data).find((t) => owned < t) ?? null;
+}
+
 export function nextUpgradeCost(s: GameState, data: GameData, id: string): number | null {
   const def = data.business.get(id);
   const b = s.businesses[id];
   if (!def || !b) return null;
-  const avail = F.upgradesAvailable(b.owned, data.economy.upgrade.thresholds);
+  const avail = F.upgradesAvailable(b.owned, upgradeThresholds(def, data));
   if (b.upgrades >= avail) return null;
   const u = data.economy.upgrade;
   return F.upgradeCost(def.baseCost, b.upgrades, u.baseCostMult, u.costGrowthPerUpgrade);
@@ -309,14 +314,6 @@ export function buyUpgrade(s: GameState, ctx: SimContext, id: string): boolean {
   if (cost === null || !spend(s, cost)) return false;
   s.businesses[id].upgrades += 1;
   ctx.events.push({ type: 'upgrade', id });
-  return true;
-}
-
-export function buyClickUpgrade(s: GameState, ctx: SimContext, id: string): boolean {
-  const u = ctx.data.economy.click.upgrades.find((x) => x.id === id);
-  if (!u || s.unlocked[`click:${id}`] || !spend(s, u.cost)) return false;
-  s.unlocked[`click:${id}`] = true;
-  ctx.events.push({ type: 'upgrade', id: `click:${id}` });
   return true;
 }
 

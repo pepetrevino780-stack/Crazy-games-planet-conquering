@@ -29,9 +29,28 @@
      "en": "Better shoes",
      "es": "Mejores zapatos"
     },
+    "desc": {
+     "en": "Good soles for a long day of errands and collections.",
+     "es": "Buenas suelas para un largo día de recados y cobros."
+    },
     "cost": 400,
     "effect": {
      "flat": 1
+    }
+   },
+   {
+    "id": "phone_line",
+    "name": {
+     "en": "A phone line",
+     "es": "Una línea de teléfono"
+    },
+    "desc": {
+     "en": "Your own number. People can reach you without walking to the corner booth.",
+     "es": "Tu propio número. La gente te localiza sin ir a la cabina de la esquina."
+    },
+    "cost": 1500,
+    "effect": {
+     "flat": 2
     }
    },
    {
@@ -40,9 +59,28 @@
      "en": "Know the beat",
      "es": "Conocer la calle"
     },
-    "cost": 2500,
+    "desc": {
+     "en": "You learn which doors open early and which shopkeepers pay on time.",
+     "es": "Aprendes qué puertas abren temprano y qué tenderos pagan a tiempo."
+    },
+    "cost": 4000,
     "effect": {
-     "pct": 0.01
+     "flat": 4
+    }
+   },
+   {
+    "id": "rolodex",
+    "name": {
+     "en": "A rolodex",
+     "es": "Un tarjetero"
+    },
+    "desc": {
+     "en": "Every useful name in Port Haven on a card, a turn of the wheel away.",
+     "es": "Cada nombre útil de Port Haven en una tarjeta, a un giro de rueda."
+    },
+    "cost": 15000,
+    "effect": {
+     "flat": 8
     }
    },
    {
@@ -51,7 +89,26 @@
      "en": "Street rep",
      "es": "Fama en la calle"
     },
+    "desc": {
+     "en": "People know your name now. Your calls get answered and your favors get done.",
+     "es": "La gente ya conoce tu nombre. Te contestan las llamadas y te hacen los favores."
+    },
     "cost": 60000,
+    "effect": {
+     "pct": 0.01
+    }
+   },
+   {
+    "id": "a_driver",
+    "name": {
+     "en": "A driver",
+     "es": "Un chófer"
+    },
+    "desc": {
+     "en": "Someone else drives while you make your rounds. Twice the stops in a day.",
+     "es": "Otro conduce mientras haces tu ronda. El doble de paradas al día."
+    },
+    "cost": 300000,
     "effect": {
      "pct": 0.01
     }
@@ -62,14 +119,64 @@
      "en": "Silver tongue",
      "es": "Labia de oro"
     },
+    "desc": {
+     "en": "You can talk a late payer into paying and a nervous partner into staying.",
+     "es": "Convences al moroso de que pague y al socio nervioso de que se quede."
+    },
     "cost": 1500000,
     "effect": {
      "pct": 0.02
     }
+   },
+   {
+    "id": "second_phone",
+    "name": {
+     "en": "A second phone",
+     "es": "Un segundo teléfono"
+    },
+    "desc": {
+     "en": "One line for business, one nobody knows about.",
+     "es": "Una línea para el negocio y otra que nadie conoce."
+    },
+    "cost": 8000000,
+    "effect": {
+     "pct": 0.02
+    }
+   },
+   {
+    "id": "the_ledger",
+    "name": {
+     "en": "The ledger",
+     "es": "El libro de cuentas"
+    },
+    "desc": {
+     "en": "Every debt and every favor written down. Nobody forgets what they owe you.",
+     "es": "Cada deuda y cada favor por escrito. Nadie olvida lo que te debe."
+    },
+    "cost": 40000000,
+    "effect": {
+     "pct": 0.03
+    }
+   },
+   {
+    "id": "friends_downtown",
+    "name": {
+     "en": "Friends downtown",
+     "es": "Amigos en el centro"
+    },
+    "desc": {
+     "en": "People at City Hall who take your calls. Doors open before you knock.",
+     "es": "Gente en el Ayuntamiento que te coge el teléfono. Las puertas se abren antes de llamar."
+    },
+    "cost": 200000000,
+    "effect": {
+     "pct": 0.04
+    }
    }
   ],
   "respectPerClick": 0.02,
-  "respectFromClicksCap": 30
+  "respectFromClicksCap": 30,
+  "note": "0.4.0: ten Hustle tiers; flat steps first, then % of gross income per click. know_the_beat moved from +1% at $2,500 to +$4 flat at $4,000 so the early tiers are all flat."
  },
  "businesses": [
   {
@@ -81,6 +188,9 @@
    "baseCost": 15,
    "baseIncome": 0.1,
    "lots": 1,
+   "extraUpgradeAt": [
+    100
+   ],
    "unlock": {
     "rank": 0
    },
@@ -102,6 +212,9 @@
    "baseCost": 120,
    "baseIncome": 0.9,
    "lots": 1,
+   "extraUpgradeAt": [
+    100
+   ],
    "unlock": {
     "rank": 0
    },
@@ -124,6 +237,9 @@
    "baseCost": 1500,
    "baseIncome": 9,
    "lots": 1,
+   "extraUpgradeAt": [
+    100
+   ],
    "unlock": {
     "rank": 0
    },
@@ -425,5 +541,32 @@
  },
  "midgameGuardMinutes": 3,
  "midgameSessionGuardMinutes": 5,
- "autosaveMs": 15000
+ "autosaveMs": 15000,
+ "escalation": {
+  "note": "Everything bought again costs more (SPEC §5 addition, 0.4.0). hire.growth: hire price = base × growth^(members of that role on the crew). wageGrowth: each extra member of a role is paid ×1.1 over the one before. soldiers/safehouse: × (1 + perBlock × blocks owned); safehouse also × perOwned^(safehouses already built). bribe: × (1 + perRank × rank) × (1 + perHeat × max(0, heat − heatFrom)). activity: × (1 + perTier × income tier), tier = floor(log10(net $/s)). Rackets keep costGrowth.",
+  "hire": {
+   "growth": {
+    "muscle": 1.35,
+    "earner": 1.35,
+    "bookkeeper": 1.5,
+    "lawyer": 1.5
+   },
+   "wageGrowth": 1.1
+  },
+  "soldiers": {
+   "perBlock": 0.04
+  },
+  "safehouse": {
+   "perBlock": 0.1,
+   "perOwned": 1.25
+  },
+  "bribe": {
+   "perRank": 0.25,
+   "heatFrom": 40,
+   "perHeat": 0.015
+  },
+  "activity": {
+   "perTier": 0.15
+  }
+ }
 }

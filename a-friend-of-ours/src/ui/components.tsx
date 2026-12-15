@@ -5,8 +5,9 @@ import { assetUrl } from '../assets';
 import { t } from '../i18n';
 import { fakeAd } from '../platform';
 import type { PreviewArrow } from '../sim/storylets/preview';
-import { data, S } from '../store';
+import { data, prefs } from '../store';
 import { flash, shaking } from './uistate';
+import { alarmsQuiet, motionReduced } from './motion';
 import { sfx } from '../audio';
 import { showTip } from './tips';
 
@@ -106,7 +107,12 @@ export function Modal({
         <div class="modal-title">
           <span>{title}</span>
           {onClose && (
-            <button class="px-btn ghost" aria-label={t('ui.close')} onClick={onClose}>
+            <button
+              class="px-btn ghost"
+              aria-label={t('ui.close')}
+              data-tip={t('tip.close')}
+              onClick={onClose}
+            >
               ✕
             </button>
           )}
@@ -146,10 +152,11 @@ export function Arrows({ arrows }: { arrows: PreviewArrow[] }) {
   );
 }
 
+/** The full-screen hit flash. Read prefs.value so a Settings change re-renders it; red is an alarm (Calm mode). */
 export function Flash() {
   const f = flash.value;
-  if (!f) return null;
-  if (S().settings.reducedMotion) return null;
+  const p = prefs.value;
+  if (!f || p.reducedMotion || motionReduced() || (f.tone === 'red' && alarmsQuiet())) return null;
   return <div key={f.id} class={`screen-flash ${f.tone}`} />;
 }
 
@@ -179,6 +186,8 @@ export function Btn(props: {
   title?: string;
   /** Why it is disabled ("Need $370", "Get made to unlock"). */
   why?: string;
+  /** What it does, in 1–2 lines (hover, long-press, focus). Shown after `why` when disabled. */
+  tip?: string;
   silent?: boolean;
   id?: string;
   style?: Record<string, string>;
@@ -186,7 +195,8 @@ export function Btn(props: {
   pressed?: boolean;
 }) {
   const off = !!props.disabled;
-  const tip = off ? (props.why ?? props.title) : props.title;
+  const does = props.tip ?? props.title;
+  const tip = off ? [props.why, does].filter(Boolean).join('\n') || undefined : does;
   return (
     <button
       id={props.id}

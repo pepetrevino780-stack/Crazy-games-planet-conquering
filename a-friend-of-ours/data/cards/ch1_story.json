@@ -139,7 +139,7 @@
    "once": true,
    "weight": 1,
    "cooldownDays": 0,
-   "when": {"all": [{"beat": {"eq": 7}}, {"rank": {"eq": 0}}, {"stat": "respect", "gte": 150}, {"stat": "lifetime", "gte": 50000}, {"faction": ["ferro", "bellini"]}, {"not": {"flag": "never_made", "eq": true}}]},
+   "when": {"all": [{"beat": {"eq": 7}}, {"rank": {"eq": 0}}, {"stat": "respect", "gte": 150}, {"stat": "lifetime", "gte": 50000}, {"stat": "officeStage", "gte": 1}, {"faction": ["ferro", "bellini"]}, {"not": {"flag": "never_made", "eq": true}}]},
    "text": {"en": "A back room. A candle. A picture of a saint. Six men watch you. \"Once you come in,\" Sal says, \"you don't go out. Understand?\"", "es": "Un cuarto trasero. Una vela. La estampa de un santo. Seis hombres te miran. \"Una vez que entras\", dice Sal, \"ya no sales. ¿Entendido?\""},
    "options": [
     {"label": {"en": "\"I understand.\"", "es": "\"Entiendo.\""}, "effects": [{"rankUp": true}, {"unlockTattoo": "family_mark"}, {"add": {"respect": 25, "fear": 5, "anxiety": 5}}, {"beat": 8}], "result": {"en": "You're a friend of ours now.", "es": "Ahora eres uno de los nuestros."}},
@@ -176,7 +176,7 @@
    "once": true,
    "weight": 1,
    "cooldownDays": 0,
-   "when": {"all": [{"beat": {"eq": 10}}, {"flag": "big_raid_done", "eq": true}, {"rank": {"eq": 1}}, {"stat": "respect", "gte": 600}, {"stat": "lifetime", "gte": 2000000}, {"blocks": {"gte": 4}}]},
+   "when": {"all": [{"beat": {"eq": 10}}, {"flag": "big_raid_done", "eq": true}, {"rank": {"eq": 1}}, {"stat": "respect", "gte": 600}, {"stat": "lifetime", "gte": 2000000}, {"blocks": {"gte": 4}}, {"stat": "officeStage", "gte": 3}]},
    "text": {"en": "\"Your numbers are the best in the family,\" Tommy says, tapping a ledger. \"Congratulations. You're a capo. Your crew is your problem now. So are their mistakes.\"", "es": "\"Tus números son los mejores de la familia\", dice Tommy, tocando un libro de cuentas. \"Felicidades. Eres capo. Tu gente ahora es tu problema. Y sus errores también.\""},
    "options": [
     {"label": {"en": "Take the crew", "es": "Tomar el mando"}, "effects": [{"rankUp": true}, {"add": {"respect": 50, "greed": 5}}, {"beat": 11}], "result": {"en": "The men stand when you walk in now.", "es": "Ahora los hombres se ponen de pie cuando entras."}}

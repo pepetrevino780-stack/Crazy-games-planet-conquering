@@ -1,5 +1,6 @@
 // Settings (SPEC §15.5, §18, §19): language, sound, volumes, text size, reduced motion, your name, save
 // export/import/reset, and the way to the credits screen.
+import { resetFirstHints } from './guides';
 import { useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { exportSave, importSave } from '../sim/save';
@@ -219,6 +220,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         ]}
         onPick={(v) => setPrefs({ reducedMotion: v })}
       />
+      <div class="h-title">{t('settings.calm')}</div>
+      <Seg
+        value={!!p.calm}
+        options={[
+          { v: false, label: t('ui.off') },
+          { v: true, label: t('ui.on') },
+        ]}
+        onPick={(v) => setPrefs({ calm: v })}
+      />
+      <div class="dim" style={{ fontSize: 'var(--b-s)' }}>
+        {t('settings.calm_note')}
+      </div>
       {hasGame() && screen.value === 'game' && <NameSection />}
       {hasGame() && screen.value === 'game' && (
         <Btn
@@ -232,6 +245,20 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           {t('settings.replay_tutorial')}
         </Btn>
       )}
+      <Btn
+        id="btn-reset-hints"
+        class="navy"
+        tip={t('settings.guides_note')}
+        onClick={() => {
+          resetFirstHints();
+          toast(t('toast.hints_reset'), 'good');
+        }}
+      >
+        {t('settings.reset_hints')}
+      </Btn>
+      <div class="dim" style={{ fontSize: 'var(--b-s)' }}>
+        {t('settings.guides_note')}
+      </div>
       {hasGame() && screen.value === 'game' && <SaveSection />}
       {hasGame() && screen.value === 'game' && (
         <Btn

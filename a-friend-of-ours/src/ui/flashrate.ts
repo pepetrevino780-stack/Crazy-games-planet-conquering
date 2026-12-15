@@ -16,6 +16,12 @@ export const FLASH = {
   warShotMs: 350,
   /** Strip neon: the flicker ticker. A sign goes dark for one tick and is never dark two ticks running. */
   neonTickMs: 250,
+  /** City (0.4.0): a family's move pings its block; one pulse this often, two pulses per ping. */
+  pingPulseMs: 600,
+  /** City (0.4.0): a block changing hands; one muzzle flash this often while the colors swap. */
+  handsShotMs: 350,
+  /** City (0.4.0): the warning plaque on a threatened border block brightens and dims once per cycle. */
+  threatCycleMs: 1200,
   /** Full-screen hit flash (raid, crisis, rank-up, war won): at most one this often; extra ones are dropped. */
   screenFlashGapMs: 400,
 } as const;
@@ -28,4 +34,14 @@ export function nextNeonDark(wasDark: boolean, roll: number, chance = 0.05): boo
 /** Whether a new full-screen flash may start, given when the last one did. */
 export function screenFlashAllowed(lastAtMs: number | null, nowMs: number): boolean {
   return lastAtMs === null || nowMs - lastAtMs >= FLASH.screenFlashGapMs;
+}
+
+/** Which effects may play (docs/RETENTION.md F5, A6). Reduced motion, from Settings or the system, stops every
+ *  flash and blinking light; Calm mode stops the alarms (raid flash, police light bars, war muzzle flashes). */
+export function effectsAllowed(
+  p: { reducedMotion: boolean; calm?: boolean },
+  systemReduce: boolean,
+): { motion: boolean; alarms: boolean } {
+  const motion = !(p.reducedMotion || systemReduce);
+  return { motion, alarms: motion && !p.calm };
 }

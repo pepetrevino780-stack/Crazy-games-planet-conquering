@@ -3,6 +3,7 @@ import { AGENCIES } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState } from './state';
 import * as F from './formulas';
+import { bribeMult } from './prices';
 import { closeCopies } from './economy';
 import {
   activeCrew,
@@ -17,6 +18,8 @@ import {
 } from './helpers';
 import { pick } from './rng';
 import { jailCrewMember } from './crew';
+import { ratPressureMult } from './letgo';
+import { officeAnxietyRelief } from './office';
 
 /** Crew and family modifiers on one agency's pressure (bookkeeper, lawyer, cautious, loudmouth, faction). */
 export function pressureMods(s: GameState, data: GameData, a: AgencyId): { mult: number; add: number } {
@@ -50,7 +53,7 @@ export function pressure(s: GameState, data: GameData, a: AgencyId): number {
     const owned = s.businesses[def.id]?.owned ?? 0;
     const p = def.pressure[a] ?? 0;
     if (!owned || !p) continue;
-    if (p > 0) positive += owned * p;
+    if (p > 0) positive += owned * p * ratPressureMult(s, data, def.id);
     else fronts += owned * p;
   }
   // Big cats draw the vice squad and the beat cops (SPEC §12).
@@ -89,14 +92,14 @@ export function activeThreats(s: GameState): number {
 }
 
 /** Most pressured business type for an agency (fronts are never raided). */
-function raidTarget(s: GameState, data: GameData, a: AgencyId): string | null {
+export function raidTarget(s: GameState, data: GameData, a: AgencyId): string | null {
   let best: string | null = null;
   let bestP = 0;
   for (const def of data.economy.businesses) {
     if (def.front) continue;
     const b = s.businesses[def.id];
     const active = (b?.owned ?? 0) - (b?.closedCopies ?? 0);
-    const p = active * (def.pressure[a] ?? 0);
+    const p = active * (def.pressure[a] ?? 0) * ratPressureMult(s, data, def.id);
     if (p > bestP) {
       bestP = p;
       best = def.id;
@@ -201,7 +204,7 @@ export function anxietyRelief(s: GameState, data: GameData): number {
   let r = 0;
   for (const id of Object.keys(s.lifestyle.pets)) r += data.pet.get(id)?.effects.anxietyRelief ?? 0;
   for (const id of s.lifestyle.officeItems) r += Number(data.item.get(id)?.effects.anxietyRelief ?? 0);
-  return r;
+  return r + officeAnxietyRelief(s, data);
 }
 
 export function fearResting(s: GameState, data: GameData): number {
@@ -211,12 +214,22 @@ export function fearResting(s: GameState, data: GameData): number {
   return data.agencies.meters.fear.restingValue + pts * data.lifestyle.passive.fearRestPerPetPoint;
 }
 
-/** One fixed step of meter movement. */
-export function stepMeters(s: GameState, ctx: SimContext, dtSec: number): void {
+/**
+ * One fixed step of meter movement. `hidden` (a short tab switch caught up): heat may settle but never climbs past
+ * the raid line, and no raid or crisis fires, as for longer absences (applyOffline).
+ */
+export function stepMeters(s: GameState, ctx: SimContext, dtSec: number, hidden = false): void {
   const data = ctx.data;
   const rate = data.agencies.movementPerSecond;
+  const raidLine = data.agencies.thresholds.raid - 1;
   for (const a of AGENCIES) {
-    s.suspicion[a] = F.suspicionStep(s.suspicion[a], target(s, data, a), rate, dtSec);
+    const was = s.suspicion[a];
+    const next = F.suspicionStep(was, target(s, data, a), rate, dtSec);
+    if (hidden) {
+      s.suspicion[a] = next > was ? Math.min(next, Math.max(was, raidLine)) : next;
+      continue;
+    }
+    s.suspicion[a] = next;
     checkThresholds(s, ctx, a);
   }
   const M = data.agencies.meters;
@@ -239,7 +252,7 @@ export function bribeCost(s: GameState, data: GameData, a: AgencyId, level: numb
     s.lifetimeEarnings,
     B.lifetimeDivisor,
     B.exponent,
-    factionPerk(s, data, 'bribeCostMult', 1),
+    factionPerk(s, data, 'bribeCostMult', 1) * bribeMult(s, data, a),
   );
 }
 

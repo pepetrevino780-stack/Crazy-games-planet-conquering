@@ -7,8 +7,10 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { hasGame, screen, tab } from '../store';
 import { layout } from './layout';
 import { OfferToast } from './desk';
+import { BreakNudge, TipoffPanel } from './retention';
+import { FirstHint } from './guides';
 import { showingOperation } from './operation';
-import { toasts } from './uistate';
+import { modals, toasts } from './uistate';
 import { DESK_TOP, officeArtRect } from '../scenes/officeArt';
 
 /** Elements a toast must never cover. Headers count by their text, not their full-width box. */
@@ -26,8 +28,13 @@ const KEEP_CLEAR = [
   '#visit',
   '.tut-box',
   '.modal',
+  // The City legend holds the Families button.
+  '#city-legend',
 ];
 const HEADERS = '.h-title';
+/** Navigation costs more to cover than content: a toast on the tabs blocks the way out, one on a row does not. */
+const HEAVY = new Set(['.topbar', '.tabbar', '.subtabs', '.scene-toggle']);
+const HEAVY_WEIGHT = 10;
 const GAP = 8;
 
 interface Box {
@@ -35,6 +42,7 @@ interface Box {
   top: number;
   right: number;
   bottom: number;
+  weight?: number;
 }
 
 /** A plain copy: DOMRect fields are prototype getters, so spreading a DOMRect loses them. */
@@ -64,7 +72,7 @@ function keepClear(stack: HTMLElement): Box[] {
     for (const el of document.querySelectorAll(sel)) {
       if (stack.contains(el)) continue;
       const b = visibleBox(el);
-      if (b) boxes.push(b);
+      if (b) boxes.push(HEAVY.has(sel) ? { ...b, weight: HEAVY_WEIGHT } : b);
     }
   for (const el of document.querySelectorAll(HEADERS)) {
     if (stack.contains(el)) continue;
@@ -111,6 +119,13 @@ function candidates(): Spot[] {
     const chipClash = chip && chip.right > vw - right - w;
     out.push({ top: Math.max(below, chipClash ? chip.bottom : 0) + GAP, right, width: w });
   }
+  // 1b. On the City: the map's top-right corner. The right column is all legend, soldiers and places there.
+  if (stage && tab.peek() === 'city')
+    out.push({
+      top: stage.top + GAP,
+      right: vw - stage.right + GAP,
+      width: Math.min(width, stage.width - 2 * GAP),
+    });
   // 2. Under the top bar, on the right.
   if (bar) out.push({ top: bar.bottom + GAP, right: GAP, width });
   // 3. Just above the tab bar, on the right (the stack is then measured from its bottom edge).
@@ -119,10 +134,12 @@ function candidates(): Spot[] {
 }
 
 function place(stack: HTMLElement): void {
-  stack.classList.remove('tight');
+  stack.classList.remove('tight', 'under-modal');
   if (best(stack) > 0) {
     stack.classList.add('tight');
-    best(stack);
+    // A dialog that fills the screen (phones) leaves no clean spot: the toasts wait behind it rather than
+    // cover the line the player is reading. They are still there, dimmed, and the stack re-places on close.
+    if (best(stack) > 0 && document.querySelector('.modal')) stack.classList.add('under-modal');
   }
 }
 
@@ -139,7 +156,7 @@ function best(stack: HTMLElement): number {
     const top = spot.top >= 0 ? spot.top : -spot.top - h;
     const left = window.innerWidth - spot.right - spot.width;
     const box = { left, top, right: left + spot.width, bottom: top + h };
-    const cost = h === 0 ? 0 : avoid.reduce((sum, b) => sum + overlap(box, b), 0);
+    const cost = h === 0 ? 0 : avoid.reduce((sum, b) => sum + overlap(box, b) * (b.weight ?? 1), 0);
     if (!pick || cost < pick.cost) pick = { spot: { ...spot, top }, cost };
     if (cost === 0) break;
   }
@@ -153,8 +170,10 @@ function best(stack: HTMLElement): number {
 export function ToastStack() {
   const ref = useRef<HTMLDivElement>(null);
   const list = toasts.value;
-  const offer = hasGame() && screen.value === 'game' && tab.value === 'desk' && !showingOperation();
+  const inGame = hasGame() && screen.value === 'game';
+  const offer = inGame && tab.value === 'desk' && !showingOperation();
   void layout.value; // re-place on rotation
+  void modals.value.length; // and when a dialog opens or closes over the stack
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -170,6 +189,9 @@ export function ToastStack() {
   });
   return (
     <div class="toast-stack" id="toast-stack" ref={ref}>
+      {inGame && <FirstHint />}
+      {inGame && <TipoffPanel />}
+      {inGame && <BreakNudge />}
       {offer && <OfferToast />}
       <div class="toasts" aria-live="polite">
         {list.map((x) => (

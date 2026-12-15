@@ -106,6 +106,8 @@ export interface BusinessDef {
   baseCost: number;
   baseIncome: number;
   lots: number;
+  /** Extra owned counts that unlock a ×2 upgrade on top of economy.upgrade.thresholds (low tiers: [100]). */
+  extraUpgradeAt?: number[];
   unlock: { rank?: number; faction?: FactionId; flag?: string; chapter?: number };
   pressure: Partial<Record<AgencyId, number>>;
   profiles: Profile[];
@@ -119,8 +121,19 @@ export interface BusinessDef {
 export interface ClickUpgrade {
   id: string;
   name: LocalizedText;
+  /** What the tier is, for its tooltip (0.4.0 Hustle row). */
+  desc: LocalizedText;
   cost: number;
   effect: { flat?: number; pct?: number };
+}
+
+/** economy.json → escalation: everything bought again costs more (0.4.0). */
+export interface EscalationData {
+  hire: { growth: Record<string, number>; wageGrowth: number };
+  soldiers: { perBlock: number };
+  safehouse: { perBlock: number; perOwned: number };
+  bribe: { perRank: number; heatFrom: number; perHeat: number };
+  activity: { perTier: number };
 }
 
 export interface EconomyData {
@@ -135,6 +148,7 @@ export interface EconomyData {
   wageScaling: { divisor: number; exponent: number };
   soldiers: { baseCost: number; growthDivisor: number; exponent: number };
   safehouseCost: number;
+  escalation: EscalationData;
   visits: {
     minGapMs: number;
     maxGapMs: number;
@@ -226,6 +240,8 @@ export interface RankGate {
   respect?: number;
   lifetime?: number;
   blocks?: number;
+  /** 0.4.0 §9: the office stage this rank needs. */
+  officeStage?: number;
   storyCard?: string;
   chapter?: number;
 }
@@ -273,6 +289,12 @@ export interface FactionsData {
     attackSizeFromNeighbors: number;
     attackSizeFlat: number;
     silenceEndPatience: number;
+    /** 0.4.0: a rival's odds of taking a border block at which it shows a warning marker. */
+    threatAt: number;
+    /** 0.4.0: daily attack chance at which a family reads as wary / hostile. */
+    attitude: { wary: number; hostile: number };
+    movesKept: number;
+    historyDays: number;
   };
   kidTitle: LocalizedText;
 }
@@ -329,6 +351,8 @@ export interface TraitDef {
   forbiddenRacketLoyaltyHit?: number;
   publicViolenceChance?: number;
   unlocksPool?: string;
+  /** 0.4.0 §11: only a heavy hitter Muscle comes with it; never rolled on other hires. */
+  heavyOnly?: boolean;
 }
 
 export interface CrewData {
@@ -349,6 +373,78 @@ export interface CrewData {
   };
   traits: TraitDef[];
   namePools: { first: string[]; last: string[]; nicknames: string[]; women?: string[] };
+  letGo: LetGoRules;
+  muscle: MuscleRules;
+}
+
+export type GradeId = 'regular' | 'tough' | 'heavy';
+
+/** 0.4.0 §11 (crew.json "muscle"): Muscle grades, top-dollar hires and squads. */
+export interface MuscleRules {
+  note: string;
+  grades: { id: GradeId; mult: number; name: LocalizedText }[];
+  /** [regular, tough, heavy], summing to 1. */
+  odds: { regular: [number, number, number]; topDollar: [number, number, number] };
+  rankShift: { tough: number; heavy: number };
+  topDollarCostMult: number;
+  heavyTraits: string[];
+  squad: {
+    size: number;
+    strengthBonus: number;
+    guardDefenseBonus: number;
+    maxByRank: Record<string, number>;
+    name: LocalizedText;
+  };
+  hurtPerSoldierLost: number;
+  hurtHeadline: LocalizedText;
+  capoLoyalty: number;
+}
+
+export type LetGoOption = 'plain' | 'envelope' | 'word' | 'away';
+
+/** Letting someone go (0.4.0, crew.json "letGo"): the chance they talk, the options, what follows. */
+export interface LetGoRules {
+  note: string;
+  base: number;
+  loyaltyPivot: number;
+  loyaltyWeight: number;
+  perDayOnCrew: number;
+  daysCap: number;
+  perRacketKnown: number;
+  knowsRacketEveryDays: number;
+  perWar: number;
+  perVisit: number;
+  perUnpaidDay: number;
+  traits: Record<string, number>;
+  sawSomethingTag: string;
+  sawSomething: number;
+  heatWeight: number;
+  fearWeight: number;
+  min: number;
+  max: number;
+  bands: { medium: number; high: number };
+  grudge: {
+    base: number;
+    lowLoyaltyBelow: number;
+    lowLoyaltyAdd: number;
+    traits: Record<string, number>;
+    max: number;
+    rivalDefenders: number;
+  };
+  options: Record<
+    LetGoOption,
+    {
+      wageDays: number;
+      talkMult: number;
+      grudgeMult: number;
+      fearAtLeast?: number;
+      backfireTalkMult?: number;
+      backfireGrudgeMult?: number;
+    }
+  >;
+  talk: { cops: number; da: number; pressureMult: number; pressureDays: number; racketsTold: number };
+  consequenceDays: [number, number];
+  returnAfterDays: [number, number];
 }
 
 // ---------- npcs.json ----------
@@ -422,6 +518,47 @@ export interface PlaceDef {
   emptyLines?: LocalizedText[];
 }
 
+/** City map zoom levels, detail thresholds and ambient life (0.4.0, data/city.json "view"). */
+export interface CityView {
+  note: string;
+  /** Multipliers of the fit scale; level index 1 = fit. */
+  levels: number[];
+  /** The first level index (1 = fit) at which each layer shows. */
+  detail: {
+    districts: number;
+    borders: number;
+    streetNames: number;
+    districtNames: number;
+    placeNames: number;
+    defenders: number;
+    life: number;
+  };
+  doubleTapMs: number;
+  wheelStepMs: number;
+  pinchStep: number;
+  /** Map labels keep this on-screen size (CSS px) at every zoom. */
+  labelCssPx: { district: number; street: number; place: number; defenders: number };
+  minimapCssWidth: number;
+  storageKey: string;
+  budgetMs: number;
+  life: {
+    smoke: [number, number][];
+    smokeEveryMs: number;
+    smokeMax: number;
+    smokeRisePx: number;
+    smokeLifeMs: number;
+    /** [y, fromX, toX] in native map pixels. */
+    boatLanes: [number, number, number][];
+    boats: number;
+    boatSpeed: number;
+    nightTint: number;
+    windowsLit: number;
+    policeCopsFrom: number;
+    policeBusyFrom: number;
+    policeMax: number;
+  };
+}
+
 export interface CityData {
   cityName: LocalizedText;
   grid: { w: number; h: number };
@@ -429,6 +566,7 @@ export interface CityData {
   blocks: BlockDef[];
   places: PlaceDef[];
   map: { art: string; native: [number, number]; cell: [number, number] };
+  view: CityView;
   placeRules: {
     visitCooldownDays: number;
     rivalBlockEncounterChance: number;
@@ -606,6 +744,93 @@ export interface AudioData {
 export type Strings = Record<string, string>;
 
 // ---------- the loaded bundle ----------
+// ---------- retention.json (docs/RETENTION.md A1–A7, F4) ----------
+export interface RetentionData {
+  favor: { nextVisitMinSec: number; nextVisitMaxSec: number };
+  tipoff: {
+    warnAt: number;
+    cooldownMinutes: number;
+    minActiveMinutes: number;
+    expireSec: number;
+    lieLow: { closeMinutes: number; suspicionDrop: number };
+    grease: { incomeMinutes: number; minCash: number; suspicionDrop: number };
+  };
+  away: { heatChangeMin: number };
+  progress: { nearPct: number };
+  restPoint: { projectHours: number[] };
+  bookkeeper: { offlineEfficiency: number; capHours: number };
+  breakNudge: { afterMinutes: number; snoozeMinutes: number };
+  calm: { tipoffExtraSec: number };
+  callbacks: { memory: number };
+}
+
+// ---------- office.json (0.4.0: Hustle desk items, office condition) ----------
+export interface ArtBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export interface OfficeData {
+  /** Hustle tier id → where its desk item (office_hustle_<id>) sits in office art pixels. */
+  hustleItems: Record<string, ArtBox>;
+  condition: OfficeCondition;
+  idles: OfficeIdles;
+}
+
+/** [x, y, w, h] in a sprite's own pixels. */
+export type Rect = [number, number, number, number];
+/** [dx, dy, holdMs]: a part's offset and how long it holds there. */
+export type IdleKey = [number, number, number];
+
+/** 0.4.0 §10: the pets' and bodyguard's idle loops, drawn in code over each sprite. */
+export interface OfficeIdles {
+  fps: number;
+  lookMs: number;
+  budgetMs: number;
+  threatPools: string[];
+  sprites: Record<string, IdleSprite>;
+}
+export interface IdleSprite {
+  breathe?: { split: number; periodMs: number };
+  acts?: { rect?: Rect; every: [number, number]; keys: IdleKey[] }[];
+  blink?: { rects: Rect[]; sample: [number, number]; every: [number, number]; ms: number };
+  look?: { rects: Rect[]; dx: number };
+  step?: { keys: IdleKey[] };
+  fish?: { tank: Rect; colors: string[]; speed: number };
+  bubbles?: { from: [number, number]; top: number; everyMs: number; speed: number; max: number };
+}
+
+/** A repair (removes `defect`) or, at stage 3, a Boss touch (adds `upgrade`, or is done by owning `item`). */
+export interface OfficeProject {
+  id: string;
+  stage: number;
+  defect?: string;
+  upgrade?: string;
+  item?: string;
+  cost: number;
+  effects: { anxietyRelief?: number; respectInVisits?: number };
+  name: LocalizedText;
+  desc: LocalizedText;
+}
+
+export interface OfficeCondition {
+  legacyStage: number;
+  maxStage: number;
+  stages: { id: number; name: LocalizedText; desc: LocalizedText }[];
+  startByOrigin: Record<string, number>;
+  /** Origin → an office item they start with (the heir's father's portrait). */
+  inherited: Record<string, string>;
+  /** Origin flavor overlays, gone once the stage reaches untilStage (or the flag is set). */
+  originDecor: Record<string, { id: string; untilStage: number; untilFlag?: string }[]>;
+  requires: { items: Record<string, number>; pets: Record<string, number> };
+  projects: OfficeProject[];
+  /** Overlay id → where office_defect_<id> / office_upgrade_<id> sits (art px). */
+  art: Record<string, ArtBox>;
+  drip: { from: [number, number]; to: [number, number]; everyMs: number; jitterMs: number; fallMs: number };
+  flicker: { everyMs: [number, number]; flickers: [number, number]; halfMs: number };
+}
+
 export interface RawData {
   economy: EconomyData;
   agencies: AgenciesData;
@@ -619,6 +844,8 @@ export interface RawData {
   chapters: ChaptersData;
   endings: EndingsData;
   audio: AudioData;
+  retention: RetentionData;
+  office: OfficeData;
   cards: Card[];
   strings: { en: Strings; es: Strings };
 }

@@ -3,9 +3,10 @@
 // Reduced motion turns all of it off.
 import { effect } from '@preact/signals';
 import type { GameState } from '../../sim/state';
-import { hasGame, prefs, S, version } from '../../store';
+import { hasGame, S, version } from '../../store';
 import { NEON, PEOPLE, POP_MS } from './draw';
 import { FLASH, nextNeonDark } from '../flashrate';
+import { motionReduced } from '../motion';
 
 /** Racket id → (copy index → pop start, performance.now clock). */
 export const pops = new Map<string, Map<number, number>>();
@@ -18,7 +19,7 @@ export interface LiveStrip {
 const live = new Set<LiveStrip>();
 
 export function reducedMotion(): boolean {
-  return prefs.peek().reducedMotion;
+  return motionReduced();
 }
 
 /** Copies past this many in one purchase appear without the cascade. */

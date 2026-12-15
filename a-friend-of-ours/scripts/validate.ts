@@ -12,6 +12,8 @@ import {
   LABEL_LIMIT,
   Npcs,
   RESULT_LIMIT,
+  Office,
+  Retention,
   Strings,
   TEXT_LIMIT,
 } from '../src/content/schemas';
@@ -40,6 +42,8 @@ check('npcs.json', Npcs);
 check('city.json', City);
 check('chapters.json', Chapters);
 check('endings.json', Endings);
+check('retention.json', Retention);
+check('office.json', Office);
 check('strings/en.json', Strings);
 check('strings/es.json', Strings);
 const cardFiles = readdirSync(join(DATA, 'cards')).filter((f) => f.endsWith('.json'));
@@ -82,6 +86,7 @@ const STATS = new Set([
   'crewSize',
   'blocks',
   'rank',
+  'officeStage',
 ]);
 const ADD_KEYS = new Set([
   'cash',
@@ -211,8 +216,173 @@ for (const { card, file } of cards) {
   const kinds = new Set<string>(cards.map((c) => c.card.kind));
   for (const p of F.hiddenOnPools)
     if (!pools.has(p)) err(`economy.json: favor.hiddenOnPools "${p}" is no card pool`);
+  for (const p of raw.office.idles.threatPools)
+    if (!pools.has(p)) err(`office.json: idles.threatPools "${p}" is no card pool`);
   for (const k of F.hiddenOnKinds)
     if (!kinds.has(k)) err(`economy.json: favor.hiddenOnKinds "${k}" is no card kind`);
+}
+{
+  const R = raw.retention;
+  if (R.favor.nextVisitMinSec > R.favor.nextVisitMaxSec)
+    err('retention.json: favor.nextVisitMinSec > nextVisitMaxSec');
+  if (R.tipoff.warnAt >= raw.agencies.thresholds.raid)
+    err(
+      `retention.json: tipoff.warnAt ${R.tipoff.warnAt} must sit below the raid line ${raw.agencies.thresholds.raid}`,
+    );
+  // An extra ×2 milestone must come after the shared ones, or it would double up an existing step.
+  const top = Math.max(...raw.economy.upgrade.thresholds);
+  for (const b of raw.economy.businesses)
+    for (const n of b.extraUpgradeAt ?? [])
+      if (n <= top)
+        err(`economy.json: ${b.id}.extraUpgradeAt ${n} must be above the shared thresholds (${top})`);
+}
+{
+  // Hustle tiers: ordered by cost, flat steps before % steps, and every tier has a desk spot inside the office.
+  const ups = raw.economy.click.upgrades;
+  ups.forEach((u, i) => {
+    if (i > 0 && u.cost <= ups[i - 1].cost)
+      err(`economy.json: click.upgrades ${u.id} must cost more than ${ups[i - 1].id}`);
+    if (!!u.effect.flat === !!u.effect.pct)
+      err(`economy.json: click.upgrades ${u.id} needs exactly one of flat or pct`);
+    if (i > 0 && u.effect.flat && ups[i - 1].effect.pct)
+      err(`economy.json: click.upgrades ${u.id} is flat after a % tier`);
+    const box = raw.office.hustleItems[u.id];
+    if (!box) err(`office.json: hustleItems has no spot for click upgrade ${u.id}`);
+    else if (box.x + box.w > 384 || box.y + box.h > 280)
+      err(`office.json: hustleItems.${u.id} leaves the office art`);
+  });
+  for (const id of Object.keys(raw.office.hustleItems))
+    if (!ups.some((u) => u.id === id)) err(`office.json: hustleItems.${id} is no click upgrade`);
+}
+{
+  // Office condition (0.4.0 §9): 3-4 projects a stage, rising costs, every overlay placed, ids that exist, and the
+  // rank cards asking for the same stage as the rank gates.
+  const C = raw.office.condition;
+  const items = new Set(raw.lifestyle.officeItems.map((i) => i.id));
+  const pets = new Set(raw.lifestyle.pets.map((p) => p.id));
+  const ids = new Set<string>();
+  for (let st = 0; st < C.maxStage; st++) {
+    const ps = C.projects.filter((p) => p.stage === st);
+    if (ps.length < 3 || ps.length > 4) err(`office.json: stage ${st} has ${ps.length} projects (3-4)`);
+  }
+  if (C.stages.length !== C.maxStage + 1)
+    err(`office.json: ${C.stages.length} stage names for stages 0-${C.maxStage}`);
+  let last = 0;
+  for (const p of C.projects) {
+    if (ids.has(p.id)) err(`office.json: project ${p.id} twice`);
+    ids.add(p.id);
+    const kinds = [p.defect, p.upgrade, p.item].filter(Boolean).length;
+    if (kinds !== 1) err(`office.json: project ${p.id} needs exactly one of defect, upgrade or item`);
+    const art = p.defect ?? p.upgrade;
+    if (art && !C.art[art]) err(`office.json: no art box for ${art}`);
+    if (p.item && !items.has(p.item)) err(`office.json: project ${p.id} names unknown office item ${p.item}`);
+    if (!p.item) {
+      if (p.cost < last) err(`office.json: project ${p.id} is cheaper than the one before (costs escalate)`);
+      last = p.cost;
+    }
+    if (p.stage >= C.maxStage) err(`office.json: project ${p.id} is past the last stage`);
+  }
+  for (const [id, box] of Object.entries(C.art))
+    if (box.x + box.w > 384 || box.y + box.h > 280) err(`office.json: art.${id} leaves the office art`);
+  for (const o of Object.keys(C.startByOrigin))
+    if (!raw.origins.origins.some((x) => x.id === o))
+      err(`office.json: startByOrigin names unknown origin ${o}`);
+  for (const o of raw.origins.origins)
+    if (C.startByOrigin[o.id] === undefined) err(`office.json: no start stage for origin ${o.id}`);
+  for (const [o, item] of Object.entries(C.inherited))
+    if (!items.has(item)) err(`office.json: inherited ${o} names unknown item ${item}`);
+  for (const [o, list] of Object.entries(C.originDecor))
+    for (const d of list) if (!C.art[d.id]) err(`office.json: originDecor ${o} ${d.id} has no art box`);
+  for (const id of Object.keys(C.requires.items))
+    if (!items.has(id)) err(`office.json: requires unknown item ${id}`);
+  for (const id of Object.keys(C.requires.pets))
+    if (!pets.has(id)) err(`office.json: requires unknown pet ${id}`);
+  for (const g of raw.factions.rankGates) {
+    if (g.officeStage === undefined) continue;
+    const want = { stat: 'officeStage', gte: g.officeStage };
+    const card = g.storyCard ? raw.cards.find((c) => c.id === g.storyCard) : undefined;
+    const has = card && JSON.stringify(card.when).includes(JSON.stringify(want));
+    if (!has)
+      err(`factions.json: rank ${g.rank} needs office stage ${g.officeStage}; its card must check it too`);
+  }
+}
+{
+  // Muscle grades and squads (0.4.0 §11): three grades climbing in strength, odds that sum to 1 and stay valid at
+  // every rank, heavy-hitter traits that exist and never come up on other hires, a squad limit for every rank.
+  const M = raw.crew.muscle;
+  const ids = M.grades.map((g) => g.id).join(',');
+  if (ids !== 'regular,tough,heavy')
+    err(`crew.json: muscle.grades must be regular, tough, heavy (got ${ids})`);
+  M.grades.forEach((g, i) => {
+    if (i > 0 && g.mult <= M.grades[i - 1].mult)
+      err(`crew.json: muscle grade ${g.id} must hit harder than the one before`);
+  });
+  for (const [k, odds] of Object.entries(M.odds)) {
+    const sum = odds.reduce((a, b) => a + b, 0);
+    if (Math.abs(sum - 1) > 1e-9) err(`crew.json: muscle.odds.${k} sums to ${sum}, not 1`);
+    const top = odds[1] + odds[2] + (M.rankShift.tough + M.rankShift.heavy) * 4;
+    if (top > 1) err(`crew.json: muscle.odds.${k} plus rankShift passes 100% by rank 4`);
+  }
+  if (M.odds.topDollar[0] >= M.odds.regular[0])
+    err('crew.json: a top-dollar hire must have better odds than a regular one');
+  const traitIds = new Map(raw.crew.traits.map((tr) => [tr.id, tr]));
+  for (const id of M.heavyTraits) {
+    const tr = traitIds.get(id);
+    if (!tr) err(`crew.json: muscle.heavyTraits names unknown trait ${id}`);
+    else if (!tr.heavyOnly) err(`crew.json: heavy-hitter trait ${id} must be heavyOnly`);
+  }
+  for (let r = 0; r <= 4; r++)
+    if (!Object.keys(M.squad.maxByRank).some((k) => Number(k) <= r))
+      err(`crew.json: muscle.squad.maxByRank has no limit for rank ${r}`);
+  for (const lang of ['en', 'es'] as const) {
+    if (!M.squad.name[lang]?.includes('{name}')) err(`crew.json: muscle.squad.name.${lang} needs {name}`);
+    for (const p of ['{name}', '{block}'])
+      if (!M.hurtHeadline[lang]?.includes(p)) err(`crew.json: muscle.hurtHeadline.${lang} needs ${p}`);
+  }
+}
+{
+  // Pet and bodyguard idles: every sprite exists, every rect and point stays inside it, breathing splits it.
+  const manifest = JSON.parse(readFileSync(join(DATA, '..', 'assets', 'manifest.json'), 'utf8')) as {
+    assets: { key: string; w?: number; h?: number }[];
+  };
+  const size = new Map(manifest.assets.map((a) => [a.key, a]));
+  for (const [key, sp] of Object.entries(raw.office.idles.sprites)) {
+    const a = size.get(key);
+    if (!a?.w || !a.h) {
+      err(`office.json: idles.${key} is no sprite in the manifest`);
+      continue;
+    }
+    const { w, h } = a;
+    const inside = ([x, y, rw, rh]: number[], what: string) => {
+      if (x + rw > w || y + rh > h)
+        err(`office.json: idles.${key} ${what} [${x}, ${y}, ${rw}, ${rh}] leaves the sprite`);
+    };
+    const point = ([x, y]: number[], what: string) => {
+      if (x >= w || y >= h) err(`office.json: idles.${key} ${what} [${x}, ${y}] leaves the sprite`);
+    };
+    if (sp.breathe && sp.breathe.split >= h)
+      err(`office.json: idles.${key} breathe split is past the sprite`);
+    sp.acts?.forEach((act, i) => act.rect && inside(act.rect, `act ${i}`));
+    sp.blink?.rects.forEach((r) => inside(r, 'blink'));
+    if (sp.blink) point(sp.blink.sample, 'blink sample');
+    sp.look?.rects.forEach((r) => inside(r, 'look'));
+    if (sp.fish) inside(sp.fish.tank, 'fish tank');
+    if (sp.bubbles) point(sp.bubbles.from, 'bubbles');
+  }
+}
+{
+  // City zoom: level 1 is the fit scale, levels climb, every detail layer can be reached, life stays on the map.
+  const V = raw.city.view;
+  const [mw, mh] = raw.city.map.native;
+  if (V.levels[0] !== 1) err('city.json: view.levels must start at 1 (fit)');
+  V.levels.forEach((l, i) => {
+    if (i > 0 && l <= V.levels[i - 1]) err(`city.json: view.levels must climb (${V.levels.join(', ')})`);
+  });
+  for (const [k, n] of Object.entries(V.detail))
+    if (n > V.levels.length) err(`city.json: view.detail.${k} = ${n} is past the last zoom level`);
+  for (const [x, y] of V.life.smoke)
+    if (x < 0 || y < 0 || x > mw || y > mh) err(`city.json: view.life.smoke [${x}, ${y}] is off the map`);
+  for (const [y] of V.life.boatLanes) if (y < 0 || y > mh) err(`city.json: boat lane y ${y} is off the map`);
 }
 if (!raw.origins.origins.some((o) => o.id === raw.origins.quickStart))
   err(`origins.json: quickStart "${raw.origins.quickStart}" is not an origin`);

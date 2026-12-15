@@ -1314,5 +1314,69 @@
   "holdRespect": 5,
   "holdFear": 3,
   "storySendShare": 0.6
+ },
+ "view": {
+  "note": "City map zoom (0.4.0). levels multiply the fit scale (the largest integer scale that shows the whole map), so every level is an integer number of device pixels per map pixel. detail: the first level index (1 = fit) at which each layer shows. life: ambient street life at close zoom; positions are in native map pixels (map.native), so a 2x map drops in without changing them. labelCssPx: map labels keep this on-screen size at every zoom (CSS px). budgetMs is the per-frame cost the scene's detail and life layers must stay under.",
+  "levels": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "detail": {
+   "districts": 1,
+   "borders": 2,
+   "streetNames": 2,
+   "districtNames": 2,
+   "placeNames": 3,
+   "defenders": 3,
+   "life": 3
+  },
+  "doubleTapMs": 280,
+  "wheelStepMs": 180,
+  "pinchStep": 1.3,
+  "minimapCssWidth": 112,
+  "storageKey": "afoo.cityView",
+  "budgetMs": 1,
+  "life": {
+   "smoke": [
+    [
+     22,
+     62
+    ],
+    [
+     118,
+     62
+    ],
+    [
+     324,
+     158
+    ]
+   ],
+   "smokeEveryMs": 1500,
+   "smokeMax": 3,
+   "smokeRisePx": 10,
+   "smokeLifeMs": 2600,
+   "boatLanes": [
+    [
+     4,
+     -12,
+     156
+    ]
+   ],
+   "boats": 2,
+   "boatSpeed": 6,
+   "nightTint": 0.55,
+   "windowsLit": 0.7,
+   "policeCopsFrom": 40,
+   "policeBusyFrom": 0,
+   "policeMax": 3
+  },
+  "labelCssPx": {
+   "district": 28,
+   "street": 20,
+   "place": 20,
+   "defenders": 18
+  }
  }
 }

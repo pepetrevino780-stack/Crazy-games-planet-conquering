@@ -6,7 +6,8 @@ import { catchUpAway } from '../../src/sim/offline';
 import { computeEconomy } from '../../src/sim/economy';
 import { target } from '../../src/sim/meters';
 import { acceptOffer, offerAvailable, offerCashCost } from '../../src/sim/offers';
-import { favorAllowed, startOfficeVisit, tickVisits, visitWaitedMs } from '../../src/sim/storylets/visits';
+import { startOfficeVisit, tickVisits, visitWaitedMs } from '../../src/sim/storylets/visits';
+import { favorAllowed } from '../../src/sim/storylets/favor';
 import { advance } from '../../src/sim/tick';
 import { midgameAllowed, type AdGuard } from '../../src/platform/adguard';
 import { NATURAL_BREAKS } from '../../src/ui/adbreaks';
@@ -207,6 +208,10 @@ describe('F5: nothing flashes faster than 3 Hz', () => {
     expect(flashHz(FLASH.warShotMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
     expect(flashHz(FLASH.neonTickMs * 2)).toBeLessThanOrEqual(MAX_FLASH_HZ);
     expect(flashHz(FLASH.screenFlashGapMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
+    // 0.4.0 City: rival pings, blocks changing hands, the threatened-block plaque.
+    expect(flashHz(FLASH.pingPulseMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
+    expect(flashHz(FLASH.handsShotMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
+    expect(flashHz(FLASH.threatCycleMs)).toBeLessThanOrEqual(MAX_FLASH_HZ);
   });
   it('a neon sign is never dark two ticks running', () => {
     let dark = false;

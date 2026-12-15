@@ -248,3 +248,77 @@ export function activityCost(
 ): number {
   return Math.max(min, Math.max(0, netIncomePerSecond) * incomeSeconds) * mult;
 }
+
+// ---------- 0.4.0 escalation: everything bought again costs more ----------
+/** The (n+1)th of something: base × growth^n (crew hires per role, safehouses built). */
+export function repeatCost(base: number, growth: number, n: number): number {
+  return base * Math.pow(growth, Math.max(0, n));
+}
+
+/** A price that grows with how much you hold: base × (1 + per × n) (soldiers and safehouses per block owned). */
+export function perHeldMult(per: number, n: number): number {
+  return 1 + per * Math.max(0, n);
+}
+
+/** Bribes cost more as you rise and as the agency gets hotter. */
+export function bribeEscalation(
+  rank: number,
+  heat: number,
+  perRank: number,
+  heatFrom: number,
+  perHeat: number,
+): number {
+  return (1 + perRank * Math.max(0, rank)) * (1 + perHeat * Math.max(0, heat - heatFrom));
+}
+
+/** Income tier: 0 under $10/s, 1 under $100/s, 2 under $1K/s … */
+export function incomeTier(netPerSecond: number): number {
+  return netPerSecond < 10 ? 0 : Math.floor(Math.log10(netPerSecond));
+}
+
+/** 0.4.0 §8: the chance someone you let go talks. `factors` is the summed risk (base, loyalty, time, what they
+ *  saw, traits, heat). Fear takes off up to fearWeight until the high-Fear line; past it Fear stops helping and the
+ *  daily rat roll's multiplier applies instead (people who are terrified talk to get away from you). */
+export function letGoTalkChance(
+  factors: number,
+  fear: number,
+  r: { fearWeight: number; min: number; max: number },
+  highFear: number,
+  highFearMult: number,
+): number {
+  const terrified = fear > highFear;
+  const p = Math.min(r.max, Math.max(r.min, factors - (terrified ? 0 : (fear / 100) * r.fearWeight)));
+  return terrified ? Math.min(1, p * highFearMult) : p;
+}
+
+// ---------- 0.4.0 §11 Muscle grades and squads ----------
+/** Grade odds [regular, tough, heavy] at a rank: each rank above Associate moves `shift` from regular. */
+export function gradeOdds(
+  base: readonly [number, number, number],
+  rank: number,
+  shift: { tough: number; heavy: number },
+): [number, number, number] {
+  const r = Math.max(0, rank);
+  const tough = base[1] + shift.tough * r;
+  const heavy = base[2] + shift.heavy * r;
+  return [Math.max(0, 1 - tough - heavy), tough, heavy];
+}
+
+/** Which grade a 0-1 roll lands on, given the odds. */
+export function rollGradeIndex(odds: readonly [number, number, number], roll: number): number {
+  if (roll < odds[0]) return 0;
+  if (roll < odds[0] + odds[1]) return 1;
+  return 2;
+}
+
+/**
+ * How hard the whole force hits per man: the Muscle's men at their grade (and squad) strength, every other
+ * soldier at 1. `men` is every soldier you have (free and on blocks), `brought` the men the Muscle brought and
+ * `strength` those men's summed strength. With fewer men than the Muscle brought (losses), the Muscle's average
+ * strength stands for all of them.
+ */
+export function forceQuality(men: number, brought: number, strength: number): number {
+  if (men <= 0 || brought <= 0) return 1;
+  if (men < brought) return strength / brought;
+  return (strength + (men - brought)) / men;
+}

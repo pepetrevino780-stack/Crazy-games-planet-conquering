@@ -15,6 +15,8 @@ import {
 import type { GameState, VisitState } from '../sim/state';
 import { offerAvailable, offerCashCost } from '../sim/offers';
 import { npcName } from '../sim/helpers';
+import { lastChoiceWith } from '../sim/memory';
+import type { ChoiceRef } from '../sim/state';
 import { data, dispatch, S, sim } from '../store';
 import { adsEnabled, rewardedAd } from '../platform';
 import { Arrows, Btn, VideoTag } from './components';
@@ -61,7 +63,8 @@ function kindLabel(card: Card): string | null {
   return null;
 }
 
-/** "Call in a favor": re-roll the visitor (rewarded ad or cash). Hidden for story visits. */
+/** "Send them away, no hard feelings" (rewarded ad or cash): the visitor leaves with no ignore effects and someone
+ *  new comes in 90–150 s later. Hidden on story, follow-up and crisis visits (favorAllowed). */
 function FavorButton() {
   const { s, ctx } = sim();
   if (!offerAvailable(s, ctx, 'favor')) return null;
@@ -74,6 +77,7 @@ function FavorButton() {
       {adsEnabled() && (
         <Btn
           class="navy"
+          tip={t('tip.favor')}
           onClick={async () => {
             const ok = await rewardedAd();
             if (ok) dispatch({ type: 'acceptOffer', offer: 'favor', viaAd: true });
@@ -86,12 +90,21 @@ function FavorButton() {
       <Btn
         class="navy"
         disabled={s.cash < cost}
+        why={t('why.need', { amount: money(cost) })}
+        tip={t('tip.favor')}
         onClick={() => dispatch({ type: 'acceptOffer', offer: 'favor', viaAd: false })}
       >
         {money(cost)}
       </Btn>
     </div>
   );
+}
+
+/** A7: "Last time: …" / "Because you chose …", so a visitor's history with the player shows. */
+function Callback({ k, ref: c, params }: { k: string; ref: ChoiceRef; params: Record<string, string> }) {
+  const label = data.card.get(c.card)?.options[c.option]?.label;
+  if (!label) return null;
+  return <div class="callback">{t(k, { label: L(label, params), day: c.day })}</div>;
 }
 
 /** Which visit, at which window size: a docked box goes back to the office after a resize or a new visitor. */
@@ -136,8 +149,13 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
   if (!card) return null;
   const params = visitParams(s, v);
   const label = kindLabel(card);
+  // Calm mode: visitors wait as long as it takes, so there is no patience bar.
   const waitLeft =
-    card.priority <= 0 && target === 'office' ? 1 - visitWaitedMs(s, v) / data.economy.visits.waitMs : null;
+    card.priority <= 0 && target === 'office' && !s.settings.calm
+      ? 1 - visitWaitedMs(s, v) / data.economy.visits.waitMs
+      : null;
+  const speaker = v.speakerId ?? card.speaker;
+  const last = v.stage === 'waiting' && !v.cause ? lastChoiceWith(s, speaker, card.id) : null;
   let n = 0;
   return (
     <div
@@ -155,6 +173,8 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
             {speakerName(s, card, v)}
           </div>
           <div class="text">{L(card.text, params)}</div>
+          {v.cause && <Callback k="visit.because" ref={v.cause} params={params} />}
+          {last && <Callback k="visit.last_time" ref={last} params={params} />}
         </div>
       </div>
       <div class="visit-body">
@@ -168,6 +188,7 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
                 return (
                   <button
                     class="px-btn opt block"
+                    data-tip={ok ? t('tip.option') : reqText(opt.requires)}
                     disabled={!ok}
                     data-opt={num}
                     onClick={() => {
@@ -190,7 +211,11 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
             <div class="row wrap" style={{ justifyContent: 'space-between' }}>
               {target === 'office' && <FavorButton />}
               {card.priority <= 0 && (
-                <Btn class="ghost" onClick={() => dispatch({ type: 'ignoreVisit', target })}>
+                <Btn
+                  class="ghost"
+                  tip={card.kind === 'note' ? t('tip.ignore_note') : t('tip.ignore')}
+                  onClick={() => dispatch({ type: 'ignoreVisit', target })}
+                >
                   {card.kind === 'note' ? t('visit.ignore_note') : t('visit.send_away')}
                 </Btn>
               )}
@@ -207,6 +232,7 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
             <Btn
               class="gold block"
               id="visit-continue"
+              tip={t('tip.continue')}
               onClick={() => dispatch({ type: 'dismissVisit', target })}
             >
               {t('ui.continue')}
@@ -226,7 +252,7 @@ function EmptyVisit({ v, overlay }: { v: VisitState; overlay?: boolean }) {
     <div class={`visit px-panel${overlay ? ' visit-overlay' : ''}`}>
       <div class="speaker">{L(place?.name)}</div>
       <div class="text">{line ? L(line) : t('place.quiet')}</div>
-      <Btn class="gold block" onClick={() => dispatch({ type: 'leavePlace' })}>
+      <Btn class="gold block" tip={t('tip.leave_place')} onClick={() => dispatch({ type: 'leavePlace' })}>
         {t('ui.continue')}
       </Btn>
     </div>

@@ -1,4 +1,13 @@
-import type { AgencyId, FactionId, GameData, LocalizedText, MeterId, Owner, Profile } from '../content/types';
+import type {
+  AgencyId,
+  FactionId,
+  GameData,
+  GradeId,
+  LocalizedText,
+  MeterId,
+  Owner,
+  Profile,
+} from '../content/types';
 import { AGENCIES } from '../content/types';
 import { pickN } from './rng';
 
@@ -36,6 +45,37 @@ export interface NpcState {
   name?: string; // generated crew only
   portrait?: string;
   generated?: boolean;
+  /** 0.4.0: what they were part of while on the crew (wars fought, crew visits sat in on); counts toward the
+   *  chance they talk once let go. Saves from before have none. */
+  seen?: { wars: number; visits: number };
+  /** 0.4.0 §11: a Muscle hire's grade (story joins and older saves: regular) and the soldiers they brought. */
+  grade?: GradeId;
+  brought?: number;
+}
+
+/** 0.4.0 §11: every five Muscle form a squad. `chief` leads (the best grade unless the player picked one);
+ *  `post` is the block it guards. Below five members the bonus stops until a hire refills it. */
+export interface Squad {
+  id: string;
+  members: string[];
+  chief: string;
+  /** True once the player picked this chief: kept until they leave the squad. */
+  picked?: boolean;
+  post?: string;
+}
+
+/** Someone you let go (0.4.0). The outcome was rolled when they left and lands on dueDay, in active play only. */
+export interface ExCrewRecord {
+  npcId: string;
+  option: 'plain' | 'envelope' | 'word' | 'away';
+  outcome: 'quiet' | 'grudge' | 'talk';
+  dueDay: number;
+  done: boolean;
+  rackets: string[];
+  rival?: FactionId;
+  /** Talkers can turn up again later (a headline for now; a visit once the draft card is approved). */
+  returnDay?: number;
+  returned?: boolean;
 }
 
 export interface RivalState {
@@ -47,6 +87,43 @@ export interface RivalState {
   scars: number;
   stats: Record<string, number>;
   startBlocks: number;
+  /** 0.4.0: the family's last moves, newest first (Families panel). Saves from before have none. */
+  moves?: RivalMove[];
+  /** 0.4.0: strength at the end of each recent day, oldest first (the trend arrow). */
+  history?: number[];
+}
+
+export interface RivalMove {
+  day: number;
+  /** expand: took a neutral block · attack: hit yours and failed · took: took yours · lost: you took theirs. */
+  kind: 'expand' | 'attack' | 'took' | 'lost';
+  blockId: string;
+}
+
+/** One answered visit: which card, which option, on which day (A7 choice callbacks). */
+export interface ChoiceRef {
+  card: string;
+  option: number;
+  day: number;
+}
+
+/** A1: a messenger warns that an agency is about to raid a racket. */
+export interface TipoffState {
+  agency: AgencyId;
+  businessId: string;
+  startedMs: number;
+  /** Hidden time while waiting, never counted toward leaving (like a visitor's). */
+  heldMs?: number;
+}
+
+/** Retention systems (docs/RETENTION.md). Missing on older saves until first used: read it through retention(s). */
+export interface RetentionState {
+  tipoff: TipoffState | null;
+  /** activeMs of each agency's last tip-off (for the cooldown). */
+  tipoffAtMs: Partial<Record<AgencyId, number>>;
+  tipoffs: number;
+  /** Most recent first, per named NPC: their last answered card (A7). */
+  memory: (ChoiceRef & { npc: string })[];
 }
 
 export interface VisitState {
@@ -55,8 +132,10 @@ export interface VisitState {
   startedMs: number;
   /** Time the game was hidden while this visitor waited: it never counts toward onIgnore (§8.4). */
   heldMs?: number;
-  /** Came from the follow-up queue (a due follow-up, a war's aftermath, the breakdown): never re-rolled. */
+  /** Came from the follow-up queue (a due follow-up, a war's aftermath, the breakdown): no favor on it. */
   followUp?: boolean;
+  /** The earlier choice that scheduled this follow-up, shown as a callback (docs/RETENTION.md A7). */
+  cause?: ChoiceRef;
   context?: Record<string, string>;
   stage: 'waiting' | 'result';
   chosen?: number;
@@ -137,7 +216,7 @@ export interface GameState {
     recentSpeakers: string[];
     storyCheckAtMs: number;
   };
-  queue: { cardId: string; dueDay: number; context?: Record<string, string> }[];
+  queue: { cardId: string; dueDay: number; context?: Record<string, string>; from?: ChoiceRef }[];
   news: NewsItem[];
   lifestyle: {
     owned: string[];
@@ -153,9 +232,18 @@ export interface GameState {
   chapter: { id: number; beat: number; completed: boolean };
   ending: string | null;
   silence: { untilDay: number; closedId?: string } | null;
+  /** 0.4.0: people you let go, and what is still coming from them. Saves from before have none. */
+  exCrew?: ExCrewRecord[];
+  /** 0.4.0 §9: the office's condition stage and this stage's finished projects. Saves from before have none
+   *  (they keep the office they had: office.condition.legacyStage). */
+  office?: { stage: number; done: string[] };
+  /** 0.4.0: rackets an ex-crew member told the cops about, drawing extra pressure until untilDay. */
+  ratTips?: { businessId: string; untilDay: number }[];
+  /** 0.4.0 §11: the Muscle squads. Saves from before have none (formed on the next day or hire). */
+  squads?: Squad[];
   offers: { hotStreakReadyAtMs: number; favorsDay: number; favorsUsed: number; awayEarned: number };
   lastCrisisMs: number;
-  counters: { npc: number };
+  counters: { npc: number; squad?: number };
   week: {
     startDay: number;
     earned: number;
@@ -180,12 +268,15 @@ export interface GameState {
     reducedMotion: boolean;
     textScale: number;
     muted?: boolean;
+    /** Calm mode (A6): visitors wait as long as you like, the messenger waits longer, alarm flashes are off. */
+    calm?: boolean;
   };
   /**
    * The spotlight tutorial (SPEC §13.6): which step is showing, or done. Missing on saves from before the
    * tutorial existed (those players are past it) and on headless runs, which never show one.
    */
   tutorial?: { step: number; done: boolean };
+  retention?: RetentionState;
 }
 
 export interface NewGameOptions {
@@ -324,6 +415,11 @@ export function createInitialState(opts: NewGameOptions, data: GameData, seed: n
     };
   }
   for (const o of data.lifestyle.appearance.startOutfits) state.unlocked[o] = true;
+  // The office as the origin left it (0.4.0 §9), and the heir's inherited portrait.
+  const cond = data.office.condition;
+  state.office = { stage: cond.startByOrigin[origin.id] ?? cond.legacyStage, done: [] };
+  const inherited = cond.inherited[origin.id];
+  if (inherited && data.item.has(inherited)) state.lifestyle.officeItems.push(inherited);
   // The first visit is already in the office when the intro ends (SPEC §13).
   const first = data.card.get(origin.firstCard);
   if (first) {

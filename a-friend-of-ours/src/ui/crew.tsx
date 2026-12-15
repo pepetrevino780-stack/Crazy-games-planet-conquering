@@ -1,4 +1,6 @@
 // Crew tab (SPEC §9): who works for you, what they think of you, and what they cost.
+import { hireGrowth, hirePrice, nextWage, roleCount } from '../sim/prices';
+import { GuideButton } from './guides';
 import { L, money, t } from '../i18n';
 import { capoSlots, roleUnlocked } from '../sim/crew';
 import { computeEconomy } from '../sim/economy';
@@ -11,7 +13,10 @@ import { adsEnabled, rewardedAd } from '../platform';
 import { Btn, Icon, VideoTag } from './components';
 import { NpcFace } from './faces';
 import { lockShort, lockText } from './locks';
-import { openModal, toast } from './uistate';
+import { openModal, openModalOnTop, toast } from './uistate';
+import { earnerOptions } from '../sim/earners';
+import { EarnerLine } from './earnerpicker';
+import { MuscleHireRow, MuscleLine, Squads } from './squads';
 
 export function roleName(id: string | undefined): string {
   return id ? L(data.role.get(id)?.name) : '';
@@ -19,6 +24,12 @@ export function roleName(id: string | undefined): string {
 
 function traitName(id: string): string {
   return L(data.trait.get(id)?.name) || id;
+}
+
+function traitTip(id: string): string {
+  const key = `trait.desc.${id.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+  const desc = t(key);
+  return desc === key ? t('tip.trait') : desc;
 }
 
 export function npcPortrait(n: NpcState): string {
@@ -43,6 +54,7 @@ function BailOffer({ npcId }: { npcId: string }) {
       {adsEnabled() && (
         <Btn
           class="navy"
+          tip={t('tip.bail_watch')}
           onClick={async () => {
             const ok = await rewardedAd();
             if (ok) dispatch({ type: 'acceptOffer', offer: 'bail', viaAd: true, npcId });
@@ -55,6 +67,8 @@ function BailOffer({ npcId }: { npcId: string }) {
       <Btn
         class="navy"
         disabled={s.cash < cost}
+        why={t('why.need', { amount: money(cost) })}
+        tip={t('tip.bail_cash')}
         onClick={() => dispatch({ type: 'acceptOffer', offer: 'bail', viaAd: false, npcId })}
       >
         {money(cost)}
@@ -84,6 +98,7 @@ function CrewCard({ n }: { n: NpcState }) {
             flex: 'none',
           }}
           aria-label={name}
+          data-tip={t('tip.crew_member')}
           onClick={() => openModal({ kind: 'npc', npcId: n.id })}
         >
           <NpcFace npc={n} fallback={npcPortrait(n)} />
@@ -96,12 +111,14 @@ function CrewCard({ n }: { n: NpcState }) {
           </div>
           <div class="row wrap" style={{ gap: '4px' }}>
             {n.traits.map((tr) => (
-              <span class="tag">{traitName(tr)}</span>
+              <span class="tag" data-tip={traitTip(tr)}>
+                {traitName(tr)}
+              </span>
             ))}
           </div>
         </div>
       </div>
-      <div class="row">
+      <div class="row" data-tip={t('tip.loyalty')}>
         <span style={{ width: '90px' }}>{t('crew.loyalty')}</span>
         <div class="bar grow">
           <div
@@ -120,25 +137,8 @@ function CrewCard({ n }: { n: NpcState }) {
         </>
       )}
       {n.unpaidDays > 0 && <div class="bad">{t('crew.unpaid', { n: n.unpaidDays })}</div>}
-      {n.role === 'earner' && n.status === 'active' && (
-        <label class="row">
-          <span>{t('crew.works')}</span>
-          <select
-            class="px-btn navy grow"
-            style={{ textTransform: 'none', fontFamily: 'var(--body)', fontSize: '1.1rem' }}
-            value={n.assignment}
-            onChange={(e) =>
-              dispatch({ type: 'assignCrew', npcId: n.id, target: (e.target as HTMLSelectElement).value })
-            }
-          >
-            {computeEconomy(s, data)
-              .rows.filter((r) => r.owned > 0)
-              .map((r) => (
-                <option value={r.def.id}>{L(r.def.name)}</option>
-              ))}
-          </select>
-        </label>
-      )}
+      {n.role === 'earner' && n.status === 'active' && <EarnerLine npcId={n.id} />}
+      {n.role === 'muscle' && <MuscleLine n={n} />}
       {(n.role === 'capo' || canPromote) && n.status === 'active' && (
         <label class="row">
           <span>{n.role === 'capo' ? t('crew.runs') : t('crew.promote')}</span>
@@ -160,17 +160,10 @@ function CrewCard({ n }: { n: NpcState }) {
       )}
       <div class="row" style={{ justifyContent: 'flex-end' }}>
         <Btn
+          id={`letgo-${n.id}`}
           class="red"
-          onClick={() =>
-            openModal({
-              kind: 'confirm',
-              title: t('crew.fire'),
-              text: t('crew.fire_confirm', { name }),
-              yes: t('crew.fire'),
-              danger: true,
-              onYes: () => dispatch({ type: 'fireCrew', npcId: n.id }),
-            })
-          }
+          tip={t('tip.letgo.open', { name })}
+          onClick={() => openModal({ kind: 'letgo', npcId: n.id })}
         >
           {t('crew.fire')}
         </Btn>
@@ -185,37 +178,53 @@ export function HireList({ roles }: { roles?: string[] }) {
   return (
     <div class="col" style={{ gap: '4px' }}>
       {list.map((r) => {
+        if (r.id === 'muscle') return <MuscleHireRow key={r.id} />;
         const open = roleUnlocked(s, data, r.id);
         const lock = `rank:${r.unlock.rank}`;
+        const price = hirePrice(s, data, r.id);
+        const have = roleCount(s, r.id);
+        const g = hireGrowth(data, r.id);
+        const rose = have
+          ? t('why.crew_rose', { n: have, role: L(r.name), g, w: data.economy.escalation.hire.wageGrowth })
+          : t('why.crew_first', { role: L(r.name), g });
         return (
           <div class={`biz${open ? '' : ' locked'}`}>
-            <Icon
-              k={
-                r.id === 'muscle'
-                  ? 'meter_fear'
-                  : r.id === 'earner'
-                    ? 'meter_cash'
-                    : r.id === 'lawyer'
-                      ? 'meter_da'
-                      : 'meter_feds'
-              }
-            />
+            <Icon k={r.id === 'earner' ? 'meter_cash' : r.id === 'lawyer' ? 'meter_da' : 'meter_feds'} />
             <div class="grow">
               <div class="name">{L(r.name)}</div>
               <div class="meta">
-                {t(`role.${r.id}.desc`)} · {t('crew.wage', { amount: money(r.wagePerDay) })}
+                {t(`role.${r.id}.desc`)} ·{' '}
+                {have
+                  ? t('crew.next_wage', { amount: money(nextWage(s, data, r.id)) })
+                  : t('crew.wage', { amount: money(r.wagePerDay) })}
               </div>
+              {r.id === 'bookkeeper' && (
+                <div class="meta">
+                  {t('role.bookkeeper.away', {
+                    pct: Math.round(data.retention.bookkeeper.offlineEfficiency * 100),
+                    h: data.retention.bookkeeper.capHours,
+                  })}
+                </div>
+              )}
               {!open && <div class="meta lock-why">{lockText(lock)}</div>}
             </div>
             {/* A locked role says what opens it ("Get made"), not just "Locked". */}
             <Btn
               class={`buy${open ? ' gold' : ''}`}
               id={`hire-${r.id}`}
-              disabled={!open || s.cash < r.hireCost}
-              why={open ? t('why.need', { amount: money(r.hireCost) }) : lockText(lock)}
-              onClick={() => dispatch({ type: 'hireCrew', roleId: r.id })}
+              disabled={!open || s.cash < price}
+              why={open ? t('why.need', { amount: money(price) }) : lockText(lock)}
+              tip={rose}
+              onClick={() => {
+                if (!dispatch({ type: 'hireCrew', roleId: r.id }) || r.id !== 'earner') return;
+                // A new Earner starts on "Best money"; with more than one racket to choose from, show the picker.
+                const now = S();
+                const id = now.crew[now.crew.length - 1];
+                if (id && earnerOptions(now, data, id).length > 1)
+                  openModalOnTop({ kind: 'earner', npcId: id });
+              }}
             >
-              {open ? money(r.hireCost) : lockShort(lock)}
+              {open ? money(price) : lockShort(lock)}
             </Btn>
           </div>
         );
@@ -234,7 +243,10 @@ export function Crew() {
     <div class="main">
       <div class="page scroll">
         <div class="px-panel card">
-          <div class="title">{t('crew.title')}</div>
+          <div class="row" style={{ justifyContent: 'space-between' }}>
+            <div class="title">{t('crew.title')}</div>
+            <GuideButton page="crew" />
+          </div>
           <div>
             {t('crew.summary', { n: crew.length, wages: money(econ.wagesPerDay), soldiers: s.soldiers })}
           </div>
@@ -245,12 +257,13 @@ export function Crew() {
             })}
           </div>
         </div>
-        <div class="cards">
+        <Squads />
+        <div class="cards" id="crew-list">
           {crew.map((n) => (
             <CrewCard key={n.id} n={n} />
           ))}
         </div>
-        <div class="px-panel card">
+        <div class="px-panel card" id="crew-hire">
           <div class="title">{t('crew.hire')}</div>
           <HireList />
         </div>

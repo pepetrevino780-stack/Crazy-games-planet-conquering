@@ -3,6 +3,7 @@ import type { GameState } from '../state';
 import { activeCrew, blocksOwned, hasItem, hasPet } from '../helpers';
 import { computeEconomy } from '../economy';
 import { rand } from '../rng';
+import { officeStage } from '../office';
 
 export interface EvalOpts {
   /** Roll `chance` predicates with the state RNG (selection); false treats them as passing (UI, debug). */
@@ -49,6 +50,8 @@ export function statValue(s: GameState, data: GameData, path: string): number {
       return blocksOwned(s).length;
     case 'rank':
       return s.player.rankIndex;
+    case 'officeStage':
+      return officeStage(s, data);
     default:
       return 0;
   }

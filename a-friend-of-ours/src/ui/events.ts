@@ -2,11 +2,12 @@
 import type { SimEvent } from '../sim/context';
 import { L, money, t } from '../i18n';
 import { npcName } from '../sim/helpers';
-import { data, onSimEvent, S, tab } from '../store';
+import { data, onSimEvent, prefs, S, tab } from '../store';
 import { happyTime } from '../platform';
 import { sfx } from '../audio';
 import { doFlash, markRow, newsFresh, openModal, shake, toast } from './uistate';
 import { layout } from './layout';
+import { meetFirst } from './guides';
 
 let lastCoin = 0;
 
@@ -29,6 +30,9 @@ function onEvent(e: SimEvent): void {
     case 'visitResolved':
       sfx('paper');
       return;
+    case 'visitEnded':
+      if (e.sentAway) toast(t('offer.favor_done'));
+      return;
     case 'purchase':
       sfx('buy');
       if (data.business.has(e.id)) markRow(e.id, 'buy');
@@ -45,8 +49,9 @@ function onEvent(e: SimEvent): void {
       return;
     }
     case 'raid':
-      sfx('siren');
+      if (!prefs.peek().calm) sfx('siren'); // Calm mode: no alarms
       doFlash('red');
+      meetFirst('raid');
       if (e.businessId) markRow(e.businessId, 'raid');
       if (s.stats.raids <= 1)
         openModal({
@@ -70,7 +75,7 @@ function onEvent(e: SimEvent): void {
         );
       return;
     case 'crisis':
-      sfx('siren');
+      if (!prefs.peek().calm) sfx('siren');
       doFlash('red');
       openModal({ kind: 'crisis', agency: e.agency, crisisId: e.crisisId, detail: e.detail });
       return;
@@ -103,7 +108,7 @@ function onEvent(e: SimEvent): void {
       return;
     case 'warStarted':
       if (!e.playerAttacked) {
-        sfx('siren');
+        if (!prefs.peek().calm) sfx('siren');
         toast(t('toast.attacked', { block: data.block.get(e.blockId)?.name ?? e.blockId }), 'bad');
       } else sfx('thud');
       return;
@@ -115,6 +120,7 @@ function onEvent(e: SimEvent): void {
     case 'crew': {
       const name = npcName(s, data, e.npcId);
       const bad = ['snitch', 'defect', 'jailed', 'unpaid'].includes(e.kind);
+      if (e.kind === 'hired') meetFirst('hire');
       if (bad) sfx('thud');
       toast(t(`toast.crew.${e.kind}`, { name }), bad ? 'bad' : 'good');
       return;
@@ -133,6 +139,12 @@ function onEvent(e: SimEvent): void {
       return;
     case 'week':
       openModal({ kind: 'week', summary: e.summary });
+      return;
+    case 'tipoff':
+      if (e.kind === 'arrived') sfx('paper');
+      return;
+    case 'remember':
+      toast(t('remember.toast', { name: npcName(s, data, e.npcId) }));
       return;
     case 'toast': {
       const params = { ...(e.params ?? {}) };

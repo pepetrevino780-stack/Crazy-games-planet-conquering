@@ -2,36 +2,23 @@
 // the player's hand. Click anywhere to hustle (+$ floaters). Visitors fade in and breathe; raids flash the lights.
 import * as Phaser from 'phaser';
 import { entry, handAtlas, speakerPortraitKey, seatedKeyFor } from '../assets';
+import { handParts } from './officeHand';
 import { officeLayout } from '../sim/lifestyle';
-import type { Appearance } from '../sim/state';
+import { ownedClickUpgrades } from '../sim/hustle';
 import type { SimEvent } from '../sim/context';
 import { data, dispatch, hasGame, onSimEvent, S } from '../store';
 import { money } from '../i18n';
 
 import { OFFICE_H as H, OFFICE_W as W, SEAT_X, SEAT_Y } from './officeArt';
 import { FLASH } from '../ui/flashrate';
+import { alarmsQuiet, motionReduced } from '../ui/motion';
+import { drawHustleItems } from './officeDecor';
+import { OfficeCondition } from './officeCondition';
+import { OfficeIdles } from './officeIdles';
+import { officeOverlays } from '../sim/office';
 
 // The wallpaper's dark edge (office_bg at its borders), so the margin around the art reads as more wall.
 const WALL = 0x5e1c17;
-
-/** Hand-part frame names in draw order for a look (SPEC §12). */
-export function handParts(a: Appearance): string[] {
-  const sex = a.gender;
-  const skin = `skin${a.skin}`;
-  const outfit = data.lifestyle.appearance.outfitParts[a.outfit] ?? 'street';
-  const handTattoo = a.tattoos.find((x) => x.slot === 'hand');
-  const armTattoo = a.tattoos.find((x) => x.slot === 'forearm');
-  const by: Record<string, string[]> = {
-    hand: [`hand/${sex}/${skin}`],
-    hand_scar: a.scars.includes('hand') ? [`hand_scar/${sex}/${skin}`] : [],
-    tattoo_hand: handTattoo ? [`tattoo_hand/${sex}/${handTattoo.design}`] : [],
-    tattoo_forearm: armTattoo && outfit === 'work' ? [`tattoo_forearm/${sex}/${armTattoo.design}`] : [],
-    sleeve: [`sleeve/${sex}/${outfit}`],
-    watch: [`watch/${sex}/${a.accessories.includes('acc_gold_watch') ? 'gold' : 'steel'}`],
-    ring: a.accessories.includes('acc_rings') ? [`ring/${sex}/pinky`] : [],
-  };
-  return handAtlas.order.flatMap((k) => by[k] ?? []).filter((k) => !!handAtlas.parts[k]);
-}
 
 export class OfficeScene extends Phaser.Scene {
   private extras: Phaser.GameObjects.Image[] = [];
@@ -46,7 +33,11 @@ export class OfficeScene extends Phaser.Scene {
   private visitKey = '';
   private lastPointer: { x: number; y: number; t: number } | null = null;
   private floaters = 0;
+  private decor: Phaser.GameObjects.GameObject[] = [];
+  private decorKey = '';
   private off: (() => void) | null = null;
+  private condition: OfficeCondition | null = null;
+  private idles: OfficeIdles | null = null;
 
   constructor() {
     super('office');
@@ -86,9 +77,11 @@ export class OfficeScene extends Phaser.Scene {
     cam.centerOn(W / 2, H / 2);
   }
 
-  update(): void {
+  update(time: number): void {
     if (this.scene.isSleeping() || !hasGame()) return;
     this.sync(false);
+    this.condition?.update(time);
+    this.idles?.update(time);
   }
 
   /** Rebuilds only what changed since the last frame (owned extras, the hand, the visitor). */
@@ -112,6 +105,20 @@ export class OfficeScene extends Phaser.Scene {
           .setDepth((fgLayer ? 310 : 10) + (e.z ?? 0));
         this.extras.push(img);
       }
+    }
+    // The pets and the bodyguard breathe, blink and glance around (0.4.0 §10).
+    this.idles ??= new OfficeIdles(this);
+    this.idles.sync(this.extras, force ? `${lk}|${this.time.now}` : lk, motionReduced());
+    // The office's condition: defects, origin flavor, Boss touches (0.4.0 §9).
+    this.condition ??= new OfficeCondition(this);
+    this.condition.sync(officeOverlays(s, data), motionReduced(), force);
+    // Desk items for the Hustle tiers you own (0.4.0).
+    const owned = ownedClickUpgrades(s, data).map((u) => u.id);
+    const dk = owned.join(',');
+    if (force || dk !== this.decorKey) {
+      this.decorKey = dk;
+      this.decor.forEach((o) => o.destroy());
+      this.decor = drawHustleItems(this, owned, data.office.hustleItems);
     }
     const a = s.player.appearance;
     const hk = JSON.stringify([a.gender, a.skin, a.outfit, a.accessories, a.tattoos, a.scars]);
@@ -137,6 +144,8 @@ export class OfficeScene extends Phaser.Scene {
     if (force || vk !== this.visitKey) {
       const arriving = vk && vk !== this.visitKey && !force;
       this.visitKey = vk;
+      if (arriving && card?.kind === 'visit')
+        this.idles.visitor(data.office.idles.threatPools.includes(card.pool));
       this.showVisit(
         card?.kind ?? null,
         card ? (s.npcs[card.speaker]?.portrait ?? speakerPortraitKey(data, card.speaker)) : null,
@@ -146,7 +155,7 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private showVisit(kind: string | null, portrait: string | null, animate: boolean): void {
-    const reduce = S().settings.reducedMotion;
+    const reduce = motionReduced();
     if (this.visitor) {
       const old = this.visitor;
       this.visitor = null;
@@ -223,7 +232,8 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private floater(amount: number): void {
-    if (this.floaters > 14) return;
+    // Every click gets its +$; the cap only guards the frame budget against autoclickers.
+    if (this.floaters > 40) return;
     const p =
       this.lastPointer && this.time.now - this.lastPointer.t < 400
         ? this.lastPointer
@@ -239,7 +249,7 @@ export class OfficeScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(800);
     this.floaters++;
-    const reduce = S().settings.reducedMotion;
+    const reduce = motionReduced();
     this.tweens.add({
       targets: txt,
       y: txt.y - (reduce ? 0 : 20),
@@ -254,7 +264,7 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private coinBurst(): void {
-    if (S().settings.reducedMotion) return;
+    if (motionReduced()) return;
     for (let i = 0; i < 10; i++) {
       const r = this.add.rectangle(192, 226, 3, 3, i % 3 ? 0xd4a64a : 0xefe3c2).setDepth(790);
       const ang = (Math.PI * 2 * i) / 10;
@@ -272,14 +282,16 @@ export class OfficeScene extends Phaser.Scene {
 
   private policeLights(): void {
     const l = this.siren;
-    if (!l || S().settings.reducedMotion) return;
+    if (!l || alarmsQuiet()) return;
     let n = 0;
     this.time.addEvent({
       delay: FLASH.policeSwapMs, // 2 Hz at most: see flashrate.ts
       repeat: 13,
       callback: () => {
         n++;
-        l.setFillStyle(n % 2 ? 0xff2020 : 0x2040ff, n >= 14 ? 0 : 0.22);
+        // Turned on mid-siren (Settings or Calm mode): go dark at once.
+        const off = n >= 14 || alarmsQuiet();
+        l.setFillStyle(n % 2 ? 0xff2020 : 0x2040ff, off ? 0 : 0.22);
       },
     });
   }

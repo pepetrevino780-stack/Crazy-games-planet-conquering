@@ -21,6 +21,10 @@ import { LuxuryList, PetList } from './shopcards';
 import { HireList, npcPortrait, roleName } from './crew';
 import { ownerName } from './city';
 import { NATURAL_BREAKS } from './adbreaks';
+import { AwayDetails, RestButton, RestModal } from './retention';
+import { EarnerPicker } from './earnerpicker';
+import { LetGoDialog } from './letgo';
+import { FamiliesModal } from './families';
 
 function close(adBreak = true): void {
   const m = closeModal();
@@ -80,6 +84,7 @@ function Away({ m }: { m: Extract<ModalSpec, { kind: 'away' }> }) {
         {r.earned >= 0 ? '+' : ''}
         {money(r.earned)}
       </div>
+      <AwayDetails r={r} />
       {r.headlines.map((k) => (
         <div class="news" style={{ cursor: 'default' }}>
           <div class="headline">{t(k)}</div>
@@ -179,9 +184,12 @@ function WeekModal({ m }: { m: Extract<ModalSpec, { kind: 'week' }> }) {
       title={t('week.title', { n: w.week })}
       onClose={() => close()}
       foot={
-        <Btn class="gold" onClick={() => close()}>
-          {t('ui.continue')}
-        </Btn>
+        <>
+          <RestButton before={() => close(false)} />
+          <Btn class="gold" onClick={() => close()}>
+            {t('ui.continue')}
+          </Btn>
+        </>
       }
     >
       <div class="row wrap">
@@ -219,9 +227,12 @@ function ChapterEnd() {
       wide
       onClose={() => close()}
       foot={
-        <Btn class="gold" onClick={() => close()}>
-          {t('chapter.keep_playing')}
-        </Btn>
+        <>
+          <RestButton before={() => close(false)} />
+          <Btn class="gold" onClick={() => close()}>
+            {t('chapter.keep_playing')}
+          </Btn>
+        </>
       }
     >
       <div style={{ aspectRatio: '256 / 144', width: '100%' }}>
@@ -335,50 +346,6 @@ function MeterHelp({ id }: { id: string }) {
   );
 }
 
-function RivalInfo({ id }: { id: string }) {
-  const s = S();
-  const ids = id ? [id] : Object.keys(s.rivals).filter((r) => s.rivals[r].factionId !== s.player.factionId);
-  return (
-    <Modal title={t('rival.title')} onClose={() => close()}>
-      {ids.map((rid) => {
-        const r = s.rivals[rid];
-        const def = data.rival.get(rid);
-        if (!r || !def) return null;
-        const fac = data.faction.get(r.factionId);
-        const npc = data.npc.get(def.npc);
-        const blocks = Object.values(s.blocks).filter((b) => b.owner === r.factionId).length;
-        return (
-          <div class="row" style={{ alignItems: 'flex-start' }}>
-            <div
-              style={{
-                width: '64px',
-                height: '64px',
-                border: `3px solid ${fac?.color ?? '#0b0b0b'}`,
-                flex: 'none',
-              }}
-            >
-              <PixelImage k={npc?.portrait ?? 'portrait_civilian_generic'} w={64} h={64} fill="#16352a" />
-            </div>
-            <div class="col" style={{ gap: '4px' }}>
-              <div class="h-title" style={{ margin: 0 }}>
-                {npc?.name}
-              </div>
-              <div>
-                {L(fac?.name)} · {t(`rival.phase.${r.phase}`)}
-              </div>
-              <div class="dim">
-                {t('rival.blocks', { n: blocks })} · {t(`rival.stat.${def.stat}`)}:{' '}
-                {Math.round(r.stats[def.stat] ?? 0)}
-              </div>
-              <div class="dim">{L(fac?.feel)}</div>
-            </div>
-          </div>
-        );
-      })}
-    </Modal>
-  );
-}
-
 function NpcInfo({ id }: { id: string }) {
   const s = S();
   const n = s.npcs[id];
@@ -458,6 +425,8 @@ export function ModalHost() {
       );
     case 'away':
       return <Away m={m} />;
+    case 'rest':
+      return <RestModal />;
     case 'rankUp': {
       const s = S();
       return (
@@ -547,7 +516,7 @@ export function ModalHost() {
     case 'meter':
       return <MeterHelp id={m.id} />;
     case 'rival':
-      return <RivalInfo id={m.rivalId} />;
+      return <FamiliesModal focus={m.rivalId || undefined} />;
     case 'bribes':
       return (
         <Modal title={t('hq.bribes')} onClose={() => close()}>
@@ -568,6 +537,10 @@ export function ModalHost() {
       );
     case 'npc':
       return <NpcInfo id={m.npcId} />;
+    case 'earner':
+      return <EarnerPicker npcId={m.npcId} />;
+    case 'letgo':
+      return <LetGoDialog npcId={m.npcId} />;
     case 'confirm':
       return <Confirm m={m} />;
   }

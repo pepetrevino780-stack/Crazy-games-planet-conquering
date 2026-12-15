@@ -1,28 +1,26 @@
-// The City map (SPEC §11): ownership colors, place markers (44 px hit areas), your marker, traffic,
-// police patrols when the Cops are hot, and the war effects. Tap a marker for its place, a block for its panel.
+// The City map (SPEC §11): ownership colors, place markers (44 px hit areas), your marker, family marks, and
+// (0.4.0) zoom, detail by zoom and street life. Traffic and war effects live in cityTraffic.ts. Tap a marker for
+// its place, a block for its panel.
 import * as Phaser from 'phaser';
-import { mapAtlas } from '../assets';
 import { evalCondition } from '../sim/storylets/conditions';
 import type { SimEvent } from '../sim/context';
 import { data, hasGame, onSimEvent, S } from '../store';
 import { citySel } from '../ui/uistate';
 import { composePortrait } from '../ui/gfx';
 import { L } from '../i18n';
-import { FLASH } from '../ui/flashrate';
+import { threatenedBlocks } from '../sim/families';
+import { emblemColor } from '../ui/emblems';
+import { changeHands, paintEmblem, paintThreat, ping, threatAlpha, type Cell } from './cityMarks';
+import { CityCamera } from './cityControl';
+import { CityDetail } from './cityDetail';
+import { CityLife } from './cityLife';
+import { detailAt } from './cityZoom';
+import { CityTraffic } from './cityTraffic';
 
-const W = 384;
-const H = 280;
-const CW = 48;
-const CH = 56;
+const [CW, CH] = data.city.map.cell;
 const WATER = 0x1b2238;
-const COLORS = ['black', 'red', 'blue', 'green', 'cream', 'silver', 'brown'];
-
-interface Car {
-  img: Phaser.GameObjects.Sprite;
-  axis: 'h' | 'v';
-  dir: 1 | -1;
-  speed: number;
-  police: boolean;
+function cellOf(b: { x: number; y: number }): Cell {
+  return { x: b.x * CW, y: b.y * CH, w: CW, h: CH };
 }
 
 function ownerColor(owner: string): number | null {
@@ -35,16 +33,23 @@ function ownerColor(owner: string): number | null {
 export class CityScene extends Phaser.Scene {
   private tint!: Phaser.GameObjects.Graphics;
   private sel!: Phaser.GameObjects.Graphics;
+  /** Warning plaques on threatened border blocks (0.4.0); their alpha breathes in update(). */
+  private threats!: Phaser.GameObjects.Graphics;
+  private emblemArt: Phaser.GameObjects.Image[] = [];
   private markers: { id: string; img: Phaser.GameObjects.Image; x: number; y: number }[] = [];
-  private cars: Car[] = [];
+  private traffic!: CityTraffic;
   private tip: Phaser.GameObjects.Text | null = null;
   private me: Phaser.GameObjects.Container | null = null;
   private ownKey = '';
   private meKey = '';
-  private zoomExtra = 0;
-  private drag: { x: number; y: number; sx: number; sy: number; moved: boolean } | null = null;
-  private lastTap = 0;
-  private warFx: Phaser.Time.TimerEvent | null = null;
+  private cam!: CityCamera;
+  private detail!: CityDetail;
+  private life!: CityLife;
+  private level = 1;
+  /** Threatened blocks change slowly: recomputed a few times a second, not every frame. */
+  private threatCache: { at: number; ids: string[] } = { at: -1e9, ids: [] };
+  /** Rolling average of update() in ms (dev probes and the e2e budget check read it). */
+  frameMs = 0;
   private off: (() => void) | null = null;
 
   constructor() {
@@ -53,104 +58,43 @@ export class CityScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(WATER);
-    if (this.textures.exists('city_map')) this.add.image(0, 0, 'city_map').setOrigin(0).setDepth(0);
+    this.cam = new CityCamera(
+      this,
+      (x, y) => this.pick(x, y),
+      (x, y) => this.hover(x, y),
+    );
+    // The map art at the size the manifest gives, drawn in native map pixels (a 2× map draws at ½ scale).
+    if (this.textures.exists('city_map'))
+      this.add
+        .image(0, 0, 'city_map')
+        .setOrigin(0)
+        .setScale(1 / this.cam.geom.r)
+        .setDepth(0);
     this.tint = this.add.graphics().setDepth(5);
     this.sel = this.add.graphics().setDepth(40);
+    this.threats = this.add.graphics().setDepth(35);
     for (const p of data.city.places) {
       const key = `place_${p.id}`;
       if (!this.textures.exists(key)) continue;
       const img = this.add.image(p.pos[0], p.pos[1], key).setDepth(30);
       this.markers.push({ id: p.id, img, x: p.pos[0], y: p.pos[1] });
     }
-    this.spawnTraffic();
-    this.setupInput();
-    this.scale.on('resize', this.fitCamera, this);
+    this.detail = new CityDetail(this);
+    this.life = new CityLife(this, this.cam.geom);
+    this.cam.onZoom = (zoom, level) => {
+      this.level = level;
+      this.detail.setLevel(level, zoom);
+    };
+    this.traffic = new CityTraffic(this);
+    this.scale.on('resize', () => this.cam.apply());
     this.events.on(Phaser.Scenes.Events.WAKE, () => {
-      this.fitCamera();
+      this.cam.apply();
       this.redraw(true);
     });
     this.off = onSimEvent((e) => this.onEvent(e));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.off?.());
-    this.fitCamera();
+    this.cam.apply();
     this.redraw(true);
-  }
-
-  private baseZoom(): number {
-    return Math.max(1, Math.floor(Math.min(this.scale.width / W, this.scale.height / H)));
-  }
-
-  private fitCamera(): void {
-    const cam = this.cameras.main;
-    cam.setSize(this.scale.width, this.scale.height);
-    cam.setZoom(this.baseZoom() + this.zoomExtra);
-    if (!this.zoomExtra) cam.centerOn(W / 2, H / 2);
-    this.clampCamera();
-  }
-
-  private clampCamera(): void {
-    const cam = this.cameras.main;
-    const k = cam.zoom;
-    const viewW = cam.width / k;
-    const viewH = cam.height / k;
-    // When zoomed in, keep the map covering the view; when it fits, keep it centred.
-    if (viewW >= W) cam.scrollX = (W - cam.width) / 2;
-    else
-      cam.scrollX = Phaser.Math.Clamp(
-        cam.scrollX,
-        (W - cam.width) / 2 - (W - viewW) / 2,
-        (W - cam.width) / 2 + (W - viewW) / 2,
-      );
-    if (viewH >= H) cam.scrollY = (H - cam.height) / 2;
-    else
-      cam.scrollY = Phaser.Math.Clamp(
-        cam.scrollY,
-        (H - cam.height) / 2 - (H - viewH) / 2,
-        (H - cam.height) / 2 + (H - viewH) / 2,
-      );
-  }
-
-  private setupInput(): void {
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.drag = {
-        x: p.x,
-        y: p.y,
-        sx: this.cameras.main.scrollX,
-        sy: this.cameras.main.scrollY,
-        moved: false,
-      };
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (this.drag && p.isDown) {
-        const dx = p.x - this.drag.x;
-        const dy = p.y - this.drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 8 * (window.devicePixelRatio || 1)) this.drag.moved = true;
-        if (this.drag.moved && this.zoomExtra > 0) {
-          const k = this.cameras.main.zoom;
-          this.cameras.main.scrollX = this.drag.sx - dx / k;
-          this.cameras.main.scrollY = this.drag.sy - dy / k;
-          this.clampCamera();
-        }
-        return;
-      }
-      this.hover(p.worldX, p.worldY);
-    });
-    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
-      const d = this.drag;
-      this.drag = null;
-      if (!d || d.moved || !hasGame()) return;
-      const now = this.time.now;
-      if (now - this.lastTap < 300) {
-        // Double tap: next integer zoom, centred on the tap (SPEC §15.2).
-        this.zoomExtra = (this.zoomExtra + 1) % 3;
-        this.cameras.main.setZoom(this.baseZoom() + this.zoomExtra);
-        this.cameras.main.centerOn(p.worldX, p.worldY);
-        this.clampCamera();
-        this.lastTap = 0;
-        return;
-      }
-      this.lastTap = now;
-      this.pick(p.worldX, p.worldY);
-    });
   }
 
   private hitRadius(): number {
@@ -210,67 +154,27 @@ export class CityScene extends Phaser.Scene {
       .setVisible(true);
   }
 
-  private spawnTraffic(): void {
-    const rnd = new Phaser.Math.RandomDataGenerator(['port-haven']);
-    for (let i = 0; i < 16; i++) this.cars.push(this.makeCar(rnd, false));
-  }
-
-  private makeCar(rnd: Phaser.Math.RandomDataGenerator, police: boolean): Car {
-    const axis: 'h' | 'v' = rnd.frac() < 0.55 ? 'h' : 'v';
-    const dir: 1 | -1 = rnd.frac() < 0.5 ? 1 : -1;
-    const kind = police
-      ? 'police'
-      : rnd.frac() < 0.12
-        ? 'taxi'
-        : rnd.frac() < 0.1
-          ? 'truck'
-          : `car_${COLORS[rnd.between(0, COLORS.length - 1)]}`;
-    const face = axis === 'h' ? (dir > 0 ? 'e' : 'w') : dir > 0 ? 's' : 'n';
-    const name = `${kind}_${face}`;
-    const sp = mapAtlas.sprites[name];
-    let x: number;
-    let y: number;
-    if (axis === 'h') {
-      const road = CH * rnd.between(1, 4) - 1;
-      y = road + (dir > 0 ? 2 : -2);
-      x = rnd.between(0, W);
-    } else {
-      const road = CW * rnd.between(1, 7) - 1;
-      x = road + (dir > 0 ? -2 : 2);
-      y = rnd.between(0, H);
-    }
-    const img = this.add.sprite(x, y, 'map_sprites', `${name}#0`).setDepth(20);
-    if (sp) img.setOrigin(sp.anchor[0] / sp.frames[0][2], sp.anchor[1] / sp.frames[0][3]);
-    if (sp && sp.frames.length > 1 && this.anims.exists(name)) img.play(name);
-    return { img, axis, dir, speed: (police ? 22 : 10) + rnd.frac() * 12, police };
-  }
-
   update(_t: number, dtMs: number): void {
     if (!hasGame()) return;
-    const dt = Math.min(0.1, dtMs / 1000);
-    const reduce = S().settings.reducedMotion;
-    if (!reduce) {
-      for (const c of this.cars) {
-        if (c.axis === 'h') {
-          c.img.x += c.dir * c.speed * dt;
-          if (c.img.x > W + 12) c.img.x = -12;
-          if (c.img.x < -12) c.img.x = W + 12;
-        } else {
-          c.img.y += c.dir * c.speed * dt;
-          if (c.img.y > H + 12) c.img.y = -12;
-          if (c.img.y < -12) c.img.y = H + 12;
-        }
-        c.img.x = Math.round(c.img.x * 4) / 4;
-      }
-    }
+    const t0 = performance.now();
+    this.traffic.update(dtMs);
     this.redraw(false);
+    this.threats.setAlpha(threatAlpha(this.time.now));
+    const s = S();
+    this.detail.sync(s);
+    this.life.update(Math.min(100, dtMs), detailAt(this.level, data.city.view).life, s);
+    this.frameMs = this.frameMs * 0.95 + (performance.now() - t0) * 0.05;
   }
 
   /** Ownership colors, the selection, police patrols, your marker: redrawn when they change. */
   private redraw(force: boolean): void {
     const s = S();
+    if (force || this.time.now - this.threatCache.at > 250)
+      this.threatCache = { at: this.time.now, ids: [...threatenedBlocks(s, data).keys()] };
+    const threatened = this.threatCache.ids;
     const ok = JSON.stringify([
       Object.values(s.blocks).map((b) => b.owner),
+      threatened,
       s.war?.blockId ?? '',
       citySel.value,
       s.suspicion.cops >= 50,
@@ -279,6 +183,8 @@ export class CityScene extends Phaser.Scene {
     if (force || ok !== this.ownKey) {
       this.ownKey = ok;
       this.tint.clear();
+      this.emblemArt.forEach((o) => o.destroy());
+      this.emblemArt = [];
       for (const b of data.city.blocks) {
         const st = s.blocks[b.id];
         const col = st ? ownerColor(st.owner) : null;
@@ -287,6 +193,16 @@ export class CityScene extends Phaser.Scene {
         const y = b.y * CH + 3;
         this.tint.fillStyle(col, st.owner === 'player' ? 0.28 : 0.34).fillRect(x, y, CW - 7, CH - 7);
         this.tint.lineStyle(1, col, 0.95).strokeRect(x + 0.5, y + 0.5, CW - 8, CH - 8);
+        // Each family marks its turf with its emblem (0.4.0); the legend under the map names them.
+        if (st.owner !== 'player') {
+          const art = paintEmblem(this, this.tint, st.owner, cellOf(b));
+          if (art) this.emblemArt.push(art);
+        }
+      }
+      this.threats.clear();
+      for (const id of threatened) {
+        const b = data.block.get(id);
+        if (b) paintThreat(this.threats, cellOf(b));
       }
       this.sel.clear();
       const sel = citySel.value;
@@ -300,8 +216,8 @@ export class CityScene extends Phaser.Scene {
         const locked = !!p?.unlock && !evalCondition(s, data, p.unlock, { roll: false });
         m.img.setAlpha(locked ? 0.45 : 1);
       }
-      this.syncPolice(s.suspicion.cops >= 50);
-      this.syncWar(!!war);
+      this.traffic.syncPolice(s.suspicion.cops >= 50);
+      this.traffic.syncWar(!!war);
     }
     const a = s.player.appearance;
     const home = Object.entries(s.blocks).find(([, b]) => b.owner === 'player')?.[0];
@@ -310,55 +226,6 @@ export class CityScene extends Phaser.Scene {
     if (force || mk !== this.meKey) {
       this.meKey = mk;
       void this.placeMe(a, at);
-    }
-  }
-
-  private syncPolice(on: boolean): void {
-    const have = this.cars.filter((c) => c.police);
-    if (on && !have.length) {
-      const rnd = new Phaser.Math.RandomDataGenerator([String(this.time.now)]);
-      for (let i = 0; i < 3; i++) this.cars.push(this.makeCar(rnd, true));
-    } else if (!on && have.length) {
-      for (const c of have) c.img.destroy();
-      this.cars = this.cars.filter((c) => !c.police);
-    }
-  }
-
-  private syncWar(on: boolean): void {
-    if (on && !this.warFx && !S().settings.reducedMotion) {
-      this.warFx = this.time.addEvent({
-        delay: FLASH.warShotMs, // under 3 flashes a second: see flashrate.ts
-        loop: true,
-        callback: () => {
-          const w = S().war;
-          const b = w ? data.block.get(w.blockId) : undefined;
-          if (!b) return;
-          const x = b.x * CW + 8 + Math.random() * (CW - 16);
-          const y = b.y * CH + 8 + Math.random() * (CH - 16);
-          const fx = this.add.sprite(x, y, 'map_sprites', 'fx_muzzle_flash#0').setDepth(50);
-          if (this.anims.exists('fx_muzzle_flash')) {
-            fx.play('fx_muzzle_flash');
-            fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
-          } else this.time.delayedCall(160, () => fx.destroy());
-          if (Math.random() < 0.08 && this.anims.exists('fx_smoke')) {
-            const sm = this.add
-              .sprite(x, y - 6, 'map_sprites', 'fx_smoke#0')
-              .setDepth(49)
-              .setAlpha(0.8);
-            sm.play('fx_smoke');
-            this.tweens.add({
-              targets: sm,
-              y: y - 18,
-              alpha: 0,
-              duration: 1600,
-              onComplete: () => sm.destroy(),
-            });
-          }
-        },
-      });
-    } else if (!on && this.warFx) {
-      this.warFx.remove();
-      this.warFx = null;
     }
   }
 
@@ -398,19 +265,15 @@ export class CityScene extends Phaser.Scene {
     if (!this.scene.isActive()) return;
     if (e.type === 'warResolved' && e.result.won) {
       const b = data.block.get(e.result.blockId);
-      if (!b || S().settings.reducedMotion) return;
-      const r = this.add
-        .rectangle(
-          b.x * CW + 3,
-          b.y * CH + 3,
-          CW - 7,
-          CH - 7,
-          e.result.playerAttacked ? 0xd4a64a : 0xefe3c2,
-          0.7,
-        )
-        .setOrigin(0)
-        .setDepth(45);
-      this.tweens.add({ targets: r, alpha: 0, duration: 2000, onComplete: () => r.destroy() });
+      if (!b) return;
+      // You took it: your gold washes over; you held it: a pale flash of relief.
+      changeHands(this, cellOf(b), e.result.playerAttacked ? 0xd4a64a : 0xefe3c2);
+    } else if (e.type === 'rivalMove') {
+      const b = data.block.get(e.blockId);
+      if (!b) return;
+      const color = emblemColor(e.faction);
+      ping(this, cellOf(b), color);
+      if (e.kind === 'expand' || e.kind === 'took') changeHands(this, cellOf(b), color);
     }
   }
 }

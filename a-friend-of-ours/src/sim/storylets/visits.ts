@@ -1,12 +1,15 @@
 import type { Card, GameData } from '../../content/types';
 import type { SimContext } from '../context';
-import type { GameState, VisitState } from '../state';
+import type { ChoiceRef, GameState, VisitState } from '../state';
 import { addRespect, addTag, hasItem, isEnemyFaction, now } from '../helpers';
 import { addRivalStat } from '../rivals';
 import { pick, rand, randRange } from '../rng';
 import { applyEffects } from './effects';
 import { evalCondition } from './conditions';
 import { cardEligible, pickFromPool, pickOfficeCard, readyStoryCard } from './selector';
+import { rememberChoice } from '../memory';
+import { noteVisitSeen } from '../letgo';
+import { officeRespectInVisits } from '../office';
 
 export type VisitTarget = 'office' | 'encounter';
 
@@ -57,9 +60,11 @@ export function startOfficeVisit(
   card: Card,
   context?: Record<string, string>,
   followUp = false,
+  cause?: ChoiceRef,
 ): void {
   s.visits.current = makeVisit(s, ctx.data, card, context);
   if (followUp) s.visits.current.followUp = true;
+  if (cause) s.visits.current.cause = cause;
   markShown(s, card);
   ctx.events.push({
     type: 'visitStarted',
@@ -127,11 +132,16 @@ export function chooseOption(s: GameState, ctx: SimContext, target: VisitTarget,
   if (!card || !optionAllowed(s, ctx.data, card, i)) return false;
   v.stage = 'result';
   v.chosen = i;
+  ctx.cause = { card: card.id, option: i, day: s.clock.day };
   applyEffects(s, ctx, card.options[i].effects);
+  ctx.cause = undefined;
+  rememberChoice(s, ctx, card, i);
+  noteVisitSeen(s, card.speaker);
   s.stats.visitsAnswered += 1;
   if (target === 'office') {
     const oak = ctx.data.item.get('desk_oak');
     if (oak && hasItem(s, 'desk_oak')) addRespect(s, ctx.data, Number(oak.effects.respectInVisits ?? 0));
+    addRespect(s, ctx.data, officeRespectInVisits(s, ctx.data));
   }
   ctx.events.push({ type: 'visitResolved', cardId: card.id, option: i, target });
   return true;
@@ -174,39 +184,11 @@ export function visitWaitedMs(s: GameState, v: VisitState): number {
   return now(s) - v.startedMs - (v.heldMs ?? 0);
 }
 
-/**
- * Whether "Call in a favor" may swap this visitor (§17). Never on story cards (priority > 0), follow-ups, notes
- * or crisis pools (economy.json → rewarded.favor): those are the visits the story or a crisis depends on.
- */
-export function favorAllowed(data: GameData, v: VisitState | null, card: Card | undefined): boolean {
-  if (!v || !card || v.stage !== 'waiting') return false;
-  const F = data.economy.rewarded.favor;
-  return (
-    card.priority <= 0 &&
-    !v.followUp &&
-    !F.hiddenOnKinds.includes(card.kind) &&
-    !F.hiddenOnPools.includes(card.pool)
-  );
-}
-
-/** "Call in a favor": swap the visitor for someone else (§17), only where favorAllowed says so. */
-export function rerollVisit(s: GameState, ctx: SimContext): boolean {
-  const v = s.visits.current;
-  const card = v ? ctx.data.card.get(v.cardId) : undefined;
-  if (!v || !card || !favorAllowed(ctx.data, v, card)) return false;
-  const next = pickOfficeCard(s, ctx, card.id);
-  if (!next || next.priority > 0) return false;
-  if (s.visits.seen[card.id] && s.visits.seen[card.id] <= 1) delete s.visits.seen[card.id];
-  delete s.visits.cooldownUntilDay[card.id];
-  startOfficeVisit(s, ctx, next);
-  return true;
-}
-
 /** Due follow-ups whose conditions pass jump ahead of everything (§8.4). */
 function takeDueFollowUp(
   s: GameState,
   ctx: SimContext,
-): { card: Card; context?: Record<string, string> } | null {
+): { card: Card; context?: Record<string, string>; from?: ChoiceRef } | null {
   const day = s.clock.day;
   s.queue = s.queue.filter((q) => q.dueDay + 30 >= day && ctx.data.card.has(q.cardId));
   for (let i = 0; i < s.queue.length; i++) {
@@ -219,7 +201,7 @@ function takeDueFollowUp(
     }
     if (!evalCondition(s, ctx.data, card.when, { roll: true })) continue;
     s.queue.splice(i, 1);
-    return { card, context: q.context };
+    return { card, context: q.context, from: q.from };
   }
   return null;
 }
@@ -236,13 +218,15 @@ export function tickVisits(s: GameState, ctx: SimContext, hidden = false): void 
     const card = ctx.data.card.get(cur.cardId);
     if (cur.stage !== 'waiting') return;
     if (hidden) cur.heldMs = (cur.heldMs ?? 0) + 1000;
+    else if (s.settings.calm)
+      return; // Calm mode (A6): visitors wait as long as you like
     else if (card && card.priority <= 0 && visitWaitedMs(s, cur) >= V.waitMs) ignoreVisit(s, ctx, 'office');
     return;
   }
   if (hidden) return;
   const due = takeDueFollowUp(s, ctx);
   if (due) {
-    startOfficeVisit(s, ctx, due.card, due.context, true);
+    startOfficeVisit(s, ctx, due.card, due.context, true, due.from);
     return;
   }
   // A story visitor arrives within storyDelayMs of becoming eligible, but never on the heels of the last one.

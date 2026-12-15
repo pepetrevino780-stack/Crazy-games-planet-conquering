@@ -1,15 +1,20 @@
-import type { AgencyId, MeterId, Owner } from '../content/types';
+import type { AgencyId, LetGoOption, MeterId, Owner } from '../content/types';
 import { AGENCIES } from '../content/types';
 import type { SimContext } from './context';
 import type { Appearance, GameState } from './state';
 import type { BuyMode } from './economy';
-import { buyBusiness, buyClickUpgrade, buyUpgrade, computeEconomy, hustle } from './economy';
+import { buyBusiness, buyUpgrade, computeEconomy, hustle } from './economy';
+import { buyClickUpgrade } from './hustle';
 import { assignCrew, fireCrew, hireCrew, promoteCapo } from './crew';
+import { postSquad, setSquadChief } from './squads';
+import { letGo } from './letgo';
+import { repairOffice } from './office';
 import { buyLuxury, buyOfficeItem, buyPet, doActivity, feedPets, setOfficePick } from './lifestyle';
 import { crisis, payBribe, raid } from './meters';
 import { payTribute, rivalForFaction } from './rivals';
 import { buildSafehouse, garrison, recruitSoldiers, rivalAttack, startAttack } from './turf';
 import { acceptOffer, type OfferId } from './offers';
+import { answerTipoff, type TipoffChoice } from './tipoff';
 import {
   chooseOption,
   dismissVisit,
@@ -44,8 +49,12 @@ export type Action =
   | { type: 'ignoreVisit'; target: VisitTarget }
   | { type: 'visitPlace'; placeId: string }
   | { type: 'leavePlace' }
-  | { type: 'hireCrew'; roleId: string }
+  | { type: 'hireCrew'; roleId: string; topDollar?: boolean }
+  | { type: 'setSquadChief'; squadId: string; npcId: string }
+  | { type: 'postSquad'; squadId: string; blockId: string | null }
   | { type: 'fireCrew'; npcId: string }
+  | { type: 'letGo'; npcId: string; option: LetGoOption }
+  | { type: 'repairOffice'; id: string }
   | { type: 'assignCapo'; npcId: string; districtId: string }
   | { type: 'assignCrew'; npcId: string; target: string }
   | { type: 'payBribe'; agency: AgencyId; level: number }
@@ -61,6 +70,7 @@ export type Action =
   | { type: 'setOfficePick'; slot: string; id: string }
   | { type: 'setAppearance'; appearance: Partial<Appearance> }
   | { type: 'setName'; name: string }
+  | { type: 'answerTipoff'; choice: TipoffChoice }
   | { type: 'acceptOffer'; offer: OfferId; viaAd: boolean; npcId?: string }
   | { type: 'payTribute'; kind: 'cash' | 'block' | 'capo' }
   | { type: 'settings'; settings: Partial<GameState['settings']> }
@@ -181,9 +191,17 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
       s.places.current = null;
       return true;
     case 'hireCrew':
-      return hireCrew(s, ctx, a.roleId) !== null;
+      return hireCrew(s, ctx, a.roleId, !!a.topDollar) !== null;
+    case 'setSquadChief':
+      return setSquadChief(s, a.squadId, a.npcId);
+    case 'postSquad':
+      return postSquad(s, a.squadId, a.blockId);
     case 'fireCrew':
       return fireCrew(s, ctx, a.npcId);
+    case 'letGo':
+      return letGo(s, ctx, a.npcId, a.option);
+    case 'repairOffice':
+      return repairOffice(s, ctx, a.id);
     case 'assignCapo':
       return s.npcs[a.npcId]?.role === 'capo'
         ? assignCrew(s, data, a.npcId, a.districtId)
@@ -214,6 +232,8 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
       return setOfficePick(s, data, a.slot, a.id);
     case 'setAppearance':
       return setAppearance(s, a.appearance);
+    case 'answerTipoff':
+      return answerTipoff(s, ctx, a.choice);
     case 'setName': {
       // A first visit starts with a given name (screens.tsx → quickStart); Settings lets the player change it.
       // The UI cleans the name (letters, 12 at most, block list); the sim only refuses empty or overlong ones.
@@ -239,6 +259,7 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
         sfx: st.sfx !== undefined ? clamp(st.sfx, 0, 1) : s.settings.sfx,
         reducedMotion: st.reducedMotion ?? s.settings.reducedMotion,
         textScale: st.textScale !== undefined ? clamp(st.textScale, 1, 1.5) : s.settings.textScale,
+        calm: st.calm ?? s.settings.calm,
       };
       return true;
     }

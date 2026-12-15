@@ -1,6 +1,7 @@
 // Lock reasons in words: the long form for tooltips and sheets, the short form for dimmed bars ("Get made").
 import { L, t } from '../i18n';
 import { data, S } from '../store';
+import { lotsCapacity, lotsUsed } from '../sim/economy';
 
 export function lockText(reason: string): string {
   const [kind, arg] = reason.split(':');
@@ -11,7 +12,10 @@ export function lockText(reason: string): string {
   }
   if (kind === 'chapter') return t('lock.chapter', { chapter: arg });
   if (kind === 'faction') return t('lock.faction', { family: L(data.faction.get(arg as 'ferro')?.name) });
-  if (kind === 'lots') return t('lock.lots');
+  if (kind === 'lots') {
+    const s = S();
+    return t('lock.lots', { used: lotsUsed(s, data), cap: lotsCapacity(s, data) });
+  }
   if (kind === 'cash') return t('lock.cash');
   return t('lock.story');
 }

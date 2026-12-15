@@ -1,9 +1,14 @@
 import type { AgencyId, GameData, LocalizedText, MeterId } from '../content/types';
 import type { SimContext } from './context';
-import type { GameState, NpcState } from './state';
+import type { GameState, NpcState, RetentionState } from './state';
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 export const now = (s: GameState) => s.clock.activeMs;
+
+/** The retention state (docs/RETENTION.md), created on first use so older saves need no migration. */
+export function retention(s: GameState): RetentionState {
+  return (s.retention ??= { tipoff: null, tipoffAtMs: {}, tipoffs: 0, memory: [] });
+}
 
 export function addMeter(s: GameState, id: MeterId, delta: number, data?: GameData): void {
   let d = delta;
@@ -45,6 +50,21 @@ export function spend(s: GameState, amount: number): boolean {
   if (amount > s.cash + 1e-9) return false;
   s.cash = Math.max(0, s.cash - amount);
   return true;
+}
+
+/** A Herald line from data/strings (en and es), with params that may themselves be localized (0.4.0). */
+export function newsFrom(
+  data: GameData,
+  key: string,
+  params: Record<string, string | number | LocalizedText> = {},
+): LocalizedText {
+  const fill = (lang: 'en' | 'es') =>
+    (data.strings[lang][key] ?? data.strings.en[key] ?? key).replace(/\{(\w+)\}/g, (m, k: string) => {
+      const v = params[k];
+      if (v === undefined) return m;
+      return typeof v === 'object' ? ((lang === 'es' ? v.es : undefined) ?? v.en) : String(v);
+    });
+  return { en: fill('en'), es: fill('es') };
 }
 
 export function pushNews(s: GameState, ctx: SimContext, text: LocalizedText): void {

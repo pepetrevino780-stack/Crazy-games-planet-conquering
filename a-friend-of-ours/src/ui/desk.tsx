@@ -7,7 +7,7 @@ import { adsEnabled, rewardedAd } from '../platform';
 import { Btn, Icon, VideoTag } from './components';
 import { layout, viewport } from './layout';
 import { Stage } from './Stage';
-import { newsFresh, openModal, toast, visitDocked } from './uistate';
+import { modals, newsFresh, openModal, story, toast, visitDocked } from './uistate';
 import { SceneVisit, VisitPanel, visitDockKey } from './visit';
 import { BusinessList } from './racketlist';
 import { OperationView, SceneToggle, showingOperation } from './operation';
@@ -42,7 +42,9 @@ export function CashPanel({ compact }: { compact?: boolean }) {
     <div class={`px-panel felt cash${compact ? ' compact' : ''}`} id="cash">
       {!compact && <Icon k="meter_cash" />}
       <div class="grow col" style={{ gap: '4px' }}>
-        <div class="big num">{money(s.cash)}</div>
+        <div class="big num" data-tip={t('tip.cash')}>
+          {money(s.cash)}
+        </div>
         <div class="cash-line">
           <span class="rate" id="cash-income" data-tip={t('cash.income_tip', { net: perSec(inc.netPerSec) })}>
             {perSec(inc.incomePerSec, true)}
@@ -70,6 +72,7 @@ export function NewsBox() {
       class={`news${newsFresh.value ? ' fresh' : ''}`}
       key={newsFresh.value}
       id="news"
+      data-tip={t('tip.news')}
       onClick={() => openModal({ kind: 'news' })}
     >
       <div class="paper">{t('news.paper')}</div>
@@ -91,7 +94,9 @@ export function OfferToast() {
   const { s, ctx } = sim();
   if (tutorialActive() || s.clock.activeMs < snoozedUntil.value) return null;
   if (!offerAvailable(s, ctx, 'hotStreak') || computeEconomy(s, data).gross <= 0) return null;
-  if (s.visits.current) return null; // never on top of a decision: it shares the bottom of the scene with the visit
+  // Never on top of a decision (a visit, a place encounter, a modal, a story panel) or next to the tip-off.
+  if (s.visits.current || s.places.encounter || modals.value.length || story.value || s.retention?.tipoff)
+    return null;
   const cost = offerCashCost(s, ctx, 'hotStreak');
   const hs = data.economy.rewarded.hotStreak;
   return (
@@ -102,6 +107,7 @@ export function OfferToast() {
         {adsEnabled() && (
           <Btn
             class="gold"
+            tip={t('tip.hot_watch')}
             onClick={async () => {
               const ok = await rewardedAd();
               if (ok) dispatch({ type: 'acceptOffer', offer: 'hotStreak', viaAd: true });
@@ -115,6 +121,7 @@ export function OfferToast() {
           class="navy"
           disabled={s.cash < cost}
           why={t('why.need', { amount: money(cost) })}
+          tip={t('tip.hot_cash')}
           onClick={() => dispatch({ type: 'acceptOffer', offer: 'hotStreak', viaAd: false })}
         >
           {money(cost)}
@@ -122,6 +129,7 @@ export function OfferToast() {
         <button
           class="px-btn ghost close"
           aria-label={t('ui.close')}
+          data-tip={t('tip.hot_close')}
           onClick={() => (snoozedUntil.value = s.clock.activeMs + OFFER_SNOOZE_MS)}
         >
           ✕

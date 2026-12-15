@@ -10,7 +10,7 @@ import { layout } from './layout';
 import { modals, sceneView, story } from './uistate';
 import { POP_MS } from './strips/draw';
 
-type Place = 'below' | 'above' | 'right' | 'left';
+export type Place = 'below' | 'above' | 'right' | 'left';
 interface Base {
   clicks: number;
   protection: number;
@@ -94,7 +94,9 @@ function go(step: number): void {
 
 /** The part of `el` actually on screen: clipped by every scrolling ancestor (a tall visit in the short layout
  *  scrolls inside the right column, and the ring must not spill over the tab bar). */
-function visibleRect(el: HTMLElement): { left: number; top: number; right: number; bottom: number } | null {
+export function visibleRect(
+  el: HTMLElement,
+): { left: number; top: number; right: number; bottom: number } | null {
   const b = el.getBoundingClientRect();
   if (b.width <= 0 || b.height <= 0) return null;
   let { left, top, right, bottom } = b;
@@ -116,7 +118,7 @@ interface Box {
 }
 
 /** Puts the text box beside the ring: the first side in `order` where it fits, else the roomiest edge. */
-function placeBox(r: DOMRect | null, w: number, h: number, order: Place[]): Box {
+export function placeBox(r: DOMRect | null, w: number, h: number, order: Place[]): Box {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const m = 12;

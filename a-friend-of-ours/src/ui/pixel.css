@@ -983,6 +983,107 @@ input {
   border: 2px solid var(--ink);
 }
 
+/* City legend, block summary, families (0.4.0) */
+.city-legend {
+  gap: 4px 10px;
+  padding: 4px 8px;
+  background: var(--navy);
+  border: 4px solid var(--ink);
+  font-size: var(--b-s);
+  align-items: center;
+  flex: none;
+}
+.city-legend .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.city-legend .swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  outline: 1px dashed var(--muted);
+  outline-offset: -4px;
+}
+.city-legend .px-btn {
+  min-height: 36px;
+  margin-left: auto;
+}
+img.emblem {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+  flex: none;
+}
+.block-summary .sum-title,
+.family-card .sum-title {
+  font-family: var(--title);
+  font-size: var(--t-xs);
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.sum-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--b-s);
+  line-height: 1.25;
+}
+.boss-face {
+  width: 64px;
+  height: 64px;
+  border: 3px solid var(--ink);
+  flex: none;
+}
+.family-card {
+  border-width: 4px;
+}
+.attitude.hostile {
+  color: var(--bad);
+}
+.attitude.wary {
+  color: var(--gold);
+}
+.attitude.calm,
+.attitude.family {
+  color: var(--good);
+}
+
+/* Earner picker (0.4.0) */
+.earner-opt .name,
+.letgo-opt .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.earner-opt .tag {
+  font-family: var(--body);
+  text-transform: none;
+}
+.earner-opt .gold-tag {
+  background: var(--gold);
+  color: var(--ink);
+}
+.earner-opt .cool-tag {
+  background: #3a6a8a;
+  color: var(--cream);
+}
+.earner-opt.current {
+  outline: 2px solid var(--gold);
+  outline-offset: -6px;
+}
+.earner-opt .px-btn,
+.letgo-opt .px-btn {
+  min-height: 44px;
+  max-width: 40%;
+  white-space: normal;
+}
+.earner-line .grow {
+  min-width: 0;
+}
+
 /* ---------- full-screen screens ---------- */
 .screen {
   position: absolute;
@@ -1191,6 +1292,9 @@ input {
   pointer-events: none;
   width: min(340px, calc(100vw - 16px));
 }
+.toast-stack.under-modal {
+  z-index: 45;
+}
 .toast-stack:empty,
 .toast-stack:has(> .toasts:empty:only-child) {
   display: none;
@@ -1299,9 +1403,16 @@ input {
   * {
     animation: none !important;
   }
+  .screen-flash {
+    display: none;
+  }
 }
 .reduced-motion * {
   animation: none !important;
+}
+/* With its fade turned off a flash would sit there at full strength for its whole 0.7 s: never show it. */
+.reduced-motion .screen-flash {
+  display: none;
 }
 
 /* Phone on its side: a little more room for the right column, where the visit dialogue also opens. */
@@ -1438,6 +1549,7 @@ input {
   line-height: 1.1;
   pointer-events: none;
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  white-space: pre-line;
 }
 
 /* ---------- racket list: store bar + street ---------- */
@@ -1450,6 +1562,27 @@ input {
 }
 .biz-list.strips {
   gap: 8px;
+}
+/* The Hustle row stays pinned above the scrolling racket list. */
+.hustle-row {
+  flex: none;
+  border: 4px solid var(--ink);
+  background: #2b2416;
+}
+.hustle-row .hustle-per {
+  color: var(--gold);
+}
+.hustle-row .meta {
+  font-size: var(--b-s);
+  color: #d9c79a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-layout='short'] .hustle-row {
+  min-height: 44px;
+  padding-top: 2px;
+  padding-bottom: 2px;
 }
 .racket {
   flex: none;
@@ -1780,7 +1913,68 @@ input {
 .goal-bar > span {
   display: block;
   height: 100%;
+  background: #8c97b3;
+}
+/* Close to done (retention.json → progress.nearPct): gold, and no animation, so it never flashes. */
+.goal-bar.near > span {
   background: var(--gold);
+}
+.goals-chip {
+  padding-bottom: 8px;
+}
+.goals-chip .chip-bar {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 1px;
+}
+.goals-chip .chip-bar .goal-bar {
+  height: 5px;
+  margin: 0;
+  border-width: 1px;
+}
+.x2-bar {
+  display: block;
+  height: 4px;
+  max-width: 120px;
+  background: #2b3147;
+  border: 1px solid var(--ink);
+}
+.x2-bar > span {
+  display: block;
+  height: 100%;
+  background: #8c97b3;
+}
+.x2-bar.near > span {
+  background: var(--gold);
+}
+.tipoff .tip-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tipoff .tip-text {
+  font-size: var(--b-s);
+  line-height: 1.15;
+}
+.tipoff .timer {
+  height: 4px;
+  background: var(--ink);
+}
+.tipoff .timer > div {
+  height: 100%;
+  background: var(--gold);
+}
+.tipoff,
+.nudge {
+  flex-wrap: wrap;
+}
+.visit .callback {
+  font-size: var(--b-s);
+  color: #b9c0d4;
+  font-style: italic;
 }
 
 /* ---------- offers and the active boost ---------- */
@@ -2054,4 +2248,116 @@ input {
   padding: 8px 16px;
   font-family: 'Press Start 2P', monospace;
   font-size: var(--t-s);
+}
+
+/* ---------- page guides and first-time hints ---------- */
+.guide-corner {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+}
+.guide-btn {
+  min-width: 36px;
+  min-height: 36px;
+}
+.guide .tut-ring {
+  position: fixed;
+  pointer-events: none;
+  z-index: 80;
+}
+.guide .tut-box {
+  position: fixed;
+  z-index: 81;
+  max-width: min(320px, calc(100vw - 16px));
+}
+
+/* City map zoom (0.4.0): −, +, fit beside the page guide; the minimap in the legend while zoomed in. */
+.guide-corner {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+}
+.city-zoom {
+  display: flex;
+  gap: 4px;
+}
+.city-zoom .px-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 6px;
+}
+@media (pointer: coarse) {
+  .city-zoom .px-btn,
+  .guide-corner .guide-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+.stage.city canvas {
+  touch-action: none;
+}
+.minimap {
+  padding: 0;
+  line-height: 0;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  outline: 1px solid var(--muted);
+  cursor: crosshair;
+  flex: none;
+}
+.minimap canvas {
+  display: block;
+}
+
+/* The ×2 progress line sits under the racket's name without taking height, so a name that wraps (when the ×2
+   button appears) never grows the row and moves BUY under the player's finger. */
+.store-bar .name-col {
+  position: relative;
+}
+.store-bar .name-col .x2-bar {
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: min(120px, 100%);
+}
+
+/* Muscle grades and squads (0.4.0 §11) */
+.tag.grade-tough {
+  background: #3a4f7a;
+}
+.tag.grade-heavy {
+  background: #7a3a2a;
+  color: #f0d08a;
+}
+.tag.chief {
+  background: var(--gold, #d4a64a);
+  color: var(--ink);
+}
+.squad-members {
+  gap: 6px;
+}
+.squad-member {
+  align-items: center;
+  gap: 2px;
+}
+.squad-face {
+  width: 48px;
+  height: 48px;
+  min-width: 44px;
+  padding: 0;
+  border: 3px solid var(--ink);
+  background: none;
+  cursor: pointer;
+}
+.squad-face > * {
+  width: 100%;
+  height: 100%;
+}
+.muscle-hire .px-btn {
+  min-width: 96px;
+}
+.squad .gold-tag {
+  background: #5a4416;
+  color: #f0d08a;
 }

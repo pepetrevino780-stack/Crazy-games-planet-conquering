@@ -200,14 +200,16 @@
    "rank": 1,
    "respect": 150,
    "lifetime": 50000,
-   "storyCard": "ch1_story_ceremony"
+   "storyCard": "ch1_story_ceremony",
+   "officeStage": 1
   },
   {
    "rank": 2,
    "respect": 600,
    "lifetime": 2000000,
    "blocks": 4,
-   "storyCard": "ch1_story_capo"
+   "storyCard": "ch1_story_capo",
+   "officeStage": 3
   },
   {
    "rank": 3,
@@ -319,7 +321,15 @@
   "expandFromDay": 3,
   "attackSizeFromNeighbors": 0.6,
   "attackSizeFlat": 2,
-  "silenceEndPatience": 40
+  "silenceEndPatience": 40,
+  "threatAt": 0.35,
+  "attitude": {
+   "wary": 0.08,
+   "hostile": 0.2
+  },
+  "movesKept": 3,
+  "historyDays": 7,
+  "note": "0.4.0: threatAt = a rival's odds of taking one of your border blocks at which the block shows a warning marker; attitude = daily attack chance at which a family reads as wary / hostile; movesKept and historyDays size the Families panel's last moves and strength trend."
  },
  "kidTitle": {
   "en": "Earner",

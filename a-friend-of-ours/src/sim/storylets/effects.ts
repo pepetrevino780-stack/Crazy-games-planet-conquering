@@ -8,6 +8,7 @@ import { forbiddenRacketLoyaltyHit, joinCrew, jailCrewMember } from '../crew';
 import { storyWar } from '../turf';
 import { rand } from '../rng';
 import { maxRankForChapter } from '../ranks';
+import { settleSquads } from '../squads';
 
 const METERS = new Set<MeterId>(['greed', 'anxiety', 'fear']);
 
@@ -106,7 +107,7 @@ export function applyEffect(s: GameState, ctx: SimContext, e: Effect): void {
   }
   if ('followUp' in o) {
     const f = o.followUp as { card: string; inDays: number };
-    s.queue.push({ cardId: f.card, dueDay: s.clock.day + f.inDays });
+    s.queue.push({ cardId: f.card, dueDay: s.clock.day + f.inDays, from: ctx.cause });
     return;
   }
   if ('news' in o) {
@@ -125,6 +126,7 @@ export function applyEffect(s: GameState, ctx: SimContext, e: Effect): void {
     if (s.flags.never_made) return; // the Kid's ceiling (§7)
     if (s.player.rankIndex >= maxRankForChapter(s.chapter.id)) return;
     s.player.rankIndex += 1;
+    settleSquads(s, data); // a higher rank runs more squads (§11)
     ctx.events.push({ type: 'rankUp', rank: s.player.rankIndex });
     ctx.events.push({ type: 'save' });
     return;

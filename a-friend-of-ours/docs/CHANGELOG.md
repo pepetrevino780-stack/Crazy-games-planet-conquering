@@ -1,5 +1,214 @@
 # Changelog
 
+## 0.4.0 — Big update: engagement, escalating prices, tooltips everywhere, the office grows, squads (2026-12-15)
+
+All eleven sections of the "Big update" request, in order. The rule from the retention brief holds everywhere:
+nothing bad happens while the player is offline. Hidden time (a tab switch, an absence) keeps income and the
+calendar, but no visitor waits out, no raid, war, rival move, betrayal, ex-crew consequence or fight injury lands.
+`docs/RETENTION.md` itself never arrived with the requests; A1–A7 were built from their names and are listed below
+for review. New art is drawn in code as placeholders until the art pipeline ships it: nothing in `assets/art/` was
+touched.
+
+### 1. Finishing the engagement update
+- [x] **F4: "Call in a favor" sends the visitor away, no hard feelings.** Hidden on story cards (priority > 0),
+  follow-ups, crises and notes. The video (or its cash price) pays a fixed result: no onIgnore, no `ignored_me`, the
+  next visitor in 90–150 s (`retention.json → favor`), no random re-roll. The card is not used up.
+- [x] **F5: no raid or war flash faster than 3 Hz,** and reduced motion turns them off (one shared motion gate,
+  `src/ui/motion.ts`, for the raid flash, the office police lights and the City war effect).
+- [x] **A1: tip-off messenger.** When an agency's suspicion reaches 60, a messenger warns before a raid: lie low
+  (close for 2 min, −15) or grease a palm (3 min of income, −12). At most once per 6 min per agency, never in the
+  first 3 min, gone after 45 s of visible play with no penalty.
+- [x] **A2: a better "While you were away" screen:** time counted and the share kept (with the Bookkeeper hint),
+  heat and Anxiety changes, headlines, what is waiting (a visitor, ×2 upgrades you can afford), the next goal,
+  Double it, and "Nothing bad happens while you're away."
+- [x] **A3: goal and street progress bars.** The Goal chip and each racket's next-×2 bar turn gold from 80% (a
+  still color: nothing blinks).
+- [x] **A4: "Take a break / Keep going" rest points** at the weekly summary, the chapter end and the break nudge,
+  showing what the crew earns in 1 h and 8 h away.
+- [x] **A5: Bookkeeper offline upgrade:** a hired, free Bookkeeper keeps 75% for up to 12 h away (base 50% / 8 h).
+- [x] **A6: break nudge and Calm mode.** After 45 min of one session a gentle note suggests a break (Keep going
+  snoozes 30 min; never during the tutorial, a visit or a panel). Calm mode (Settings): visitors wait as long as
+  you like, the messenger waits 60 s more, alarm flashes are off.
+- [x] **A7: visits that call back earlier choices:** a visitor you met before shows what you chose last time; a
+  follow-up shows the choice that caused it (40 choices remembered).
+- [x] **P2:** costGrowth stays 1.15 (the designer's call). The low tiers (protection, numbers, bar) get an extra ×2
+  at 100 owned (`extraUpgradeAt`).
+
+### 2. Everything you buy again costs more
+- [x] Crew hires: base × growth^(members of that role): 1.35 Muscle and Earner, 1.5 Bookkeeper and Lawyer. Wages
+  ×1.1 per extra member of a role.
+- [x] Soldiers ×(1 + 0.04 × blocks owned); safehouses ×(1 + 0.1 × blocks) × 1.25^(already built); bribes
+  ×(1 + 0.25 × rank) × (1 + 0.015 × heat over 40); repeatable activities ×(1 + 0.15 × income tier). Rackets keep
+  ×1.15 per copy.
+- [x] The next price shows before buying, and its tooltip says why it rose ("3 Muscle on the payroll").
+- [x] Sim: nobody owns everything in Chapter 1 (results below).
+
+### 3. Hover to learn, everywhere
+- [x] One tooltip component: hover 300 ms, long-press on a phone, keyboard focus; it never covers its element.
+  Every button, icon, meter, number and label on the Desk, City, Crew, HQ, Operation, visits and the top bar has
+  a 1–2 line tip; an e2e audit fails on any visible control without one.
+- [x] Rackets explain themselves: what it is, $/s per copy and per lot, heat dots (Cops/Vice/D.A.), unlock.
+- [x] Disabled things say why: "NO LOTS" is now "Need a lot" ("Every racket needs space. Take more blocks in the
+  City to get lots (X/24 used).").
+- [x] First-time hints for skippers (City, raid, Need a lot, first hire): "Hover anything to see what it does.",
+  once each, never blocking play.
+- [x] A "?" guide (2–4 steps) in each page header (City, Crew, HQ, Operation), never automatic after a skipped
+  tutorial; "Replay tutorial / page guides" in Settings.
+
+### 4. The Hustle, upgraded
+- [x] A "Hustle" row pinned on top of the racket list (store-bar look): $ per click, the next upgrade, its effect,
+  Buy. Ten tiers: Better shoes, A phone line, Know the beat, A rolodex, Street rep, A driver, Silver tongue, A
+  second phone, The ledger, Friends downtown; flat steps first, then +% of income per click.
+- [x] Each tier adds a desk item (`office_hustle_<id>`, code-drawn until the art arrives). A "+$X" floats up on
+  every click.
+
+### 5. Earners show which racket pays best
+- [x] The hire/reassign picker lists every owned racket type: owned count, $/s now, the gain with this Earner
+  (+25%), $/s per lot, heat dots, with "Best money" (default) and "Least heat" badges. Reassigning is free. The
+  Crew card shows each Earner's racket and gain. A unit test checks the picker's numbers against the economy.
+
+### 6. City blocks and rival families
+- [x] Block panel and tooltip: "What you get" (+12 lots, Respect on taking it, places and what they offer, the
+  capo district bonus, rank progress) and "Risks" (borders, rival strength, heat, what is lost if taken back);
+  the attack dialog shows the win odds and this summary.
+- [x] Ferro, Bellini, Varela and the Iron Saints have a color, an emblem on their blocks and a legend; tapping a
+  rival block shows the family, boss, strength, attitude and what they want. A Families panel lists blocks,
+  strength trend, relationship and their last 3 moves.
+- [x] Rivals act visibly: Herald headlines and map pings, a warning plaque on threatened border blocks, a short
+  change-of-hands animation. Rival AI runs only during active play.
+
+### 7. City map: zoom and detail
+- [x] Wheel, pinch and +/− at integer scales (fit, ×2, ×3, ×4 in device pixels), drag to pan with clamped edges,
+  double-tap zooms on the spot, a fit button, the view remembered across tabs, rotations and sessions.
+- [x] Detail by zoom: districts, owner colors and markers at fit; block borders, street and district names from
+  ×2; place names, defender counts and ambient life from ×3 (lit windows at night, dock smoke, harbor boats,
+  cars, police near high-Cops blocks). Measured at 0.08–0.35 ms a frame; reduced motion stops it.
+- [x] A minimap when zoomed in (tap to jump); 44 px hit areas and bottom sheets on phones. `city_map` loads at the
+  manifest's size and markers scale with it, so a 2× map (768×560) drops in with no code change.
+
+### 8. Letting someone go can come back to bite you
+- [x] "Let go" opens a risk preview ("Chance he talks: Low/Medium/High") with reasons (loyalty, days on the crew,
+  rackets known, wars and visits seen, unpaid days, traits, `saw_something`, heat, Fear; above 90 Fear raises it,
+  like the rat odds ×1.5).
+- [x] Four options: just let go; a send-off envelope (5 days' wages, big cut); have a word (Fear check, backfires
+  below 50); a job out of town (12 days' wages, no grudge).
+- [x] Rolled once, seeded: walks away quietly; holds a grudge (joins the strongest rival with 3 men); or talks
+  (Cops/D.A. heat, a Herald headline, ×1.5 raid pressure for 4 days on the rackets they knew). Consequences land
+  1–3 in-game days later, in active play only; talkers can turn up again 12–24 days later.
+- [ ] **Waiting on approval:** the follow-up visits (Doyle calls, a detective, the Fed mentions it, the ex-member
+  comes back) are drafts in `docs/DRAFT_CARDS_0.4.md`, not loaded. Until they are approved, consequences arrive
+  as headlines and heat.
+
+### 9. The office grows with you
+- [x] Five condition stages (The Dump, Shabby, Plain, Respectable = the current art, Boss). Start by origin:
+  Debtor 0 (repo notices on the wall), Kid 0 (the cab stand's back room), Exile 1 (dust, cobwebs), Veteran 2,
+  Heir 2 (the father's office, with his portrait inherited).
+- [x] 3–4 repair projects a stage, each removing one defect (patch the roof, glass for the window, a real lamp, a
+  proper desk, plaster the walls, new wallpaper, fix the blinds, paint and trim, a painting, reupholster), then
+  Boss touches (a name on the door, velvet drapes, a chandelier, the oak desk). Finishing a stage raises it; costs
+  escalate; each gives Anxiety relief or Respect in visits. Some items and pets need stage 1 or 2.
+- [x] Rank gates: getting made needs stage 1, capo stage 3. Repairs never decay; nothing changes offline.
+- [x] HQ → Office lists the projects with icons, cost and effect. Each defect is an overlay (`office_defect_<id>`)
+  drawn in code until the art arrives; the leak drips into a bucket with a soft drip sound and the bare bulb
+  flickers in bursts under 3 Hz; reduced motion keeps both still.
+
+### 10. Animated pets and bodyguard
+- [x] Quiet idle loops drawn in code, 1–2 px moves on staggered timers: the parrot tilts its head and preens; the
+  dobermans breathe, twitch an ear and turn their heads; the crocodile sways its tail and blinks; the tiger and
+  lion breathe, flick a tail, blink (the tiger) and turn their heads; the lion cub breathes in its sleep; fish swim
+  and bubbles rise in the aquarium; the bodyguard shifts his weight, adjusts his cuffs and glances at the door.
+- [x] The animals look at the door when a visitor walks in; the bodyguard steps forward on threatening visits
+  (rival, war, rival encounter, disrespect pools).
+- [x] If the art pipeline ships idle frames (`office_<key>_idle_<n>`, as images or atlas frames), they play at
+  5 fps instead, with no code change. Reduced motion turns the idles off. Measured at about 0.05 ms a frame
+  (budget 0.5 ms).
+
+### 11. Muscle hierarchy and squads
+- [x] Every Muscle hire is a named crew member with a name-seeded portrait and a grade rolled at hire: Regular
+  70% (×1.0), Tough 25% (×1.4), Heavy hitter 5% (×2.0, with a trait: Ex-boxer, Back from 'Nam or Longshoreman).
+  The grade multiplies the men that hire brings to attacks and defense.
+- [x] The hire row shows the odds, never the result. "Pay top dollar" costs 2× for 50/40/10. Odds improve a little
+  with rank (+2% Tough, +1% Heavy a rank). Seeded RNG, cash only, never ads or real money.
+- [x] Every 5 Muscle form a squad led by the best grade (the player can pick the chief), named after the chief
+  ("Rizzo's boys"): +25% strength for its men and +10% defense on the block it guards. Max squads: Associate 1,
+  Made 2, Capo 4. Below 5 (losses, departures) the bonus stops until a hire refills it. A loyal chief shows as
+  capo material.
+- [x] Crew page: squad cards with portraits, grade badges, chief, post and total strength. The attack dialog's
+  win odds use squad strength ("Your men hit ×1.18").
+- [x] Men lost in fights can put hired Muscle out of the crew (5% per soldier lost; story characters never).
+  Letting a Muscle go takes their men from the free pool (they used to stay).
+
+### Fixed along the way
+- A rival hit that took a block reported the attacker's survivors as your losses.
+- Toasts: covering the top bar, tabs or sub-tabs weighs ten times more than covering content; they wait behind a
+  dialog that leaves no clean spot.
+- The ×2 progress line no longer grows the racket row (BUY stayed under the finger); BUY has its own short tip.
+
+### Sim (`npm run sim`, 4 h, seed 1)
+All five origins with the greedy and the casual bot (the `npm run sim` bots, run once per origin with a scratch
+loop over origins; the script is not in the repo). Times are minutes of play.
+
+| Bot | Origin | First bar | Made | Capo | Chapter end | Visits | Blocks at end | Crew at beat 12 | Most copies of one racket |
+|---|---|---|---|---|---|---|---|---|---|
+| greedy | kid | 7.8 | — (by design) | — | 188.6 | 96 | 29/40 | 4 Muscle, 7 Earners | 40 |
+| greedy | heir | 4.3 | 28.1 | 82.9 | 188.6 | 98 | 29/40 | 7 Muscle, 7 Earners | 43 |
+| greedy | exile | 5.9 | 28.1 | 82.6 | 188.6 | 101 | 28/40 | 5 Muscle, 8 Earners | 45 |
+| greedy | veteran | 5.1 | 28.1 | 82.6 | 188.6 | 97 | 30/40 | 7 Muscle, 7 Earners | 44 |
+| greedy | debtor | 9.9 | 28.1 | 82.8 | 188.6 | 107 | 28/40 | 6 Muscle, 7 Earners | 43 |
+| casual | kid | 16.3 | — | — | 189.5 | 91 | 30/40 | 5 Muscle, 5 Earners | 44 |
+| casual | heir | 13.0 | 23.6 | 83.7 | 189.2 | 92 | 28/40 | 7 Muscle, 6 Earners | 37 |
+| casual | exile | 15.7 | 23.8 | 83.2 | 189.2 | 89 | 30/40 | 7 Muscle, 7 Earners | 44 |
+| casual | veteran | 14.3 | 23.2 | 83.2 | 189.2 | 89 | 29/40 | 7 Muscle, 7 Earners | 43 |
+| casual | debtor | 19.1 | 27.1 | 83.7 | 189.2 | 89 | 28/40 | 5 Muscle, 8 Earners | 40 |
+
+- Greedy heir at beat 12: 7 Muscle and 7 Earners hired; racket copies protection 39, numbers 40, bar 43, social
+  club 33, nightclub 20, laundromat 21, restaurant 15, union local 39; 7 soldiers; 29 blocks.
+- Nobody owns everything in Chapter 1: no racket reaches 50 copies (the ×2 at 100 is a Chapter 2 goal), and no bot
+  holds more than 30 of the 40 blocks.
+- Sim step time: average about 0.03 ms, p99 about 0.1 ms, worst step 0.87–3.43 ms per run once warmed up. One
+  5.57 ms step appeared only in the first, cold run of the process (JIT warm-up); every later run stayed under
+  4 ms.
+
+### Tests
+- New unit tests: retention (F4 favor, tip-offs, Bookkeeper, break nudge, Calm mode, callbacks), prices
+  (escalation per hire and per copy), hustle tiers, Earner picker against the economy, city zoom, families (no
+  rival move, raid, war or betrayal in hidden time or offline), let go (preview matches the rolled odds over 3000
+  seeds; the envelope lowers it; nothing lands while hidden), office (origin stages, repairs raise the stage, rank
+  gates check it), office idles, squads (grade odds match the data, top dollar, the bonus at 5 and below 5, rank
+  limits, squad strength in the attack odds, the same seed gives the same crew).
+- New e2e: the tooltip audit (Desk, Operation, City, Families, a place, Crew, Let go, squads, every HQ page) and
+  tooltips opening on hover, long-press and focus; City zoom (integer scales, rotation, reload, wheel, double-click,
+  clamped drag); office idles (budget, the glance at the door, reduced motion, idle frames), at 1280×720, 390×844
+  and 844×390 (plus 1150×631).
+- Results: `npm test` 264 passed (28 files); `npm run validate` OK (111 cards, 0 warnings); lint and both typechecks
+  clean; e2e 72 passed, 24 skipped (single-viewport tests), 0 failed across the four viewports; production build
+  smoke test with no console errors; `check:size` OK (1.33 MB gzipped initial download, 14.24 MB total); CrazyGames
+  zip 12.44 MB.
+
+### Data changes
+- New `data/retention.json` (A1–A7, F4 favor timing) and `data/office.json` (Hustle desk spots, office condition,
+  idles).
+- `economy.json`: `escalation` (hire growth, wage growth, soldiers, safehouses, bribes, activities);
+  `extraUpgradeAt: [100]` on protection, numbers and bar; ten click upgrades (`know_the_beat` is now +$4 flat at
+  $4,000, was +1% at $2,500, so the early tiers are all flat).
+- `crew.json`: `letGo`; `muscle` (grades, odds, top dollar, heavy traits, squads, fight injuries); three heavy-only
+  traits. `factions.json`: `rankGates[].officeStage` (1 for made, 3 for capo); the ceremony and capo cards check
+  the stage. `city.json`: `view` (zoom levels, detail, life).
+
+### SPEC conflicts (flagged, not yet written into docs/SPEC.md; waiting for your approval)
+- §17 favor: was a random re-roll of the visitor; now a fixed "send them away" (F4).
+- §5.9 offline: a free Bookkeeper keeps 75% for 12 h (base 50% / 8 h).
+- §5: escalating prices for hires, wages, soldiers, safehouses, bribes and activities (new).
+- §8.4: in Calm mode visitors wait as long as you like.
+- §9 / §11: Muscle grades and squads change attack and defense strength; letting a Muscle go takes their men;
+  fight losses can take Muscle; Let go replaces the plain "Fire" confirm; talkers raise raid pressure.
+- §10 / §11: rival moves, wars, raids, betrayals and ex-crew consequences only advance in active play.
+- §7: getting made needs office stage 1 and capo stage 3; some items and pets need stage 1–2; the heir starts with
+  the family portrait.
+- §5.1: `know_the_beat` changed from +1% to +$4 flat.
+- §15: a single tap on the City map waits 280 ms (the double-tap window).
+- Some sim code still writes en/es headlines inline (turf, crew) rather than from data.
+
 ## 0.3.3 — Retention P0 fixes: time away costs nothing, fair offers, calmer ads, no fast flashes (2026-12-13)
 
 The P0 fixes from the retention research (F1–F5), as listed in the request, deployed on their own. The report

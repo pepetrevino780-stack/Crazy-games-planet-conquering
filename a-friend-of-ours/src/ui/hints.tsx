@@ -1,5 +1,6 @@
 // Onboarding by doing (SPEC §13): one hint at a time, only when relevant, pointing at the real element,
 // gone after the action. Which hints are done is a UI preference (platform storage), not game state.
+import { hirePrice } from '../sim/prices';
 import { signal } from '@preact/signals';
 import { t } from '../i18n';
 import { storage } from '../platform';
@@ -32,7 +33,7 @@ const HINTS: HintDef[] = [
     id: 'muscle',
     target: 'tab-crew',
     tab: 'desk',
-    when: (s) => s.chapter.beat >= 3 && s.cash >= (data.role.get('muscle')?.hireCost ?? 500),
+    when: (s) => s.chapter.beat >= 3 && s.cash >= hirePrice(s, data, 'muscle'),
     done: (s) =>
       tab.value === 'crew' || s.crew.length > (data.origin.get(s.player.originId)?.start.crew.length ?? 0),
   },

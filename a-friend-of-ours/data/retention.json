@@ -1,0 +1,57 @@
+{
+ "note": "Retention tunables (docs/RETENTION.md A1–A7, F4). Seconds unless a key says Minutes or Ms. Read by src/sim/tipoff.ts, src/sim/offline.ts, src/sim/memory.ts and the retention UI (src/ui/retention*.tsx).",
+ "favor": {
+  "note": "F4: the favor's video (or its cash price) sends the visitor away with no hard feelings: no onIgnore, no 'ignored_me', and the next visitor comes in nextVisitMinSec–nextVisitMaxSec. The card is not used up, so it can come back.",
+  "nextVisitMinSec": 90,
+  "nextVisitMaxSec": 150
+ },
+ "tipoff": {
+  "note": "A1: a messenger warns before a raid. Comes when an agency's suspicion reaches warnAt (the raid line is agencies.json → thresholds.raid), at most once per cooldownMinutes per agency, never in the first minActiveMinutes. Leaves after expireSec of visible play with no penalty.",
+  "warnAt": 60,
+  "cooldownMinutes": 6,
+  "minActiveMinutes": 3,
+  "expireSec": 45,
+  "lieLow": {
+   "closeMinutes": 2,
+   "suspicionDrop": 15
+  },
+  "grease": {
+   "incomeMinutes": 3,
+   "minCash": 50,
+   "suspicionDrop": 12
+  }
+ },
+ "away": {
+  "note": "A2: the While you were away report lists heat changes of at least heatChangeMin points.",
+  "heatChangeMin": 1
+ },
+ "progress": {
+  "note": "A3: the Goal chip and each racket's next-x2 bar turn gold from nearPct (a still color: nothing blinks).",
+  "nearPct": 0.8
+ },
+ "restPoint": {
+  "note": "A4: 'Call it a night' at rest points (weekly summary, chapter end, break nudge) shows what the crew earns in these many hours away (capped by the offline cap).",
+  "projectHours": [
+   1,
+   8
+  ]
+ },
+ "bookkeeper": {
+  "note": "A5: a hired, free Bookkeeper keeps more while you're away (economy.json → offline is the base: 50 %, 8 h).",
+  "offlineEfficiency": 0.75,
+  "capHours": 12
+ },
+ "breakNudge": {
+  "note": "A6: after afterMinutes of one session (a return from time away starts a new one), a gentle note suggests a break; Keep going snoozes it for snoozeMinutes. Never during the tutorial, a visit or a panel.",
+  "afterMinutes": 45,
+  "snoozeMinutes": 30
+ },
+ "calm": {
+  "note": "A6: Calm mode (Settings). Visitors wait as long as you like (no onIgnore), the tip-off messenger waits extra, and alarm flashes (raid, crisis, war) are off.",
+  "tipoffExtraSec": 60
+ },
+ "callbacks": {
+  "note": "A7: the game remembers your last memory choices; a visitor you met before shows what you chose last time, and a follow-up shows the choice that caused it.",
+  "memory": 40
+ }
+}

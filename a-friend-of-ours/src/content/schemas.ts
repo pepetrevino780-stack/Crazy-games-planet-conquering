@@ -171,6 +171,7 @@ export const BusinessDef = z.looseObject({
   baseCost: z.number().positive(),
   baseIncome: z.number().positive(),
   lots: z.number().int().min(1),
+  extraUpgradeAt: z.array(z.number().int().positive()).optional(),
   unlock: z.looseObject({}),
   profiles: z.array(Profile).optional(),
 });
@@ -185,6 +186,155 @@ export const Economy = z.looseObject({
   }),
   visits: z.looseObject({ minGapMs: z.number(), maxGapMs: z.number(), waitMs: z.number() }),
   rewarded: z.looseObject({ minCash: z.number() }),
+  click: z.looseObject({
+    flat: z.number().min(0),
+    upgrades: z
+      .array(
+        z.looseObject({
+          id: z.string(),
+          name: Localized,
+          desc: Localized,
+          cost: z.number().positive(),
+          effect: z.looseObject({
+            flat: z.number().positive().optional(),
+            pct: z.number().positive().optional(),
+          }),
+        }),
+      )
+      .min(1),
+    respectPerClick: z.number().min(0),
+    respectFromClicksCap: z.number().min(0),
+  }),
+  escalation: z.looseObject({
+    hire: z.looseObject({ growth: z.record(z.string(), z.number().min(1)), wageGrowth: z.number().min(1) }),
+    soldiers: z.looseObject({ perBlock: z.number().min(0) }),
+    safehouse: z.looseObject({ perBlock: z.number().min(0), perOwned: z.number().min(1) }),
+    bribe: z.looseObject({ perRank: z.number().min(0), heatFrom: z.number(), perHeat: z.number().min(0) }),
+    activity: z.looseObject({ perTier: z.number().min(0) }),
+  }),
+});
+const ArtBox = z.looseObject({
+  x: z.number().int().min(0),
+  y: z.number().int().min(0),
+  w: z.number().int().positive(),
+  h: z.number().int().positive(),
+});
+const Txt = z.strictObject({ en: z.string().min(1), es: z.string().min(1) });
+const Rect = z.tuple([
+  z.number().int().min(0),
+  z.number().int().min(0),
+  z.number().int().positive(),
+  z.number().int().positive(),
+]);
+const IdleKeys = z.array(z.tuple([z.number().int(), z.number().int(), z.number().min(0)])).min(1);
+const Span = z.tuple([z.number().positive(), z.number().positive()]);
+const IdleSprite = z.strictObject({
+  breathe: z.strictObject({ split: z.number().int().positive(), periodMs: z.number().positive() }).optional(),
+  acts: z.array(z.strictObject({ rect: Rect.optional(), every: Span, keys: IdleKeys })).optional(),
+  blink: z
+    .strictObject({
+      rects: z.array(Rect).min(1),
+      sample: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+      every: Span,
+      ms: z.number().positive(),
+    })
+    .optional(),
+  look: z.strictObject({ rects: z.array(Rect).min(1), dx: z.number().int() }).optional(),
+  step: z.strictObject({ keys: IdleKeys }).optional(),
+  fish: z
+    .strictObject({ tank: Rect, colors: z.array(z.string()).min(1), speed: z.number().positive() })
+    .optional(),
+  bubbles: z
+    .strictObject({
+      from: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+      top: z.number().int().min(0),
+      everyMs: z.number().positive(),
+      speed: z.number().positive(),
+      max: z.number().int().positive(),
+    })
+    .optional(),
+});
+export const Office = z.looseObject({
+  hustleItems: z.record(z.string(), ArtBox),
+  idles: z.looseObject({
+    fps: z.number().min(4).max(6),
+    lookMs: z.number().positive(),
+    budgetMs: z.number().positive(),
+    threatPools: z.array(z.string()),
+    sprites: z.record(z.string(), IdleSprite),
+  }),
+  condition: z.looseObject({
+    legacyStage: z.number().int().min(0),
+    maxStage: z.number().int().positive(),
+    stages: z.array(z.strictObject({ id: z.number().int().min(0), name: Txt, desc: Txt })),
+    startByOrigin: z.record(z.string(), z.number().int().min(0)),
+    inherited: z.record(z.string(), z.string()),
+    originDecor: z.record(
+      z.string(),
+      z.array(
+        z.strictObject({
+          id: z.string(),
+          untilStage: z.number().int().min(0),
+          untilFlag: z.string().optional(),
+        }),
+      ),
+    ),
+    requires: z.strictObject({
+      items: z.record(z.string(), z.number().int().min(0)),
+      pets: z.record(z.string(), z.number().int().min(0)),
+    }),
+    projects: z.array(
+      z.strictObject({
+        id: z.string(),
+        stage: z.number().int().min(0),
+        defect: z.string().optional(),
+        upgrade: z.string().optional(),
+        item: z.string().optional(),
+        cost: z.number().min(0),
+        effects: z.strictObject({
+          anxietyRelief: z.number().min(0).optional(),
+          respectInVisits: z.number().min(0).optional(),
+        }),
+        name: Txt,
+        desc: Txt,
+      }),
+    ),
+    art: z.record(z.string(), ArtBox),
+    drip: z.strictObject({
+      from: z.tuple([z.number(), z.number()]),
+      to: z.tuple([z.number(), z.number()]),
+      everyMs: z.number().positive(),
+      jitterMs: z.number().min(0),
+      fallMs: z.number().positive(),
+    }),
+    flicker: z.strictObject({
+      everyMs: z.tuple([z.number().positive(), z.number().positive()]),
+      flickers: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+      halfMs: z.number().positive(),
+    }),
+  }),
+});
+export const Retention = z.looseObject({
+  favor: z.looseObject({ nextVisitMinSec: z.number().positive(), nextVisitMaxSec: z.number().positive() }),
+  tipoff: z.looseObject({
+    warnAt: z.number().min(0).max(100),
+    cooldownMinutes: z.number().positive(),
+    minActiveMinutes: z.number().min(0),
+    expireSec: z.number().positive(),
+    lieLow: z.looseObject({ closeMinutes: z.number().positive(), suspicionDrop: z.number().positive() }),
+    grease: z.looseObject({
+      incomeMinutes: z.number().positive(),
+      minCash: z.number().min(0),
+      suspicionDrop: z.number().positive(),
+    }),
+  }),
+  away: z.looseObject({ heatChangeMin: z.number().min(0) }),
+  progress: z.looseObject({ nearPct: z.number().gt(0).lte(1) }),
+  restPoint: z.looseObject({ projectHours: z.array(z.number().positive()).min(1) }),
+  bookkeeper: z.looseObject({ offlineEfficiency: z.number().gt(0).lte(1), capHours: z.number().positive() }),
+  breakNudge: z.looseObject({ afterMinutes: z.number().positive(), snoozeMinutes: z.number().positive() }),
+  calm: z.looseObject({ tipoffExtraSec: z.number().min(0) }),
+  callbacks: z.looseObject({ memory: z.number().int().positive() }),
 });
 export const Npcs = z.looseObject({
   npcs: z.array(z.looseObject({ id: z.string(), name: z.string(), traits: z.array(z.string()) })),
@@ -207,6 +357,46 @@ export const City = z.looseObject({
       actions: z.array(z.looseObject({ type: z.string() })),
     }),
   ),
+  view: z.object({
+    note: z.string(),
+    levels: z.array(z.number().int().min(1)).min(1),
+    detail: z.object({
+      districts: z.number().int().min(1),
+      borders: z.number().int().min(1),
+      streetNames: z.number().int().min(1),
+      districtNames: z.number().int().min(1),
+      placeNames: z.number().int().min(1),
+      defenders: z.number().int().min(1),
+      life: z.number().int().min(1),
+    }),
+    doubleTapMs: z.number().positive(),
+    wheelStepMs: z.number().positive(),
+    pinchStep: z.number().gt(1),
+    labelCssPx: z.object({
+      district: z.number().positive(),
+      street: z.number().positive(),
+      place: z.number().positive(),
+      defenders: z.number().positive(),
+    }),
+    minimapCssWidth: z.number().int().min(44),
+    storageKey: z.string(),
+    budgetMs: z.number().positive(),
+    life: z.object({
+      smoke: z.array(z.tuple([z.number(), z.number()])),
+      smokeEveryMs: z.number().positive(),
+      smokeMax: z.number().int().min(0),
+      smokeRisePx: z.number(),
+      smokeLifeMs: z.number().positive(),
+      boatLanes: z.array(z.tuple([z.number(), z.number(), z.number()])),
+      boats: z.number().int().min(0),
+      boatSpeed: z.number().positive(),
+      nightTint: z.number().min(0).max(1),
+      windowsLit: z.number().min(0).max(1),
+      policeCopsFrom: z.number(),
+      policeBusyFrom: z.number(),
+      policeMax: z.number().int().min(0),
+    }),
+  }),
 });
 export const Chapters = z.looseObject({
   chapters: z.array(

@@ -204,6 +204,35 @@ Every prompt assumes Claude Code has read `CLAUDE.md` (it loads automatically) a
 
 ---
 
+## 0.4.0 — Big update (engagement, prices, tooltips, office, squads)
+**Goal:** keep players longer without punishing them for leaving, explain everything on hover, and give the boss's
+rise more to work with: the office, the crew, the city. Rule for everything: nothing bad happens while offline.
+**Acceptance:**
+- [x] 1. Engagement: F4 favor sends the visitor away; F5 flashes ≤ 3 Hz and off with reduced motion; A1 tip-off
+  messenger; A2 away screen; A3 progress bars; A4 rest points; A5 Bookkeeper offline; A6 break nudge and Calm mode;
+  A7 callbacks; P2 costGrowth 1.15 kept, ×2 at 100 for the low tiers.
+- [x] 2. Every repeat purchase costs more, the next price shows first and its tooltip says why; the sim shows nobody
+  owns everything in Chapter 1.
+- [x] 3. A tooltip on every control and label (hover, long-press, focus), first-time hints, a "?" guide per page,
+  replay in Settings; an e2e audit fails on any untipped control.
+- [x] 4. The Hustle row: ten click tiers with desk items and a floater on every click.
+- [x] 5. The Earner picker shows which racket pays best (Best money / Least heat).
+- [x] 6. Block summaries, family emblems and legend, the Families panel, visible rival moves; rival AI only in
+  active play.
+- [x] 7. City zoom at integer scales with pan, detail by zoom, street life and a minimap.
+- [x] 8. Let go risk preview, four options, seeded outcomes landing in active play. Follow-up visit cards wait on
+  approval (`docs/DRAFT_CARDS_0.4.md`).
+- [x] 9. Office stages by origin, repair projects, rank gates on the stage, code-drawn defects with the drip and the
+  flicker (art placeholders until the pipeline draws them).
+- [x] 10. Pet and bodyguard idles in code, door glances, the bodyguard's step forward; idle frames replace them when
+  the art exists.
+- [x] 11. Muscle grades (with top-dollar hires), squads with chiefs, posts and bonuses, squad strength in the attack
+  odds.
+- [ ] Art for the new overlays, desk items, project icons and idle frames (code placeholders until then).
+- [ ] SPEC.md updated for the conflicts listed in the 0.4.0 CHANGELOG entry, once approved.
+
+---
+
 ## After Chapter 1
 - **Update 1:** Iron Saints MC playable (new ladder, gun-running, The Table votes).
 - **Update 2:** Varela Outfit playable (the enforcers mechanic).

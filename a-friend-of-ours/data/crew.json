@@ -204,6 +204,33 @@
     "es": "Listo"
    },
    "incomeMult": 1.05
+  },
+  {
+   "id": "Ex-boxer",
+   "name": {
+    "en": "Ex-boxer",
+    "es": "Exboxeador"
+   },
+   "heavyOnly": true,
+   "loyaltyBase": 0
+  },
+  {
+   "id": "Back from 'Nam",
+   "name": {
+    "en": "Back from 'Nam",
+    "es": "Volvió de Vietnam"
+   },
+   "heavyOnly": true,
+   "loyaltyBase": 5
+  },
+  {
+   "id": "Longshoreman",
+   "name": {
+    "en": "Longshoreman",
+    "es": "Estibador"
+   },
+   "heavyOnly": true,
+   "loyaltyBase": 0
   }
  ],
  "namePools": {
@@ -279,5 +306,159 @@
    "Lucia"
   ],
   "womenNote": "First names in 'first' that belong to women; the UI uses it to build their faces."
+ },
+ "letGo": {
+  "note": "Letting someone go (0.4.0). The chance they talk is base plus the factors below, clamped to [min, max]; Fear lowers it up to the high-Fear line (agencies meters.fear.highCrisis), above which it stops helping and the loyalty.highFearRatMult applies, as for the daily rat roll. A grudge (joins a rival) is rolled from the rest. The outcome is rolled once, when you let them go; it lands 1-3 in-game days later, and only during active play. Racket knowledge grows one racket type every knowsRacketEveryDays on the crew. Options multiply the talk and grudge chances; costs are in days of that member's wage.",
+  "base": 0.06,
+  "loyaltyPivot": 50,
+  "loyaltyWeight": 0.45,
+  "perDayOnCrew": 0.004,
+  "daysCap": 30,
+  "perRacketKnown": 0.025,
+  "knowsRacketEveryDays": 2,
+  "perWar": 0.03,
+  "perVisit": 0.015,
+  "perUnpaidDay": 0.04,
+  "traits": {
+   "Loudmouth": 0.12,
+   "Greedy": 0.06,
+   "Loyal": -0.12,
+   "Old-School": -0.08
+  },
+  "sawSomethingTag": "saw_something",
+  "sawSomething": 0.1,
+  "heatWeight": 0.15,
+  "fearWeight": 0.2,
+  "min": 0.02,
+  "max": 0.85,
+  "bands": {
+   "medium": 0.2,
+   "high": 0.4
+  },
+  "grudge": {
+   "base": 0.08,
+   "lowLoyaltyBelow": 40,
+   "lowLoyaltyAdd": 0.12,
+   "traits": {
+    "Greedy": 0.08,
+    "Ambitious": 0.1,
+    "Loyal": -0.06
+   },
+   "max": 0.45,
+   "rivalDefenders": 3
+  },
+  "options": {
+   "plain": {
+    "wageDays": 0,
+    "talkMult": 1,
+    "grudgeMult": 1
+   },
+   "envelope": {
+    "wageDays": 5,
+    "talkMult": 0.35,
+    "grudgeMult": 0.4
+   },
+   "word": {
+    "wageDays": 0,
+    "fearAtLeast": 50,
+    "talkMult": 0.5,
+    "grudgeMult": 0.8,
+    "backfireTalkMult": 1.6,
+    "backfireGrudgeMult": 1.5
+   },
+   "away": {
+    "wageDays": 12,
+    "talkMult": 0.25,
+    "grudgeMult": 0
+   }
+  },
+  "talk": {
+   "cops": 12,
+   "da": 10,
+   "pressureMult": 1.5,
+   "pressureDays": 4,
+   "racketsTold": 3
+  },
+  "consequenceDays": [
+   1,
+   3
+  ],
+  "returnAfterDays": [
+   12,
+   24
+  ]
+ },
+ "muscle": {
+  "note": "0.4.0 §11. Every Muscle hire rolls a grade with the seeded RNG; the grade multiplies the soldiers that hire brings (role effect soldiers) in attacks and defense. odds are [regular, tough, heavy] and sum to 1; rankShift moves that much per rank above Associate from regular to tough and heavy. topDollar costs topDollarCostMult × the hire price (cash only). Heavy hitters get one of heavyTraits (heavyOnly traits never come up on other hires). Every squad.size Muscle form a squad led by the best grade (the player can pick another chief); a full squad's men fight at +strengthBonus and the block it guards gets +guardDefenseBonus defense. squad.maxByRank: rank index → squads you may run. Below size the bonus stops until a hire refills it. Each soldier lost in a fight has hurtPerSoldierLost chance to put one Muscle out of the crew (active play only: fights never run offline). A chief with loyalty ≥ capoLoyalty shows as capo material.",
+  "grades": [
+   {
+    "id": "regular",
+    "mult": 1.0,
+    "name": {
+     "en": "Regular",
+     "es": "Normal"
+    }
+   },
+   {
+    "id": "tough",
+    "mult": 1.4,
+    "name": {
+     "en": "Tough",
+     "es": "Duro"
+    }
+   },
+   {
+    "id": "heavy",
+    "mult": 2.0,
+    "name": {
+     "en": "Heavy hitter",
+     "es": "Pesado"
+    }
+   }
+  ],
+  "odds": {
+   "regular": [
+    0.7,
+    0.25,
+    0.05
+   ],
+   "topDollar": [
+    0.5,
+    0.4,
+    0.1
+   ]
+  },
+  "rankShift": {
+   "tough": 0.02,
+   "heavy": 0.01
+  },
+  "topDollarCostMult": 2,
+  "heavyTraits": [
+   "Ex-boxer",
+   "Back from 'Nam",
+   "Longshoreman"
+  ],
+  "squad": {
+   "size": 5,
+   "strengthBonus": 0.25,
+   "guardDefenseBonus": 0.1,
+   "maxByRank": {
+    "0": 1,
+    "1": 2,
+    "2": 4,
+    "3": 4,
+    "4": 4
+   },
+   "name": {
+    "en": "{name}'s boys",
+    "es": "Los muchachos de {name}"
+   }
+  },
+  "hurtPerSoldierLost": 0.05,
+  "hurtHeadline": {
+   "en": "{name} was hurt in the trouble on {block} and has left the crew",
+   "es": "{name} salió herido del lío en {block} y dejó la banda"
+  },
+  "capoLoyalty": 60
  }
 }

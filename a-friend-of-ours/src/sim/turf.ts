@@ -2,6 +2,7 @@ import type { GameData, LocalizedText, Owner } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState, WarResult } from './state';
 import * as F from './formulas';
+import { safehousePrice, soldierHeldMult } from './prices';
 import {
   activeCrew,
   addMeter,
@@ -16,7 +17,9 @@ import {
   spend,
 } from './helpers';
 import { rand, randRange } from './rng';
-import { addRivalStat, rivalForFaction, rivalPhaseMult } from './rivals';
+import { noteWarSeen } from './letgo';
+import { forceMult, guardMult, hurtInFight } from './squads';
+import { addRivalStat, recordMove, rivalForFaction, rivalPhaseMult } from './rivals';
 
 export function isAdjacentToPlayer(s: GameState, data: GameData, blockId: string): boolean {
   return !!data.block.get(blockId)?.neighbors.some((n) => s.blocks[n]?.owner === 'player');
@@ -49,8 +52,9 @@ function capoIn(s: GameState, district: string | undefined): boolean {
 export function attackOdds(s: GameState, data: GameData, blockId: string, sent: number) {
   const def = data.block.get(blockId);
   const b = s.blocks[blockId];
+  // Grades and full squads make each man count for more (0.4.0 §11).
   const att = F.attackStrength(
-    sent,
+    sent * forceMult(s, data),
     s.meters.fear,
     factionPerk(s, data, 'attackMult', 1),
     capoIn(s, def?.district),
@@ -117,6 +121,7 @@ export function resolveWar(s: GameState, ctx: SimContext): WarResult | null {
   const def = data.block.get(war.blockId);
   const block = s.blocks[war.blockId];
   const won = rand(s) < war.pWin;
+  noteWarSeen(s);
   const lossAtt = F.attackerLosses(war.sent, war.pWin, randRange(s, 0.7, 1.3));
   const lossDef = F.defenderLosses(block.defenders, war.pWin, randRange(s, 0.7, 1.3));
   const survivors = war.sent - lossAtt;
@@ -136,12 +141,14 @@ export function resolveWar(s: GameState, ctx: SimContext): WarResult | null {
     s.stats.blocksTaken += 1;
     const rival = rivalForFaction(s, data, previous);
     if (rival) rival.scars += 1;
+    recordMove(s, ctx, previous, 'lost', war.blockId);
   } else {
     block.defenders = Math.max(0, block.defenders - lossDef);
     s.soldiers += survivors;
     addMeter(s, 'fear', W.fearOnLoss, data);
     s.stats.warsLost += 1;
   }
+  hurtInFight(s, ctx, lossAtt, def?.name ?? war.blockId);
   warFallout(s, ctx, war.blockId, previous);
   const result: WarResult = {
     blockId: war.blockId,
@@ -173,19 +180,17 @@ export function resolveWar(s: GameState, ctx: SimContext): WarResult | null {
   return result;
 }
 
-/** A rival family hits one of the player's blocks; resolved at once (§10 rival AI). */
-export function rivalAttack(
+/** How a family's hit on one of your blocks would go: the men it sends and its odds (also the threat marker). */
+export function rivalHitOdds(
   s: GameState,
-  ctx: SimContext,
+  data: GameData,
   attacker: Owner,
   blockId: string,
-): WarResult | null {
-  const data = ctx.data;
-  s.week.wars += 1;
-  const W = data.city.war;
+): { sent: number; pRival: number } | null {
   const def = data.block.get(blockId);
   const block = s.blocks[blockId];
   if (!def || block?.owner !== 'player') return null;
+  const W = data.city.war;
   const neighborDef = def.neighbors
     .filter((n) => s.blocks[n]?.owner === attacker)
     .reduce((a, n) => a + s.blocks[n].defenders, 0);
@@ -199,11 +204,31 @@ export function rivalAttack(
     ? Number(data.role.get('capo')?.effect.districtDefenseMult ?? 1.25)
     : 1;
   const att = F.attackStrength(sent, 0, rivalPhaseMult(s, data, attacker));
-  const dfn = F.defenseStrength(block.defenders + muscle, block.safehouse, 1, capoDef);
-  const pRival = F.winProbability(att, dfn);
+  const held = (block.defenders + muscle) * forceMult(s, data) * guardMult(s, data, blockId);
+  const dfn = F.defenseStrength(held, block.safehouse, 1, capoDef);
+  return { sent, pRival: F.winProbability(att, dfn) };
+}
+
+/** A rival family hits one of the player's blocks; resolved at once (§10 rival AI). */
+export function rivalAttack(
+  s: GameState,
+  ctx: SimContext,
+  attacker: Owner,
+  blockId: string,
+): WarResult | null {
+  const data = ctx.data;
+  s.week.wars += 1;
+  const W = data.city.war;
+  const def = data.block.get(blockId);
+  const block = s.blocks[blockId];
+  const odds = rivalHitOdds(s, data, attacker, blockId);
+  if (!def || !odds || block?.owner !== 'player') return null;
+  const { sent, pRival } = odds;
   const rivalWon = rand(s) < pRival;
+  noteWarSeen(s);
   const lossDef = F.defenderLosses(block.defenders, pRival, randRange(s, 0.7, 1.3));
   const lossAtt = F.attackerLosses(sent, pRival, randRange(s, 0.7, 1.3));
+  const lostDefenders = block.defenders;
   if (rivalWon) {
     block.owner = attacker;
     block.defenders = Math.max(1, sent - lossAtt);
@@ -215,6 +240,7 @@ export function rivalAttack(
     addMeter(s, 'fear', W.holdFear, data);
     s.stats.warsWon += 1;
   }
+  hurtInFight(s, ctx, rivalWon ? lostDefenders : lossDef, def.name);
   const busy = def.busyness;
   addSuspicion(s, 'cops', W.copsPerWar * (1 + busy) * 0.5);
   const velvet = data.rival.get('velvet');
@@ -227,7 +253,7 @@ export function rivalAttack(
     won: !rivalWon,
     playerAttacked: false,
     pWin: 1 - pRival,
-    lossesPlayer: rivalWon ? block.defenders : lossDef,
+    lossesPlayer: rivalWon ? lostDefenders : lossDef,
     lossesEnemy: lossAtt,
     garrison: rivalWon ? 0 : block.defenders,
     respect: rivalWon ? 0 : W.holdRespect,
@@ -252,6 +278,7 @@ export function rivalAttack(
     dueDay: s.clock.day,
     context: { block: def.name, family: fname.en, family_es: fname.es ?? fname.en },
   });
+  recordMove(s, ctx, attacker, rivalWon ? 'took' : 'attack', blockId);
   ctx.events.push({ type: 'warResolved', result });
   return result;
 }
@@ -285,7 +312,8 @@ export function storyWar(s: GameState, ctx: SimContext, target: string): boolean
 
 export function soldierPrice(s: GameState, data: GameData): number {
   const S = data.economy.soldiers;
-  let mult = factionPerk(s, data, 'soldierCostMult', 1);
+  // More ground to hold, dearer men (escalation.soldiers.perBlock).
+  let mult = factionPerk(s, data, 'soldierCostMult', 1) * soldierHeldMult(s, data);
   for (const b of data.agencies.meters.greed.bonuses)
     if (b.soldierCostMult && s.meters.greed >= b.at) mult *= b.soldierCostMult;
   return F.soldierCost(s.soldiers, S.baseCost, S.growthDivisor, S.exponent, mult);
@@ -305,7 +333,7 @@ export function recruitSoldiers(s: GameState, ctx: SimContext, count: number): n
 export function buildSafehouse(s: GameState, ctx: SimContext, blockId: string): boolean {
   const b = s.blocks[blockId];
   if (!b || b.owner !== 'player' || b.safehouse) return false;
-  if (!spend(s, ctx.data.economy.safehouseCost)) return false;
+  if (!spend(s, safehousePrice(s, ctx.data))) return false;
   b.safehouse = true;
   return true;
 }

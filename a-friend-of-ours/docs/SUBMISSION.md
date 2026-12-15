@@ -1,4 +1,4 @@
-# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.3.3)
+# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.4.0)
 
 Everything the CrazyGames developer portal asks for, plus what was checked and what still blocks release.
 Requirements as read on docs.crazygames.com (SDK v3 intro, game, video ads, data, user, requirements, covers,
@@ -118,14 +118,17 @@ every SDK call. CrazyGames' own QA tool has not been run yet (§8).
 
 ## 8. Still blocking release
 
-Rebuilt for v0.3.3 (retention P0 fixes: time away costs nothing, Hot streak price, favor only on everyday
-visitors, no midgame ad on return or early in a session, no fast flashes; see CHANGELOG). v0.3.2 made a first
+Rebuilt for v0.4.0 (the "Big update": engagement features, escalating prices, tooltips on everything, the
+Hustle row, the Earner picker, families and City zoom, Let go, office stages, pet idles, Muscle squads; see
+CHANGELOG). Ads are unchanged since v0.3.3 (retention P0 fixes: time away costs nothing, Hot streak price, favor
+only on everyday visitors, no midgame ad on return or early in a session, no fast flashes). v0.3.2 made a first
 visit land in gameplay in zero clicks (§10). The zip was checked from `vite preview` with the real SDK in local
 mode: first visit lands in the tutorial with no title, SDK calls in the right order (`loadingStop` before
 `gameplayStart`), no console errors. Item 3 is done; the rest is unchanged.
 
 1. **58 draft story cards need your review**: `docs/DRAFT_CARDS.md` (regenerate with `npm run drafts`). Start with
-   the 10 ★ beat cards. Each has approve / edit / cut boxes.
+   the 10 ★ beat cards. Each has approve / edit / cut boxes. Plus 4 drafts for the Let go follow-ups (0.4.0 §8) in
+   `docs/DRAFT_CARDS_0.4.md`.
 2. **Origin variants for beats 2 and 3** (ROADMAP M11) are pitched, not written: they are new story and wait for
    your approval.
 3. ~~Full Launch: new players in gameplay within one click.~~ **Done in 0.3.2:** a first visit skips the title,
