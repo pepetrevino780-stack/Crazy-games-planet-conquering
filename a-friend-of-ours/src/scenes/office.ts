@@ -2,9 +2,9 @@
 // the player's hand. Click anywhere to hustle (+$ floaters). Visitors fade in and breathe; raids flash the lights.
 import * as Phaser from 'phaser';
 import { entry, handAtlas, speakerPortraitKey, seatedKeyFor } from '../assets';
+import { handParts } from './officeHand';
 import { officeLayout } from '../sim/lifestyle';
 import { ownedClickUpgrades } from '../sim/hustle';
-import type { Appearance } from '../sim/state';
 import type { SimEvent } from '../sim/context';
 import { data, dispatch, hasGame, onSimEvent, S } from '../store';
 import { money } from '../i18n';
@@ -14,29 +14,11 @@ import { FLASH } from '../ui/flashrate';
 import { alarmsQuiet, motionReduced } from '../ui/motion';
 import { drawHustleItems } from './officeDecor';
 import { OfficeCondition } from './officeCondition';
+import { OfficeIdles } from './officeIdles';
 import { officeOverlays } from '../sim/office';
 
 // The wallpaper's dark edge (office_bg at its borders), so the margin around the art reads as more wall.
 const WALL = 0x5e1c17;
-
-/** Hand-part frame names in draw order for a look (SPEC §12). */
-export function handParts(a: Appearance): string[] {
-  const sex = a.gender;
-  const skin = `skin${a.skin}`;
-  const outfit = data.lifestyle.appearance.outfitParts[a.outfit] ?? 'street';
-  const handTattoo = a.tattoos.find((x) => x.slot === 'hand');
-  const armTattoo = a.tattoos.find((x) => x.slot === 'forearm');
-  const by: Record<string, string[]> = {
-    hand: [`hand/${sex}/${skin}`],
-    hand_scar: a.scars.includes('hand') ? [`hand_scar/${sex}/${skin}`] : [],
-    tattoo_hand: handTattoo ? [`tattoo_hand/${sex}/${handTattoo.design}`] : [],
-    tattoo_forearm: armTattoo && outfit === 'work' ? [`tattoo_forearm/${sex}/${armTattoo.design}`] : [],
-    sleeve: [`sleeve/${sex}/${outfit}`],
-    watch: [`watch/${sex}/${a.accessories.includes('acc_gold_watch') ? 'gold' : 'steel'}`],
-    ring: a.accessories.includes('acc_rings') ? [`ring/${sex}/pinky`] : [],
-  };
-  return handAtlas.order.flatMap((k) => by[k] ?? []).filter((k) => !!handAtlas.parts[k]);
-}
 
 export class OfficeScene extends Phaser.Scene {
   private extras: Phaser.GameObjects.Image[] = [];
@@ -55,6 +37,7 @@ export class OfficeScene extends Phaser.Scene {
   private decorKey = '';
   private off: (() => void) | null = null;
   private condition: OfficeCondition | null = null;
+  private idles: OfficeIdles | null = null;
 
   constructor() {
     super('office');
@@ -98,6 +81,7 @@ export class OfficeScene extends Phaser.Scene {
     if (this.scene.isSleeping() || !hasGame()) return;
     this.sync(false);
     this.condition?.update(time);
+    this.idles?.update(time);
   }
 
   /** Rebuilds only what changed since the last frame (owned extras, the hand, the visitor). */
@@ -122,6 +106,9 @@ export class OfficeScene extends Phaser.Scene {
         this.extras.push(img);
       }
     }
+    // The pets and the bodyguard breathe, blink and glance around (0.4.0 §10).
+    this.idles ??= new OfficeIdles(this);
+    this.idles.sync(this.extras, force ? `${lk}|${this.time.now}` : lk, motionReduced());
     // The office's condition: defects, origin flavor, Boss touches (0.4.0 §9).
     this.condition ??= new OfficeCondition(this);
     this.condition.sync(officeOverlays(s, data), motionReduced(), force);
@@ -157,6 +144,8 @@ export class OfficeScene extends Phaser.Scene {
     if (force || vk !== this.visitKey) {
       const arriving = vk && vk !== this.visitKey && !force;
       this.visitKey = vk;
+      if (arriving && card?.kind === 'visit')
+        this.idles.visitor(data.office.idles.threatPools.includes(card.pool));
       this.showVisit(
         card?.kind ?? null,
         card ? (s.npcs[card.speaker]?.portrait ?? speakerPortraitKey(data, card.speaker)) : null,

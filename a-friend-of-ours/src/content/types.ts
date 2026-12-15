@@ -749,6 +749,30 @@ export interface OfficeData {
   /** Hustle tier id → where its desk item (office_hustle_<id>) sits in office art pixels. */
   hustleItems: Record<string, ArtBox>;
   condition: OfficeCondition;
+  idles: OfficeIdles;
+}
+
+/** [x, y, w, h] in a sprite's own pixels. */
+export type Rect = [number, number, number, number];
+/** [dx, dy, holdMs]: a part's offset and how long it holds there. */
+export type IdleKey = [number, number, number];
+
+/** 0.4.0 §10: the pets' and bodyguard's idle loops, drawn in code over each sprite. */
+export interface OfficeIdles {
+  fps: number;
+  lookMs: number;
+  budgetMs: number;
+  threatPools: string[];
+  sprites: Record<string, IdleSprite>;
+}
+export interface IdleSprite {
+  breathe?: { split: number; periodMs: number };
+  acts?: { rect?: Rect; every: [number, number]; keys: IdleKey[] }[];
+  blink?: { rects: Rect[]; sample: [number, number]; every: [number, number]; ms: number };
+  look?: { rects: Rect[]; dx: number };
+  step?: { keys: IdleKey[] };
+  fish?: { tank: Rect; colors: string[]; speed: number };
+  bubbles?: { from: [number, number]; top: number; everyMs: number; speed: number; max: number };
 }
 
 /** A repair (removes `defect`) or, at stage 3, a Boss touch (adds `upgrade`, or is done by owning `item`). */

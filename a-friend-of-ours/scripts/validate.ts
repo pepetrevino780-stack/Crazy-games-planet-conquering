@@ -216,6 +216,8 @@ for (const { card, file } of cards) {
   const kinds = new Set<string>(cards.map((c) => c.card.kind));
   for (const p of F.hiddenOnPools)
     if (!pools.has(p)) err(`economy.json: favor.hiddenOnPools "${p}" is no card pool`);
+  for (const p of raw.office.idles.threatPools)
+    if (!pools.has(p)) err(`office.json: idles.threatPools "${p}" is no card pool`);
   for (const k of F.hiddenOnKinds)
     if (!kinds.has(k)) err(`economy.json: favor.hiddenOnKinds "${k}" is no card kind`);
 }
@@ -302,6 +304,36 @@ for (const { card, file } of cards) {
     const has = card && JSON.stringify(card.when).includes(JSON.stringify(want));
     if (!has)
       err(`factions.json: rank ${g.rank} needs office stage ${g.officeStage}; its card must check it too`);
+  }
+}
+{
+  // Pet and bodyguard idles: every sprite exists, every rect and point stays inside it, breathing splits it.
+  const manifest = JSON.parse(readFileSync(join(DATA, '..', 'assets', 'manifest.json'), 'utf8')) as {
+    assets: { key: string; w?: number; h?: number }[];
+  };
+  const size = new Map(manifest.assets.map((a) => [a.key, a]));
+  for (const [key, sp] of Object.entries(raw.office.idles.sprites)) {
+    const a = size.get(key);
+    if (!a?.w || !a.h) {
+      err(`office.json: idles.${key} is no sprite in the manifest`);
+      continue;
+    }
+    const { w, h } = a;
+    const inside = ([x, y, rw, rh]: number[], what: string) => {
+      if (x + rw > w || y + rh > h)
+        err(`office.json: idles.${key} ${what} [${x}, ${y}, ${rw}, ${rh}] leaves the sprite`);
+    };
+    const point = ([x, y]: number[], what: string) => {
+      if (x >= w || y >= h) err(`office.json: idles.${key} ${what} [${x}, ${y}] leaves the sprite`);
+    };
+    if (sp.breathe && sp.breathe.split >= h)
+      err(`office.json: idles.${key} breathe split is past the sprite`);
+    sp.acts?.forEach((act, i) => act.rect && inside(act.rect, `act ${i}`));
+    sp.blink?.rects.forEach((r) => inside(r, 'blink'));
+    if (sp.blink) point(sp.blink.sample, 'blink sample');
+    sp.look?.rects.forEach((r) => inside(r, 'look'));
+    if (sp.fish) inside(sp.fish.tank, 'fish tank');
+    if (sp.bubbles) point(sp.bubbles.from, 'bubbles');
   }
 }
 {

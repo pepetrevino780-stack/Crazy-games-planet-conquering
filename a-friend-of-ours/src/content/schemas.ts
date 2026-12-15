@@ -220,8 +220,49 @@ const ArtBox = z.looseObject({
   h: z.number().int().positive(),
 });
 const Txt = z.strictObject({ en: z.string().min(1), es: z.string().min(1) });
+const Rect = z.tuple([
+  z.number().int().min(0),
+  z.number().int().min(0),
+  z.number().int().positive(),
+  z.number().int().positive(),
+]);
+const IdleKeys = z.array(z.tuple([z.number().int(), z.number().int(), z.number().min(0)])).min(1);
+const Span = z.tuple([z.number().positive(), z.number().positive()]);
+const IdleSprite = z.strictObject({
+  breathe: z.strictObject({ split: z.number().int().positive(), periodMs: z.number().positive() }).optional(),
+  acts: z.array(z.strictObject({ rect: Rect.optional(), every: Span, keys: IdleKeys })).optional(),
+  blink: z
+    .strictObject({
+      rects: z.array(Rect).min(1),
+      sample: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+      every: Span,
+      ms: z.number().positive(),
+    })
+    .optional(),
+  look: z.strictObject({ rects: z.array(Rect).min(1), dx: z.number().int() }).optional(),
+  step: z.strictObject({ keys: IdleKeys }).optional(),
+  fish: z
+    .strictObject({ tank: Rect, colors: z.array(z.string()).min(1), speed: z.number().positive() })
+    .optional(),
+  bubbles: z
+    .strictObject({
+      from: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+      top: z.number().int().min(0),
+      everyMs: z.number().positive(),
+      speed: z.number().positive(),
+      max: z.number().int().positive(),
+    })
+    .optional(),
+});
 export const Office = z.looseObject({
   hustleItems: z.record(z.string(), ArtBox),
+  idles: z.looseObject({
+    fps: z.number().min(4).max(6),
+    lookMs: z.number().positive(),
+    budgetMs: z.number().positive(),
+    threatPools: z.array(z.string()),
+    sprites: z.record(z.string(), IdleSprite),
+  }),
   condition: z.looseObject({
     legacyStage: z.number().int().min(0),
     maxStage: z.number().int().positive(),
