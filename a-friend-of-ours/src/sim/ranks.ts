@@ -1,6 +1,7 @@
 import type { GameData, LocalizedText, RankGate } from '../content/types';
 import type { GameState } from './state';
 import { blocksOwned } from './helpers';
+import { officeStage } from './office';
 
 /** Chapter 1 tops out at capo; underboss and boss arrive with Chapter 2 (§7). */
 export function maxRankForChapter(chapter: number): number {
@@ -18,6 +19,8 @@ export interface GateProgress {
   respect: { have: number; need: number } | null;
   lifetime: { have: number; need: number } | null;
   blocks: { have: number; need: number } | null;
+  /** 0.4.0 §9: the office stage the rank needs. */
+  office: { have: number; need: number } | null;
   /** 0..1, the slowest requirement */
   progress: number;
 }
@@ -30,7 +33,11 @@ export function nextRankGate(s: GameState, data: GameData): GateProgress | null 
   const respect = gate.respect !== undefined ? { have: s.respect, need: gate.respect } : null;
   const lifetime = gate.lifetime !== undefined ? { have: s.lifetimeEarnings, need: gate.lifetime } : null;
   const blocks = gate.blocks !== undefined ? { have: blocksOwned(s).length, need: gate.blocks } : null;
-  const parts = [respect, lifetime, blocks].filter((x): x is { have: number; need: number } => !!x);
+  const office =
+    gate.officeStage !== undefined && !s.flags.never_made
+      ? { have: officeStage(s, data), need: gate.officeStage }
+      : null;
+  const parts = [respect, lifetime, blocks, office].filter((x): x is { have: number; need: number } => !!x);
   const progress = parts.length ? Math.min(...parts.map((p) => Math.min(1, p.have / p.need))) : 1;
-  return { gate, respect, lifetime, blocks, progress };
+  return { gate, respect, lifetime, blocks, office, progress };
 }

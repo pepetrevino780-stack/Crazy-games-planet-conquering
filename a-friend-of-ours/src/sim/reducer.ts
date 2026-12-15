@@ -7,6 +7,7 @@ import { buyBusiness, buyUpgrade, computeEconomy, hustle } from './economy';
 import { buyClickUpgrade } from './hustle';
 import { assignCrew, fireCrew, hireCrew, promoteCapo } from './crew';
 import { letGo } from './letgo';
+import { repairOffice } from './office';
 import { buyLuxury, buyOfficeItem, buyPet, doActivity, feedPets, setOfficePick } from './lifestyle';
 import { crisis, payBribe, raid } from './meters';
 import { payTribute, rivalForFaction } from './rivals';
@@ -50,6 +51,7 @@ export type Action =
   | { type: 'hireCrew'; roleId: string }
   | { type: 'fireCrew'; npcId: string }
   | { type: 'letGo'; npcId: string; option: LetGoOption }
+  | { type: 'repairOffice'; id: string }
   | { type: 'assignCapo'; npcId: string; districtId: string }
   | { type: 'assignCrew'; npcId: string; target: string }
   | { type: 'payBribe'; agency: AgencyId; level: number }
@@ -191,6 +193,8 @@ export function reduce(s: GameState, ctx: SimContext, a: Action): boolean {
       return fireCrew(s, ctx, a.npcId);
     case 'letGo':
       return letGo(s, ctx, a.npcId, a.option);
+    case 'repairOffice':
+      return repairOffice(s, ctx, a.id);
     case 'assignCapo':
       return s.npcs[a.npcId]?.role === 'capo'
         ? assignCrew(s, data, a.npcId, a.districtId)

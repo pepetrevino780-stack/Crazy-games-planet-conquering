@@ -8,6 +8,7 @@ import { data, dispatch, S } from '../store';
 import { Btn, Icon } from './components';
 import { ActivityCards, LuxuryList, OfficeItemList, PetList } from './shopcards';
 import { LookEditor } from './look';
+import { OfficeRepairs } from './officerepairs';
 import { Stage } from './Stage';
 import { hqPage } from './uistate';
 
@@ -49,6 +50,7 @@ function OfficePage() {
         })}
       </div>
       <div class="hq-office-items">
+        <OfficeRepairs />
         <div class="h-title">{t('hq.items')}</div>
         <OfficeItemList />
       </div>

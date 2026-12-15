@@ -86,6 +86,7 @@ const STATS = new Set([
   'crewSize',
   'blocks',
   'rank',
+  'officeStage',
 ]);
 const ADD_KEYS = new Set([
   'cash',
@@ -250,6 +251,58 @@ for (const { card, file } of cards) {
   });
   for (const id of Object.keys(raw.office.hustleItems))
     if (!ups.some((u) => u.id === id)) err(`office.json: hustleItems.${id} is no click upgrade`);
+}
+{
+  // Office condition (0.4.0 §9): 3-4 projects a stage, rising costs, every overlay placed, ids that exist, and the
+  // rank cards asking for the same stage as the rank gates.
+  const C = raw.office.condition;
+  const items = new Set(raw.lifestyle.officeItems.map((i) => i.id));
+  const pets = new Set(raw.lifestyle.pets.map((p) => p.id));
+  const ids = new Set<string>();
+  for (let st = 0; st < C.maxStage; st++) {
+    const ps = C.projects.filter((p) => p.stage === st);
+    if (ps.length < 3 || ps.length > 4) err(`office.json: stage ${st} has ${ps.length} projects (3-4)`);
+  }
+  if (C.stages.length !== C.maxStage + 1)
+    err(`office.json: ${C.stages.length} stage names for stages 0-${C.maxStage}`);
+  let last = 0;
+  for (const p of C.projects) {
+    if (ids.has(p.id)) err(`office.json: project ${p.id} twice`);
+    ids.add(p.id);
+    const kinds = [p.defect, p.upgrade, p.item].filter(Boolean).length;
+    if (kinds !== 1) err(`office.json: project ${p.id} needs exactly one of defect, upgrade or item`);
+    const art = p.defect ?? p.upgrade;
+    if (art && !C.art[art]) err(`office.json: no art box for ${art}`);
+    if (p.item && !items.has(p.item)) err(`office.json: project ${p.id} names unknown office item ${p.item}`);
+    if (!p.item) {
+      if (p.cost < last) err(`office.json: project ${p.id} is cheaper than the one before (costs escalate)`);
+      last = p.cost;
+    }
+    if (p.stage >= C.maxStage) err(`office.json: project ${p.id} is past the last stage`);
+  }
+  for (const [id, box] of Object.entries(C.art))
+    if (box.x + box.w > 384 || box.y + box.h > 280) err(`office.json: art.${id} leaves the office art`);
+  for (const o of Object.keys(C.startByOrigin))
+    if (!raw.origins.origins.some((x) => x.id === o))
+      err(`office.json: startByOrigin names unknown origin ${o}`);
+  for (const o of raw.origins.origins)
+    if (C.startByOrigin[o.id] === undefined) err(`office.json: no start stage for origin ${o.id}`);
+  for (const [o, item] of Object.entries(C.inherited))
+    if (!items.has(item)) err(`office.json: inherited ${o} names unknown item ${item}`);
+  for (const [o, list] of Object.entries(C.originDecor))
+    for (const d of list) if (!C.art[d.id]) err(`office.json: originDecor ${o} ${d.id} has no art box`);
+  for (const id of Object.keys(C.requires.items))
+    if (!items.has(id)) err(`office.json: requires unknown item ${id}`);
+  for (const id of Object.keys(C.requires.pets))
+    if (!pets.has(id)) err(`office.json: requires unknown pet ${id}`);
+  for (const g of raw.factions.rankGates) {
+    if (g.officeStage === undefined) continue;
+    const want = { stat: 'officeStage', gte: g.officeStage };
+    const card = g.storyCard ? raw.cards.find((c) => c.id === g.storyCard) : undefined;
+    const has = card && JSON.stringify(card.when).includes(JSON.stringify(want));
+    if (!has)
+      err(`factions.json: rank ${g.rank} needs office stage ${g.officeStage}; its card must check it too`);
+  }
 }
 {
   // City zoom: level 1 is the fit scale, levels climb, every detail layer can be reached, life stays on the map.

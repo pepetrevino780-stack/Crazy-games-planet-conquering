@@ -9,6 +9,7 @@ import { data, dispatch, S } from '../store';
 import type { ActivityDef } from '../content/types';
 import { Btn, Icon } from './components';
 import { rankGoal } from './locks';
+import { officeLockWhy } from './officerepairs';
 
 /** "+5" / "−10" with a real minus sign. */
 export function signed(n: number): string {
@@ -80,13 +81,24 @@ export function ShopCard(props: {
   );
 }
 
-function BuyFor({ cost, onBuy, effects }: { cost: number; onBuy: () => void; effects: string[] }) {
+function BuyFor({
+  cost,
+  onBuy,
+  effects,
+  lock,
+}: {
+  cost: number;
+  onBuy: () => void;
+  effects: string[];
+  /** Why it can't be bought yet, beyond cash (the office stage it needs). */
+  lock?: string | null;
+}) {
   const s = S();
   return (
     <Btn
       class="gold buy"
-      disabled={s.cash < cost}
-      why={t('why.need', { amount: money(cost) })}
+      disabled={!!lock || s.cash < cost}
+      why={lock ?? t('why.need', { amount: money(cost) })}
       tip={t('tip.buy_item', { effects: effects.join(' · ') })}
       onClick={onBuy}
     >
@@ -161,6 +173,7 @@ export function PetList({ items }: { items?: string[] }) {
                   <BuyFor
                     effects={effectWords(p.effects as Effects, p.upkeepPerDay)}
                     cost={lifestyleCost(s, data, p.cost)}
+                    lock={officeLockWhy(p.id)}
                     onBuy={() => dispatch({ type: 'buyPet', id: p.id })}
                   />
                 }
@@ -188,6 +201,7 @@ export function OfficeItemList() {
             <BuyFor
               effects={effectWords(it.effects as Effects, it.upkeepPerDay)}
               cost={lifestyleCost(s, data, it.cost)}
+              lock={officeLockWhy(it.id)}
               onBuy={() => dispatch({ type: 'buyOfficeItem', id: it.id })}
             />
           }

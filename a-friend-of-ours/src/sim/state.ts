@@ -211,6 +211,9 @@ export interface GameState {
   silence: { untilDay: number; closedId?: string } | null;
   /** 0.4.0: people you let go, and what is still coming from them. Saves from before have none. */
   exCrew?: ExCrewRecord[];
+  /** 0.4.0 §9: the office's condition stage and this stage's finished projects. Saves from before have none
+   *  (they keep the office they had: office.condition.legacyStage). */
+  office?: { stage: number; done: string[] };
   /** 0.4.0: rackets an ex-crew member told the cops about, drawing extra pressure until untilDay. */
   ratTips?: { businessId: string; untilDay: number }[];
   offers: { hotStreakReadyAtMs: number; favorsDay: number; favorsUsed: number; awayEarned: number };
@@ -387,6 +390,11 @@ export function createInitialState(opts: NewGameOptions, data: GameData, seed: n
     };
   }
   for (const o of data.lifestyle.appearance.startOutfits) state.unlocked[o] = true;
+  // The office as the origin left it (0.4.0 §9), and the heir's inherited portrait.
+  const cond = data.office.condition;
+  state.office = { stage: cond.startByOrigin[origin.id] ?? cond.legacyStage, done: [] };
+  const inherited = cond.inherited[origin.id];
+  if (inherited && data.item.has(inherited)) state.lifestyle.officeItems.push(inherited);
   // The first visit is already in the office when the intro ends (SPEC §13).
   const first = data.card.get(origin.firstCard);
   if (first) {

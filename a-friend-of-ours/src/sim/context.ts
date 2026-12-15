@@ -28,6 +28,7 @@ export type SimEvent =
   | { type: 'threshold'; agency: AgencyId; level: 'warning' | 'raid' | 'crisis' }
   | { type: 'news'; text: LocalizedText }
   | { type: 'rankUp'; rank: number }
+  | { type: 'officeStage'; stage: number }
   | { type: 'beat'; beat: number }
   | { type: 'chapterEnd'; chapter: number }
   | { type: 'ending'; id: string }

@@ -9,6 +9,7 @@ import { evalCondition } from './conditions';
 import { cardEligible, pickFromPool, pickOfficeCard, readyStoryCard } from './selector';
 import { rememberChoice } from '../memory';
 import { noteVisitSeen } from '../letgo';
+import { officeRespectInVisits } from '../office';
 
 export type VisitTarget = 'office' | 'encounter';
 
@@ -140,6 +141,7 @@ export function chooseOption(s: GameState, ctx: SimContext, target: VisitTarget,
   if (target === 'office') {
     const oak = ctx.data.item.get('desk_oak');
     if (oak && hasItem(s, 'desk_oak')) addRespect(s, ctx.data, Number(oak.effects.respectInVisits ?? 0));
+    addRespect(s, ctx.data, officeRespectInVisits(s, ctx.data));
   }
   ctx.events.push({ type: 'visitResolved', cardId: card.id, option: i, target });
   return true;

@@ -19,6 +19,7 @@ import {
 import { pick } from './rng';
 import { jailCrewMember } from './crew';
 import { ratPressureMult } from './letgo';
+import { officeAnxietyRelief } from './office';
 
 /** Crew and family modifiers on one agency's pressure (bookkeeper, lawyer, cautious, loudmouth, faction). */
 export function pressureMods(s: GameState, data: GameData, a: AgencyId): { mult: number; add: number } {
@@ -203,7 +204,7 @@ export function anxietyRelief(s: GameState, data: GameData): number {
   let r = 0;
   for (const id of Object.keys(s.lifestyle.pets)) r += data.pet.get(id)?.effects.anxietyRelief ?? 0;
   for (const id of s.lifestyle.officeItems) r += Number(data.item.get(id)?.effects.anxietyRelief ?? 0);
-  return r;
+  return r + officeAnxietyRelief(s, data);
 }
 
 export function fearResting(s: GameState, data: GameData): number {

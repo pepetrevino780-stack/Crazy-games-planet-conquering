@@ -240,6 +240,8 @@ export interface RankGate {
   respect?: number;
   lifetime?: number;
   blocks?: number;
+  /** 0.4.0 §9: the office stage this rank needs. */
+  officeStage?: number;
   storyCard?: string;
   chapter?: number;
 }
@@ -746,6 +748,37 @@ export interface ArtBox {
 export interface OfficeData {
   /** Hustle tier id → where its desk item (office_hustle_<id>) sits in office art pixels. */
   hustleItems: Record<string, ArtBox>;
+  condition: OfficeCondition;
+}
+
+/** A repair (removes `defect`) or, at stage 3, a Boss touch (adds `upgrade`, or is done by owning `item`). */
+export interface OfficeProject {
+  id: string;
+  stage: number;
+  defect?: string;
+  upgrade?: string;
+  item?: string;
+  cost: number;
+  effects: { anxietyRelief?: number; respectInVisits?: number };
+  name: LocalizedText;
+  desc: LocalizedText;
+}
+
+export interface OfficeCondition {
+  legacyStage: number;
+  maxStage: number;
+  stages: { id: number; name: LocalizedText; desc: LocalizedText }[];
+  startByOrigin: Record<string, number>;
+  /** Origin → an office item they start with (the heir's father's portrait). */
+  inherited: Record<string, string>;
+  /** Origin flavor overlays, gone once the stage reaches untilStage (or the flag is set). */
+  originDecor: Record<string, { id: string; untilStage: number; untilFlag?: string }[]>;
+  requires: { items: Record<string, number>; pets: Record<string, number> };
+  projects: OfficeProject[];
+  /** Overlay id → where office_defect_<id> / office_upgrade_<id> sits (art px). */
+  art: Record<string, ArtBox>;
+  drip: { from: [number, number]; to: [number, number]; everyMs: number; jitterMs: number; fallMs: number };
+  flicker: { everyMs: [number, number]; flickers: [number, number]; halfMs: number };
 }
 
 export interface RawData {

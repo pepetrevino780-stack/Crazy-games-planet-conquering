@@ -13,6 +13,8 @@ import { OFFICE_H as H, OFFICE_W as W, SEAT_X, SEAT_Y } from './officeArt';
 import { FLASH } from '../ui/flashrate';
 import { alarmsQuiet, motionReduced } from '../ui/motion';
 import { drawHustleItems } from './officeDecor';
+import { OfficeCondition } from './officeCondition';
+import { officeOverlays } from '../sim/office';
 
 // The wallpaper's dark edge (office_bg at its borders), so the margin around the art reads as more wall.
 const WALL = 0x5e1c17;
@@ -52,6 +54,7 @@ export class OfficeScene extends Phaser.Scene {
   private decor: Phaser.GameObjects.GameObject[] = [];
   private decorKey = '';
   private off: (() => void) | null = null;
+  private condition: OfficeCondition | null = null;
 
   constructor() {
     super('office');
@@ -91,9 +94,10 @@ export class OfficeScene extends Phaser.Scene {
     cam.centerOn(W / 2, H / 2);
   }
 
-  update(): void {
+  update(time: number): void {
     if (this.scene.isSleeping() || !hasGame()) return;
     this.sync(false);
+    this.condition?.update(time);
   }
 
   /** Rebuilds only what changed since the last frame (owned extras, the hand, the visitor). */
@@ -118,6 +122,9 @@ export class OfficeScene extends Phaser.Scene {
         this.extras.push(img);
       }
     }
+    // The office's condition: defects, origin flavor, Boss touches (0.4.0 §9).
+    this.condition ??= new OfficeCondition(this);
+    this.condition.sync(officeOverlays(s, data), motionReduced(), force);
     // Desk items for the Hustle tiers you own (0.4.0).
     const owned = ownedClickUpgrades(s, data).map((u) => u.id);
     const dk = owned.join(',');

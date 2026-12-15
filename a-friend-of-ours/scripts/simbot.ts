@@ -12,6 +12,7 @@ import { bribeCost } from '../src/sim/meters';
 import { blocksOwned } from '../src/sim/helpers';
 import { roleUnlocked } from '../src/sim/crew';
 import { greaseCost } from '../src/sim/tipoff';
+import { officeStage, projectCost, projectLock, projectsAt } from '../src/sim/office';
 import type { SimContext } from '../src/sim/context';
 
 export type BotKind = 'greedy' | 'casual';
@@ -33,6 +34,8 @@ export interface BotProfile {
   bribeMaxLevel: number;
   bribeCashPct: number;
   hireCashPct: number;
+  /** Fix the office (0.4.0 §9) when the next project costs under this share of cash. */
+  repairCashPct: number;
 }
 
 export const BOTS: Record<BotKind, BotProfile> = {
@@ -51,6 +54,7 @@ export const BOTS: Record<BotKind, BotProfile> = {
     bribeMaxLevel: 2,
     bribeCashPct: 0.2,
     hireCashPct: 0.1,
+    repairCashPct: 0.4,
   },
   casual: {
     thinkEvery: 50,
@@ -67,6 +71,7 @@ export const BOTS: Record<BotKind, BotProfile> = {
     bribeMaxLevel: 1,
     bribeCashPct: 0.1,
     hireCashPct: 0.05,
+    repairCashPct: 0.4,
   },
 };
 
@@ -176,6 +181,16 @@ function upkeep(env: BotEnv, P: BotProfile, econ: Econ): void {
   if (s.lifestyle.pets && s.meters.anxiety > 70) act({ type: 'doActivity', id: 'church' });
 }
 
+/** Fixes the office one project at a time, cheapest first: rank gates need the stage (0.4.0 §9). */
+function repairs(env: BotEnv, P: BotProfile): void {
+  const { s, data, act } = env;
+  const open = projectsAt(data, officeStage(s, data))
+    .filter((p) => !projectLock(s, data, p))
+    .sort((a, b) => projectCost(s, data, a) - projectCost(s, data, b));
+  const p = open[0];
+  if (p && projectCost(s, data, p) < s.cash * P.repairCashPct) act({ type: 'repairOffice', id: p.id });
+}
+
 /** The tip-off messenger: greedy greases a palm when it is cheap, otherwise both bots lie low. */
 function tipoff(env: BotEnv, kind: BotKind): void {
   const { s, ctx, act } = env;
@@ -190,6 +205,7 @@ export function think(env: BotEnv, kind: BotKind): Econ {
   const econ = computeEconomy(env.s, env.data);
   visits(env, P);
   tipoff(env, kind);
+  repairs(env, P);
   buy(env, P, econ);
   turf(env, P, econ);
   upkeep(env, P, econ);

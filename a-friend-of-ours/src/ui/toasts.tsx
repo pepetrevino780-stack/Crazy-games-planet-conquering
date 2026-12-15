@@ -32,6 +32,9 @@ const KEEP_CLEAR = [
   '#city-legend',
 ];
 const HEADERS = '.h-title';
+/** Navigation costs more to cover than content: a toast on the tabs blocks the way out, one on a row does not. */
+const HEAVY = new Set(['.topbar', '.tabbar', '.subtabs', '.scene-toggle']);
+const HEAVY_WEIGHT = 10;
 const GAP = 8;
 
 interface Box {
@@ -39,6 +42,7 @@ interface Box {
   top: number;
   right: number;
   bottom: number;
+  weight?: number;
 }
 
 /** A plain copy: DOMRect fields are prototype getters, so spreading a DOMRect loses them. */
@@ -68,7 +72,7 @@ function keepClear(stack: HTMLElement): Box[] {
     for (const el of document.querySelectorAll(sel)) {
       if (stack.contains(el)) continue;
       const b = visibleBox(el);
-      if (b) boxes.push(b);
+      if (b) boxes.push(HEAVY.has(sel) ? { ...b, weight: HEAVY_WEIGHT } : b);
     }
   for (const el of document.querySelectorAll(HEADERS)) {
     if (stack.contains(el)) continue;
@@ -152,7 +156,7 @@ function best(stack: HTMLElement): number {
     const top = spot.top >= 0 ? spot.top : -spot.top - h;
     const left = window.innerWidth - spot.right - spot.width;
     const box = { left, top, right: left + spot.width, bottom: top + h };
-    const cost = h === 0 ? 0 : avoid.reduce((sum, b) => sum + overlap(box, b), 0);
+    const cost = h === 0 ? 0 : avoid.reduce((sum, b) => sum + overlap(box, b) * (b.weight ?? 1), 0);
     if (!pick || cost < pick.cost) pick = { spot: { ...spot, top }, cost };
     if (cost === 0) break;
   }

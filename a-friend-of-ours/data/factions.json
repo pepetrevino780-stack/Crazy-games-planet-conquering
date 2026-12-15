@@ -200,14 +200,16 @@
    "rank": 1,
    "respect": 150,
    "lifetime": 50000,
-   "storyCard": "ch1_story_ceremony"
+   "storyCard": "ch1_story_ceremony",
+   "officeStage": 1
   },
   {
    "rank": 2,
    "respect": 600,
    "lifetime": 2000000,
    "blocks": 4,
-   "storyCard": "ch1_story_capo"
+   "storyCard": "ch1_story_capo",
+   "officeStage": 3
   },
   {
    "rank": 3,

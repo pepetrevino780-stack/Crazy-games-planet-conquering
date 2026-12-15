@@ -7,6 +7,7 @@ import { addMeter, addSuspicion, crewHasTrait, factionPerk, now, spend } from '.
 import { rand } from './rng';
 import { evalCondition } from './storylets/conditions';
 import { startEncounterFromPool } from './storylets/visits';
+import { officeItemBought, stageLock } from './office';
 
 export function activityUnlocked(s: GameState, data: GameData, a: ActivityDef): boolean {
   if (a.unlock.flag && !s.flags[a.unlock.flag]) return false;
@@ -106,7 +107,7 @@ export function buyLuxury(s: GameState, ctx: SimContext, id: string): boolean {
 export function buyPet(s: GameState, ctx: SimContext, id: string): boolean {
   const data = ctx.data;
   const p = data.pet.get(id);
-  if (!p || s.lifestyle.pets[id]) return false;
+  if (!p || s.lifestyle.pets[id] || stageLock(s, data, id) !== null) return false;
   if (!spend(s, lifestyleCost(s, data, p.cost))) return false;
   s.lifestyle.pets[id] = { fedUntilDay: s.clock.day + 1, age: 0, unfedDays: 0 };
   if (p.effects.greed) addMeter(s, 'greed', p.effects.greed);
@@ -120,9 +121,10 @@ export function buyPet(s: GameState, ctx: SimContext, id: string): boolean {
 export function buyOfficeItem(s: GameState, ctx: SimContext, id: string): boolean {
   const data = ctx.data;
   const it = data.item.get(id);
-  if (!it || s.lifestyle.officeItems.includes(id)) return false;
+  if (!it || s.lifestyle.officeItems.includes(id) || stageLock(s, data, id) !== null) return false;
   if (!spend(s, lifestyleCost(s, data, it.cost))) return false;
   s.lifestyle.officeItems.push(id);
+  officeItemBought(s, ctx);
   const slot = it.office?.slot;
   if (slot && data.lifestyle.officeSlots[slot]?.pick) s.lifestyle.picks[slot] = id;
   ctx.events.push({ type: 'purchase', id, count: 1, cost: it.cost });

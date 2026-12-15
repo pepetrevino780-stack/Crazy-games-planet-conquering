@@ -1,15 +1,544 @@
 {
- "note": "Office layout numbers in office art pixels (384×280). hustleItems: where each Hustle tier's desk item sits; the art key is office_hustle_<id>, and until that art exists the scene draws a placeholder of this size here.",
+ "note": "Office layout numbers in office art pixels (384×280). hustleItems: where each Hustle tier's desk item sits; the art key is office_hustle_<id>, and until that art exists the scene draws a placeholder of this size here. condition: the office's state (0.4.0 §9).",
  "hustleItems": {
-  "better_shoes": { "x": 6, "y": 262, "w": 24, "h": 12 },
-  "phone_line": { "x": 34, "y": 264, "w": 14, "h": 10 },
-  "know_the_beat": { "x": 52, "y": 258, "w": 22, "h": 14 },
-  "rolodex": { "x": 8, "y": 234, "w": 18, "h": 16 },
-  "street_rep": { "x": 30, "y": 238, "w": 24, "h": 14 },
-  "a_driver": { "x": 60, "y": 240, "w": 10, "h": 8 },
-  "silver_tongue": { "x": 76, "y": 248, "w": 12, "h": 8 },
-  "second_phone": { "x": 4, "y": 204, "w": 26, "h": 18 },
-  "the_ledger": { "x": 78, "y": 260, "w": 13, "h": 16 },
-  "friends_downtown": { "x": 285, "y": 206, "w": 12, "h": 16 }
+  "better_shoes": {
+   "x": 6,
+   "y": 262,
+   "w": 24,
+   "h": 12
+  },
+  "phone_line": {
+   "x": 34,
+   "y": 264,
+   "w": 14,
+   "h": 10
+  },
+  "know_the_beat": {
+   "x": 52,
+   "y": 258,
+   "w": 22,
+   "h": 14
+  },
+  "rolodex": {
+   "x": 8,
+   "y": 234,
+   "w": 18,
+   "h": 16
+  },
+  "street_rep": {
+   "x": 30,
+   "y": 238,
+   "w": 24,
+   "h": 14
+  },
+  "a_driver": {
+   "x": 60,
+   "y": 240,
+   "w": 10,
+   "h": 8
+  },
+  "silver_tongue": {
+   "x": 76,
+   "y": 248,
+   "w": 12,
+   "h": 8
+  },
+  "second_phone": {
+   "x": 4,
+   "y": 204,
+   "w": 26,
+   "h": 18
+  },
+  "the_ledger": {
+   "x": 78,
+   "y": 260,
+   "w": 13,
+   "h": 16
+  },
+  "friends_downtown": {
+   "x": 285,
+   "y": 206,
+   "w": 12,
+   "h": 16
+  }
+ },
+ "condition": {
+  "note": "Office condition (0.4.0 §9). Stages 0 The Dump, 1 Shabby, 2 Plain, 3 Respectable (the base office art), 4 Boss. Each stage's projects (3-4) remove one defect each; finishing all of a stage's projects raises the stage. Defects of later stages show too, so The Dump shows every defect. Stage-3 projects add Boss touches instead (upgrade). Repairs never decay and nothing gets worse offline. Saves from before 0.4.0 have no office state and count as legacyStage. Effects are passive: anxietyRelief points (lifestyle.passive per minute, like office items) and Respect in every answered visit. art: office_defect_<id> / office_upgrade_<id> drawn at box (art px); a code placeholder until the art exists. requires: the stage an office item or pet needs. The office stage each rank needs lives with the rank gates (factions.json rankGates officeStage) and in that rank's story card.",
+  "legacyStage": 3,
+  "maxStage": 4,
+  "stages": [
+   {
+    "id": 0,
+    "name": {
+     "en": "The Dump",
+     "es": "El cuchitril"
+    },
+    "desc": {
+     "en": "A leaking roof, boarded windows and a crate for a desk.",
+     "es": "Techo con goteras, ventanas tapiadas y una caja por escritorio."
+    }
+   },
+   {
+    "id": 1,
+    "name": {
+     "en": "Shabby",
+     "es": "Destartalada"
+    },
+    "desc": {
+     "en": "Dry and lit, but the walls are cracked and stained.",
+     "es": "Seca y con luz, pero las paredes están agrietadas y manchadas."
+    }
+   },
+   {
+    "id": 2,
+    "name": {
+     "en": "Plain",
+     "es": "Sencilla"
+    },
+    "desc": {
+     "en": "Bare but clean. Nobody is impressed yet.",
+     "es": "Sobria pero limpia. Todavía no impresiona a nadie."
+    }
+   },
+   {
+    "id": 3,
+    "name": {
+     "en": "Respectable",
+     "es": "Respetable"
+    },
+    "desc": {
+     "en": "A proper office. People sit up straight in that chair.",
+     "es": "Una oficina como debe ser. La gente se sienta derecha en esa silla."
+    }
+   },
+   {
+    "id": 4,
+    "name": {
+     "en": "Boss",
+     "es": "De jefe"
+    },
+    "desc": {
+     "en": "Oak, brass and velvet. Visitors know whose office this is.",
+     "es": "Roble, latón y terciopelo. Las visitas saben de quién es esta oficina."
+    }
+   }
+  ],
+  "startByOrigin": {
+   "debtor": 0,
+   "kid": 0,
+   "exile": 1,
+   "veteran": 2,
+   "heir": 2
+  },
+  "inherited": {
+   "heir": "family_portrait"
+  },
+  "originDecor": {
+   "debtor": [
+    {
+     "id": "repo_notices",
+     "untilStage": 1,
+     "untilFlag": "debt_paid"
+    }
+   ],
+   "kid": [
+    {
+     "id": "cab_board",
+     "untilStage": 2
+    }
+   ],
+   "exile": [
+    {
+     "id": "dust",
+     "untilStage": 2
+    },
+    {
+     "id": "cobwebs",
+     "untilStage": 2
+    }
+   ]
+  },
+  "requires": {
+   "items": {
+    "jukebox": 2,
+    "aquarium": 2,
+    "desk_oak": 2,
+    "hifi_stereo": 1,
+    "family_portrait": 1
+   },
+   "pets": {
+    "parrot": 1,
+    "dobermans": 1,
+    "crocodile": 2,
+    "lion_cub": 2,
+    "tiger": 2
+   }
+  },
+  "projects": [
+   {
+    "id": "patch_roof",
+    "stage": 0,
+    "defect": "roof_leak",
+    "cost": 150,
+    "effects": {
+     "anxietyRelief": 1
+    },
+    "name": {
+     "en": "Patch the roof",
+     "es": "Parchar el techo"
+    },
+    "desc": {
+     "en": "No more bucket on the desk.",
+     "es": "Se acabó la cubeta en el escritorio."
+    }
+   },
+   {
+    "id": "window_glass",
+    "stage": 0,
+    "defect": "boarded_window",
+    "cost": 250,
+    "effects": {
+     "anxietyRelief": 1
+    },
+    "name": {
+     "en": "Glass for the window",
+     "es": "Vidrio para la ventana"
+    },
+    "desc": {
+     "en": "Take the boards down and see the city again.",
+     "es": "Quitar las tablas y volver a ver la ciudad."
+    }
+   },
+   {
+    "id": "real_lamp",
+    "stage": 0,
+    "defect": "bare_bulb",
+    "cost": 400,
+    "effects": {
+     "anxietyRelief": 1
+    },
+    "name": {
+     "en": "A real lamp",
+     "es": "Una lámpara de verdad"
+    },
+    "desc": {
+     "en": "Fix the desk lamp and lose the bare bulb.",
+     "es": "Arreglar la lámpara y quitar el foco pelón."
+    }
+   },
+   {
+    "id": "proper_desk",
+    "stage": 0,
+    "defect": "crate_desk",
+    "cost": 600,
+    "effects": {
+     "respectInVisits": 1
+    },
+    "name": {
+     "en": "A proper desk",
+     "es": "Un escritorio de verdad"
+    },
+    "desc": {
+     "en": "Nobody respects a boss behind a fruit crate.",
+     "es": "Nadie respeta a quien despacha sobre una caja de fruta."
+    }
+   },
+   {
+    "id": "plaster_walls",
+    "stage": 1,
+    "defect": "cracked_plaster",
+    "cost": 2000,
+    "effects": {
+     "anxietyRelief": 1
+    },
+    "name": {
+     "en": "Plaster the walls",
+     "es": "Resanar las paredes"
+    },
+    "desc": {
+     "en": "Fill the cracks before they reach the ceiling.",
+     "es": "Tapar las grietas antes de que lleguen al techo."
+    }
+   },
+   {
+    "id": "new_wallpaper",
+    "stage": 1,
+    "defect": "water_stain",
+    "cost": 3500,
+    "effects": {
+     "anxietyRelief": 1
+    },
+    "name": {
+     "en": "New wallpaper",
+     "es": "Papel tapiz nuevo"
+    },
+    "desc": {
+     "en": "Cover the old water stain for good.",
+     "es": "Cubrir para siempre la vieja mancha de humedad."
+    }
+   },
+   {
+    "id": "fix_blinds",
+    "stage": 1,
+    "defect": "broken_blinds",
+    "cost": 5000,
+    "effects": {
+     "respectInVisits": 1
+    },
+    "name": {
+     "en": "Fix the blinds",
+     "es": "Arreglar las persianas"
+    },
+    "desc": {
+     "en": "Blinds that close all the way. Some talks need privacy.",
+     "es": "Persianas que cierran bien. Algunas pláticas necesitan privacidad."
+    }
+   },
+   {
+    "id": "paint_trim",
+    "stage": 2,
+    "defect": "scuffed_paint",
+    "cost": 15000,
+    "effects": {
+     "anxietyRelief": 1
+    },
+    "name": {
+     "en": "Paint and trim",
+     "es": "Pintura y molduras"
+    },
+    "desc": {
+     "en": "Fresh paint on the wood and the door frame.",
+     "es": "Pintura fresca en la madera y el marco de la puerta."
+    }
+   },
+   {
+    "id": "a_painting",
+    "stage": 2,
+    "defect": "bare_wall",
+    "cost": 25000,
+    "effects": {
+     "respectInVisits": 1
+    },
+    "name": {
+     "en": "A painting for the wall",
+     "es": "Un cuadro para la pared"
+    },
+    "desc": {
+     "en": "Something from the old country above the chair.",
+     "es": "Algo del viejo país sobre la silla."
+    }
+   },
+   {
+    "id": "reupholster",
+    "stage": 2,
+    "defect": "worn_chair",
+    "cost": 40000,
+    "effects": {
+     "respectInVisits": 1
+    },
+    "name": {
+     "en": "Reupholster the chair",
+     "es": "Retapizar la silla"
+    },
+    "desc": {
+     "en": "The visitor's chair, without the tape.",
+     "es": "La silla de las visitas, sin cinta adhesiva."
+    }
+   },
+   {
+    "id": "name_on_door",
+    "stage": 3,
+    "upgrade": "name_plate",
+    "cost": 150000,
+    "effects": {
+     "respectInVisits": 1
+    },
+    "name": {
+     "en": "Your name on the door",
+     "es": "Tu nombre en la puerta"
+    },
+    "desc": {
+     "en": "A brass plate. Everyone knows who works here.",
+     "es": "Una placa de latón. Todos saben quién trabaja aquí."
+    }
+   },
+   {
+    "id": "velvet_drapes",
+    "stage": 3,
+    "upgrade": "drapes",
+    "cost": 300000,
+    "effects": {
+     "anxietyRelief": 2
+    },
+    "name": {
+     "en": "Velvet drapes",
+     "es": "Cortinas de terciopelo"
+    },
+    "desc": {
+     "en": "Heavy drapes either side of the window.",
+     "es": "Cortinas pesadas a los lados de la ventana."
+    }
+   },
+   {
+    "id": "chandelier",
+    "stage": 3,
+    "upgrade": "chandelier",
+    "cost": 600000,
+    "effects": {
+     "respectInVisits": 2
+    },
+    "name": {
+     "en": "A brass chandelier",
+     "es": "Un candil de latón"
+    },
+    "desc": {
+     "en": "Warm light for serious conversations.",
+     "es": "Luz cálida para pláticas serias."
+    }
+   },
+   {
+    "id": "oak_desk",
+    "stage": 3,
+    "item": "desk_oak",
+    "cost": 0,
+    "effects": {},
+    "name": {
+     "en": "The oak desk",
+     "es": "El escritorio de roble"
+    },
+    "desc": {
+     "en": "Buy the oak desk in Office items. Already yours if you have it.",
+     "es": "Compra el escritorio de roble en Objetos de oficina. Ya es tuyo si lo tienes."
+    }
+   }
+  ],
+  "art": {
+   "roof_leak": {
+    "x": 86,
+    "y": 0,
+    "w": 26,
+    "h": 216
+   },
+   "boarded_window": {
+    "x": 254,
+    "y": 16,
+    "w": 114,
+    "h": 120
+   },
+   "bare_bulb": {
+    "x": 20,
+    "y": 0,
+    "w": 232,
+    "h": 230
+   },
+   "crate_desk": {
+    "x": 0,
+    "y": 196,
+    "w": 384,
+    "h": 84
+   },
+   "cracked_plaster": {
+    "x": 194,
+    "y": 52,
+    "w": 54,
+    "h": 42
+   },
+   "water_stain": {
+    "x": 178,
+    "y": 4,
+    "w": 56,
+    "h": 46
+   },
+   "broken_blinds": {
+    "x": 256,
+    "y": 16,
+    "w": 112,
+    "h": 56
+   },
+   "scuffed_paint": {
+    "x": 0,
+    "y": 140,
+    "w": 150,
+    "h": 56
+   },
+   "bare_wall": {
+    "x": 106,
+    "y": 28,
+    "w": 66,
+    "h": 60
+   },
+   "worn_chair": {
+    "x": 158,
+    "y": 96,
+    "w": 72,
+    "h": 100
+   },
+   "repo_notices": {
+    "x": 18,
+    "y": 30,
+    "w": 90,
+    "h": 64
+   },
+   "cab_board": {
+    "x": 22,
+    "y": 32,
+    "w": 86,
+    "h": 58
+   },
+   "dust": {
+    "x": 0,
+    "y": 0,
+    "w": 384,
+    "h": 280
+   },
+   "cobwebs": {
+    "x": 0,
+    "y": 0,
+    "w": 384,
+    "h": 40
+   },
+   "name_plate": {
+    "x": 28,
+    "y": 90,
+    "w": 44,
+    "h": 12
+   },
+   "drapes": {
+    "x": 242,
+    "y": 6,
+    "w": 138,
+    "h": 140
+   },
+   "chandelier": {
+    "x": 176,
+    "y": 0,
+    "w": 48,
+    "h": 30
+   }
+  },
+  "drip": {
+   "from": [
+    99,
+    14
+   ],
+   "to": [
+    99,
+    202
+   ],
+   "everyMs": 1600,
+   "jitterMs": 500,
+   "fallMs": 650
+  },
+  "flicker": {
+   "everyMs": [
+    2500,
+    6000
+   ],
+   "flickers": [
+    2,
+    3
+   ],
+   "halfMs": 180
+  }
  }
 }

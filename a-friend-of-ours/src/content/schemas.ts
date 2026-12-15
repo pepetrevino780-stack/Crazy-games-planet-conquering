@@ -219,8 +219,59 @@ const ArtBox = z.looseObject({
   w: z.number().int().positive(),
   h: z.number().int().positive(),
 });
+const Txt = z.strictObject({ en: z.string().min(1), es: z.string().min(1) });
 export const Office = z.looseObject({
   hustleItems: z.record(z.string(), ArtBox),
+  condition: z.looseObject({
+    legacyStage: z.number().int().min(0),
+    maxStage: z.number().int().positive(),
+    stages: z.array(z.strictObject({ id: z.number().int().min(0), name: Txt, desc: Txt })),
+    startByOrigin: z.record(z.string(), z.number().int().min(0)),
+    inherited: z.record(z.string(), z.string()),
+    originDecor: z.record(
+      z.string(),
+      z.array(
+        z.strictObject({
+          id: z.string(),
+          untilStage: z.number().int().min(0),
+          untilFlag: z.string().optional(),
+        }),
+      ),
+    ),
+    requires: z.strictObject({
+      items: z.record(z.string(), z.number().int().min(0)),
+      pets: z.record(z.string(), z.number().int().min(0)),
+    }),
+    projects: z.array(
+      z.strictObject({
+        id: z.string(),
+        stage: z.number().int().min(0),
+        defect: z.string().optional(),
+        upgrade: z.string().optional(),
+        item: z.string().optional(),
+        cost: z.number().min(0),
+        effects: z.strictObject({
+          anxietyRelief: z.number().min(0).optional(),
+          respectInVisits: z.number().min(0).optional(),
+        }),
+        name: Txt,
+        desc: Txt,
+      }),
+    ),
+    art: z.record(z.string(), ArtBox),
+    drip: z.strictObject({
+      from: z.tuple([z.number(), z.number()]),
+      to: z.tuple([z.number(), z.number()]),
+      everyMs: z.number().positive(),
+      jitterMs: z.number().min(0),
+      fallMs: z.number().positive(),
+    }),
+    flicker: z.strictObject({
+      everyMs: z.tuple([z.number().positive(), z.number().positive()]),
+      flickers: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+      halfMs: z.number().positive(),
+    }),
+  }),
 });
 export const Retention = z.looseObject({
   favor: z.looseObject({ nextVisitMinSec: z.number().positive(), nextVisitMaxSec: z.number().positive() }),

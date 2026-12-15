@@ -6,6 +6,7 @@ import type { GameState } from '../sim/state';
 import { currentBeat } from '../sim/chapters';
 import { goalProgress, openGoals, type GoalProgress } from '../sim/goals';
 import { nextRankGate } from '../sim/ranks';
+import { stageName } from './officerepairs';
 import { L, money, t } from '../i18n';
 import { data, hasGame, S, version } from '../store';
 import { sfx } from '../audio';
@@ -82,6 +83,8 @@ export function GoalsSheet() {
   if (gate?.lifetime)
     parts.push(t('goals.earned', { have: money(gate.lifetime.have), need: money(gate.lifetime.need) }));
   if (gate?.blocks) parts.push(t('goals.blocks', { have: gate.blocks.have, need: gate.blocks.need }));
+  if (gate?.office)
+    parts.push(t('goals.office', { have: stageName(gate.office.have), need: stageName(gate.office.need) }));
   return (
     <div class="col goals-sheet" style={{ gap: '16px' }}>
       {beat && !s.chapter.completed && (

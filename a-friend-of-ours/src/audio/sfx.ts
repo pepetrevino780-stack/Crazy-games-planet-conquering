@@ -4,7 +4,18 @@ import { assetUrl } from '../assets';
 import { ctx, isUnlocked, muted, sfxBus, sfxVolume } from './core';
 
 export type Sfx =
-  'click' | 'coin' | 'buy' | 'door' | 'paper' | 'stamp' | 'siren' | 'phone' | 'typewriter' | 'thud' | 'error';
+  | 'click'
+  | 'coin'
+  | 'buy'
+  | 'door'
+  | 'paper'
+  | 'stamp'
+  | 'siren'
+  | 'phone'
+  | 'typewriter'
+  | 'thud'
+  | 'error'
+  | 'drip';
 
 function tone(freq: number, dur: number, type: OscillatorType, gain: number, at = 0, slideTo?: number): void {
   const c = ctx();
@@ -83,6 +94,8 @@ const SYNTH: Record<Sfx, () => void> = {
     noise(0.1, 0.4, 0, 300);
   },
   error: () => tone(160, 0.15, 'square', 0.1),
+  // A water drop into a tin bucket: a short rising plink, quiet (the office leak, 0.4.0 §9).
+  drip: () => tone(900, 0.07, 'sine', 0.035, 0, 1700),
 };
 
 const files = new Map<string, HTMLAudioElement | null>();
