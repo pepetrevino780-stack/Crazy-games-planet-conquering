@@ -251,6 +251,20 @@ for (const { card, file } of cards) {
   for (const id of Object.keys(raw.office.hustleItems))
     if (!ups.some((u) => u.id === id)) err(`office.json: hustleItems.${id} is no click upgrade`);
 }
+{
+  // City zoom: level 1 is the fit scale, levels climb, every detail layer can be reached, life stays on the map.
+  const V = raw.city.view;
+  const [mw, mh] = raw.city.map.native;
+  if (V.levels[0] !== 1) err('city.json: view.levels must start at 1 (fit)');
+  V.levels.forEach((l, i) => {
+    if (i > 0 && l <= V.levels[i - 1]) err(`city.json: view.levels must climb (${V.levels.join(', ')})`);
+  });
+  for (const [k, n] of Object.entries(V.detail))
+    if (n > V.levels.length) err(`city.json: view.detail.${k} = ${n} is past the last zoom level`);
+  for (const [x, y] of V.life.smoke)
+    if (x < 0 || y < 0 || x > mw || y > mh) err(`city.json: view.life.smoke [${x}, ${y}] is off the map`);
+  for (const [y] of V.life.boatLanes) if (y < 0 || y > mh) err(`city.json: boat lane y ${y} is off the map`);
+}
 if (!raw.origins.origins.some((o) => o.id === raw.origins.quickStart))
   err(`origins.json: quickStart "${raw.origins.quickStart}" is not an origin`);
 for (const o of raw.origins.origins)

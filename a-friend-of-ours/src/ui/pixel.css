@@ -2266,3 +2266,53 @@ img.emblem {
   z-index: 81;
   max-width: min(320px, calc(100vw - 16px));
 }
+
+/* City map zoom (0.4.0): −, +, fit beside the page guide; the minimap in the legend while zoomed in. */
+.guide-corner {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+}
+.city-zoom {
+  display: flex;
+  gap: 4px;
+}
+.city-zoom .px-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 6px;
+}
+@media (pointer: coarse) {
+  .city-zoom .px-btn,
+  .guide-corner .guide-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+.stage.city canvas {
+  touch-action: none;
+}
+.minimap {
+  padding: 0;
+  line-height: 0;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  outline: 1px solid var(--muted);
+  cursor: crosshair;
+  flex: none;
+}
+.minimap canvas {
+  display: block;
+}
+
+/* The ×2 progress line sits under the racket's name without taking height, so a name that wraps (when the ×2
+   button appears) never grows the row and moves BUY under the player's finger. */
+.store-bar .name-col {
+  position: relative;
+}
+.store-bar .name-col .x2-bar {
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: min(120px, 100%);
+}

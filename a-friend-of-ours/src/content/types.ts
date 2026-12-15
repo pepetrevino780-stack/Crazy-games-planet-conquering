@@ -442,6 +442,47 @@ export interface PlaceDef {
   emptyLines?: LocalizedText[];
 }
 
+/** City map zoom levels, detail thresholds and ambient life (0.4.0, data/city.json "view"). */
+export interface CityView {
+  note: string;
+  /** Multipliers of the fit scale; level index 1 = fit. */
+  levels: number[];
+  /** The first level index (1 = fit) at which each layer shows. */
+  detail: {
+    districts: number;
+    borders: number;
+    streetNames: number;
+    districtNames: number;
+    placeNames: number;
+    defenders: number;
+    life: number;
+  };
+  doubleTapMs: number;
+  wheelStepMs: number;
+  pinchStep: number;
+  /** Map labels keep this on-screen size (CSS px) at every zoom. */
+  labelCssPx: { district: number; street: number; place: number; defenders: number };
+  minimapCssWidth: number;
+  storageKey: string;
+  budgetMs: number;
+  life: {
+    smoke: [number, number][];
+    smokeEveryMs: number;
+    smokeMax: number;
+    smokeRisePx: number;
+    smokeLifeMs: number;
+    /** [y, fromX, toX] in native map pixels. */
+    boatLanes: [number, number, number][];
+    boats: number;
+    boatSpeed: number;
+    nightTint: number;
+    windowsLit: number;
+    policeCopsFrom: number;
+    policeBusyFrom: number;
+    policeMax: number;
+  };
+}
+
 export interface CityData {
   cityName: LocalizedText;
   grid: { w: number; h: number };
@@ -449,6 +490,7 @@ export interface CityData {
   blocks: BlockDef[];
   places: PlaceDef[];
   map: { art: string; native: [number, number]; cell: [number, number] };
+  view: CityView;
   placeRules: {
     visitCooldownDays: number;
     rivalBlockEncounterChance: number;

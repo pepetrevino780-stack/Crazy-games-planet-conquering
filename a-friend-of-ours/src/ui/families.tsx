@@ -1,5 +1,6 @@
 // Families (0.4.0 §6): every family in Port Haven with its emblem, boss, blocks, strength and trend, how it
 // stands toward you, what it wants and its last moves. The legend under the map names each color and emblem.
+import { Minimap, ZoomControls } from './citymap';
 import { L, t } from '../i18n';
 import { rivalAttitude, strengthTrend } from '../sim/families';
 import { factionBlocks, factionStrength } from '../sim/rivals';
@@ -82,10 +83,13 @@ export function FamiliesModal({ focus }: { focus?: string }) {
 }
 
 /** Under the map: each color and emblem named, and the way into the Families panel. */
-export function Legend() {
+/** The map's key. In portrait it also carries the zoom buttons, so they never cover the small map. */
+export function Legend({ zoom }: { zoom?: boolean }) {
   const s = S();
   return (
     <div class="city-legend row wrap" id="city-legend">
+      {zoom && <ZoomControls />}
+      <Minimap />
       <span class="legend-item" data-tip={t('tip.legend.you', { n: blocksOwned(s).length })}>
         <span class="swatch" style={{ background: '#d4a64a' }} />
         {t('families.legend.you')}

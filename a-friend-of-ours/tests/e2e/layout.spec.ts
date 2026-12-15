@@ -133,7 +133,9 @@ test('toasts stack in one safe spot, at most two, gone after about four seconds'
   expect(errors).toEqual([]);
 });
 
-test('the "Need $X" bubble opens below BUY, clear of the ×1/×10/MAX bar', async ({ page }) => {
+test('the "Need $X" bubble opens below BUY (beside or above on a short screen), clear of the ×1/×10/MAX bar', async ({
+  page,
+}) => {
   const errors = watchErrors(page);
   await newGame(page);
   await answerVisit(page);
@@ -150,6 +152,9 @@ test('the "Need $X" bubble opens below BUY, clear of the ×1/×10/MAX bar', asyn
   const bb = await btn.boundingBox();
   expect(overlapArea(tb, await page.locator('.biz-head').boundingBox())).toBe(0);
   expect(overlapArea(tb, bb)).toBe(0);
-  expect((tb?.y ?? 0) >= (bb?.y ?? 0) + (bb?.height ?? 0)).toBe(true);
+  // Below BUY whenever the screen has room there; on a short screen (phone landscape, with the Hustle row above
+  // the rackets) above or beside it, still clear of BUY and of the bar, as checked above.
+  const room = page.viewportSize()!.height - 8 - ((bb?.y ?? 0) + (bb?.height ?? 0) + 8);
+  if ((tb?.height ?? 0) <= room) expect((tb?.y ?? 0) >= (bb?.y ?? 0) + (bb?.height ?? 0)).toBe(true);
   expect(errors).toEqual([]);
 });

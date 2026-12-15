@@ -133,7 +133,11 @@ function BuyBtn({ row }: { row: BizRow }) {
       class={`buy${q.reason ? '' : ' gold'}`}
       disabled={!!q.reason}
       why={buyWhy(q.reason, q.cost)}
-      tip={racketTip(row)}
+      tip={t('tip.biz.buy', {
+        n: Math.max(1, q.count),
+        name: L(row.def.name),
+        gain: perSec(perUnitIncome(row) * Math.max(1, q.count)),
+      })}
       onClick={() => dispatch({ type: 'buyBusiness', id: row.def.id, mode })}
     >
       <span class="lbl">

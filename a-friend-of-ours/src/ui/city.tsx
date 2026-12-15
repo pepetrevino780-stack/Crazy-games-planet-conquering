@@ -13,6 +13,7 @@ import { layout } from './layout';
 import { Stage } from './Stage';
 import { GuideButton } from './guides';
 import { citySel, openModal } from './uistate';
+import { ZoomControls } from './citymap';
 import { SceneVisit, VisitPanel } from './visit';
 import { BlockPanel, ownerName } from './cityblock';
 import { Legend } from './families';
@@ -229,7 +230,7 @@ export function City() {
             <GuideButton page="city" />
           </div>
         </div>
-        <Legend />
+        <Legend zoom />
         <WarStatus />
         {encOutsidePanel && !encCard?.scene && <VisitPanel target="encounter" />}
         <Soldiers />
@@ -251,6 +252,7 @@ export function City() {
         <div class="stage city">
           <Stage which="city" />
           <div class="guide-corner">
+            <ZoomControls />
             <GuideButton page="city" />
           </div>
         </div>

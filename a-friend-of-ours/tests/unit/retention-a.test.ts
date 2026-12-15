@@ -266,12 +266,20 @@ describe('F5: reduced motion and Calm mode turn the flashes off', () => {
   });
 
   it('every scene effect asks the shared gate, not the save copy of the setting', () => {
-    for (const f of ['src/scenes/office.ts', 'src/scenes/city.ts', 'src/ui/components.tsx']) {
+    // City effects moved out of city.ts in 0.4.0: traffic and war flashes, street life, family marks.
+    const scenes = [
+      'src/scenes/office.ts',
+      'src/scenes/cityTraffic.ts',
+      'src/scenes/cityLife.ts',
+      'src/scenes/cityMarks.ts',
+      'src/ui/components.tsx',
+    ];
+    for (const f of scenes) {
       const src = readFileSync(f, 'utf8');
       expect(src, f).not.toMatch(/settings\.reducedMotion/);
       expect(src, f).toMatch(/motionReduced|alarmsQuiet/);
     }
-    const city = readFileSync('src/scenes/city.ts', 'utf8');
+    const city = readFileSync('src/scenes/cityTraffic.ts', 'utf8');
     expect(city).toMatch(/syncWar[\s\S]*alarmsQuiet\(\)/); // war muzzle flashes
     expect(city).toMatch(/loopAnim\(c, c\.police \? quiet : reduce\)/); // police light bars
     expect(readFileSync('src/scenes/office.ts', 'utf8')).toMatch(/policeLights[\s\S]*alarmsQuiet\(\)/);
