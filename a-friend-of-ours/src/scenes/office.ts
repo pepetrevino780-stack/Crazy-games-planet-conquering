@@ -9,7 +9,7 @@ import type { SimEvent } from '../sim/context';
 import { data, dispatch, hasGame, onSimEvent, S } from '../store';
 import { money } from '../i18n';
 
-import { OFFICE_H as H, OFFICE_W as W, SEAT_X, SEAT_Y } from './officeArt';
+import { OFFICE_H as H, OFFICE_W as W, officeScale, SEAT_X, SEAT_Y } from './officeArt';
 import { FLASH } from '../ui/flashrate';
 import { alarmsQuiet, motionReduced } from '../ui/motion';
 import { drawHustleItems } from './officeDecor';
@@ -72,8 +72,7 @@ export class OfficeScene extends Phaser.Scene {
     const vw = this.scale.width;
     const vh = this.scale.height;
     cam.setSize(vw, vh);
-    const k = Math.max(1, Math.floor(Math.min(vw / W, vh / H)));
-    cam.setZoom(k);
+    cam.setZoom(officeScale(vw, vh));
     cam.centerOn(W / 2, H / 2);
   }
 

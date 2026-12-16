@@ -1,4 +1,4 @@
-# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.4.1)
+# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.4.2)
 
 Everything the CrazyGames developer portal asks for, plus what was checked and what still blocks release.
 Requirements as read on docs.crazygames.com (SDK v3 intro, game, video ads, data, user, requirements, covers,
@@ -99,7 +99,7 @@ blur). The only other lettering is the "HOTEL" neon in the skyline art.
 | File | Size | Length |
 |---|---|---|
 | `preview_landscape_1920x1080.mp4` | 1920 × 1080 (16:9), H.264, 30 fps, no sound, 3.2 MB | 18.7 s |
-| `preview_portrait_1080x1620.mp4` | 1080 × 1620 (2:3), H.264, 30 fps, no sound, 2.3 MB | 18.7 s |
+| `preview_portrait_1080x1620.mp4` | 1080 × 1620 (2:3), H.264, 30 fps, no sound, 2.4 MB (re-recorded for 0.4.2: the office fills the width) | 18.7 s |
 
 Recorded from the real game at real speed (no fast-forward) by `tools/video/record.cjs` (how to remake them in
 `tools/video/README.md`). The first frame is the static cover (1.5 s); no black or logo intro, no black bars, no
@@ -135,6 +135,11 @@ every SDK call. CrazyGames' own QA tool has not been run yet (§8).
 
 ## 8. Still blocking release
 
+**v0.4.2:** the office fills the stage at the common iframe sizes (×1.65–×1.93 where ×1 covered only 26–35%
+of it) and heat never rises while away. Both zips rebuilt and played again with the real SDK in local mode at
+1216 × 684, including a return 2 hours later: no console errors, Basic zip with zero video buttons, Full zip
+with a rewarded ad.
+
 **v0.4.1 (launch pass):** two zips, one per launch (§0); mature-only content and its icons stripped from the
 bundle; safe areas from the SDK; crisis lines with nothing to take; seen hints stay seen; preview videos (§6).
 Both zips were played through the UI with the real SDK in local mode, including a return 2 hours later: no
@@ -163,9 +168,8 @@ mode: first visit lands in the tutorial with no title, SDK calls in the right or
 6. **One manual Chapter 1 run** to beat 12 (ROADMAP M11; the sim reaches it at 188 min).
 7. ~~Record the two preview videos.~~ **Done in 0.4.1** (§6).
 8. **Turn on Progress Save** in the submission form (§1).
-9. **Two layout calls waiting for you** (CHANGELOG 0.4.1, "Not changed"): the office art at ×1 leaves about half
-   the stage empty at three common iframe sizes (a SPEC §15.1 change), and heat can still rise while away
-   (SPEC §5.9).
+9. ~~Two layout calls waiting for you.~~ **Decided and done in 0.4.2:** the office scales up to fill the stage when
+   the integer scale would leave more than 30% empty (SPEC §15.1), and heat never rises while away (SPEC §5.9).
 
 Not blocking:
 - Sound effects are synthesized in-game (original). CC0 packs (Kenney) can replace any of them by dropping files

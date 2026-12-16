@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.4.2 — The office fills the stage; heat never rises while away (2026-12-16)
+
+The two decisions left open in 0.4.1 (SUBMISSION.md §8 item 9), both written into `docs/SPEC.md`. No balance
+numbers changed.
+
+- [x] **The office scales up to fill the stage** (SPEC §15.1, §15.2, §15.3). When the largest integer scale would
+  leave more than 30% of the stage empty, the office draws at the largest scale that fits instead, not an
+  integer (nearest-neighbour, so pixels stay sharp; never below ×1, never cropped). One function,
+  `officeScale` in `src/scenes/officeArt.ts`, drives both the Phaser camera and the UI that keeps the visit box
+  off the visitor's face and toasts off the desk. Share of the stage the office covers, by area (0.4.1 described
+  ×1 as "about half empty": that was the width; by area it was worse):
+
+  | Iframe | Before | After |
+  |---|---|---|
+  | 1216 × 684 | ×1, 26% | ×1.93, 99% |
+  | 1077 × 606 / 1080 × 607 | ×1, 35% | ×1.65, 96% |
+  | 1150 × 631 | ×1, 31% | ×1.74, 94% |
+  | 907 × 510 | ×1, 53% | ×1.31, 91% |
+  | 1536 × 864 | ×2, 58% | ×2.57, 96% |
+  | 1280 × 720, 1366 × 768, 1920 × 1080 | ×2, ×2, ×3 (94%, 81%, 73%) | unchanged |
+  | 800 × 450, 821 × 462, phones | ×1 | unchanged |
+
+  Where the bigger office leaves no room under the visitor's shoulders (1077 × 606, 907 × 510), the visit opens
+  in the right column, the rule short landscape already used; every answer stays reachable. The portrait
+  preview video was re-recorded (the office there now draws at ×2.74, full width); the landscape one is
+  unchanged (×3).
+- [x] **Heat never rises while the player is away** (SPEC §5.9). Time away lets suspicion fall toward its target
+  but never rise (it used to climb up to the raid line), and a short hidden-tab catch-up holds back any heat a
+  new day would add (crew, bribes, rivals), clamped per step whatever the source. The away screen can only
+  show heat going down, under "Nothing bad happens while you're away." Unit tests cover both paths.
+  `docs/RETENTION.md`, named in the request, is still not in the repository; the rule lives in SPEC §5.9.
+- [x] Checks: `npm test` 276 passed, `npm run validate` OK, lint and both typechecks clean, `npm run e2e` 72
+  passed (24 single-viewport skips); both zips played with the real SDK in local mode at 1216 × 684, including
+  a return 2 hours later, with no console errors.
+
 ## 0.4.1 — CrazyGames launch pass: Basic and Full Launch builds, preview videos, fixes (2026-12-15)
 
 Getting the game ready to submit for either launch. The CrazyGames requirements, technical and ads pages were read

@@ -1,3 +1,4 @@
+import { AGENCIES } from '../content/types';
 import type { SimContext } from './context';
 import type { GameState } from './state';
 import { dailyCrew, payWages } from './crew';
@@ -77,6 +78,8 @@ function checkBreakdown(s: GameState, ctx: SimContext): void {
 export function step(s: GameState, ctx: SimContext, dtMs = STEP_MS, hidden = false): void {
   const data = ctx.data;
   const before = s.clock.activeMs;
+  // Out of sight, heat may settle but never rises, whatever adds it (a new day's crew, bribes or rivals; §5.9).
+  const heatBefore = hidden ? { ...s.suspicion } : null;
   s.clock.activeMs += dtMs;
   s.clock.dayMs += dtMs;
   while (s.clock.dayMs >= data.economy.dayLengthMs) {
@@ -97,6 +100,7 @@ export function step(s: GameState, ctx: SimContext, dtMs = STEP_MS, hidden = fal
     // Businesses reopen on whole seconds; nobody notices the 100 ms.
     reopenBusinesses(s);
   }
+  if (heatBefore) for (const a of AGENCIES) s.suspicion[a] = Math.min(s.suspicion[a], heatBefore[a]);
 }
 
 /** Runs as many fixed steps as fit in elapsedMs (the store caps it at 50 per frame). */

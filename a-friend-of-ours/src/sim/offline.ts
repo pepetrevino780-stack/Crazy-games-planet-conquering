@@ -48,10 +48,10 @@ export function projectAway(s: GameState, data: GameData, hours: number): number
 export const AWAY_HEADLINES = 12;
 
 /**
- * Time away (§5.9): capped, half efficiency, suspicion drifts toward its target, anxiety eases.
+ * Time away (§5.9): capped, half efficiency, suspicion settles, anxiety eases.
  * No visits, wars, raids or calendar: story pacing stays tied to active play.
  * Being away never costs the player anything: earnings are never negative (wages above income just earn 0), and
- * suspicion never drifts up past the raid line, so no raid is waiting the moment the player comes back.
+ * suspicion may fall toward its target but never rises, so the player comes back to no more heat than they left.
  */
 export function applyOffline(s: GameState, ctx: SimContext, elapsedMs: number): OfflineReport | null {
   const O = ctx.data.economy.offline;
@@ -64,11 +64,9 @@ export function applyOffline(s: GameState, ctx: SimContext, elapsedMs: number): 
   const anxietyBefore = s.meters.anxiety;
   addCash(s, earned);
   const rate = ctx.data.agencies.movementPerSecond;
-  const raidLine = ctx.data.agencies.thresholds.raid - 1;
   for (const a of AGENCIES) {
     const was = s.suspicion[a];
-    const next = F.suspicionAfter(was, target(s, ctx.data, a), rate, seconds);
-    s.suspicion[a] = next > was ? Math.min(next, Math.max(was, raidLine)) : next;
+    s.suspicion[a] = Math.min(was, F.suspicionAfter(was, target(s, ctx.data, a), rate, seconds));
   }
   s.meters.anxiety = Math.max(0, s.meters.anxiety * (1 - O.anxietyDropPct));
   const ids = Array.from({ length: AWAY_HEADLINES }, (_, i) => `away.headline.${i + 1}`);
@@ -94,7 +92,8 @@ export function applyOffline(s: GameState, ctx: SimContext, elapsedMs: number): 
 
 /**
  * Time the game was hidden or closed. Short absences (up to offline.minSeconds) run normal steps marked hidden:
- * income, meters and the calendar move, but a waiting visitor's clock is held and no new visitor arrives. Longer
+ * income, meters and the calendar move, but a waiting visitor's clock is held, no new visitor arrives and heat
+ * never rises (tick.ts). Longer
  * ones are offline progress with the "While you were away" report. Either way only visible time counts toward a
  * visitor's onIgnore (§8.4).
  */
