@@ -6,3 +6,4 @@ playwright-report/
 coverage/
 tools/art/out/
 __pycache__/
+tools/video/out/

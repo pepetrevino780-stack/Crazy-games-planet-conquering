@@ -1,6 +1,6 @@
 {
   "name": "a-friend-of-ours",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "A Friend of Ours: a 1970s pixel-art mafia boss idle game (Chapter 1, Port Haven 1972).",
@@ -13,6 +13,8 @@
     "e2e": "playwright test --trace off",
     "build": "npm run build:crazygames",
     "build:crazygames": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build --mode crazygames",
+    "build:crazygames:basic": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build --mode crazygames-basic",
+    "release:crazygames": "npm run build:crazygames:basic && npm run check:size && tsx scripts/zip.ts dist a-friend-of-ours-basic-launch.zip && npm run build:crazygames && npm run check:size && tsx scripts/zip.ts dist a-friend-of-ours-full-launch.zip",
     "build:itch": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build --mode itch",
     "build:mature": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build --mode mature",
     "build:play": "npm run build:itch && rm -rf play && cp -r dist play",

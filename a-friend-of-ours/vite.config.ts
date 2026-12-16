@@ -1,10 +1,17 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
+import { droppedIcon, stripManifest, stripProfile, stripStrings } from './src/content/strip';
 
 // Build modes map to (platform, content profile, ads) per SPEC §2.
 const MODES: Record<string, { platform: string; profile: string; ads: string; debug: string }> = {
   development: { platform: 'local', profile: 'portal12', ads: 'fake', debug: '1' },
   crazygames: { platform: 'crazygames', profile: 'portal12', ads: 'sdk', debug: '0' },
+  // Basic Launch: the SDK (gameplay events, cloud saves, username, locale, mute) without any ad. CrazyGames turns
+  // ads off in Basic Launch and only says so when a request fails, which would leave a video button that does
+  // nothing on its first press (requirements/ads). This build never shows one. Upload the ads build at Full Launch.
+  'crazygames-basic': { platform: 'crazygames', profile: 'portal12', ads: 'none', debug: '0' },
   itch: { platform: 'local', profile: 'portal12', ads: 'none', debug: '0' },
   mature: { platform: 'local', profile: 'mature', ads: 'none', debug: '0' },
 };
@@ -16,7 +23,7 @@ function crazySdk(mode: string): Plugin {
   return {
     name: 'afoo-crazygames-sdk',
     transformIndexHtml(html) {
-      if (mode !== 'crazygames') return html;
+      if (MODES[mode]?.platform !== 'crazygames') return html;
       return html.replace(
         '<!--sdk-->',
         '<script id="cg-sdk" src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>',
@@ -41,12 +48,58 @@ function stripAudioSources(): Plugin {
   };
 }
 
+// The loader hides content made for another edition (src/content/load.ts); a shipped build should not carry it
+// at all, so mature-only rackets, activities and cards (and their biz./act. strings and icons) leave a portal
+// build here. Frames inside shared sheets (the street strips) stay: that is the art pipeline's job (tools/art/).
+function stripOtherEditions(profile: string): Plugin {
+  const dropped = new Set<string>();
+  let root = process.cwd();
+  const jsonFiles = (dir: string): string[] =>
+    readdirSync(dir).flatMap((f) => {
+      const p = join(dir, f);
+      return statSync(p).isDirectory() ? jsonFiles(p) : f.endsWith('.json') ? [p] : [];
+    });
+  return {
+    name: 'afoo-strip-other-editions',
+    enforce: 'pre',
+    apply: 'build',
+    configResolved(c) {
+      root = c.root;
+    },
+    buildStart() {
+      dropped.clear();
+      for (const f of jsonFiles(join(root, 'data')))
+        stripProfile(JSON.parse(readFileSync(f, 'utf8')), profile, dropped);
+    },
+    // Their icons too: the file is not emitted (src/assets.ts globs every PNG) and the manifest forgets the key.
+    load(id) {
+      const icon = /[\\/]assets[\\/]art[\\/]icons[\\/]([\w-]+)\.png\?url$/.exec(id);
+      return icon?.[1] && droppedIcon(icon[1], dropped) ? 'export default ""' : null;
+    },
+    transform(code, id) {
+      if (/[\\/]assets[\\/]manifest\.json$/.test(id))
+        return { code: JSON.stringify(stripManifest(JSON.parse(code), dropped)), map: null };
+      if (!/[\\/]data[\\/].+\.json$/.test(id)) return null;
+      const json: unknown = JSON.parse(code);
+      const out = /[\\/]strings[\\/]/.test(id)
+        ? stripStrings(json as Record<string, string>, dropped)
+        : stripProfile(json, profile);
+      return { code: JSON.stringify(out), map: null };
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const m = MODES[mode] ?? MODES.development;
   return {
     base: './',
     publicDir: false,
-    plugins: [preact(), crazySdk(mode), stripAudioSources()],
+    plugins: [
+      preact(),
+      crazySdk(mode),
+      stripAudioSources(),
+      stripOtherEditions(process.env.VITE_PROFILE ?? m.profile),
+    ],
     define: {
       'import.meta.env.VITE_PLATFORM': JSON.stringify(process.env.VITE_PLATFORM ?? m.platform),
       'import.meta.env.VITE_PROFILE': JSON.stringify(process.env.VITE_PROFILE ?? m.profile),

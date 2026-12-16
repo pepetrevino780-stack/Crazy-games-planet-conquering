@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { storage } from '../platform';
 import { tab } from '../store';
+import { DONE_KEY, FIRST_KEY, parseSeen } from './hintstore';
 import { layout } from './layout';
 import { modals, story } from './uistate';
 import { placeBox, visibleRect, type Place } from './tutorial';
@@ -107,12 +108,11 @@ export function GuideLayer() {
 
 // ---------- first-time hints ----------
 export type FirstHintKind = 'city' | 'raid' | 'lots' | 'hire';
-const SEEN_KEY = 'afoo.hints';
 const firstHint = signal<FirstHintKind | null>(null);
 
 function seen(): Set<string> {
   try {
-    return new Set(JSON.parse(storage().getItem(SEEN_KEY) ?? '[]') as string[]);
+    return parseSeen(storage().getItem(FIRST_KEY), storage().getItem(DONE_KEY));
   } catch {
     return new Set();
   }
@@ -124,7 +124,7 @@ export function meetFirst(kind: FirstHintKind): void {
   if (s.has(kind) || firstHint.peek()) return;
   s.add(kind);
   try {
-    storage().setItem(SEEN_KEY, JSON.stringify([...s]));
+    storage().setItem(FIRST_KEY, JSON.stringify([...s]));
   } catch {
     /* storage blocked: it may show again next session */
   }
@@ -134,7 +134,7 @@ export function meetFirst(kind: FirstHintKind): void {
 /** Settings: "Show the first-time hints again". */
 export function resetFirstHints(): void {
   try {
-    storage().removeItem(SEEN_KEY);
+    storage().removeItem(FIRST_KEY);
   } catch {
     /* nothing to clear */
   }

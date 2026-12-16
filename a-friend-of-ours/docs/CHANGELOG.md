@@ -1,5 +1,69 @@
 # Changelog
 
+## 0.4.1 — CrazyGames launch pass: Basic and Full Launch builds, preview videos, fixes (2026-12-15)
+
+Getting the game ready to submit for either launch. The CrazyGames requirements, technical and ads pages were read
+again (December 2026) and every item checked against the real builds; what changed is below, what was checked is
+under QA. No balance numbers changed.
+
+### Builds
+- [x] **Two zips, one per launch:** `npm run release:crazygames` builds and size-checks
+  `a-friend-of-ours-basic-launch.zip` (new mode `crazygames-basic`: SDK on, ads compiled out) and
+  `a-friend-of-ours-full-launch.zip` (SDK ads). Basic Launch has ads disabled, but the SDK only says so when a
+  request fails (`adsDisabled`; there is no getter), so the Full Launch build would show Hot streak, favor and
+  Double it buttons that do nothing until tapped. The Basic build never shows a video button.
+- [x] **No mature-only content in a portal bundle, not even as text:** the loader already hid it, but the JSON was
+  bundled whole. A build-time strip (`src/content/strip.ts`, a Vite plugin) now drops every entry whose `profiles`
+  leave out the build's profile, and the strings of what it dropped (`biz.<id>.*`, `act.<id>.*`). In the portal
+  build that removes the narcotics racket, the drinking and card-night activities and the
+  `ch1_forbidden_offer_narcotics` card, plus their three icon files and manifest entries (169 → 166 files).
+  Unit-tested to drop exactly what the loader hides, for both profiles. Known: the street-strip sheet is one
+  shared image, so the narcotics strip frames (never drawn in a portal build) stay in it until `tools/art/`
+  writes a sheet per edition. The Feds' lore still names "Federal narcotics agents (BNDD, the DEA…)", which
+  CLAUDE.md allows.
+- [x] **Safe areas inside the CrazyGames iframe:** `env(safe-area-inset-*)` is 0 on Android in an iframe and ignores
+  the iframe's place on iOS. The layout now prefers the SDK's `--safe-area-inset-*` variables (the part of each
+  inset that covers the game, updated on rotation) and falls back to `env()`.
+
+### Fixes
+- [x] **Crisis text with nothing to take:** a grand jury with nobody on the payroll, a seizure with no racket worth
+  taking, or a vice padlock with nothing to close read "…and one ." Each now has its own line
+  (`crisis.<id>.text_none`, en and es); a content test checks every such crisis has one.
+- [x] **Seen hints came back every session:** the spotlight hints (`{ id: true }`) and the first-time hints (a list)
+  shared the `afoo.hints` key, and each one's write wiped the other's record. The first-time hints moved to
+  `afoo.firstHints`; a list left under the old key is carried over (`src/ui/hintstore.ts`, unit-tested).
+- [x] **No favicon 404:** opened top-level (the GitHub Pages copy), browsers asked for `/favicon.ico` and logged a
+  404. `index.html` now declares an empty icon. Inside the CrazyGames iframe the request never happened.
+
+### Store assets
+- [x] **Both preview videos,** recorded from the real game: `docs/store/preview_landscape_1920x1080.mp4` (3.2 MB) and
+  `docs/store/preview_portrait_1080x1620.mp4` (2.3 MB). 18.7 s, 30 fps, H.264, no sound, real speed, first frame the
+  static cover; then the first minutes at the desk, the Operation at ×10, a visit, a turf fight won in the City. No
+  ad buttons, cursor, tooltips or promotional text. The recorder is in `tools/video/` (README there).
+
+### QA (what was checked, on the builds)
+- [x] Every iframe size CrazyGames lists (ten sizes, 800 × 450 to 1920 × 1080): no overflow, nothing
+  off-screen, no console errors; text legible at full size.
+- [x] Basic Launch zip with the real SDK in local mode: 3 minutes of play through the UI, then a return 2 hours
+  later: SDK calls in order (init, settings listener, `hasAdblock`, `loadingStart`, `getUser`, `loadingStop`,
+  `gameplayStart`, progress), zero video buttons anywhere, the away screen and the save restored, no tutorial on
+  return, no console errors.
+- [x] Full Launch zip: video buttons on the desk (Hot streak), visits (favor) and the away screen (Double it); a
+  rewarded ad runs `requestAd` → `adStarted` → `adFinished` → `gameplayStart` and pays only after `adFinished`.
+- [x] Dev late-game sweep: rank-ups, raid, crisis, rival attack, beats up to 12 and the chapter-end card, with no
+  console errors. Motion is frame-rate independent (fixed 100 ms sim steps, time-based tweens and city motion).
+- [x] Shipped bundle: no outbound links or network requests; incompetech.com appears only as the CC BY credit text.
+- [x] `npm test`, `npm run validate`, `npm run lint`, both typechecks and `npm run e2e` pass; both zips pass
+  `check:size`.
+
+### Not changed, waiting for a decision
+- The office art draws at ×1 with about half the stage empty at 1216 × 684, 1077 × 606 and 1080 × 607 (three of
+  the common iframe sizes). A ×2 "cover" with a small crop would fill it, but SPEC §15.1 says "largest integer
+  scale that fits". Proposed rule: use the next scale up when it crops at most 18 % and no more than half the
+  empty share.
+- Heat can rise while away (SPEC §5.9 allows it up to the raid line), and the away screen shows it in red right
+  above "Nothing bad happens while you're away". Freezing heat while away would match that line.
+
 ## 0.4.0 — Big update: engagement, escalating prices, tooltips everywhere, the office grows, squads (2026-12-15)
 
 All eleven sections of the "Big update" request, in order. The rule from the retention brief holds everywhere:

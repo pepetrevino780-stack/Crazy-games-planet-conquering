@@ -60,6 +60,18 @@ describe('strings (en + es)', () => {
     }
     expect(missing).toEqual([]);
   });
+  it('a crisis that can find nothing to take has its own line (never "and one .")', () => {
+    const agencies = json('agencies.json') as { agencies: { crisis: { id: string; effect: string } }[] };
+    const targeted = ['closeBusinessType', 'jailCrewMember', 'seizeCashAndTopBusiness'];
+    for (const { crisis } of agencies.agencies) {
+      expect(en[`crisis.${crisis.id}.title`], crisis.id).toBeTruthy();
+      if (!targeted.includes(crisis.effect)) continue;
+      expect(en[`crisis.${crisis.id}.text_none`], crisis.id).toBeTruthy();
+      expect(es[`crisis.${crisis.id}.text_none`], crisis.id).toBeTruthy();
+      expect(en[`crisis.${crisis.id}.text_none`]).not.toContain('{');
+    }
+  });
+
   it('dynamic key families are complete', () => {
     const need = [
       ...Array.from({ length: 12 }, (_, i) => `away.headline.${i + 1}`),

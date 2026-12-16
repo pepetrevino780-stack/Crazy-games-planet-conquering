@@ -1,5 +1,5 @@
 // Every modal (SPEC §15.2: full-width sheets in portrait). One at a time, from the queue in uistate.
-import { L, money, num, t } from '../i18n';
+import { hasKey, L, money, num, t } from '../i18n';
 import { GoalsSheet } from './goals';
 import { HowToPlay } from './howto';
 import { sceneHeadlineRect } from '../assets';
@@ -484,9 +484,16 @@ export function ModalHost() {
           }
         >
           <div>
-            {t(`crisis.${m.crisisId}.text`, {
-              detail: m.detail ? L(data.business.get(m.detail)?.name) || npcNameSafe(m.detail) : '',
-            })}
+            {/* Nothing to take (no racket of that kind, nobody on the payroll): its own line, never "and one ." */}
+            {m.detail
+              ? t(`crisis.${m.crisisId}.text`, {
+                  detail: L(data.business.get(m.detail)?.name) || npcNameSafe(m.detail),
+                })
+              : t(
+                  hasKey(`crisis.${m.crisisId}.text_none`)
+                    ? `crisis.${m.crisisId}.text_none`
+                    : `crisis.${m.crisisId}.text`,
+                )}
           </div>
         </Modal>
       );

@@ -30,6 +30,9 @@ export function t(key: string, params?: Record<string, string | number | undefin
   return fill(s, params);
 }
 
+/** Whether a UI string exists (English is the complete table). */
+export const hasKey = (key: string): boolean => key in TABLES.en;
+
 /** Content text object { en, es } with English fallback. */
 export function L(
   text: LocalizedText | null | undefined,
