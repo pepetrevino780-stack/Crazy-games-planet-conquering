@@ -215,18 +215,17 @@ export function fearResting(s: GameState, data: GameData): number {
 }
 
 /**
- * One fixed step of meter movement. `hidden` (a short tab switch caught up): heat may settle but never climbs past
- * the raid line, and no raid or crisis fires, as for longer absences (applyOffline).
+ * One fixed step of meter movement. `hidden` (a short tab switch caught up): heat may settle but never climbs, and
+ * no raid or crisis fires, as for longer absences (applyOffline).
  */
 export function stepMeters(s: GameState, ctx: SimContext, dtSec: number, hidden = false): void {
   const data = ctx.data;
   const rate = data.agencies.movementPerSecond;
-  const raidLine = data.agencies.thresholds.raid - 1;
   for (const a of AGENCIES) {
     const was = s.suspicion[a];
     const next = F.suspicionStep(was, target(s, data, a), rate, dtSec);
     if (hidden) {
-      s.suspicion[a] = next > was ? Math.min(next, Math.max(was, raidLine)) : next;
+      s.suspicion[a] = Math.min(was, next);
       continue;
     }
     s.suspicion[a] = next;

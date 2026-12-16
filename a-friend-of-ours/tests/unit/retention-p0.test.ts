@@ -13,7 +13,7 @@ import { midgameAllowed, type AdGuard } from '../../src/platform/adguard';
 import { NATURAL_BREAKS } from '../../src/ui/adbreaks';
 import { FLASH, flashHz, MAX_FLASH_HZ, nextNeonDark, screenFlashAllowed } from '../../src/ui/flashrate';
 import mapAtlas from '../../assets/art/map/sprites.atlas.json';
-import type { Card } from '../../src/content/types';
+import { AGENCIES, type Card } from '../../src/content/types';
 import type { GameState, VisitState } from '../../src/sim/state';
 import { data, fresh } from './setup';
 
@@ -98,14 +98,18 @@ describe('F1: a visitor waits only while the game is visible', () => {
     expect(s.offers.awayEarned).toBe(0); // nothing to double
   });
 
-  it('suspicion never drifts past the raid line while away, so no raid waits on return', () => {
+  it('suspicion never rises while away, so no raid waits on return', () => {
     const { s, ctx } = fresh();
     s.businesses.protection.owned = 400;
     s.suspicion.cops = 60;
     const raidAt = data.agencies.thresholds.raid;
     expect(target(s, data, 'cops')).toBeGreaterThan(raidAt);
-    catchUpAway(s, ctx, 8 * 3600_000);
-    expect(s.suspicion.cops).toBeLessThan(raidAt);
+    const before = { ...s.suspicion };
+    const r = catchUpAway(s, ctx, 8 * 3600_000);
+    expect(s.suspicion.cops).toBe(60);
+    for (const a of AGENCIES) expect(s.suspicion[a]).toBeLessThanOrEqual(before[a]);
+    // The away screen only ever reports heat going down.
+    expect((r?.heat ?? []).every((h) => h.after < h.before)).toBe(true);
     ctx.events.length = 0;
     advance(s, ctx, 1_000, 100);
     expect(ctx.events.some((e) => e.type === 'raid')).toBe(false);
@@ -258,5 +262,20 @@ describe('F5: nothing flashes faster than 3 Hz', () => {
       const fps = sp.fps || 4; // preload.ts uses the same default
       expect(flashHz((sp.frames.length / fps) * 1000), name).toBeLessThanOrEqual(MAX_FLASH_HZ);
     }
+  });
+});
+
+describe('heat while hidden (§5.9)', () => {
+  it('a short tab switch never raises any heat, from drift or from a new day', () => {
+    const { s, ctx } = fresh();
+    s.businesses.protection.owned = 400;
+    for (const a of AGENCIES) s.suspicion[a] = 30;
+    expect(target(s, data, 'cops')).toBeGreaterThan(30);
+    s.clock.dayMs = data.economy.dayLengthMs - 5_000; // a new day falls inside the switch
+    expect(catchUpAway(s, ctx, 59_000)).toBeNull();
+    for (const a of AGENCIES) expect(s.suspicion[a]).toBeLessThanOrEqual(30);
+    // Back in sight, heat moves as usual.
+    advance(s, ctx, 5_000, 100);
+    expect(s.suspicion.cops).toBeGreaterThan(30);
   });
 });

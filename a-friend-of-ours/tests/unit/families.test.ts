@@ -144,7 +144,8 @@ describe('nothing bad happens while the game is hidden or closed', () => {
       f.ctx.events.length = 0;
       expect(catchUpAway(f.s, f.ctx, 59_000)).toBeNull();
       expect(badEvents(f), `seed ${seed}`).toEqual([]);
-      expect(f.s.suspicion.cops).toBeLessThan(data.agencies.thresholds.raid);
+      // Heat never rises out of sight, whatever the new day brings (§5.9).
+      expect(f.s.suspicion.cops).toBeLessThanOrEqual(data.agencies.thresholds.raid - 2);
     }
   });
 
