@@ -1,4 +1,4 @@
-// Beat 2-3 origin variants (0.4.3 drafts): each origin meets its own family offer and its own first-street visit,
+// Beat 2-3 origin variants (0.4.3, approved): each origin meets its own family offer and its own first-street visit,
 // in story order, and the offer still lets every origin join either family.
 import { describe, expect, it } from 'vitest';
 import { readyStoryCard } from '../../src/sim/storylets/selector';
@@ -45,8 +45,8 @@ describe('origin variants for beats 2 and 3', () => {
     });
   }
 
-  it('the variants are drafts until reviewed', () => {
+  it('the variants are approved (no draft flag left)', () => {
     const ids = [...ORIGINS.map((o) => `ch1_story_${o}_family_offer`), ...Object.values(BEAT3)];
-    for (const id of ids) expect(data.card.get(id)?.draft, id).toBe(true);
+    for (const id of ids) expect(data.card.get(id)?.draft, id).toBeUndefined();
   });
 });
