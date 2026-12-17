@@ -78,6 +78,8 @@ export interface SimContext {
   events: SimEvent[];
   /** Set while a chosen option's effects run, so a follow-up it schedules remembers its cause (A7). */
   cause?: ChoiceRef;
+  /** Set while a chosen option's effects run: the crew member behind an `exCrew` visit (effects' npc "exCrew"). */
+  visitNpc?: string;
 }
 
 export function makeContext(data: GameData): SimContext {

@@ -27,6 +27,8 @@ export function hasNumOp(o: object): boolean {
 
 export function statValue(s: GameState, data: GameData, path: string): number {
   if (path.startsWith('suspicion.')) return s.suspicion[path.slice(10) as AgencyId] ?? 0;
+  // crew.<role>: how many of that role are on the crew now ("needs a Lawyer").
+  if (path.startsWith('crew.')) return activeCrew(s).filter((n) => n.role === path.slice(5)).length;
   switch (path) {
     case 'cash':
       return s.cash;

@@ -133,3 +133,28 @@ describe('evalCondition (§8.2)', () => {
     expect(ev({ bogus: 1 } as unknown as Condition)).toBe(false);
   });
 });
+
+describe('faction-locked story cards (0.4.3 review)', () => {
+  const card = (id: string) => {
+    const c = data.cards.find((x) => x.id === id);
+    if (!c) throw new Error(`missing card ${id}`);
+    return c;
+  };
+  const on = (faction: 'ferro' | 'bellini' | null, id: string) => {
+    const { s } = fresh();
+    s.player.factionId = faction;
+    s.player.rankIndex = 3;
+    s.clock.day = 40;
+    return evalCondition(s, data, card(id).when, NO_ROLL);
+  };
+  it('offers the Velvet poach only on the Ferro path', () => {
+    expect(on('ferro', 'ch1_velvet_poach')).toBe(true);
+    expect(on('bellini', 'ch1_velvet_poach')).toBe(false);
+    expect(on(null, 'ch1_velvet_poach')).toBe(false);
+  });
+  it('offers the Velvet cut only on the Bellini path', () => {
+    expect(on('bellini', 'ch1_velvet_cut')).toBe(true);
+    expect(on('ferro', 'ch1_velvet_cut')).toBe(false);
+    expect(on(null, 'ch1_velvet_cut')).toBe(false);
+  });
+});

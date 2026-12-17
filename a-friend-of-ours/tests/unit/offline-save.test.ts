@@ -65,6 +65,26 @@ describe('saves (§18)', () => {
     expect(back.offers.awayEarned).toBe(0);
     expect(Object.keys(migrations).length).toBeGreaterThanOrEqual(SAVE_VERSION);
   });
+  it('migrates a version-1 save that knew the lookout card by its old id', () => {
+    const { s } = fresh();
+    const old = JSON.parse(serialize(s)) as Record<string, unknown>;
+    old.version = 1;
+    const was = 'ch1_street_lookout_kid';
+    const visits = old.visits as Record<string, unknown>;
+    visits.seen = { [was]: 1, ch1_beat_rival_push: 1 };
+    visits.cooldownUntilDay = { [was]: 12 };
+    visits.history = ['ch1_beat_rival_push', was];
+    old.queue = [{ cardId: was, dueDay: 9, from: { card: was, option: 0, day: 4 } }];
+    const back = deserialize(JSON.stringify(old));
+    expect(back.version).toBe(2);
+    expect(back.visits.seen).toEqual({ ch1_street_lookout: 1, ch1_beat_rival_push: 1 });
+    expect(back.visits.cooldownUntilDay).toEqual({ ch1_street_lookout: 12 });
+    expect(back.visits.history).toEqual(['ch1_beat_rival_push', 'ch1_street_lookout']);
+    expect(back.queue[0]?.cardId).toBe('ch1_street_lookout');
+    expect(back.queue[0]?.from?.card).toBe('ch1_street_lookout');
+    expect(JSON.stringify(back)).not.toContain(was);
+    expect(data.cards.some((c) => c.id === 'ch1_street_lookout')).toBe(true);
+  });
   it('rejects broken, foreign and future saves', () => {
     const { s } = fresh();
     expect(() => deserialize('not json')).toThrow(SaveError);

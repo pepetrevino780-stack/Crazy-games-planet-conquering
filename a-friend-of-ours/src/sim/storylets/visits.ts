@@ -4,7 +4,7 @@ import type { ChoiceRef, GameState, VisitState } from '../state';
 import { addRespect, addTag, hasItem, isEnemyFaction, now } from '../helpers';
 import { addRivalStat } from '../rivals';
 import { pick, rand, randRange } from '../rng';
-import { applyEffects } from './effects';
+import { applyEffects, EX_CREW } from './effects';
 import { evalCondition } from './conditions';
 import { cardEligible, pickFromPool, pickOfficeCard, readyStoryCard } from './selector';
 import { rememberChoice } from '../memory';
@@ -35,7 +35,8 @@ function makeVisit(
   const context = { ...speakerContext(s, data, card), ...(extra ?? {}) };
   return {
     cardId: card.id,
-    speakerId: card.speaker,
+    // An exCrew visit is from one real (former) crew member: the face and name are theirs.
+    speakerId: card.speaker === EX_CREW && context.npc ? context.npc : card.speaker,
     startedMs: now(s),
     context: Object.keys(context).length ? context : undefined,
     stage: 'waiting',
@@ -133,8 +134,10 @@ export function chooseOption(s: GameState, ctx: SimContext, target: VisitTarget,
   v.stage = 'result';
   v.chosen = i;
   ctx.cause = { card: card.id, option: i, day: s.clock.day };
+  ctx.visitNpc = v.context?.npc;
   applyEffects(s, ctx, card.options[i].effects);
   ctx.cause = undefined;
+  ctx.visitNpc = undefined;
   rememberChoice(s, ctx, card, i);
   noteVisitSeen(s, card.speaker);
   s.stats.visitsAnswered += 1;
@@ -190,7 +193,7 @@ function takeDueFollowUp(
   ctx: SimContext,
 ): { card: Card; context?: Record<string, string>; from?: ChoiceRef } | null {
   const day = s.clock.day;
-  s.queue = s.queue.filter((q) => q.dueDay + 30 >= day && ctx.data.card.has(q.cardId));
+  s.queue = s.queue.filter((q) => (q.untilDay ?? q.dueDay + 30) >= day && ctx.data.card.has(q.cardId));
   for (let i = 0; i < s.queue.length; i++) {
     const q = s.queue[i];
     if (q.dueDay > day) continue;

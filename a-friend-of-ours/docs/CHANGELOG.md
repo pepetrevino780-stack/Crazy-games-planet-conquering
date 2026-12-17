@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.4.3 — Story review: drafts approved, Let go follow-ups, origin variants for beats 2–3 (2026-12-17)
+
+Your review of `docs/DRAFT_CARDS.md` and `docs/DRAFT_CARDS_0.4.md`. New numbers live in `data/` (the follow-up
+cards and `crew.json → letGo.followUps`); no existing balance number changed.
+
+### Drafts approved, with your edits (en + es)
+- [x] **All 58 drafts approved** (`"draft": true` removed in `ch1_beats`, `ch1_more`, `ch1_rivals`), after these edits:
+  1. `ch1_beat_soldiers_ferro`, "Pay them a week up front": Sal smiles for the first time. "The good ones always
+     pay up front."
+  2. `ch1_beat_rival_push`: "Hire more guns first" → "Hire more muscle first".
+  3. `ch1_debtor_payment_late`: "Take it out of my next jobs." → "Give him half of everything I have." (result and
+     effects unchanged).
+  4. `ch1_street_whitaker_campaign`: Mayor Whitaker keeps his coat on. "Reelection's in November. Campaigns are
+     expensive. Friends of the campaign find that City Hall returns their calls." (This also matches his npc
+     entry, Mayor of Port Haven.)
+  5. `ch1_street_shop_thanks`: "Cannoli" → "Sfogliatelle".
+  6. `ch1_paranoid_gray_sedan`: "a bakery drive-up" → "a gas station".
+  7. `ch1_street_hal_profile`: "'Leave me out of it.' (slip him an envelope)".
+  8. Tyrell Banks's nickname "Kid" → **"Wheels"** (`data/npcs.json`; no card used the old nickname).
+  9. **Tony Russo is an adult:** `ch1_street_lookout_kid` is now `ch1_street_lookout` ("Tony Russo, nineteen and
+     all elbows…", "Send him to night school"). To keep one age everywhere, his intro card
+     `ch1_kid_tony_wants_in` now says "I'm nineteen" (it said eighteen) and his npc note says 19.
+  10. Checked and pinned by a test: `ch1_velvet_poach` comes only on the Ferro path, `ch1_velvet_cut` only on
+      the Bellini path.
+- [x] **Saves keep working:** save version 2. Its migration renames `ch1_street_lookout_kid` wherever a save holds
+  a card id (seen, cooldowns, history, the follow-up queue, an open visit, memories). Unit-tested.
+
+### The 4 Let go follow-ups, approved as proposed and wired in
+- [x] When a let-go member's talk lands (active play only, as before), three visits are queued
+  (`crew.json → letGo.followUps.afterTalk`): **Doyle calls** 1 day later (if he is around), **a detective
+  visits** 2 days later if Cops are at 40+ within 3 days, **the Fed mentions it** 3 days later if Feds are at 30+
+  within 3 days. A follow-up whose condition still fails when its window closes is dropped (new `untilDay` on
+  queue entries; the old default of 30 days stays for everything else).
+- [x] On the talker's return day (12–24 days later) the headline still runs, and now **the ex-member walks in**
+  (`onReturn`, within 5 days): "One more chance" puts them back on the crew in the role they had (a capo comes
+  back as what they were promoted from), at loyalty 35, tagged `saw_something`, Respect −3.
+- [x] **New speaker `generic:detective`:** six fictional names; the face is built from the portrait parts atlas,
+  seeded by the name (a man in the brown street jacket, `look` in `npcs.json`), and the office seats the
+  brown-suit body.
+- [x] **New speaker `exCrew`:** the follow-up's own person. `{name}`, the face (their crew face) and
+  `{ "npc": "exCrew" }` effects are theirs. Only the new `letgo` pool may use it, and `letgo` cards come only from
+  the queue, never from a draw; `npm run validate` checks both, and that every scheduled card exists.
+- [x] New content tools, in SPEC §8: the stat `crew.<role>` ("needs a Lawyer on the crew"), the effects
+  `rejoin` and `setLoyalty`, and `close: { days }` for "the front pays nothing for 1 day" (laundromat and
+  restaurant, one in-game day).
+- [x] Seen in the real UI on a fresh profile: Detective Starks with his built face and the locked lawyer option
+  with its reason; Manny Ferrante's return with his own face and name. A test caught the detective first showing
+  the ex-member's name (the queued name covered the generated one); fixed: only the `exCrew` card takes `{name}`.
+
+### 10 origin variants for beats 2 and 3, written as drafts for your review
+- [x] Beat 2, each origin's own family offer (priority 96, so it plays instead of the shared offer for that
+  origin; both families, the same family effects, plus a small origin touch): the Kid, Lou vouches for you; the
+  Heir, Sal offers your father's seat; the Exile, Tommy knows whose sentence you served; the Veteran, Sal pitches
+  the Ferros as payback; the Debtor, Sunny Varela holds a small marker on you (Sunny debt +5, which can later
+  bring his "tiny favor" visit).
+- [x] Beat 3, each origin's first-street visit (after the soldiers card, before the first new block; it does not
+  move the beat): your mother's corner, your father's bakery, a block where no one knows you, the diner where your
+  father's attackers eat, Sunny's Grove Street.
+- [x] All in en + es, PEGI 12, listed in `docs/DRAFT_CARDS.md`. `npm run drafts` now stars only beat cards with no
+  approved stand-in, says what plays if a card is cut, and lists what every option does.
+
+### Checks
+- [x] `npm test` 299 passed (new: the follow-ups, the save migration, the Velvet faction gates, the origin
+  variants' order), `npm run validate` OK (125 cards, 124 portal12), lint and both typechecks clean, `npm run e2e`
+  72 passed (24 single-viewport skips), `npm run sim -- --hours 1` paces as before (beat 3 at 0.5 min, rank 1 at
+  22.6 min).
+- [x] Both zips rebuilt (166 files, 12.44 MB each) and played through the UI with the real SDK in local mode at
+  1216 × 684, including a return 2 hours later: no console errors; Basic zip with zero video buttons; Full zip
+  with a rewarded ad paid only on `adFinished`.
+
 ## 0.4.2 — The office fills the stage; heat never rises while away (2026-12-16)
 
 The two decisions left open in 0.4.1 (SUBMISSION.md §8 item 9), both written into `docs/SPEC.md`. No balance

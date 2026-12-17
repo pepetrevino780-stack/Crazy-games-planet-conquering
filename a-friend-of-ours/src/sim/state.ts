@@ -11,7 +11,7 @@ import type {
 import { AGENCIES } from '../content/types';
 import { pickN } from './rng';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface Appearance {
   gender: 'man' | 'woman';
@@ -73,7 +73,9 @@ export interface ExCrewRecord {
   done: boolean;
   rackets: string[];
   rival?: FactionId;
-  /** Talkers can turn up again later (a headline for now; a visit once the draft card is approved). */
+  /** The role they had, so a talker who comes back (ch1_exc_returns) can rejoin as it. Saves before 0.4.3 lack it. */
+  role?: string;
+  /** Talkers turn up again later: a headline, then their visit (crew.json letGo.followUps.onReturn). */
   returnDay?: number;
   returned?: boolean;
 }
@@ -216,7 +218,14 @@ export interface GameState {
     recentSpeakers: string[];
     storyCheckAtMs: number;
   };
-  queue: { cardId: string; dueDay: number; context?: Record<string, string>; from?: ChoiceRef }[];
+  /** Follow-ups. A due entry whose card's `when` fails waits until untilDay (default dueDay + 30), then drops. */
+  queue: {
+    cardId: string;
+    dueDay: number;
+    untilDay?: number;
+    context?: Record<string, string>;
+    from?: ChoiceRef;
+  }[];
   news: NewsItem[];
   lifestyle: {
     owned: string[];

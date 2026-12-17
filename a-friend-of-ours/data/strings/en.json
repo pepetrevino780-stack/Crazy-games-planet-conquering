@@ -529,6 +529,7 @@
  "req.cash": "needs {amount}",
  "req.item": "needs {item}",
  "req.locked": "not possible yet",
+ "req.role": "needs a {role} on the crew",
  "req.stat": "needs {stat} {value}",
  "rest.keep": "Keep going",
  "rest.row": "{h} h away: about {amount}",

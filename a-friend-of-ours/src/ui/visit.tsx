@@ -33,6 +33,8 @@ export function reqText(c: Condition | undefined): string {
   const o = c as Record<string, unknown>;
   if ('stat' in o && typeof o.gte === 'number') {
     if (o.stat === 'cash') return t('req.cash', { amount: money(o.gte) });
+    if (String(o.stat).startsWith('crew.'))
+      return t('req.role', { role: L(data.role.get(String(o.stat).slice(5))?.name) });
     return t('req.stat', { stat: t(`meter.${String(o.stat)}`), value: o.gte });
   }
   if ('hasItem' in o) return t('req.item', { item: L(data.item.get(String(o.hasItem))?.name) });
@@ -42,7 +44,8 @@ export function reqText(c: Condition | undefined): string {
 }
 
 export function speakerName(s: GameState, card: Card, v: VisitState): string {
-  if (card.speaker.startsWith('generic:')) return v.context?.name ?? t('speaker.someone');
+  if (card.speaker.startsWith('generic:') || card.speaker === 'exCrew')
+    return v.context?.name ?? t('speaker.someone');
   const def = data.npc.get(card.speaker);
   const name = npcName(s, data, card.speaker);
   return def?.nickname ? `${name} "${def.nickname}"` : name;
@@ -50,6 +53,13 @@ export function speakerName(s: GameState, card: Card, v: VisitState): string {
 
 export function visitParams(s: GameState, v: VisitState): Record<string, string> {
   return { player: s.player.name, ...(v.context ?? {}) };
+}
+
+/** A generated speaker with a `look` (npcs.json) gets a face from the parts atlas, seeded by the drawn name. */
+function generatedFace(card: Card, v: VisitState) {
+  if (!card.speaker.startsWith('generic:') || !v.context?.name) return undefined;
+  const look = data.npcs.generated[card.speaker.slice(8)]?.look;
+  return look ? { name: v.context.name, look } : undefined;
 }
 
 function portraitKey(s: GameState, card: Card): string {
@@ -165,7 +175,11 @@ export function VisitPanel({ target, overlay }: { target: VisitTarget; overlay?:
     >
       <div class="who">
         <div class="portrait">
-          <NpcFace npc={s.npcs[v.speakerId ?? card.speaker]} fallback={portraitKey(s, card)} />
+          <NpcFace
+            npc={s.npcs[v.speakerId ?? card.speaker]}
+            fallback={portraitKey(s, card)}
+            generated={generatedFace(card, v)}
+          />
         </div>
         <div class="grow">
           <div class="speaker">

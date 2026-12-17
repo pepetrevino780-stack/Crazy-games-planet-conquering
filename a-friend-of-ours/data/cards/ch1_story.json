@@ -219,6 +219,211 @@
     {"label": {"en": "End of Chapter 1", "es": "Fin del Capítulo 1"}, "effects": [{"endChapter": 1}], "result": {"en": "To be continued in 1975.", "es": "Continuará en 1975."}}
    ],
    "scene": "strike_force"
+  },
+  {
+   "id": "ch1_story_kid_family_offer",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "lou_driver",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 96,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 2 origin variant (0.4.3 draft): stands in for ch1_story_family_offer for this origin (priority 96 > 95), same family effects plus a small origin touch.",
+   "when": {"all": [{"origin": ["kid"]}, {"beat": {"eq": 2}}, {"stat": "lifetime", "gte": 100}]},
+   "text": {"en": "Lou can't sit still. \"I put my name next to yours, kid. Tommy Rizzo says the Ferros will take you, rules and all. Velvet's people say the same thing, louder. Pick one. Not both. And don't make me look stupid.\"", "es": "Lou no se puede estar quieto. \"Puse mi nombre junto al tuyo, chamaco. Tommy Rizzo dice que los Ferro te aceptan, con todo y reglas. La gente de Velvet dice lo mismo, pero más fuerte. Escoge uno. No los dos. Y no me hagas quedar mal.\""},
+   "options": [
+    {"label": {"en": "Join the Ferros", "es": "Unirte a los Ferro"}, "effects": [{"setFaction": "ferro"}, {"add": {"respect": 10}}, {"flag": {"city_unlocked": true}}, {"npc": "lou_driver", "loyalty": -3}, {"beat": 3}], "result": {"en": "Lou whistles low. \"The Ferros. Okay. Wear a tie. They notice ties.\"", "es": "Lou silba bajito. \"Los Ferro. Está bien. Ponte corbata. Ellos se fijan en las corbatas.\""}},
+    {"label": {"en": "Join the Bellinis", "es": "Unirte a los Bellini"}, "effects": [{"setFaction": "bellini"}, {"add": {"cash": 500, "greed": 5}}, {"flag": {"city_unlocked": true}}, {"npc": "lou_driver", "loyalty": 5}, {"beat": 3}], "result": {"en": "Lou slaps the table. \"Same crew! Velvet likes a face he already knows.\"", "es": "Lou golpea la mesa. \"¡La misma banda! A Velvet le gustan las caras que ya conoce.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_heir_family_offer",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 96,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 2 origin variant (0.4.3 draft): stands in for ch1_story_family_offer for this origin (priority 96 > 95), same family effects plus a small origin touch.",
+   "when": {"all": [{"origin": ["heir"]}, {"beat": {"eq": 2}}, {"stat": "lifetime", "gte": 100}]},
+   "text": {"en": "Sal turns his hat in his hands. \"Your father wore the Ferro name for thirty years. Tommy Rizzo says his seat is yours if you want it. Velvet Bellini sent the biggest flowers to the funeral. Flowers aren't loyalty, kid. But it's your call now.\"", "es": "Sal le da vueltas al sombrero entre las manos. \"Tu padre llevó el nombre de los Ferro treinta años. Tommy Rizzo dice que su lugar es tuyo, si lo quieres. Velvet Bellini mandó las flores más grandes al funeral. Las flores no son lealtad, chamaco. Pero ahora la decisión es tuya.\""},
+   "options": [
+    {"label": {"en": "Take his seat with the Ferros", "es": "Tomar su lugar con los Ferro"}, "effects": [{"setFaction": "ferro"}, {"add": {"respect": 10}}, {"flag": {"city_unlocked": true}}, {"npc": "sal", "loyalty": 5}, {"beat": 3}], "result": {"en": "Sal puts his hat back on. \"He'd be proud. He'd never say it. But he would.\"", "es": "Sal se vuelve a poner el sombrero. \"Estaría orgulloso. Nunca lo diría. Pero lo estaría.\""}},
+    {"label": {"en": "Go with Velvet. He pays better.", "es": "Irme con Velvet. Paga mejor."}, "effects": [{"setFaction": "bellini"}, {"add": {"cash": 500, "greed": 5}}, {"flag": {"city_unlocked": true}}, {"npc": "sal", "loyalty": -10}, {"beat": 3}], "result": {"en": "Sal looks at the floor a long time. \"Then I'll be the old man who warned you.\"", "es": "Sal mira el piso un buen rato. \"Entonces seré el viejo que te lo advirtió.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_exile_family_offer",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "tommy",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 96,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 2 origin variant (0.4.3 draft): stands in for ch1_story_family_offer for this origin (priority 96 > 95), same family effects plus a small origin touch.",
+   "when": {"all": [{"origin": ["exile"]}, {"beat": {"eq": 2}}, {"stat": "lifetime", "gte": 100}]},
+   "text": {"en": "Tommy Rizzo polishes his glasses. \"I keep the books, so I know whose name belonged on your sentence. So does the old man. The Ferros pay their debts. Slowly. Velvet Bellini pays fast, and asks what you know. Pick one. Not both.\"", "es": "Tommy Rizzo limpia sus lentes. \"Yo llevo los libros, así que sé de quién era el nombre que debía ir en tu sentencia. El viejo también lo sabe. Los Ferro pagan sus deudas. Despacio. Velvet Bellini paga rápido, y pregunta qué sabes. Escoge uno. No los dos.\""},
+   "options": [
+    {"label": {"en": "The Ferros owe me. I'll collect.", "es": "Los Ferro me deben. Voy a cobrar."}, "effects": [{"setFaction": "ferro"}, {"add": {"respect": 10}}, {"flag": {"city_unlocked": true, "ferros_owe_you": true}}, {"beat": 3}], "result": {"en": "Tommy writes in a small notebook. \"Twenty-five years, plus interest. It'll be a long conversation.\"", "es": "Tommy anota algo en una libreta. \"Veinticinco años, más intereses. Va a ser una conversación larga.\""}},
+    {"label": {"en": "Fast money. I've waited enough.", "es": "Dinero rápido. Ya esperé bastante."}, "effects": [{"setFaction": "bellini"}, {"add": {"cash": 500, "greed": 5}}, {"flag": {"city_unlocked": true}}, {"beat": 3}], "result": {"en": "Tommy sighs. \"Velvet will want stories from inside. Tell him the boring ones.\"", "es": "Tommy suspira. \"Velvet va a querer historias de adentro. Cuéntale las aburridas.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_veteran_family_offer",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 96,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 2 origin variant (0.4.3 draft): stands in for ch1_story_family_offer for this origin (priority 96 > 95), same family effects plus a small origin touch.",
+   "when": {"all": [{"origin": ["veteran"]}, {"beat": {"eq": 2}}, {"stat": "lifetime", "gte": 100}]},
+   "text": {"en": "Sal sits across from you like he did when you were twelve. \"You want the men from the diner to answer for your father? Then you need a name behind yours. The Ferros have rules, and the rules protect a man's father. Velvet Bellini has money, and no rules at all.\"", "es": "Sal se sienta frente a ti como cuando tenías doce años. \"¿Quieres que los de la cafetería paguen por lo de tu padre? Entonces necesitas un nombre detrás del tuyo. Los Ferro tienen reglas, y las reglas protegen al padre de un hombre. Velvet Bellini tiene dinero, y ninguna regla.\""},
+   "options": [
+    {"label": {"en": "The Ferros. For my father.", "es": "Los Ferro. Por mi padre."}, "effects": [{"setFaction": "ferro"}, {"add": {"respect": 10}}, {"flag": {"city_unlocked": true}}, {"npc": "sal", "loyalty": 5}, {"beat": 3}], "result": {"en": "Sal nods once. \"Rules. Your father believed in them. Now they work for him.\"", "es": "Sal asiente una vez. \"Reglas. Tu padre creía en ellas. Ahora trabajan para él.\""}},
+    {"label": {"en": "Money gets answers faster.", "es": "El dinero consigue respuestas más rápido."}, "effects": [{"setFaction": "bellini"}, {"add": {"cash": 500, "greed": 5}}, {"flag": {"city_unlocked": true}}, {"beat": 3}], "result": {"en": "Sal frowns. \"It does. It also buys you questions.\"", "es": "Sal frunce el ceño. \"Sí. También te compra preguntas.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_debtor_family_offer",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sunny",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 96,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 2 origin variant (0.4.3 draft): stands in for ch1_story_family_offer for this origin (priority 96 > 95), same family effects plus a small origin touch.",
+   "when": {"all": [{"origin": ["debtor"]}, {"beat": {"eq": 2}}, {"stat": "lifetime", "gte": 100}]},
+   "text": {"en": "Sunny Varela sets a tray of pastries on your desk. \"Frankie wants your father's two grand. The Ferros want you. Velvet wants you. Me? Frankie owes me money too, so I asked him to be gentle until you choose. That's a marker, kid. A small one, with your name on it. Now pick a family.\"", "es": "Sunny Varela deja una charola de pan dulce en tu escritorio. \"Frankie quiere los dos mil de tu padre. Los Ferro te quieren. Velvet te quiere. ¿Yo? Frankie también me debe dinero, así que le pedí que fuera amable hasta que escojas. Eso es un pagaré, chamaco. Uno chiquito, a tu nombre. Ahora escoge familia.\""},
+   "options": [
+    {"label": {"en": "Join the Ferros", "es": "Unirte a los Ferro"}, "effects": [{"setFaction": "ferro"}, {"add": {"respect": 10}}, {"flag": {"city_unlocked": true}}, {"rival": "sunny", "stat": "debt", "add": 5}, {"beat": 3}], "result": {"en": "Sunny laughs. \"Rules and Sunday dinners. You'll be bored. Come eat with me sometime.\"", "es": "Sunny se ríe. \"Reglas y comidas de domingo. Te vas a aburrir. Ven a comer conmigo un día.\""}},
+    {"label": {"en": "Join the Bellinis", "es": "Unirte a los Bellini"}, "effects": [{"setFaction": "bellini"}, {"add": {"cash": 500, "greed": 5}}, {"flag": {"city_unlocked": true}}, {"rival": "sunny", "stat": "debt", "add": 5}, {"beat": 3}], "result": {"en": "\"Working for Frankie and paying Frankie,\" Sunny says. \"Very efficient.\"", "es": "\"Trabajar para Frankie y pagarle a Frankie\", dice Sunny. \"Muy eficiente.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_kid_home_block",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "mama",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 87,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 3 origin variant (0.4.3 draft): after the soldiers card (88), before the first new block (blocks < 3); does not move the beat.",
+   "when": {"all": [{"origin": ["kid"]}, {"beat": {"eq": 3}}, {"blocks": {"lt": 3}}]},
+   "text": {"en": "Your mother watches your new boys from her window. \"That's the corner where you learned to ride a bicycle. Mrs. Bianchi asked me if you're in charge now. I didn't know what to say. What do I tell her?\"", "es": "Tu madre mira a tus muchachos nuevos desde la ventana. \"Esa es la esquina donde aprendiste a andar en bicicleta. La señora Bianchi me preguntó si ahora tú mandas. No supe qué decirle. ¿Qué le digo?\""},
+   "options": [
+    {"label": {"en": "\"Tell her nothing changes.\"", "es": "\"Dile que nada cambia.\""}, "effects": [{"add": {"respect": 3, "anxiety": -5}}], "result": {"en": "\"Everything changes,\" she says. \"But I'll tell her.\"", "es": "\"Todo cambia\", dice. \"Pero se lo digo.\""}},
+    {"label": {"en": "\"Tell her I'm in charge.\"", "es": "\"Dile que yo mando.\""}, "effects": [{"add": {"respect": 5, "fear": 3, "anxiety": 3}}], "result": {"en": "She closes the curtain. \"Then act like it. And come to dinner Sunday.\"", "es": "Cierra la cortina. \"Entonces pórtate como tal. Y ven a comer el domingo.\""}},
+    {"label": {"en": "\"Your street pays nothing. Ever.\"", "es": "\"Tu calle no paga nada. Nunca.\""}, "effects": [{"add": {"greed": -3, "anxiety": -3}}, {"flag": {"mothers_street_spared": true}}], "result": {"en": "The street pays nothing. It also never talks to the police.", "es": "La calle no paga nada. Tampoco habla nunca con la policía."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_heir_father_block",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 87,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 3 origin variant (0.4.3 draft): after the soldiers card (88), before the first new block (blocks < 3); does not move the beat.",
+   "when": {"all": [{"origin": ["heir"]}, {"beat": {"eq": 3}}, {"blocks": {"lt": 3}}]},
+   "text": {"en": "Sal drives you past your father's bakery. Paper over the windows. \"Every shop on this block paid your father, and he paid for every broken window. Nobody's collected since the funeral. Somebody will. Better it's you.\"", "es": "Sal te lleva por la panadería de tu padre. Papel en las ventanas. \"Cada negocio de esta cuadra le pagaba a tu padre, y él pagaba cada vidrio roto. Nadie ha cobrado desde el funeral. Alguien lo va a hacer. Mejor que seas tú.\""},
+   "options": [
+    {"label": {"en": "Reopen the bakery", "es": "Reabrir la panadería"}, "requires": {"stat": "cash", "gte": 500}, "effects": [{"add": {"cash": -500, "respect": 6, "anxiety": -5}}, {"flag": {"bakery_reopened": true}}], "result": {"en": "Bread on the block again. The old women nod at you on their way to Mass.", "es": "Pan en la cuadra otra vez. Las señoras te saludan con la cabeza camino a misa."}},
+    {"label": {"en": "Collect what they owed him", "es": "Cobrar lo que le debían"}, "effects": [{"add": {"cash": 300, "fear": 4, "respect": 2}}], "result": {"en": "They pay. A few of them cry a little. They pay anyway.", "es": "Pagan. Algunos lloran un poco. Pagan de todos modos."}},
+    {"label": {"en": "Leave it closed for now", "es": "Dejarla cerrada por ahora"}, "effects": [{"add": {"respect": 2, "anxiety": 3}}], "result": {"en": "Sal nods. \"Some doors you leave shut a while.\"", "es": "Sal asiente. \"Hay puertas que se dejan cerradas un tiempo.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_exile_stranger_block",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "kid_driver",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 87,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 3 origin variant (0.4.3 draft): after the soldiers card (88), before the first new block (blocks < 3); does not move the beat.",
+   "when": {"all": [{"origin": ["exile"]}, {"beat": {"eq": 3}}, {"blocks": {"lt": 3}}]},
+   "text": {"en": "Tyrell parks on a street you don't recognize. \"Nobody on this block was born when you went in. They don't know your name, so they don't owe you a thing. That's the bad news. The good news is, they don't know your name.\"", "es": "Tyrell se estaciona en una calle que no reconoces. \"Nadie en esta cuadra había nacido cuando entraste. No saben tu nombre, así que no te deben nada. Esa es la mala noticia. La buena es que no saben tu nombre.\""},
+   "options": [
+    {"label": {"en": "\"Then they'll learn it.\"", "es": "\"Entonces lo van a aprender.\""}, "effects": [{"add": {"respect": 5, "fear": 3}}], "result": {"en": "By Friday the shopkeepers say your name like it was always there.", "es": "Para el viernes los comerciantes dicen tu nombre como si siempre hubiera estado ahí."}},
+    {"label": {"en": "\"Good. I'll stay a stranger.\"", "es": "\"Bien. Me quedo como extraño.\""}, "effects": [{"add": {"anxiety": -5, "suspicion.cops": -3}}, {"flag": {"exile_low_profile": true}}], "result": {"en": "Tyrell grins. \"A ghost with a driver. I like it.\"", "es": "Tyrell sonríe. \"Un fantasma con chofer. Me gusta.\""}},
+    {"label": {"en": "\"Tell me who's who.\"", "es": "\"Dime quién es quién.\""}, "effects": [{"add": {"anxiety": -3}}, {"npc": "kid_driver", "loyalty": 5}], "result": {"en": "Tyrell names every shop and who really owns it. He's usually right.", "es": "Tyrell nombra cada negocio y quién es el dueño de verdad. Casi siempre acierta."}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_veteran_diner_block",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sal",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 87,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 3 origin variant (0.4.3 draft): after the soldiers card (88), before the first new block (blocks < 3); does not move the beat.",
+   "when": {"all": [{"origin": ["veteran"]}, {"beat": {"eq": 3}}, {"blocks": {"lt": 3}}]},
+   "text": {"en": "Sal stirs a coffee he never drinks. \"The two who shot your father still eat breakfast at the Blue Plate every morning, like nothing happened. It's two streets from your corner. Take the street, and they eat somewhere else.\"", "es": "Sal revuelve un café que nunca se toma. \"Los dos que le dispararon a tu padre siguen desayunando en el Blue Plate cada mañana, como si nada. Está a dos calles de tu esquina. Toma esa calle, y que desayunen en otro lado.\""},
+   "options": [
+    {"label": {"en": "\"Run them off the street.\"", "es": "\"Sacarlos de la calle.\""}, "effects": [{"add": {"fear": 6, "respect": 4, "anxiety": 5}}, {"flag": {"veteran_diner_vow": true}}], "result": {"en": "Word reaches the Blue Plate before you do. Their booth is empty by Friday.", "es": "La noticia llega al Blue Plate antes que tú. Para el viernes su mesa está vacía."}},
+    {"label": {"en": "\"Let the police have them.\"", "es": "\"Que se encargue la policía.\""}, "effects": [{"add": {"anxiety": -5, "respect": -3, "suspicion.cops": -3}}, {"flag": {"veteran_let_law": true}}], "result": {"en": "Sal shakes his head. \"Cops eat breakfast there too.\"", "es": "Sal niega con la cabeza. \"Los policías también desayunan ahí.\""}},
+    {"label": {"en": "\"First, who sent them.\"", "es": "\"Primero, quién los mandó.\""}, "effects": [{"add": {"respect": 3, "anxiety": 3}}, {"flag": {"veteran_hunting_payer": true}}], "result": {"en": "Sal nods slowly. \"Patience. Your father had some. Not much.\"", "es": "Sal asiente despacio. \"Paciencia. Tu padre tenía algo. No mucha.\""}}
+   ],
+   "draft": true
+  },
+  {
+   "id": "ch1_story_debtor_sunny_block",
+   "pool": "story",
+   "chapter": 1,
+   "speaker": "sunny",
+   "kind": "visit",
+   "profiles": ["portal12", "mature"],
+   "priority": 87,
+   "once": true,
+   "weight": 1,
+   "cooldownDays": 0,
+   "note": "Beat 3 origin variant (0.4.3 draft): after the soldiers card (88), before the first new block (blocks < 3); does not move the beat.",
+   "when": {"all": [{"origin": ["debtor"]}, {"beat": {"eq": 3}}, {"blocks": {"lt": 3}}]},
+   "text": {"en": "Sunny Varela leans in your doorway, peeling an orange. \"Grove Street is two streets from yours. My street. You owe me a small marker, so I know you'll be a good neighbor. Good neighbors live a long time.\"", "es": "Sunny Varela se recarga en tu puerta, pelando una naranja. \"La calle Grove está a dos calles de la tuya. Mi calle. Me debes un pagaré chiquito, así que sé que vas a ser buen vecino. Los buenos vecinos viven mucho tiempo.\""},
+   "options": [
+    {"label": {"en": "\"Good neighbors, then.\"", "es": "\"Buenos vecinos, entonces.\""}, "effects": [{"add": {"respect": -2}}, {"rival": "sunny", "stat": "debt", "add": -5}], "result": {"en": "Sunny tosses you half the orange. \"See? Easy.\"", "es": "Sunny te avienta media naranja. \"¿Ves? Fácil.\""}},
+    {"label": {"en": "\"Your street is next.\"", "es": "\"Tu calle sigue.\""}, "effects": [{"add": {"fear": 5, "respect": 3}}, {"rival": "sunny", "stat": "debt", "add": 5}], "result": {"en": "Sunny keeps smiling. He stops peeling.", "es": "Sunny sigue sonriendo. Deja de pelar la naranja."}},
+    {"label": {"en": "\"What's Grove Street worth?\"", "es": "\"¿Cuánto vale la calle Grove?\""}, "effects": [{"add": {"greed": 3}}, {"flag": {"sunny_grove_price": true}}], "result": {"en": "\"More than you have,\" Sunny says. \"Less than you think. Come for dinner. We'll do math.\"", "es": "\"Más de lo que tienes\", dice Sunny. \"Menos de lo que crees. Ven a cenar. Hacemos cuentas.\""}}
+   ],
+   "draft": true
   }
  ]
 }

@@ -1,7 +1,9 @@
-# Draft cards for 0.4.0 §8 — for review, not in the game
+# Let go follow-up cards (0.4.0 §8) — approved, in the game since 0.4.3
 
-These four visits follow up on someone you let go. **None of them is loaded**: they live only in this file until
-you approve them. Until then, the consequences arrive as Herald headlines and heat (see `src/sim/letgo.ts`):
+**Approved as proposed in 0.4.3.** The four cards below now live in `data/cards/ch1_more.json` (pool `letgo`), with
+their delays and windows in `data/crew.json → letGo.followUps`, the new `generic:detective` speaker (face from the
+portrait parts atlas, seeded by name) and the `exCrew` speaker. This file stays as the record of what was reviewed.
+The headlines and heat below still happen; the visits come on top:
 
 | Outcome (rolled once, when you let them go) | What happens now, 1–3 in-game days later, active play only |
 |---|---|
@@ -9,8 +11,8 @@ you approve them. Until then, the consequences arrive as Herald headlines and he
 | Holds a grudge | Headline "{name} turns up working for {family}"; that family gets +3 defenders on its weakest block. |
 | Talks | Headline "Former associate {name} seen leaving police headquarters"; Cops +12, D.A. +10; the rackets they knew draw ×1.5 pressure for 4 days (raids likelier there); 12–24 days later "{name} back in Port Haven, asking around". |
 
-Once approved, each card would be queued as a `followUp` from that outcome (tags `talked` / `fired_me` are already
-set on the ex-member). Numbers below are proposals and would move to data with the cards. Grounded tone, PEGI 12:
+Each card is queued from that outcome (tags `talked` / `fired_me` are already
+set on the ex-member). The numbers below are in data with the cards. Grounded tone, PEGI 12:
 nothing shown, nothing graphic.
 
 ---
@@ -73,5 +75,6 @@ nothing shown, nothing graphic.
 
 ---
 
-**To approve:** say which cards (and edits) to ship. They go into `data/cards/ch1_more.json` with the new speaker
-support and their numbers in data, then `npm run validate` checks them.
+**Shipped in 0.4.3:** Doyle 1 day after the talk lands (if he is active); the detective 2 days after, if Cops ≥ 40
+within 3 days; the Fed 3 days after, if Feds ≥ 30 within 3 days; the talker on their return day (12–24 days), within
+5 days. "The front pays nothing for 1 day" closes the laundromat and the restaurant for one in-game day.

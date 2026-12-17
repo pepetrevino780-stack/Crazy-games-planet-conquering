@@ -282,10 +282,10 @@ Each faction has a 5-step ladder (names differ). Rank gates (Chapter 1):
 ```jsonc
 {
   "id": "ch1_doyle_first_shakedown",      // unique, snake_case, prefixed by chapter
-  "pool": "police",                        // police | crew | rival | family | street | story | note | lifestyle | opportunity | paranoid | place
+  "pool": "police",                        // police | crew | rival | family | street | story | note | lifestyle | opportunity | paranoid | place | letgo
   // "place": "starlight_room",            // optional: only drawn by that place's Visit action (§11.1), never in the office
   "chapter": 1,
-  "speaker": "doyle",                      // npc id, or "generic:<template>" for generated characters
+  "speaker": "doyle",                      // npc id, "generic:<template>" for generated characters, or "exCrew" (below)
   "kind": "visit",                         // visit | note | phone | scene
   "profiles": ["portal12", "mature"],
   "priority": 0,                           // > 0 = story card, jumps the queue when eligible
@@ -305,14 +305,15 @@ Each faction has a 5-step ladder (names differ). Rank gates (Chapter 1):
   "onIgnore": [ { "add": { "respect": -5 } } ]            // optional; default: respect -3
 }
 ```
-- `speaker: "generic:<template>"` draws a name from `npcs.json → generated.<template>.namePool` (seeded) and replaces `{name}` in the card text.
+- `speaker: "generic:<template>"` draws a name from `npcs.json → generated.<template>.namePool` (seeded) and replaces `{name}` in the card text. A template with `look: { gender, outfit }` (the detective) gets its face from the portrait parts atlas, seeded by that name; its `portrait` is then only the seated body in the office.
+- `speaker: "exCrew"` (0.4.3) is a former crew member a Let go follow-up is about (§10, `crew.json → letGo.followUps`). Only the `letgo` pool may use it, and `letgo` cards come only from the follow-up queue, never from a draw: the queue entry carries the person's id and name, so `{name}`, the face and `{ "npc": "exCrew" }` effects are theirs.
 - Flags set by systems (not only cards): `pet_unfed_<petId>` (pet unfed 2 days), `lion_grown` (cub older than 30 days), `therapy_leaked` (therapist leak roll, §12), `public_violence_recent` (war on a block with busyness ≥ 1, cleared by the witness card).
 
 ### 8.2 Conditions DSL (`conditions.ts`)
 Combinators: `{ "all": [...] }`, `{ "any": [...] }`, `{ "not": {...} }`. Predicates:
 | Predicate | Example |
 |---|---|
-| stat compare | `{ "stat": "cash", "gte": 500 }` — paths: `cash`, `income`, `lifetime`, `respect`, `greed`, `anxiety`, `fear`, `suspicion.<agency>`, `soldiers`, `day`, `crewSize` |
+| stat compare | `{ "stat": "cash", "gte": 500 }` — paths: `cash`, `income`, `lifetime`, `respect`, `greed`, `anxiety`, `fear`, `suspicion.<agency>`, `soldiers`, `day`, `crewSize`, `crew.<role>` (how many of that role are on the crew, e.g. `crew.lawyer`) |
 | flag | `{ "flag": "met_sunny", "eq": true }` (missing flag = false / 0); numeric flags support gte/lte |
 | rank | `{ "rank": { "gte": 1 } }` |
 | chapter / beat | `{ "chapter": 1 }`, `{ "beat": { "gte": 4 } }` |
@@ -331,9 +332,9 @@ Operators: `eq`, `gte`, `gt`, `lte`, `lt`, `in`. Unknown keys fail validation.
 | add numbers | `{ "add": { "cash": -200, "respect": 5, "fear": 3, "greed": 2, "anxiety": -5, "suspicion.vice": 8, "soldiers": 2 } }` (meters clamp 0–100) |
 | percent of cash | `{ "addPct": { "cash": -0.1 } }` |
 | flags | `{ "flag": { "doyle_on_payroll": true, "favors_owed": "+1" } }` |
-| npc | `{ "npc": "doyle", "addTag": "payer" }`, `{ "npc": "lou", "loyalty": 10 }`, `{ "npc": "lou", "status": "jailed", "days": 5 }`, `{ "npc": "kid_tony", "join": "muscle" }` |
+| npc | `{ "npc": "doyle", "addTag": "payer" }`, `{ "npc": "lou", "loyalty": 10 }`, `{ "npc": "lou", "status": "jailed", "days": 5 }`, `{ "npc": "kid_tony", "join": "muscle" }`, `{ "npc": "exCrew", "rejoin": true, "setLoyalty": 35 }` (back on the crew in the role they had; a capo comes back as what they were promoted from) |
 | rival | `{ "rival": "sunny", "stat": "debt", "add": 10 }`, `{ "rival": "velvet", "phase": "rising" }` |
-| business | `{ "business": "numbers", "close": { "minutes": 5, "copies": "10%" } }`, `{ "business": "bar", "remove": 1 }`, `{ "unlock": "counterfeit" }` |
+| business | `{ "business": "numbers", "close": { "minutes": 5, "copies": "10%" } }` (or `"days": 1`, in-game days), `{ "business": "bar", "remove": 1 }`, `{ "unlock": "counterfeit" }` |
 | boost | `{ "boost": { "id": "lucky_week", "mult": 1.25, "minutes": 10 } }` |
 | follow-up | `{ "followUp": { "card": "ch1_doyle_raises_price", "inDays": 7 } }` |
 | news | `{ "news": { "en": "VICE RAIDS CLUB ON 5TH", "es": "ANTIVICIO REDADA EN CLUB DE LA 5TA" } }` |
@@ -347,7 +348,7 @@ Options auto-generate an **effect preview**: arrows for each meter/stat touched 
 
 ### 8.4 Selection (`selector.ts`)
 - A visit starts every **90–150 s** of active play (random), only if no visit is open and no modal/scene is up. Story cards (`priority > 0`) that become eligible start within 10 s.
-- Due follow-ups (`queue`) are checked first; if their `when` passes, they are forced.
+- Due follow-ups (`queue`) are checked first; if their `when` passes, they are forced. One whose `when` keeps failing is dropped after its `untilDay` (default: due day + 30).
 - Cards with a `place` field are never candidates for office visits; only that place's Visit action draws them (§11.1).
 - Otherwise: candidates = cards whose `when` passes, chapter ≤ current, profile allowed, not `once`-seen, not on cooldown. Weight = `weight × (0.25 if same pool as either of the last 2 visits) × (0.3 if speaker appeared in the last 3)`. Weighted pick with the state RNG.
 - If no candidate: skip and retry in 60 s.

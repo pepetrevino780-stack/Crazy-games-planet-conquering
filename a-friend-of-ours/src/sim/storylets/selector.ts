@@ -7,7 +7,9 @@ import { weightedPick } from '../rng';
 import { evalCondition } from './conditions';
 
 /** Pools only reachable from places and activities, never as office visits (§8.4, §11.1). */
-export const SIDE_POOLS = new Set(['place', 'rival_encounter', 'contact']);
+// Side pools never walk in on their own: places and encounters draw them, and `letgo` cards come only from the
+// follow-up queue (they need the ex-member's name and id in the visit's context).
+export const SIDE_POOLS = new Set(['place', 'rival_encounter', 'contact', 'letgo']);
 
 export function poolOpen(s: GameState, data: GameData, pool: string): boolean {
   const M = data.agencies.meters;

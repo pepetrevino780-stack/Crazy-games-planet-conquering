@@ -143,7 +143,7 @@
    "weight": 12,
    "cooldownDays": 0,
    "when": {"all": [{"stat": "day", "gte": 8}, {"npc": "kid_tony", "status": "active"}]},
-   "text": {"en": "A skinny kid in his father's jacket. \"I'm Tony. I'm eighteen. I can drive, I can count, and I don't talk. I want in.\"", "es": "Un muchacho flaco con el saco de su padre. \"Soy Tony. Tengo dieciocho. Sé manejar, sé contar y no hablo. Quiero entrar.\""},
+   "text": {"en": "A skinny kid in his father's jacket. \"I'm Tony. I'm nineteen. I can drive, I can count, and I don't talk. I want in.\"", "es": "Un muchacho flaco con el saco de su padre. \"Soy Tony. Tengo diecinueve. Sé manejar, sé contar y no hablo. Quiero entrar.\""},
    "options": [
     {"label": {"en": "Hire him", "es": "Contratarlo"}, "effects": [{"npc": "kid_tony", "join": "muscle"}, {"npc": "kid_tony", "loyalty": 15}], "result": {"en": "He shakes your hand too hard. You remember doing that.", "es": "Te aprieta la mano demasiado fuerte. Recuerdas haber hecho lo mismo."}},
     {"label": {"en": "Send him back to school", "es": "Mandarlo a la escuela"}, "effects": [{"add": {"respect": 5, "anxiety": -5}}, {"npc": "kid_tony", "addTag": "you_sent_me_home"}], "result": {"en": "\"You'll regret this,\" he says. He means it as a compliment.", "es": "\"Te vas a arrepentir\", dice. Lo dice como un cumplido."}},

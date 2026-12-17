@@ -20,6 +20,11 @@ import { officeOverlays } from '../sim/office';
 // The wallpaper's dark edge (office_bg at its borders), so the margin around the art reads as more wall.
 const WALL = 0x5e1c17;
 
+/** The seated body: the person's own drawing when there is one, else the speaker's template (generated crew). */
+function visitorPortrait(own: string | undefined, speaker: string): string {
+  return own && entry(own) ? own : speakerPortraitKey(data, speaker);
+}
+
 export class OfficeScene extends Phaser.Scene {
   private extras: Phaser.GameObjects.Image[] = [];
   private fg: Phaser.GameObjects.Image | null = null;
@@ -147,7 +152,7 @@ export class OfficeScene extends Phaser.Scene {
         this.idles.visitor(data.office.idles.threatPools.includes(card.pool));
       this.showVisit(
         card?.kind ?? null,
-        card ? (s.npcs[card.speaker]?.portrait ?? speakerPortraitKey(data, card.speaker)) : null,
+        card && v ? visitorPortrait(s.npcs[v.speakerId]?.portrait, card.speaker) : null,
         !!arriving,
       );
     }

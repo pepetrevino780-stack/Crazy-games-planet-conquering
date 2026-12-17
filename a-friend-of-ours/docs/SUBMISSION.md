@@ -1,4 +1,4 @@
-# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.4.2)
+# CrazyGames submission: A Friend of Ours, Chapter 1 (v0.4.3)
 
 Everything the CrazyGames developer portal asks for, plus what was checked and what still blocks release.
 Requirements as read on docs.crazygames.com (SDK v3 intro, game, video ads, data, user, requirements, covers,
@@ -135,6 +135,11 @@ every SDK call. CrazyGames' own QA tool has not been run yet (§8).
 
 ## 8. Still blocking release
 
+**v0.4.3 (story review):** the 58 reviewed drafts are approved, with your 10 edits; the 4 Let go follow-ups are in
+the game (a new detective speaker with a face built from the parts atlas, and the ex-member's own return visit);
+10 new origin variants for beats 2 and 3 are written as drafts for review (item 2). Saves from 0.4.2 load: the
+renamed lookout card keeps its history (save version 2).
+
 **v0.4.2:** the office fills the stage at the common iframe sizes (×1.65–×1.93 where ×1 covered only 26–35%
 of it) and heat never rises while away. Both zips rebuilt and played again with the real SDK in local mode at
 1216 × 684, including a return 2 hours later: no console errors, Basic zip with zero video buttons, Full zip
@@ -153,11 +158,12 @@ visit land in gameplay in zero clicks (§10). The zip was checked from `vite pre
 mode: first visit lands in the tutorial with no title, SDK calls in the right order (`loadingStop` before
 `gameplayStart`), no console errors. Item 3 is done; the rest is unchanged.
 
-1. **58 draft story cards need your review**: `docs/DRAFT_CARDS.md` (regenerate with `npm run drafts`). Start with
-   the 10 ★ beat cards. Each has approve / edit / cut boxes. Plus 4 drafts for the Let go follow-ups (0.4.0 §8) in
-   `docs/DRAFT_CARDS_0.4.md`.
-2. **Origin variants for beats 2 and 3** (ROADMAP M11) are pitched, not written: they are new story and wait for
-   your approval.
+1. ~~58 draft story cards need your review.~~ **Approved in 0.4.3** with your 10 edits, and the 4 Let go follow-ups
+   (`docs/DRAFT_CARDS_0.4.md`) are approved and wired in.
+2. **10 origin variants for beats 2 and 3 need your review** (ROADMAP M11): `docs/DRAFT_CARDS.md`, regenerate with
+   `npm run drafts`. Written in 0.4.3 as drafts; like every draft they ship in the build. None is needed to finish
+   the chapter: each beat 2 variant falls back to the shared family offer if cut, and the beat 3 ones are extra
+   visits. Each has approve / edit / cut boxes and now lists what every option does.
 3. ~~Full Launch: new players in gameplay within one click.~~ **Done in 0.3.2:** a first visit skips the title,
    creator, origin and intro and lands on the Desk with the tutorial (zero clicks), as The Kid, with the
    CrazyGames username as the name (a 1970s name for guests). Name in Settings, look in HQ → Wardrobe, other
@@ -183,7 +189,7 @@ Not blocking:
 | Budget | Target | Measured |
 |---|---|---|
 | Initial download (gz) | ≤ 5 MB | 1.33 MB by `check:size` (counts all art); about 0.7 MB actually fetched before the title, under 1 MB before the Desk is playable (measured at 0.3.x) |
-| Total build | ≤ 25 MB | 14.24 MB unzipped, 166 files; each zip 12.43 MB (CrazyGames limits: 50 MB initial, 250 MB / 1500 files total) |
+| Total build | ≤ 25 MB | 14.26 MB unzipped, 166 files; each zip 12.44 MB (CrazyGames limits: 50 MB initial, 250 MB / 1500 files total) |
 | Time to playable, 4G mid phone | ≤ 4 s | ≈ 1 s of CPU to the title at 4× CPU slowdown; plus download ≈ 0.6 s on fast 4G (9 Mbps) or ≈ 3.5 s on slow 4G (1.6 Mbps). Real phone not measured. |
 | FPS | 60 | 52–60 fps at 4× CPU slowdown in headless Chromium (software GL); real phone not measured |
 | Sim step | < 1 ms | avg 0.019 ms, p99 0.059 ms, max 2.9 ms over a 4-hour run (`npm run sim`) |
