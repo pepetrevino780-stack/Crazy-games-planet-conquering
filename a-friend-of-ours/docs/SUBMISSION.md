@@ -137,7 +137,7 @@ every SDK call. CrazyGames' own QA tool has not been run yet (§8).
 
 **v0.4.3 (story review):** the 58 reviewed drafts are approved, with your 10 edits; the 4 Let go follow-ups are in
 the game (a new detective speaker with a face built from the parts atlas, and the ex-member's own return visit);
-10 new origin variants for beats 2 and 3 are written as drafts for review (item 2). Saves from 0.4.2 load: the
+10 new origin variants for beats 2 and 3 were written for review and are now approved (item 2). Saves from 0.4.2 load: the
 renamed lookout card keeps its history (save version 2).
 
 **v0.4.2:** the office fills the stage at the common iframe sizes (×1.65–×1.93 where ×1 covered only 26–35%
@@ -160,10 +160,9 @@ mode: first visit lands in the tutorial with no title, SDK calls in the right or
 
 1. ~~58 draft story cards need your review.~~ **Approved in 0.4.3** with your 10 edits, and the 4 Let go follow-ups
    (`docs/DRAFT_CARDS_0.4.md`) are approved and wired in.
-2. **10 origin variants for beats 2 and 3 need your review** (ROADMAP M11): `docs/DRAFT_CARDS.md`, regenerate with
-   `npm run drafts`. Written in 0.4.3 as drafts; like every draft they ship in the build. None is needed to finish
-   the chapter: each beat 2 variant falls back to the shared family offer if cut, and the beat 3 ones are extra
-   visits. Each has approve / edit / cut boxes and now lists what every option does.
+2. ~~10 origin variants for beats 2 and 3 need your review.~~ **Approved after 0.4.3**, as written: no draft
+   cards are left (`npm run drafts` lists 0). They already shipped in the 0.4.3 build, so nothing in the game
+   changed.
 3. ~~Full Launch: new players in gameplay within one click.~~ **Done in 0.3.2:** a first visit skips the title,
    creator, origin and intro and lands on the Desk with the tutorial (zero clicks), as The Kid, with the
    CrazyGames username as the name (a 1970s name for guests). Name in Settings, look in HQ → Wardrobe, other
