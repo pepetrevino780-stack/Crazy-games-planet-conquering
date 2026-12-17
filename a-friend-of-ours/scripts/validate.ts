@@ -19,6 +19,7 @@ import {
 } from '../src/content/schemas';
 import { rawData } from '../src/content/raw';
 import type { Card, Condition, Effect } from '../src/content/types';
+import { EX_CREW } from '../src/sim/storylets/effects';
 
 const DATA = join(import.meta.dirname, '..', 'data');
 const errors: string[] = [];
@@ -66,6 +67,7 @@ const ids = {
   tattoo: new Set(raw.lifestyle.appearance.storyTattoos),
   scar: new Set(raw.lifestyle.appearance.scars),
   ending: new Set(raw.endings.endings.map((e) => e.id)),
+  role: new Set(raw.crew.roles.map((r) => r.id)),
   unlock: new Set([
     ...raw.economy.businesses.map((b) => b.id),
     ...Object.keys(raw.lifestyle.appearance.outfitParts),
@@ -129,6 +131,8 @@ function walkCondition(c: Condition | undefined, where: string): void {
   if ('origin' in o) return (o.origin as string[]).forEach((f) => ref('origin', f, where));
   if ('hasItem' in o) return ref('item', o.hasItem as string, where);
   if ('hasPet' in o) return ref('pet', o.hasPet as string, where);
+  if ('stat' in o && (o.stat as string).startsWith('crew.'))
+    return ref('role', (o.stat as string).slice(5), where);
   if ('stat' in o && !(o.stat as string).startsWith('suspicion.') && !STATS.has(o.stat as string))
     err(`${where}: unknown stat "${o.stat}"`);
 }
@@ -147,7 +151,12 @@ function walkEffects(list: readonly Effect[] | undefined, where: string): void {
         if (!ADD_KEYS.has(k)) err(`${where}: unknown add key "${k}"`);
     if ('rival' in o && 'add' in o && typeof o.add !== 'number')
       err(`${where}: rival effect "add" must be a number`);
-    if ('npc' in o) ref('npc', o.npc as string, where);
+    if ('npc' in o) {
+      // "exCrew" is the ex-member a Let go follow-up is about: only their own visit knows who that is.
+      if (o.npc !== EX_CREW) ref('npc', o.npc as string, where);
+      else if (!exCrewCard) err(`${where}: npc "${EX_CREW}" outside a speaker "${EX_CREW}" card`);
+      if ('rejoin' in o && o.npc !== EX_CREW) err(`${where}: rejoin is for npc "${EX_CREW}" only`);
+    }
     if ('rival' in o) ref('rival', o.rival as string, where);
     if ('business' in o) ref('business', o.business as string, where);
     if ('unlock' in o) ref('unlock', o.unlock as string, where);
@@ -165,6 +174,7 @@ function walkEffects(list: readonly Effect[] | undefined, where: string): void {
 }
 
 let portalCard = true;
+let exCrewCard = false;
 function textChecks(
   t: { en: string; es?: string } | undefined,
   where: string,
@@ -185,13 +195,15 @@ function textChecks(
 for (const { card, file } of cards) {
   const where = `${file}:${card.id}`;
   portalCard = card.profiles.includes('portal12');
+  exCrewCard = card.speaker === EX_CREW;
   if (card.speaker.startsWith('generic:')) ref('generated', card.speaker.slice(8), where);
-  else ref('npc', card.speaker, where);
+  else if (!exCrewCard) ref('npc', card.speaker, where);
+  if (exCrewCard && card.pool !== 'letgo') err(`${where}: speaker "${EX_CREW}" only in the letgo pool`);
   if (card.place) ref('place', card.place, where);
   if (card.pool === 'place' && !card.place) warn(`${where}: place pool card without a place`);
   walkCondition(card.when, where);
   textChecks(card.text, where, TEXT_LIMIT);
-  if (/\{name\}/.test(card.text.en) && !card.speaker.startsWith('generic:'))
+  if (/\{name\}/.test(card.text.en) && !card.speaker.startsWith('generic:') && !exCrewCard)
     warn(`${where}: {name} with a named speaker`);
   card.options.forEach((o, i) => {
     const w = `${where} option ${i + 1}`;
@@ -220,6 +232,22 @@ for (const { card, file } of cards) {
     if (!pools.has(p)) err(`office.json: idles.threatPools "${p}" is no card pool`);
   for (const k of F.hiddenOnKinds)
     if (!kinds.has(k)) err(`economy.json: favor.hiddenOnKinds "${k}" is no card kind`);
+}
+{
+  // Let go follow-ups (0.4.3): every scheduled card exists and sits in the letgo pool, which nothing else draws
+  // from, so a letgo card nobody schedules would never be seen.
+  const U = raw.crew.letGo.followUps;
+  const scheduled = [...U.afterTalk, U.onReturn];
+  for (const f of scheduled) {
+    const c = raw.cards.find((x) => x.id === f.card);
+    if (!c) err(`crew.json: letGo.followUps names unknown card ${f.card}`);
+    else if (c.pool !== 'letgo') err(`crew.json: letGo.followUps card ${f.card} must be in the letgo pool`);
+    if (f.inDays < 0 || f.windowDays < 0) err(`crew.json: letGo.followUps ${f.card} has negative days`);
+  }
+  for (const { card } of cards)
+    if (card.pool === 'letgo' && !scheduled.some((f) => f.card === card.id))
+      err(`${card.id}: letgo card that letGo.followUps never schedules`);
+  if (!ids.role.has(U.rejoinFallbackRole)) err(`crew.json: letGo.followUps.rejoinFallbackRole is no role`);
 }
 {
   const R = raw.retention;

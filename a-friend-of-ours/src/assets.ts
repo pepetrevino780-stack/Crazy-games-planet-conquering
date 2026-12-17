@@ -102,6 +102,7 @@ export function loadImage(key: string): Promise<HTMLImageElement | null> {
 
 /** Portrait key for a card speaker: named NPC, generated template, or the generic civilian. */
 export function speakerPortraitKey(data: GameData, speaker: string): string {
+  if (speaker === 'exCrew') return 'portrait_crew_generic'; // a former crew member (Let go follow-ups)
   if (speaker.startsWith('generic:')) {
     const g = data.npcs.generated[speaker.slice(8)] as { portrait?: string } | undefined;
     return g?.portrait ?? 'portrait_civilian_generic';

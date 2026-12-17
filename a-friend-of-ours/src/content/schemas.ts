@@ -72,6 +72,8 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
       status: z.enum(['active', 'jailed', 'gone', 'defected']).optional(),
       days: z.number().optional(),
       join: z.string().optional(),
+      rejoin: z.boolean().optional(),
+      setLoyalty: z.number().min(0).max(100).optional(),
       ...hidden,
     }),
     z.strictObject({
@@ -85,9 +87,11 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
       business: z.string(),
       close: z
         .strictObject({
-          minutes: z.number().positive(),
+          minutes: z.number().positive().optional(),
+          days: z.number().positive().optional(),
           copies: z.union([z.number(), z.string().regex(/^\d+%$/)]),
         })
+        .refine((c) => c.minutes !== undefined || c.days !== undefined, 'close needs minutes or days')
         .optional(),
       remove: z.number().optional(),
     }),
@@ -127,6 +131,7 @@ export const POOLS = [
   'rival_encounter',
   'contact',
   'war',
+  'letgo',
 ] as const;
 
 export const TEXT_LIMIT = 360;
@@ -338,7 +343,14 @@ export const Retention = z.looseObject({
 });
 export const Npcs = z.looseObject({
   npcs: z.array(z.looseObject({ id: z.string(), name: z.string(), traits: z.array(z.string()) })),
-  generated: z.record(z.string(), z.looseObject({ namePool: z.array(z.string()) })),
+  generated: z.record(
+    z.string(),
+    z.looseObject({
+      namePool: z.array(z.string()),
+      portrait: z.string(),
+      look: z.strictObject({ gender: z.enum(['man', 'woman']), outfit: z.string() }).optional(),
+    }),
+  ),
 });
 export const City = z.looseObject({
   blocks: z.array(

@@ -529,6 +529,7 @@
  "req.cash": "necesitas {amount}",
  "req.item": "necesitas {item}",
  "req.locked": "todavía no se puede",
+ "req.role": "necesitas {role} en la banda",
  "req.stat": "necesitas {stat} {value}",
  "rest.keep": "Seguir",
  "rest.row": "{h} h fuera: unos {amount}",

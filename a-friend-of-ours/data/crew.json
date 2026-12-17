@@ -386,7 +386,17 @@
   "returnAfterDays": [
    12,
    24
-  ]
+  ],
+  "followUps": {
+   "note": "0.4.3: visits that follow a talker (cards in the letgo pool, data/cards/ch1_more.json). afterTalk entries are queued the day the talk lands, each inDays later; if the card's when (Cops >= 40 for the detective, Feds >= 30 for the Fed) still fails windowDays after that, the visit is dropped. onReturn is queued on the talker's return day (returnAfterDays above). All of it waits for active play, like the rest of letGo. rejoinFallbackRole: the role for 'One more chance' when an older save has no record of theirs.",
+   "afterTalk": [
+    { "card": "ch1_exc_doyle_calls", "inDays": 1, "windowDays": 3 },
+    { "card": "ch1_exc_detective", "inDays": 2, "windowDays": 3 },
+    { "card": "ch1_exc_fed_mentions", "inDays": 3, "windowDays": 3 }
+   ],
+   "onReturn": { "card": "ch1_exc_returns", "inDays": 0, "windowDays": 5 },
+   "rejoinFallbackRole": "muscle"
+  }
  },
  "muscle": {
   "note": "0.4.0 §11. Every Muscle hire rolls a grade with the seeded RNG; the grade multiplies the soldiers that hire brings (role effect soldiers) in attacks and defense. odds are [regular, tough, heavy] and sum to 1; rankShift moves that much per rank above Associate from regular to tough and heavy. topDollar costs topDollarCostMult × the hire price (cash only). Heavy hitters get one of heavyTraits (heavyOnly traits never come up on other hires). Every squad.size Muscle form a squad led by the best grade (the player can pick another chief); a full squad's men fight at +strengthBonus and the block it guards gets +guardDefenseBonus defense. squad.maxByRank: rank index → squads you may run. Below size the bonus stops until a hire refills it. Each soldier lost in a fight has hurtPerSoldierLost chance to put one Muscle out of the crew (active play only: fights never run offline). A chief with loyalty ≥ capoLoyalty shows as capo material.",

@@ -46,12 +46,16 @@ export type Effect =
       status?: string;
       days?: number;
       join?: string;
+      /** Back on the crew in the role they had (exCrew visits). */
+      rejoin?: boolean;
+      setLoyalty?: number;
       hidden?: boolean;
     }
   | { rival: string; stat?: string; add?: number; phase?: string; hidden?: boolean }
   | {
       business: string;
-      close?: { minutes: number; copies: string | number };
+      /** How long, in real minutes or in in-game days (days wins when both are given). */
+      close?: { minutes?: number; days?: number; copies: string | number };
       remove?: number;
       hidden?: boolean;
     }
@@ -97,6 +101,8 @@ export interface Card {
   onIgnore?: Effect[];
   scene?: string;
   draft?: boolean;
+  /** A note for writers and reviewers; never shown in the game. */
+  note?: string;
 }
 
 // ---------- economy.json ----------
@@ -445,6 +451,24 @@ export interface LetGoRules {
   talk: { cops: number; da: number; pressureMult: number; pressureDays: number; racketsTold: number };
   consequenceDays: [number, number];
   returnAfterDays: [number, number];
+  followUps: LetGoFollowUps;
+}
+
+/** One visit queued after a Let go outcome: due inDays later, dropped if its card's `when` fails for windowDays. */
+export interface LetGoFollowUp {
+  card: string;
+  inDays: number;
+  windowDays: number;
+}
+
+export interface LetGoFollowUps {
+  note: string;
+  /** Queued when a talker's talk lands (Doyle, the detective, the Fed). */
+  afterTalk: LetGoFollowUp[];
+  /** Queued on the talker's return day (returnAfterDays); inDays counts from that day. */
+  onReturn: LetGoFollowUp;
+  /** The role a talker rejoins as when the save has no record of theirs (saves before 0.4.3). */
+  rejoinFallbackRole: string;
 }
 
 // ---------- npcs.json ----------
@@ -465,7 +489,10 @@ export interface GeneratedTemplate {
   namePool: string[];
   useCrewNamePools?: boolean;
   role: string;
+  /** The drawn portrait; with `look`, only the seated body in the office uses it. */
   portrait: string;
+  /** A face built from the portrait parts atlas, seeded by the generated name (gender and outfit fixed here). */
+  look?: { gender: 'man' | 'woman'; outfit: string };
 }
 
 export interface NpcsData {

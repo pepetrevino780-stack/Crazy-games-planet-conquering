@@ -135,7 +135,7 @@
   {
    "id": "kid_driver",
    "name": "Tyrell Banks",
-   "nickname": "Kid",
+   "nickname": "Wheels",
    "role": "crew",
    "faction": null,
    "traits": [
@@ -216,7 +216,7 @@
    "baseLoyalty": 60,
    "portrait": "portrait_kid_tony",
    "visitStyle": "visit",
-   "voice": "Neighborhood kid, 18, wants in. A mirror of who you were."
+   "voice": "Neighborhood young man, 19, wants in. A mirror of who you were."
   },
   {
    "id": "capitan_rios",
@@ -352,6 +352,23 @@
    ],
    "role": "agent",
    "portrait": "portrait_fed_generic"
+  },
+  "detective": {
+   "namePool": [
+    "Detective Brannigan",
+    "Detective Ruiz",
+    "Detective Mulcahy",
+    "Detective Starks",
+    "Detective Okonkwo",
+    "Detective Pell"
+   ],
+   "role": "cop",
+   "portrait": "portrait_official_generic",
+   "look": {
+    "gender": "man",
+    "outfit": "outfit_street"
+   },
+   "note": "0.4.3: the face is built from the portrait parts atlas, seeded by the name (src/ui/faces.tsx); portrait is only the seated body in the office (the brown suit)."
   }
  }
 }

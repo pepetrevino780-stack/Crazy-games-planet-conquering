@@ -5,12 +5,15 @@ import { addCash, addMeter, addRespect, addSuspicion, addTag, now, pushNews } fr
 import { closeCopies } from '../economy';
 import { addRivalStat } from '../rivals';
 import { forbiddenRacketLoyaltyHit, joinCrew, jailCrewMember } from '../crew';
+import { rejoinRole } from '../letgo';
 import { storyWar } from '../turf';
 import { rand } from '../rng';
 import { maxRankForChapter } from '../ranks';
 import { settleSquads } from '../squads';
 
 const METERS = new Set<MeterId>(['greed', 'anxiety', 'fear']);
+/** The speaker id (and effect npc) of a Let go follow-up about one ex-member. */
+export const EX_CREW = 'exCrew';
 
 function addStat(s: GameState, ctx: SimContext, key: string, v: number): void {
   if (key === 'cash') {
@@ -60,11 +63,14 @@ export function applyEffect(s: GameState, ctx: SimContext, e: Effect): void {
     return;
   }
   if ('npc' in o) {
-    const npc = s.npcs[o.npc as string];
+    // "exCrew" is whoever the visit is about (a Let go follow-up); nobody when no such visit is running.
+    const id = o.npc === EX_CREW ? ctx.visitNpc : (o.npc as string);
+    const npc = id ? s.npcs[id] : undefined;
     if (!npc) return;
     if (o.addTag)
       addTag(npc, o.addTag as string, o.tagDays ? s.clock.day + (o.tagDays as number) : undefined);
     if (o.removeTag) npc.tags = npc.tags.filter((t) => t.tag !== o.removeTag);
+    if (typeof o.setLoyalty === 'number') npc.loyalty = Math.max(0, Math.min(100, o.setLoyalty));
     if (typeof o.loyalty === 'number') npc.loyalty = Math.max(0, Math.min(100, npc.loyalty + o.loyalty));
     if (o.status === 'jailed') jailCrewMember(s, ctx, npc.id, (o.days as number) ?? 5);
     else if (o.status === 'gone' || o.status === 'defected') {
@@ -72,6 +78,7 @@ export function applyEffect(s: GameState, ctx: SimContext, e: Effect): void {
       s.crew = s.crew.filter((id) => id !== npc.id);
     } else if (o.status === 'active') npc.status = 'active';
     if (o.join) joinCrew(s, ctx, npc, o.join as string);
+    if (o.rejoin && !s.crew.includes(npc.id)) joinCrew(s, ctx, npc, rejoinRole(s, data, npc.id));
     return;
   }
   if ('rival' in o) {
@@ -84,8 +91,12 @@ export function applyEffect(s: GameState, ctx: SimContext, e: Effect): void {
     const id = o.business as string;
     const b = s.businesses[id];
     if (!b) return;
-    const close = o.close as { minutes: number; copies: string | number } | undefined;
-    if (close) closeCopies(s, id, close.copies, close.minutes);
+    const close = o.close as { minutes?: number; days?: number; copies: string | number } | undefined;
+    if (close) {
+      const minutes =
+        close.days !== undefined ? (close.days * data.economy.dayLengthMs) / 60000 : close.minutes;
+      closeCopies(s, id, close.copies, minutes ?? 0);
+    }
     if (typeof o.remove === 'number') {
       b.owned = Math.max(0, b.owned - o.remove);
       b.closedCopies = Math.min(b.closedCopies, b.owned);

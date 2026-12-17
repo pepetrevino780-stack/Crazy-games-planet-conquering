@@ -1,8 +1,9 @@
 // Letting someone go can come back to bite you (0.4.0 §8). The Crew page previews the chance they talk, with the
 // reasons; the player picks how they leave (plain, a send-off envelope, a word, a job out of town). The outcome is
 // rolled once, right then, from the same numbers the preview showed, and lands 1-3 in-game days later as a
-// headline and heat, only during active play: nothing happens while the player is away.
-import type { FactionId, GameData, LetGoOption } from '../content/types';
+// headline and heat, only during active play: nothing happens while the player is away. A talker also brings
+// visits (crew.json letGo.followUps): Doyle, a detective, the Fed, and 12-24 days on, the talker in person.
+import type { FactionId, GameData, LetGoFollowUp, LetGoOption } from '../content/types';
 import type { SimContext } from './context';
 import type { ExCrewRecord, GameState, NpcState } from './state';
 import * as F from './formulas';
@@ -170,6 +171,7 @@ export function letGo(s: GameState, ctx: SimContext, npcId: string, option: LetG
     done: false,
     rackets: pv.rackets.slice(0, data.crew.letGo.talk.racketsTold),
     rival: outcome === 'grudge' ? grudgeRival(s) : undefined,
+    role: s.npcs[npcId]?.role,
   };
   fireCrew(s, ctx, npcId);
   (s.exCrew ??= []).push(rec);
@@ -204,6 +206,33 @@ export function noteVisitSeen(s: GameState, speaker: string): void {
   }
 }
 
+/** Every follow-up knows who it is about (npc, exName). Only the ex-member's own visit (speaker exCrew) takes
+ *  {name}: a generated speaker such as the detective draws its own name, which a queued name would cover up. */
+function queueFollowUp(
+  s: GameState,
+  data: GameData,
+  f: LetGoFollowUp,
+  rec: ExCrewRecord,
+  name: string,
+): void {
+  const dueDay = s.clock.day + f.inDays;
+  const own = data.card.get(f.card)?.speaker === 'exCrew';
+  s.queue.push({
+    cardId: f.card,
+    dueDay,
+    untilDay: dueDay + f.windowDays,
+    context: own ? { name, npc: rec.npcId } : { exName: name, npc: rec.npcId },
+  });
+}
+
+/** "One more chance": back on the crew as the role they had (a capo comes back as what they were promoted from). */
+export function rejoinRole(s: GameState, data: GameData, npcId: string): string {
+  const rec = s.exCrew?.find((r) => r.npcId === npcId);
+  const role = rec?.role ? data.role.get(rec.role) : undefined;
+  if (role?.promoteFrom?.length) return role.promoteFrom[0];
+  return role?.id ?? data.crew.letGo.followUps.rejoinFallbackRole;
+}
+
 function land(s: GameState, ctx: SimContext, rec: ExCrewRecord): void {
   const data = ctx.data;
   const T = data.crew.letGo.talk;
@@ -217,6 +246,7 @@ function land(s: GameState, ctx: SimContext, rec: ExCrewRecord): void {
     if (npc) addTag(npc, 'talked');
     const [r0, r1] = data.crew.letGo.returnAfterDays;
     rec.returnDay = s.clock.day + randInt(s, r0, r1);
+    for (const f of data.crew.letGo.followUps.afterTalk) queueFollowUp(s, data, f, rec, name);
     pushNews(s, ctx, newsFrom(data, 'news.letgo.talked', { name }));
     ctx.events.push({ type: 'crew', kind: 'talked', npcId: rec.npcId });
   } else if (rec.outcome === 'grudge' && rec.rival) {
@@ -240,6 +270,7 @@ export function dailyExCrew(s: GameState, ctx: SimContext, hidden: boolean): voi
     else if (rec.done && rec.returnDay !== undefined && !rec.returned && s.clock.day >= rec.returnDay) {
       rec.returned = true;
       const name = npcName(s, ctx.data, rec.npcId);
+      queueFollowUp(s, ctx.data, ctx.data.crew.letGo.followUps.onReturn, rec, name);
       pushNews(s, ctx, newsFrom(ctx.data, 'news.letgo.returned', { name }));
       ctx.events.push({ type: 'crew', kind: 'returned', npcId: rec.npcId });
     }
