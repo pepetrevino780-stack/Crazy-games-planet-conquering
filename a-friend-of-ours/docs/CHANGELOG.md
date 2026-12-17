@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased — Origin variants approved (2026-12-17)
+## 0.4.3 follow-up — Origin variants approved (2026-12-17)
 
 - [x] **All 10 origin variants for beats 2 and 3 approved as written** (`"draft": true` removed in
   `data/cards/ch1_story.json`; their notes now say "approved"). No text, effect or number changed, and they
   already played in the 0.4.3 build, so gameplay is the same.
 - [x] `npm run drafts` now lists 0 draft cards. The unit test that pinned the variants as drafts now checks
   they are approved.
+- [x] Deployed to Pages: `play/` rebuilt so the served bundle carries no draft flags. The version stays 0.4.3
+  (nothing a player sees changed). Booted in a fresh browser profile with no console errors.
 
 ## 0.4.3 — Story review: drafts approved, Let go follow-ups, origin variants for beats 2–3 (2026-12-17)
 
