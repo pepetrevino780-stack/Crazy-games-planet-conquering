@@ -28,7 +28,6 @@ import { keyAction, keyLabel, panKeys, loadLayout, blockBrowserKey } from './key
 import { MapRenderer, fmt } from './render.js';
 import { THEMES, TERRAIN, THEME_IDS, isLand } from './world/themes.js';
 import { iconURL, spriteCanvas, mixHex } from './art/sprites.js';
-import { titleScene, planetOrb, backdropCanvas } from './art/backdrop.js';
 import { sfx, setSound, setAdMute, setPortalMute, setHidden, setVolumes, unlockAudio, playMusic, setAmbience, setBattleIntensity } from './audio.js';
 import {
   initPlatform, platformActive, platformStorage, setAdHandlers, loadingStart, loadingStop,
@@ -154,26 +153,25 @@ function spriteIcon(type) {
   return spriteIcons.get(type);
 }
 
-function orbCanvas(theme, size = 48) {
-  const src = planetOrb(theme, size);
+// The five campaign worlds, rendered in 3D side by side (tools/art3d/title.cjs).
+const ORBS = ['vulkara', 'cryonis', 'xythera', 'mycelion', 'noctyra'];
+const orbSheet = document.createElement('img');
+orbSheet.src = 'assets/art/planets.webp';
+function orbCanvas(theme) {
   const c = document.createElement('canvas');
-  c.width = size; c.height = size;
-  c.getContext('2d').drawImage(src, 0, 0);
+  c.width = c.height = 240;
+  const draw = () => c.getContext('2d').drawImage(orbSheet, Math.max(0, ORBS.indexOf(theme)) * 240, 0, 240, 240, 0, 0, 240, 240);
+  if (orbSheet.complete && orbSheet.naturalWidth) draw(); else orbSheet.addEventListener('load', draw, { once: true });
   return c;
 }
 
 // ---------- Menus ----------
 
-let titleArt = null;
 function hasProgress() {
   return !!campaign && (!!latestSave(campaign) || campaign.totalEarned > 0 || Object.values(campaign.planets).some(p => p.attempts > 0));
 }
 
 function renderTitle() {
-  if (!titleArt) {
-    titleArt = titleScene(320, 180).toDataURL();
-    $('#screen-title').style.backgroundImage = `url(${titleArt})`;
-  }
   $('#cores-title').textContent = campaign ? campaign.cores : 0;
   // One big Play button: one click back into the action.
   const b = latestSave(campaign), t = playTarget(campaign);
@@ -2425,8 +2423,6 @@ async function init() {
     e.target.value = campaign.settings.name;
     persist();
   });
-  // Menus sit on a dimmed pixel starfield.
-  $('#app').style.backgroundImage = `linear-gradient(rgba(6,5,12,0.55), rgba(6,5,12,0.75)), url(${backdropCanvas('noctyra', 320, 180).toDataURL()})`;
 
   document.querySelectorAll('[data-nav]').forEach(b => { b.onclick = () => { sfx.click(); show(b.dataset.nav); }; });
   document.querySelectorAll('[data-open="settings"]').forEach(b => { b.onclick = openSettings; });

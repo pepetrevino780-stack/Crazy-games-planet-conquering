@@ -34,7 +34,7 @@ npm start            # http://localhost:8080
 
 ### 3D art, species and the Void Bazaar
 
-- **Art:** every building, capital, unit, alien, weapon, icon and piece of scenery is modelled in 3D in `tools/art3d/models.js` and rendered to `assets/art/*.webp`. To change one: `npm i three@0.170` in any folder, `node tools/art3d/render.cjs <that folder> <out>`, then `python3 tools/art3d/pack.py <out>`. `js/art/hd.js` tints and draws them.
+- **Art:** every building, capital, unit, alien, weapon, icon and piece of scenery is modelled in 3D in `tools/art3d/models.js` and rendered to `assets/art/*.webp`. To change one: `npm i three@0.170` in any folder, `node tools/art3d/render.cjs <that folder> <out>`, then `python3 tools/art3d/pack.py <out>`. `js/art/hd.js` tints and draws them. The title scene, logo, planets and space backdrop come from `tools/art3d/title.cjs`.
 - **All-in attacks:** a click commits its troops until none are left. They besiege what they cannot storm; only a fully conquered nation sends leftovers home. Every fight kills defenders, and nations under attack recruit slowly.
 - **Species** (`CIVS` in `js/progression.js`): eight, each with its own soldiers and buffs. Rival nations get one too (looks only).
 - **Void Bazaar:** species, six extra weapons (Swarm Rockets, Cryo Bomb, Spore Pod, Solar Lance, Meteor Storm, Mass Abduction) and powers, for coins or by watching ads. Opens from the title or mid-battle (`I`).

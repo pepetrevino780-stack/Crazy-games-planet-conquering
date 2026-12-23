@@ -26,7 +26,7 @@ function moduleGraph(entry) {
 
 const files = [
   'index.html', 'css/style.css', ...moduleGraph('js/main.js'),
-  'assets/art/sprites.webp', 'assets/art/mask.webp',
+  'assets/art/sprites.webp', 'assets/art/mask.webp', 'assets/art/logo.webp', 'assets/art/planets.webp', 'assets/art/space.webp', 'assets/art/title-wide.webp', 'assets/art/title-tall.webp',
   'assets/fonts/PixelifySans.woff2', 'assets/fonts/Silkscreen-400.woff2', 'assets/fonts/Silkscreen-700.woff2', 'assets/fonts/README.md',
 ];
 rmSync(join(ROOT, 'dist'), { recursive: true, force: true });

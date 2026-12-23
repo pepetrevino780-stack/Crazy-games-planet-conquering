@@ -77,12 +77,14 @@ h3 { color: var(--violet); font-size: 14px; text-transform: uppercase; margin: 1
 .btn.active { border-color: var(--gold); background: #2a2410; }
 
 /* Title */
-#screen-title { align-items: center; justify-content: center; text-align: center; background: var(--void) center / cover no-repeat; image-rendering: pixelated; }
+/* 3D title art (tools/art3d/title.cjs): the menu keeps clear of the aliens. */
+#screen-title { align-items: flex-start; justify-content: center; text-align: center; background: var(--void) url(../assets/art/title-wide.webp) 60% center / cover no-repeat; }
 #screen-title:not(.ready) .title-wrap { visibility: hidden; }
-.title-wrap { padding: 24px 28px; max-width: 560px; width: calc(100% - 32px); background: rgba(9, 7, 18, 0.86); }
-h1 { margin: 0 0 10px; font-size: clamp(30px, 8vw, 56px); line-height: 1; color: #ffe08a; text-shadow: 3px 3px 0 #7a1a08, 0 0 18px rgba(255, 120, 40, 0.35); }
-h1 span { display: block; font-size: 0.42em; margin-top: 8px; color: var(--violet); text-shadow: 2px 2px 0 #1a0a2e; letter-spacing: 3px; }
-.subtitle { color: var(--muted); margin: 0 0 20px; }
+.logo, #screen-title, #boot, .planet canvas, .next-orb canvas, .daily canvas { image-rendering: auto; }
+.logo { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 14px rgba(6, 3, 20, .7)); }
+.title-wrap { padding: 16px 24px; margin-left: clamp(16px, 5vw, 90px); width: min(420px, calc(100% - 32px)); background: linear-gradient(180deg, rgba(20, 10, 46, .55), rgba(9, 7, 18, .86) 40%); max-height: calc(100% - 16px); overflow: auto; }
+h1 { margin: 2px 0 8px; line-height: 1; }
+.subtitle { color: var(--text); margin: 0 0 10px; }
 .menu { display: flex; flex-direction: column; gap: 8px; }
 .menu.row { flex-direction: row; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
 .hint, .note { color: var(--muted); font-size: 14px; line-height: 1.4; }
@@ -96,7 +98,7 @@ h1 span { display: block; font-size: 0.42em; margin-top: 8px; color: var(--viole
 .campaign-body { flex: 1; display: flex; gap: 16px; padding: 16px; overflow: auto; }
 .planet-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; flex: 1; align-content: start; }
 .planet { padding: 12px; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; position: relative; }
-.planet canvas { width: 96px; height: 96px; image-rendering: pixelated; }
+.planet canvas { width: 116px; height: 116px; margin: -6px 0; }
 .planet h3 { margin: 0; color: var(--text); font-size: 16px; }
 .planet .lesson { color: var(--cyan); font-size: 14px; }
 .planet .status { font-size: 14px; color: var(--muted); min-height: 34px; }
@@ -160,7 +162,7 @@ h1 span { display: block; font-size: 0.42em; margin-top: 8px; color: var(--viole
 .next-world { display: flex; gap: 12px; align-items: center; padding: 10px; margin: 10px 0; }
 .next-world small { color: var(--muted); font-family: var(--font-head); font-size: 14px; display: block; }
 .next-world p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-.next-orb canvas { width: 56px; height: 56px; image-rendering: pixelated; display: block; }
+.next-orb canvas { width: 56px; height: 56px; display: block; }
 .reward-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-variant-numeric: tabular-nums; }
 .reward-table td { padding: 7px 4px; border-bottom: 1px solid var(--line); }
 .reward-table td:last-child { text-align: right; color: var(--gold); white-space: nowrap; }
@@ -444,12 +446,11 @@ kbd.cap { display: inline-block; min-width: 22px; padding: 2px 5px 4px; font-fam
 }
 
 /* ---------- Boot screen (shown from the first paint until init is done) ---------- */
-#boot { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #1a1030 0%, #06050c 70%); color: var(--text); text-align: center; transition: opacity .35s; }
+#boot { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 40%, rgba(58, 26, 106, .55) 0%, rgba(6, 5, 12, .85) 70%), #06050c url(../assets/art/space.webp) center / cover; color: var(--text); text-align: center; transition: opacity .35s; }
 #boot.done { opacity: 0; pointer-events: none; }
-.boot-logo { font-family: var(--font-head); font-size: clamp(26px, 6vw, 48px); color: var(--gold); letter-spacing: 2px; }
-.boot-logo span { display: block; font-size: 0.55em; color: var(--cyan); letter-spacing: 6px; }
-.boot-bar { width: min(320px, 70vw); height: 10px; border: 2px solid var(--line); padding: 1px; }
-.boot-bar i { display: block; height: 100%; width: 30%; background: var(--cyan); animation: bootbar 1.1s steps(10) infinite alternate; }
+#boot .logo { width: min(520px, 82vw); }
+.boot-bar { width: min(320px, 70vw); height: 10px; border: 2px solid var(--line); border-radius: 6px; padding: 1px; overflow: hidden; }
+.boot-bar i { display: block; height: 100%; width: 30%; border-radius: 4px; background: linear-gradient(90deg, #18b8f0, #a06bff); animation: bootbar 1.1s ease-in-out infinite alternate; }
 @keyframes bootbar { from { margin-left: 0; } to { margin-left: 70%; } }
 #boot p { margin: 0; font-size: 14px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .boot-bar i { animation: none; width: 100%; } }
@@ -475,7 +476,7 @@ kbd.cap { display: inline-block; min-width: 22px; padding: 2px 5px 4px; font-fam
 
 /* Daily challenge card (skirmish screen). */
 .daily { display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin-bottom: 12px; border-color: var(--gold); }
-.daily canvas { order: -1; width: 48px; height: 48px; image-rendering: pixelated; }
+.daily canvas { order: -1; width: 48px; height: 48px; }
 .daily-info { flex: 1; }
 .daily-info small { color: var(--gold); font-family: var(--font-head); font-size: 14px; }
 .daily-info b { display: block; font-size: 16px; }
@@ -697,6 +698,26 @@ img[data-icon], .px-icon, .tool img, .empire .stat img, .empire .nation img, .bo
 @keyframes lungeL { 0%, 60%, 100% { transform: translateX(-10px); } 30% { transform: translateX(12px); } } @keyframes lungeR { 0%, 60%, 100% { transform: translateX(10px); } 30% { transform: translateX(-12px); } }
 @keyframes poseA { 0% { opacity: 1 } 18% { opacity: 0 } 50% { opacity: 1 } } @keyframes poseB { 0% { opacity: 0 } 18% { opacity: 1 } 50% { opacity: 0 } }
 @keyframes spark { 0%, 40% { opacity: 0; transform: scale(.3); } 60% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(.8); } }
-@media (min-width: 1001px) { .title-wrap { padding: 16px 28px; } .menu { gap: 6px; } }
+@media (min-width: 1001px) { .menu { gap: 6px; } }
+/* Every menu screen sits on dimmed deep space. */
+#app { background: linear-gradient(rgba(6, 5, 12, .3), rgba(6, 5, 12, .6)), #06050c url(../assets/art/space.webp) center / cover; }
+/* Title on phones: two buttons per row. Tall: logo and menu below the fleet. Short: menu on the left. */
+@media (max-width: 700px), (max-height: 560px) {
+  #screen-title .subtitle, #screen-title .hint { display: none; }
+  #screen-title .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #screen-title #btn-play, #screen-title #btn-resume-title { grid-column: 1 / -1; }
+  #screen-title .title-wrap { padding: 10px 14px; }
+  #screen-title .name-field { flex-direction: row; justify-content: center; margin: 2px 0 8px; }
+  #screen-title .name-field input { width: 150px; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #screen-title { background-image: url(../assets/art/title-tall.webp); background-position: center top; align-items: center; justify-content: flex-end; }
+  #screen-title .title-wrap { margin: 0 0 calc(12px + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #screen-title .title-wrap { margin-left: 12px; width: min(380px, 52vw); }
+  #screen-title h1 { width: 62%; margin: 0 auto 4px; }
+  #screen-title .btn { min-height: 34px; padding: 4px 8px; }
+}
 @media (min-width: 1101px) { .empire .stat, .empire .nation { padding: 1px 9px; column-gap: 6px; } }
 @media (min-width: 1101px) and (max-width: 1400px) { .hud-top { padding-right: 236px; } }

@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#06050c">
   <title>Dominion: First Contact</title>
   <link rel="preload" href="assets/fonts/PixelifySans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/art/logo.webp" as="image">
   <link rel="stylesheet" href="css/style.css">
   <!-- CrazyGames SDK v3, loaded without blocking the first paint; the game
        runs normally if it is missing, blocked or slow. -->
@@ -14,12 +15,12 @@
 <body>
   <!-- Boot screen: painted at once (no script needed) and removed when the
        game is ready, so the first frame is never black. -->
-  <div id="boot" aria-live="polite"><div class="boot-logo">DOMINION<span>FIRST CONTACT</span></div><div class="boot-bar"><i></i></div><p>Preparing your landing…</p></div>
+  <div id="boot" aria-live="polite"><img class="logo" src="assets/art/logo.webp" width="900" height="227" alt="Dominion: First Contact"><div class="boot-bar"><i></i></div><p>Preparing your landing…</p></div>
   <div id="app">
     <!-- Title -->
     <section id="screen-title" class="screen active">
       <div class="title-wrap panel">
-        <h1>DOMINION<span>FIRST CONTACT</span></h1>
+        <h1><img class="logo" src="assets/art/logo.webp" width="900" height="227" alt="Dominion: First Contact"></h1>
         <p class="subtitle">Five crowded worlds. Dozens of rivals. One Dominion.</p>
         <label class="name-field">Commander name <input id="player-name" maxlength="16" autocomplete="off" spellcheck="false"></label>
         <div class="menu">
