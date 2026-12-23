@@ -77,12 +77,12 @@ h3 { color: var(--violet); font-size: 14px; text-transform: uppercase; margin: 1
 .btn.active { border-color: var(--gold); background: #2a2410; }
 
 /* Title */
-/* 3D title art (tools/art3d/title.cjs): the menu keeps clear of the aliens. */
-#screen-title { align-items: flex-start; justify-content: center; text-align: center; background: var(--void) url(../assets/art/title-wide.webp) 60% center / cover no-repeat; }
+/* 3D title art (tools/art3d/title.cjs): menu in the middle, pillars left, pyramids right. */
+#screen-title { align-items: center; justify-content: center; text-align: center; background: var(--void) url(../assets/art/title-wide.webp) center / cover no-repeat; }
 #screen-title:not(.ready) .title-wrap { visibility: hidden; }
 .logo, #screen-title, #boot, .planet canvas, .next-orb canvas, .daily canvas { image-rendering: auto; }
 .logo { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 14px rgba(6, 3, 20, .7)); }
-.title-wrap { padding: 16px 24px; margin-left: clamp(16px, 5vw, 90px); width: min(420px, calc(100% - 32px)); background: linear-gradient(180deg, rgba(20, 10, 46, .55), rgba(9, 7, 18, .86) 40%); max-height: calc(100% - 16px); overflow: auto; }
+.title-wrap { padding: 16px 24px; width: min(420px, calc(100% - 32px)); background: linear-gradient(180deg, rgba(20, 10, 46, .55), rgba(9, 7, 18, .86) 40%); max-height: calc(100% - 16px); overflow: auto; }
 h1 { margin: 2px 0 8px; line-height: 1; }
 .subtitle { color: var(--text); margin: 0 0 10px; }
 .menu { display: flex; flex-direction: column; gap: 8px; }
@@ -701,7 +701,7 @@ img[data-icon], .px-icon, .tool img, .empire .stat img, .empire .nation img, .bo
 @media (min-width: 1001px) { .menu { gap: 6px; } }
 /* Every menu screen sits on dimmed deep space. */
 #app { background: linear-gradient(rgba(6, 5, 12, .3), rgba(6, 5, 12, .6)), #06050c url(../assets/art/space.webp) center / cover; }
-/* Title on phones: two buttons per row. Tall: logo and menu below the fleet. Short: menu on the left. */
+/* Title on phones: two buttons per row. Tall: logo and menu below the scene. */
 @media (max-width: 700px), (max-height: 560px) {
   #screen-title .subtitle, #screen-title .hint { display: none; }
   #screen-title .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -711,11 +711,11 @@ img[data-icon], .px-icon, .tool img, .empire .stat img, .empire .nation img, .bo
   #screen-title .name-field input { width: 150px; }
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  #screen-title { background-image: url(../assets/art/title-tall.webp); background-position: center top; align-items: center; justify-content: flex-end; }
+  #screen-title { background-image: url(../assets/art/title-tall.webp); background-position: center top; justify-content: flex-end; }
   #screen-title .title-wrap { margin: 0 0 calc(12px + env(safe-area-inset-bottom)); }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  #screen-title .title-wrap { margin-left: 12px; width: min(380px, 52vw); }
+  #screen-title .title-wrap { width: min(380px, 52vw); }
   #screen-title h1 { width: 62%; margin: 0 auto 4px; }
   #screen-title .btn { min-height: 34px; padding: 4px 8px; }
 }
