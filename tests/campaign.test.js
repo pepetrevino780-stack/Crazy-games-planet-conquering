@@ -411,7 +411,7 @@ test('buying upgrades and civilizations spends cores', () => {
   c.cores = 100;
   assert.ok(buyUpgrade(c, 'production'));
   assert.ok(unlockCiv(c, 'kryll'));
-  assert.equal(c.cores, 35);
+  assert.equal(c.cores, 25);
 });
 
 test('adaptive assist grows with defeats and slows enemy commanders', () => {
@@ -1466,7 +1466,7 @@ async function strikeSetup(level = 3) {
   const cap = site(s, 'player-capital'), e = enemyOf(s), ecap = site(s, 'enemy-capital');
   s.buildings.push({ id: 900, type: 'silo', x: cap.x + 5, y: cap.y, level });
   give(s, cap.x + 5, cap.y, PLAYER);
-  Object.assign(s.factions[PLAYER], { minerals: 5000, energy: 200 });
+  Object.assign(s.factions[PLAYER], { minerals: 5000, energy: 200, arsenal: Object.keys((await import('../js/sim/strikes.js')).STRIKES) });
   // A target well inside enemy land, clear of the capital tile.
   const t = { x: ecap.x + 8, y: ecap.y };
   for (let dy = -14; dy <= 14; dy++) for (let dx = -14; dx <= 14; dx++) if (isLand(world(s).terrain[(t.y + dy) * s.w + t.x + dx])) setOwner(s, (t.y + dy) * s.w + t.x + dx, e.id);
@@ -1484,12 +1484,17 @@ test('strikes: each kind flies, lands, scorches land and kills its garrison', as
     assert.equal(playerStrike(s, kind, i).reason, 'reloading');
     advance(s, 1);
     assert.equal(e.tiles, tiles, `${kind} is still in the air`);
+    const before = e.troops;
+    if (STRIKES[kind].effect === 'abduct') { const mine = s.factions[PLAYER].troops; advance(s, 1); assert.ok(e.troops < before * 0.85 && s.factions[PLAYER].troops > mine, 'troops change sides'); }
     advance(s, 25);
     assert.equal(s.strikes.length, 0);
+    assert.equal(s.owner[site(s, 'enemy-capital').y * s.w + site(s, 'enemy-capital').x], e.id, 'the capital stands');
+    if (STRIKES[kind].effect === 'freeze') { assert.ok(s.frozen.length === 1); continue; }
+    if (STRIKES[kind].effect === 'abduct') continue;
     assert.ok(e.tiles < tiles, `${kind} took ${tiles - e.tiles} tiles`);
+    if (STRIKES[kind].effect === 'infect') { assert.equal(s.owner[i], PLAYER, 'infected land is ours'); continue; }
     assert.ok(s.scorch.length >= 1);
-    assert.equal(site(s, 'enemy-capital') && s.owner[site(s, 'enemy-capital').y * s.w + site(s, 'enemy-capital').x], e.id, 'the capital stands');
-    assert.equal(s.owner[i], 0, `${kind} hit (${t.x}, ${t.y})`);
+    if (!STRIKES[kind].hits) assert.equal(s.owner[i], 0, `${kind} hit (${t.x}, ${t.y})`);
   }
 });
 
@@ -1552,4 +1557,40 @@ test('packed conquest: the whole border advances, and a beaten nation surrenders
   assert.ok(!prey.alive, 'it fell');
   assert.equal(s.owner.indexOf(prey.id), -1);
   assert.ok(me.tiles > prey.home * 0.9, 'its land is ours, not empty');
+});
+
+test('all in: a stalled attack besieges until its troops are gone; only a full conquest sends leftovers home', () => {
+  const s = createBattle('vulkara', loadout(), { seed: 7, autoSpawn: true, packed: true, tutorial: false });
+  freezeAI(s);
+  const me = s.factions[PLAYER], foes = s.factions.filter(f => f && f.kind === 'nation' && borders(s, PLAYER, f.id));
+  const strong = foes[0];
+  strong.troops = 30000; me.troops = 10000;
+  const t0 = strong.troops;
+  playerAttack(s, s.owner.indexOf(strong.id), 0.5);
+  const kept = me.troops;
+  let back = null;
+  for (let k = 0; k < 400 && !back; k++) { advance(s, 0.1); back = s.notices.find(n => n.kind === 'ended' && n.attacker === PLAYER) || null; }
+  assert.ok(back, 'it ends');
+  assert.ok(back.returned <= 1, `nobody comes home (${back.returned})`);
+  assert.ok(back.killed > 1000 && strong.troops < t0, `they lost ${back.killed}`);
+  assert.ok(me.troops >= kept);
+});
+
+test('the Bazaar: coins or ads buy species, weapons and powers; every match pays by rank', async () => {
+  const { buyItem, creditAd, ownsItem, shopItem, rankCoins, CIVS } = await import('../js/progression.js');
+  const c = newCampaign();
+  assert.equal(buyItem(c, 'meteor'), false, 'no coins');
+  c.cores = 500;
+  for (const id of ['meteor', 'gorath', 'strike']) assert.ok(buyItem(c, id) && ownsItem(c, id), id);
+  assert.equal(c.cores, 500 - 110 - 130 - 40);
+  assert.equal(buyItem(c, 'meteor'), false, 'only once');
+  for (let k = 1; k <= shopItem('cryo').ads; k++) assert.equal(creditAd(c, 'cryo'), k === shopItem('cryo').ads);
+  creditAd(c, 'lumen');
+  const r = normalizeCampaign(JSON.parse(JSON.stringify(c)));
+  assert.deepEqual([r.arsenal.sort(), r.ads], [['cryo', 'meteor'], { lumen: 1 }], 'survives a save');
+  r.civ = 'gorath';
+  assert.deepEqual(playerLoadout(r).arsenal.sort(), ['cryo', 'meteor']);
+  assert.ok(playerLoadout(r).atk > 1.2);
+  assert.equal(CIVS.length, 8);
+  assert.ok(rankCoins(1, 50, true) > rankCoins(8, 50, true) && rankCoins(5, 50, false) > rankCoins(45, 50, false) && rankCoins(50, 50, false) > 0);
 });

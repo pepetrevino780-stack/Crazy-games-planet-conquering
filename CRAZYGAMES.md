@@ -46,6 +46,8 @@ Latest changes (Conquest edition, December 2026):
 - Brighter planets with relief and coloured seas; every civilization has its own emblem.
 - New battle screen: resource bar, ranking, war log and a grouped arsenal.
 - New players land straight in the first world.
+- All buildings, units, icons and scenery are now high-definition 3D renders.
+- Eight alien species with buffs, six new weapons, and the Void Bazaar: buy with coins from every match, or unlock with rewarded ads (2 to 5 per item, always optional).
 - TODO before uploading: the covers, screenshots and preview videos in `assets/crazygames/` still show the old look. Re-record them.
 
 Earlier changes (launch review and revision plan, November 2026):

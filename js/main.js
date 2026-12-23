@@ -2,8 +2,8 @@
 import { PLANETS, getPlanet, WORLD_TOOLS, BUILDINGS, RESEARCH, SITE_TYPES, PERSONAS, SKIRMISH_MODES, TUTORIAL_LESSONS } from './campaign.js';
 import {
   newCampaign, loadCampaign, saveCampaign, isUnlocked, UPGRADES, CIVS, ABILITIES, upgradeCost,
-  buyUpgrade, unlockCiv, playerLoadout, cleanName, nextWorld, playTarget, completeLesson, TUTORIAL_REWARD, computeRewards, applyVictory, applyDefeat, assistLevel, starsFor,
-  slotOf, latestSave, dailyChallenge,
+  buyUpgrade, playerLoadout, cleanName, nextWorld, playTarget, completeLesson, TUTORIAL_REWARD, computeRewards, applyVictory, applyDefeat, assistLevel, starsFor,
+  slotOf, latestSave, dailyChallenge, shopItem, ownsItem, buyItem, creditAd,
 } from './progression.js';
 import {
   createBattle, step, spawnPlayer, canSpawnAt, playerAttack, playerDropship, playerBuild,
@@ -14,6 +14,8 @@ import {
 import { SHIP_COST } from './sim/ships.js';
 import { STRIKES, strikeSource, strikeRadius, bombPoint, domeRadius } from './sim/strikes.js';
 import { sigilURL } from './art/sigils.js';
+import { loadArt, hasArt, artURL } from './art/hd.js';
+import { SHOP_STRIKES } from './sim/strikes.js';
 import {
   config, world, maxTroops, regen, income, buildCost, siteOwner, isShielded, isPowered, countSites,
   eventPhase, tileDefense, attackFronts, sitesOf, borders, graceLeft, upgradeCost as levelUpCost, mapScale, bastionRadius,
@@ -72,6 +74,7 @@ const PROFILE_TEXT = {
   mastermind: 'Coordinated. Attacks on one front per command node and times its moves to the eclipse.',
 };
 const REASONS = {
+  notOwned: 'Buy it in the Void Bazaar first.',
   noHive: 'Build a Launch Hive first (T).',
   hiveLevel: 'That strike needs a higher-level Launch Hive: use the Launch Hive tool on yours to upgrade it.',
   reloading: 'Your Launch Hive is still reloading.',
@@ -92,7 +95,7 @@ const REASONS = {
   energy: 'Not enough energy.',
   exotic: 'Not enough exotic matter.',
   cooldown: 'Still recharging.',
-  locked: 'Unlock this ability in Command Upgrades.',
+  locked: 'Unlock this ability in the Void Bazaar.',
   terrain: 'Build on your own flat land (not mountains, rivers or volcanoes).',
   crowded: 'Too close to your capital or another building: pick open land a little further away.',
   maxLevel: 'That building is already at its highest level (3).',
@@ -137,6 +140,7 @@ function applyIcons(root = document) {
 
 const spriteIcons = new Map();
 function spriteIcon(type) {
+  if (hasArt(type)) return artURL(type, '#3fd0ff', 160);
   if (!spriteIcons.has(type)) {
     const spr = spriteCanvas(type, '#3fd0ff');
     const c = document.createElement('canvas');
@@ -170,6 +174,7 @@ function renderTitle() {
     titleArt = titleScene(320, 180).toDataURL();
     $('#screen-title').style.backgroundImage = `url(${titleArt})`;
   }
+  $('#cores-title').textContent = campaign ? campaign.cores : 0;
   // One big Play button: one click back into the action.
   const b = latestSave(campaign), t = playTarget(campaign);
   $('#btn-play').textContent = t.kind === 'resume' ? `Continue: ${battleName(b)} ${fmtTime(b.time)}` : t.kind === 'world' ? `Play: ${getPlanet(t.id).name}` : t.saved ? 'Play: Tutorial' : 'Play';
@@ -244,7 +249,7 @@ function renderSkirmish() {
 function renderTutorial() {
   if (!campaign) { campaign = newCampaign(); persist(); }
   const done = campaign.tutorial.done;
-  $('#tutorial-progress').textContent = `${done.length}/${TUTORIAL_LESSONS.length}${campaign.tutorial.rewarded ? ' · bonus earned' : ` · +${TUTORIAL_REWARD.cores} cores for all`}`;
+  $('#tutorial-progress').textContent = `${done.length}/${TUTORIAL_LESSONS.length}${campaign.tutorial.rewarded ? ' · bonus earned' : ` · +${TUTORIAL_REWARD.cores} coins for all`}`;
   const list = $('#lesson-list');
   list.innerHTML = '';
   for (const L of TUTORIAL_LESSONS) {
@@ -265,11 +270,56 @@ function startTutorial(lesson) {
   enterBattle();
 }
 
+const adsLive = () => platformActive();
+// Buttons shared by every shop card: coins, or ads (with progress).
+function shopButtons(li, id, after) {
+  const it = shopItem(id), row = document.createElement('div');
+  row.className = 'shop-row';
+  const buy = document.createElement('button');
+  buy.className = 'btn small coin-btn' + (campaign.cores >= it.coins ? ' primary' : '');
+  buy.innerHTML = `<img src="${iconURL('coin', 3)}" alt="">${it.coins}`;
+  buy.setAttribute('aria-label', `Buy ${it.name} for ${it.coins} coins`);
+  buy.disabled = campaign.cores < it.coins;
+  buy.onclick = () => { if (buyItem(campaign, id)) { sfx.fanfare(); persist(); after(true); } };
+  const ad = document.createElement('button');
+  ad.className = 'btn small ad-btn';
+  ad.innerHTML = `${AD_MARK}${campaign.ads[id] || 0}/${it.ads} ads`;
+  ad.disabled = !adsLive();
+  ad.dataset.tip = adsLive() ? `Watch ${it.ads} short videos to unlock it for free. Your progress is kept.` : 'Free unlocks by video ad work on CrazyGames.';
+  ad.onclick = async () => { ad.disabled = true; if (await rewardedAd()) { const got = creditAd(campaign, id); persist(); if (got) sfx.fanfare(); else sfx.objective(); after(got); } else { ad.disabled = false; toast('No ad available right now.', 'bad', 2200); } };
+  row.append(buy, ad);
+  li.appendChild(row);
+}
+function renderWeapons(sel, after) {
+  const ul = $(sel);
+  ul.innerHTML = '';
+  for (const id of [...SHOP_STRIKES, 'strike', 'emp', 'rally']) {
+    const s = STRIKES[id], u = UPGRADES.find(x => x.id === id), own = ownsItem(campaign, id), li = document.createElement('li');
+    li.className = 'card panel' + (own ? ' owned' : '');
+    li.innerHTML = `<div class="card-art"><img src="${iconURL(`t_${id}`, 5)}" alt=""></div><div class="card-text"><h4>${esc(shopItem(id).name)}</h4><small class="tagk">${s ? (s.orbital ? 'Orbital strike' : `Missile · Launch Hive ${'I'.repeat(s.level)}`) : 'Power'}</small><p>${esc(s ? s.desc : u.desc.replace(/^Ability: (.)/, (_, c) => c.toUpperCase()))}</p></div>`;
+    if (own) li.insertAdjacentHTML('beforeend', '<div class="shop-row"><b class="have">&#10003; Yours</b></div>');
+    else shopButtons(li, id, got => after(got, id));
+    ul.appendChild(li);
+  }
+}
+function openBazaar() {
+  paused = true;
+  $('#cores-battle').textContent = campaign.cores;
+  renderWeapons('#weapon-list-battle', (got, id) => {
+    const f = battle.factions[PLAYER];
+    if (got) { if (STRIKES[id]) f.arsenal = [...new Set([...(f.arsenal || []), id])]; else f.abilities = [...new Set([...f.abilities, id])]; buildToolbar(); updateHud(true); }
+    openBazaar();
+  });
+  $('#overlay-bazaar').classList.remove('hidden');
+}
+
 function renderUpgrades() {
+  renderWeapons('#weapon-list', renderUpgrades);
   $('#cores-upgrades').textContent = campaign.cores;
   const ul = $('#upgrade-list');
   ul.innerHTML = '';
   for (const u of UPGRADES) {
+    if (ABILITIES[u.id]) continue; // sold with the weapons
     const lvl = campaign.upgrades[u.id];
     const cost = upgradeCost(campaign, u.id);
     const li = document.createElement('li');
@@ -287,14 +337,11 @@ function renderUpgrades() {
   for (const c of CIVS) {
     const owned = campaign.civsUnlocked.includes(c.id);
     const li = document.createElement('li');
-    li.className = 'card panel' + (campaign.civ === c.id ? ' selected' : '');
-    li.innerHTML = `<h4><span><span class="swatch" style="background:${c.color}"></span>${esc(c.name)}</span></h4><p>${esc(c.desc)}</p>`;
-    const btn = document.createElement('button');
-    btn.className = 'btn small';
-    if (campaign.civ === c.id) { btn.textContent = 'Commanding'; btn.disabled = true; }
-    else if (owned) { btn.textContent = 'Command'; btn.onclick = () => { campaign.civ = c.id; persist(); renderUpgrades(); }; }
-    else { btn.textContent = `Contact · ${c.cost}`; btn.disabled = campaign.cores < c.cost; btn.onclick = () => { if (unlockCiv(campaign, c.id)) { campaign.civ = c.id; persist(); renderUpgrades(); } }; }
-    li.appendChild(btn);
+    li.className = 'card panel' + (campaign.civ === c.id ? ' selected' : '') + (owned ? ' owned' : '');
+    li.innerHTML = `<div class="card-art alien">${[0, 1, 2].map(k => `<img class="f${k}" src="${hasArt(`a_${c.id}_${k}`) ? artURL(`a_${c.id}_${k}`, c.color, 200) : iconURL('troops', 3)}" alt="">`).join('')}</div><div class="card-text"><h4>${esc(c.name)}</h4><small class="tagk">${esc(c.kind)}</small><p>${esc(c.desc)}</p><ul class="buffs">${c.buffs.map(b => `<li class="${/^-/.test(b) ? 'down' : ''}">${esc(b)}</li>`).join('')}</ul></div>`;
+    if (campaign.civ === c.id) li.insertAdjacentHTML('beforeend', '<div class="shop-row"><b class="have">&#9733; Your army</b></div>');
+    else if (owned) { const btn = document.createElement('button'); btn.className = 'btn small primary'; btn.textContent = 'Use this species'; btn.onclick = () => { campaign.civ = c.id; sfx.click(); persist(); renderUpgrades(); }; li.appendChild(btn); }
+    else shopButtons(li, c.id, got => { if (got) { campaign.civ = c.id; persist(); } renderUpgrades(); });
     cl.appendChild(li);
   }
 }
@@ -477,7 +524,7 @@ function endTutorialLesson() {
     $('#debrief-title').textContent = `Lesson ${lesson} complete`;
     $('#debrief-sub').textContent = `${cfg.lesson} · ${campaign.tutorial.done.length}/${TUTORIAL_LESSONS.length} lessons done`;
     body.innerHTML = `<ul class="bullets">${cfg.tutorial.map(s => `<li>${esc(s.label)}</li>`).join('')}</ul>
-      ${bonus ? `<p class="reward-ad">Every lesson done: <b>+${bonus} Stellar Cores</b>. Spend them on Command upgrades.</p>` : ''}`;
+      ${bonus ? `<p class="reward-ad">Every lesson done: <b>+${bonus} coins</b>. Spend them on Void Bazaar.</p>` : ''}`;
     const nextLesson = TUTORIAL_LESSONS.find(L => !campaign.tutorial.done.includes(L.id));
     // A new player goes from the first lesson straight into the first world;
     // the other lessons stay one click away.
@@ -530,31 +577,31 @@ function endBattle() {
     body.innerHTML = `<div class="star-box">${starRow(stars.count)}<div class="star-marks">${stars.marks.map(m => `<span class="${m.got ? 'got' : ''}">${m.got ? '★' : '☆'} ${esc(m.label)}</span>`).join('')}</div></div>
       ${battleStats(battle, result)}<div class="chart-slot"></div>
       <table class="reward-table">${rewards.lines.map(l => `<tr><td>${esc(l.label)}</td><td>+${l.value}</td></tr>`).join('')}
-      <tr class="total"><td>Stellar Cores earned</td><td>+${rewards.total}</td></tr></table>
-      ${platformActive() && bonus > 0 ? `<p class="reward-ad"><button id="btn-reward-ad" class="btn ad-btn">${AD_MARK} Double your Stellar Cores: +${bonus}</button></p>` : ''}
+      <tr class="total"><td>Coins earned</td><td>+${rewards.total}</td></tr></table>
+      ${platformActive() && bonus > 0 ? `<p class="reward-ad"><button id="btn-reward-ad" class="btn ad-btn">${AD_MARK} Double your coins: +${bonus}</button></p>` : ''}
       <h3>Skills proven</h3><ul class="bullets">${cfg.lessons.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
       ${next ? `<div class="next-world panel"><div class="next-orb"></div><div><small>NEXT WORLD</small><b>${esc(next.name)}: ${esc(next.title)}</b><p>${esc(next.lesson)}. ${esc(next.tagline)}</p></div></div>` : ''}`;
     if (next) body.querySelector('.next-orb').appendChild(orbCanvas(next.theme, 56));
     const adBtn = $('#btn-reward-ad');
     if (adBtn) adBtn.onclick = async () => {
       adBtn.disabled = true;
-      if (await rewardedAd()) { campaign.cores += bonus; campaign.totalEarned += bonus; persist(); adBtn.textContent = `Doubled: +${bonus} Stellar Cores added`; }
+      if (await rewardedAd()) { campaign.cores += bonus; campaign.totalEarned += bonus; persist(); adBtn.textContent = `Doubled: +${bonus} coins added`; }
       else adBtn.textContent = 'No ad available right now';
     };
     $('#btn-debrief-primary').textContent = next ? `Next: ${next.name}` : cfg.skirmish ? 'New skirmish' : 'Campaign';
     $('#btn-debrief-primary').onclick = () => (next ? launch({ configId: next.id }, true) : show(cfg.skirmish ? 'skirmish' : 'campaign'));
-    $('#btn-debrief-secondary').textContent = 'Command upgrades';
+    $('#btn-debrief-secondary').textContent = 'Void Bazaar';
     $('#btn-debrief-secondary').onclick = () => show('upgrades');
   } else {
     const tips = analyzeDefeat(battle);
     // One revive per battle, after a rewarded ad (portal only).
     const lost = battle, canRevive = platformActive() && !battle.revived && battle.sites.some(x => x.id === 'player-capital');
-    applyDefeat(campaign, cfg);
+    const coins = applyDefeat(campaign, cfg, result);
     persist();
     const assist = cfg.skirmish ? 0 : assistLevel(campaign, cfg.id);
     $('#debrief-title').textContent = 'Your civilization has fallen';
     $('#debrief-sub').textContent = `${cfg.skirmish ? 'Skirmish' : cfg.name} · ${fmtTime(battle.time)} · ${cfg.lesson}`;
-    body.innerHTML = `${battleStats(battle, result)}<div class="chart-slot"></div><h3>What went wrong</h3><ul class="bullets">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    body.innerHTML = `<div class="payout"><img src="${iconURL('coin', 5)}" alt=""><div><b>+${coins} coins</b><span>You finished #${result.rank} of ${result.of}. Outlive more rivals to earn more.</span></div><button id="btn-debrief-shop" class="btn">Void Bazaar</button></div>${battleStats(battle, result)}<div class="chart-slot"></div><h3>What went wrong</h3><ul class="bullets">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <h3>This world tests</h3><ul class="bullets">${cfg.lessons.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
       ${assist ? `<p class="assist">Adaptive assist ${assist}/3 active for your next attempt.</p>` : ''}
       ${canRevive ? `<p class="reward-ad"><button id="btn-revive-ad" class="btn ad-btn">${AD_MARK} Revive at your capital with half an army</button></p>` : ''}`;
@@ -575,6 +622,8 @@ function endBattle() {
     $('#btn-debrief-secondary').onclick = () => show(cfg.skirmish ? 'skirmish' : 'campaign');
   }
   body.querySelector('.chart-slot')?.appendChild(chart);
+  const shopBtn = $('#btn-debrief-shop');
+  if (shopBtn) shopBtn.onclick = () => show('upgrades');
   $('#btn-debrief-replay').classList.toggle('hidden', won === false);
   battle = null;
   battlesEnded++;
@@ -705,7 +754,7 @@ function tip(key, text) {
 // Tools come in three groups. With more than a handful available, only one
 // group shows at a time behind tabs (fewer buttons in view); hotkeys and the
 // tutorial switch tabs by themselves.
-const TOOL_GROUPS = [['empire', 'Empire'], ['economy', 'Economy'], ['military', 'Military'], ['fleet', 'Fleet'], ['strikes', 'Strikes']];
+const TOOL_GROUPS = [['empire', 'Command'], ['economy', 'Colony'], ['military', 'Defenses'], ['fleet', 'Voyages'], ['strikes', 'Arsenal']];
 let toolTab = 'economy';
 
 function toolGroups() {
@@ -715,17 +764,19 @@ function toolGroups() {
   const groups = {
     empire: [
       { kind: 'research', id: 'research', key: 'R', label: 'Research', icon: iconURL('t_research', 2) },
-      ability('rally'),
+      ...(f.abilities.includes('rally') ? [ability('rally')] : []),
     ],
     economy: ['habitat', 'extractor', 'starport', 'spire'].map(building),
-    military: ['bastion', 'silo', 'dome'].map(building),
+    military: ['bastion', 'dome'].map(building),
     fleet: [
       { kind: 'dropship', id: 'dropship', key: '6', label: 'Dropship', icon: iconURL('t_dropship', 2) },
       { kind: 'ship', id: 'ship', key: '0', label: 'Battleship', icon: iconURL('t_ship', 2) },
     ],
     strikes: [
-      ...Object.entries(STRIKES).map(([id, s]) => ({ kind: 'weapon', id, key: s.key, label: s.label, icon: iconURL(`t_${id}`, 2) })),
-      ability('strike'), ability('emp'),
+      building('silo'),
+      ...Object.entries(STRIKES).filter(([id, s]) => !s.shop || (f.arsenal || []).includes(id)).map(([id, s]) => ({ kind: 'weapon', id, key: s.key, label: s.label, icon: iconURL(`t_${id}`, 2) })),
+      ...['strike', 'emp'].filter(id => f.abilities.includes(id)).map(ability),
+      ...(config(battle).tutorialWorld ? [] : [{ kind: 'bazaar', id: 'bazaar', key: 'I', label: 'Bazaar', icon: iconURL('shop', 2) }]),
     ],
   };
   // Only this world's tools (spec U4).
@@ -877,6 +928,9 @@ function bindDrag() {
 function worldHasTool(id) {
   const cfg = battle && config(battle);
   const list = cfg && (cfg.tools || WORLD_TOOLS[cfg.id]);
+  // What you bought goes with you to every world.
+  if (id === 'bazaar' || STRIKES[id]?.shop || (ABILITIES[id] && battle.factions[PLAYER].abilities.includes(id))) return !cfg?.tutorialWorld || !!ABILITIES[id];
+  if (cfg && STRIKES[id] && !list?.includes(id) && list) return false;
   return (!list || list.includes(id)) && toolRevealed(id);
 }
 
@@ -923,7 +977,7 @@ function revealTools() {
 function toolUnlocked(kind, id) {
   if (!worldHasTool(id)) return false;
   const open = tutorialUnlocked(battle);
-  if (!open) return true;
+  if (!open || kind === 'bazaar') return true;
   if (kind === 'ability' && !battle.factions[PLAYER].abilities.includes(id)) return false;
   return open.has(kind === 'build' ? id : kind === 'ability' ? 'abilities' : kind);
 }
@@ -934,6 +988,7 @@ function activateTool(kind, id) {
   if (!toolUnlocked(kind, id)) { sfx.error(); toast('That unlocks later in the tutorial.', 'bad', 2000); return; }
   sfx.click();
   if (kind === 'research') { openResearch(); return; }
+  if (kind === 'bazaar') { openBazaar(); return; }
   if (kind === 'ability' && !battle.factions[PLAYER].abilities.includes(id)) { toast(REASONS.locked, 'bad', 2500); return; }
   if (armed && armed.kind === kind && armed.id === id) { armed = null; return; }
   armed = { kind, id };
@@ -1075,7 +1130,7 @@ const STAT_TIPS = {
   energy: f => `<b>Energy</b><br>Powers abilities (7, 8, 9). +${income(battle, f).energy.toFixed(1)}/s from vents and other sites.`,
   exotic: f => `<b>Exotic matter</b><br>Spend on research (R). +${income(battle, f).exotic.toFixed(1)}/s from Research Spires.`,
   land: f => `<b>Land</b><br>${fmt(f.tiles)} tiles, ${((f.tiles / world(battle).landCount) * 100).toFixed(1)}% of the planet. More land means a higher troop cap and more minerals.`,
-  ratio: f => `<b>Attack ratio</b><br>Share of your army sent with each attack: now ${fmt(f.troops * ratio)} troops. <kbd>${keyLabel('BracketLeft')}</kbd> <kbd>${keyLabel('BracketRight')}</kbd> adjust it.`,
+  ratio: f => `<b>Invasion force</b><br>Share of your army each click commits: now ${fmt(f.troops * ratio)} troops. They fight until none are left or the nation is fully conquered. <kbd>${keyLabel('BracketLeft')}</kbd> <kbd>${keyLabel('BracketRight')}</kbd> adjust it.`,
 };
 
 // The tool tooltip below its headline (see TIP_FNS.tool).
@@ -1084,9 +1139,10 @@ function toolTipBody(kind, id, f) {
     const b = BUILDINGS[id], c = buildCost(battle, PLAYER, id);
     return `<b>${esc(b.name)}</b> <kbd>${b.key}</kbd><br>${esc(b.desc)}<br><span class="${f.minerals >= c ? 'ok' : 'no'}">Cost ${fmt(c)} minerals</span> (you have ${fmt(f.minerals)}). Each one you own costs more.<br><span class="dim">Use it on one of your own ${esc(b.name)}s to upgrade it (up to level 3).</span>`;
   }
+  if (kind === 'bazaar') return '<b>Void Bazaar</b> <kbd>I</kbd><br>More missiles, orbital strikes and powers, for coins or ads. The battle waits while you shop.';
   if (kind === 'weapon') {
     const s = STRIKES[id];
-    return `<b>${esc(s.name)}</b> <kbd>${s.key}</kbd><br>${esc(s.desc)}<br>Cost ${s.minerals} minerals${s.energy ? ` + ${s.energy} energy` : ''}. Reload ${s.reload} s. Launch Hive level ${s.level}.<br><span class="dim">Scorched land belongs to no one: march in before your rival does. Shield Domes can shoot strikes down.</span>`;
+    return `<b>${esc(s.name)}</b> <kbd>${s.key}</kbd><br>${esc(s.desc)}<br>Cost ${s.minerals} minerals${s.energy ? ` + ${s.energy} energy` : ''}. ${s.orbital ? `Recharge ${s.reload} s. Fired from orbit: no Launch Hive needed.` : `Reload ${s.reload} s. Launch Hive level ${s.level}.`}<br><span class="dim">Scorched land belongs to no one: march in before your rival does. Shield Domes can shoot strikes down.</span>`;
   }
   if (kind === 'dropship') return `<b>Expedition</b> <kbd>6</kbd><br>Send your attack ratio of troops to land anywhere, even across the sea. Launches from your fastest coast; each Starport level makes it 40% faster.${canDropship(battle) ? '' : ' <span class="no">You hold no coast.</span>'}<br>Cost ${DROPSHIP_COST} minerals. Clicking land on another continent sends one automatically.`;
   if (kind === 'ship') {
@@ -1096,7 +1152,7 @@ function toolTipBody(kind, id, f) {
   if (kind === 'research') return `<b>Research</b> <kbd>R</kbd><br>Spend exotic matter on upgrades that last this battle. You have ${fmt(f.exotic)} exotic.`;
   const a = ABILITIES[id], u = UPGRADES.find(x => x.id === id);
   const owned = f.abilities.includes(id);
-  return `<b>${esc(a.name)}</b> <kbd>${a.key}</kbd><br>${esc(u.desc.replace(/^Ability: (.)/, (_, c) => c.toUpperCase()))}<br>Cooldown ${Math.round(a.cooldown * (f.cooldown || 1))}s.${owned ? '' : ' <span class="no">Unlock it in Command upgrades.</span>'}`;
+  return `<b>${esc(a.name)}</b> <kbd>${a.key}</kbd><br>${esc(u.desc.replace(/^Ability: (.)/, (_, c) => c.toUpperCase()))}<br>Cooldown ${Math.round(a.cooldown * (f.cooldown || 1))}s.${owned ? '' : ' <span class="no">Unlock it in Void Bazaar.</span>'}`;
 }
 
 const TIP_FNS = {
@@ -1434,13 +1490,13 @@ function battleEnded(n) {
   const key = out ? `out${other}` : `in${other}`;
   let text, cls;
   if (out) {
-    text = n.retreat ? `Retreated from ${name}: ${fmt(n.returned)} came home` : n.won ? `Won vs ${name}: ${fmt(n.returned)} survivors returned` : `Stalled vs ${name}: ${fmt(n.returned)} returned`;
-    cls = n.won && !n.retreat ? 'won' : 'lost';
+    text = n.retreat ? `Retreated from ${name}: ${fmt(n.returned)} came home` : n.won ? `${name} fully conquered: ${fmt(n.returned)} come home` : `All in on ${name}: took ${fmt(n.conquered)} land, killed ${fmt(n.killed)}`;
+    cls = n.conquered > 0 && !n.retreat ? 'won' : 'lost';
     if (n.returned > 0 && n.x !== null) {
       // Only a sizeable return earns a floating number; small ones would clutter the map.
       if (n.returned >= Math.max(20, battle.factions[PLAYER].troops * 0.02)) renderer.pop(n.x, n.y, `+${fmt(n.returned)} returned`, '#7fe8ff');
       const cap = capitalOf(battle, PLAYER);
-      if (cap) renderer.march(n.x, n.y, cap.x, cap.y, battle.factions[PLAYER].color);
+      if (cap) renderer.march(n.x, n.y, cap.x, cap.y, battle.factions[PLAYER].color, 5, battle.factions[PLAYER].species);
       const row = $('#st-troops').closest('.stat');
       row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
     }
@@ -1451,6 +1507,9 @@ function battleEnded(n) {
   finishedBattles = finishedBattles.filter(f => f.key !== key);
   finishedBattles.push({ key, text, cls, until: performance.now() + 3000 });
 }
+
+// Two soldiers trading blows in the battle row (CSS moves them).
+const fighter = (f, side) => { const s = f.species || 'terran'; return hasArt(`a_${s}_0`) ? `<span class="fighter ${side}">${[0, 2].map(k => `<img class="p${k}" src="${artURL(`a_${s}_${k}`, f.color, 96)}" alt="">`).join('')}</span>` : ''; };
 
 function updateBattles() {
   const box = $('#battles'), chip = $('#battles-chip');
@@ -1473,13 +1532,19 @@ function updateBattles() {
     const share = g.theirs === null ? 1 : g.mine / Math.max(1, g.mine + g.theirs);
     return `<div class="brow ${g.out ? 'out' : 'in'}" data-key="${g.key}">
       <div class="line"><span class="who" style="color:${me.color}">${esc(me.name)}</span><b>${fmt(g.mine)}</b><img class="vs" src="${iconURL('attack', 2)}" alt="vs"><b>${g.theirs === null ? '—' : fmt(g.theirs)}</b><span class="who" style="color:${f ? f.color : 'var(--muted)'}">${esc(theirName)}</span>${g.out ? `<button class="btn small retreat" data-retreat="${g.other}" data-tip="Recall this attack: survivors come home minus 25%.">Retreat</button>` : '<span class="tag">INCOMING</span>'}</div>
-      <div class="bbar"><i style="width:${(share * 100).toFixed(0)}%;background:${me.color}"></i></div></div>`;
+      ${f && !smallScreen() ? `<div class="clash">${fighter(me, 'l')}<i class="spark"></i>${fighter(f, 'r')}</div>` : ''}<div class="bbar"><i style="width:${(share * 100).toFixed(0)}%;background:${me.color}"></i></div></div>`;
   });
   const cut = smallScreen() ? 2 : 4;
   if (groups.length > cut) rows.push(`<div class="more">+${groups.length - cut} more</div>`);
   for (const f of finishedBattles) rows.push(`<div class="brow done ${f.cls}${f.until - now < 800 ? ' fade' : ''}">${esc(f.text)}</div>`);
   const html = rows.join('');
-  if (html !== battlesKey) { battlesKey = html; box.innerHTML = html; }
+  // Only the numbers change most of the time: keep the fighters' animation running.
+  const shape = html.replace(/<b>[^<]*<\/b>/g, '<b></b>').replace(/width:\d+%/g, '');
+  if (shape !== battlesKey) { battlesKey = shape; box.innerHTML = html; } else if (box.innerHTML !== html) {
+    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    const a = box.querySelectorAll('.line b, .bbar i'), b = tmp.querySelectorAll('.line b, .bbar i');
+    a.forEach((el, k) => { if (!b[k]) return; if (el.tagName === 'B') { if (el.textContent !== b[k].textContent) el.textContent = b[k].textContent; } else el.style.cssText = b[k].style.cssText; });
+  }
 }
 
 function initBattlePanel() {
@@ -1867,7 +1932,7 @@ function processNotices() {
         const o = cfg.objectives.find(x => x.id === n.id);
         goalDone('Goal complete'); sfx.objective();
         const cap = capitalOf(battle, PLAYER) || homeCapital(battle, PLAYER);
-        if (cap) renderer.pop(cap.x, cap.y - 3, `+${o.reward} cores`, '#ffd25e');
+        if (cap) renderer.pop(cap.x, cap.y - 3, `+${o.reward} coins`, '#ffd25e');
         break;
       }
       case 'eventStart':
@@ -1923,14 +1988,14 @@ function processNotices() {
       case 'strike': renderer.strikes.beam(n.x, n.y, 7 * mapScale(battle)); sfx.blast(); break;
       case 'emp': renderer.strikes.emp(n.x, n.y, 10 * mapScale(battle)); sfx.zap(); break;
       case 'launch':
-        if (n.owner === PLAYER) { sfx[n.strike === 'raid' ? 'saucers' : 'launch'](); news(`${esc(STRIKES[n.strike].name)} launched at ${fname(n.target)}`, 'good'); }
+        if (n.owner === PLAYER) { sfx[['raid', 'abduct'].includes(n.strike) ? 'saucers' : ['lance', 'meteor'].includes(n.strike) ? 'nova' : 'launch'](); news(`${esc(STRIKES[n.strike].name)} launched at ${fname(n.target)}`, 'good'); }
         else if (n.target === PLAYER) { sfx.alarm(); banner('Incoming strike', `${battle.factions[n.owner].name} launched a ${STRIKES[n.strike].name}`); news(`${fname(n.owner)} fired a ${esc(STRIKES[n.strike].name)} at you!`, 'bad'); }
         break;
       case 'singularity': sfx.nova(); break;
       case 'blast':
         renderer.strikes.blast(n.strike, n.x, n.y, n.r);
         sfx[n.strike === 'nova' ? 'crash' : 'blast']();
-        if (n.owner === PLAYER && n.killed >= 1) renderer.pop(n.x, n.y - 4, `-${fmt(n.killed)} troops`, '#ffd25e');
+        if (n.owner === PLAYER && n.killed >= 1) renderer.pop(n.x, n.y - 4, `-${fmt(n.killed)}${STRIKES[n.strike].hits || n.strike === 'raid' ? '' : ' troops'}`, '#ffd25e');
         if (n.mine >= 1) renderer.pop(n.x, n.y - 4, `-${fmt(n.mine)} troops`, '#ff6b5e');
         if (n.razed && n.owner === PLAYER) news(`${n.razed} enemy building${n.razed > 1 ? 's' : ''} destroyed`, 'good');
         break;
@@ -1938,6 +2003,15 @@ function processNotices() {
         renderer.strikes.zap(n.x, n.y, n.tx, n.ty, n.id); sfx.zap();
         if (n.by === PLAYER) { toast('Your Shield Dome shot down an incoming strike.', 'good', 2600); news('Shield Dome: strike shot down', 'good'); }
         else if (n.owner === PLAYER) toast(`${esc(battle.factions[n.by].name)}'s Shield Dome shot your strike down. It is recharging: strike again.`, 'bad', 3500);
+        break;
+      case 'losses':
+        // Every fight shows what it costs them (gold) or you (red).
+        if (n.target === PLAYER) renderer.pop(n.x, n.y - 2, `-${fmt(n.n)}`, '#ff6b5e');
+        else renderer.pop(n.x, n.y - 2, `-${fmt(n.n)} ${battle.factions[n.target].name}`, '#ffd25e');
+        break;
+      case 'abducted':
+        renderer.pop(n.x, n.y - 6, `+${fmt(n.troops)} abducted`, '#a8ff8a');
+        news(`${fmt(n.troops)} troops abducted from ${fname(n.target)}`, 'good');
         break;
       case 'surrender':
         news(`${fname(n.faction)} surrendered to ${n.by === PLAYER ? 'you' : fname(n.by)}`, n.by === PLAYER ? 'good' : '');
@@ -2091,7 +2165,7 @@ function clickTile(i) {
     if (res.ok) {
       renderer.strikes.lock(x, y);
       const cap = capitalOf(battle, PLAYER);
-      if (cap && !res.expedition) { const to = nearestBorder(i) || { x, y }; renderer.march(cap.x, cap.y, to.x, to.y, battle.factions[PLAYER].color, 9); }
+      if (cap && !res.expedition) { const to = nearestBorder(i) || { x, y }; renderer.march(cap.x, cap.y, to.x, to.y, battle.factions[PLAYER].color, 9, battle.factions[PLAYER].species); }
     }
     if (res.ok) { sfx.attack(); renderer.pop(x, y, `-${fmt(res.sent)}`, '#ffe9a8'); if (res.aim) renderer.aim(res.aim.x0, res.aim.y0, res.aim.x1, res.aim.y1, '#fff2a8'); tip('ratio', 'Troops regrow fastest when your army is well below its cap. Big attacks are not wasted.'); }
   }
@@ -2119,8 +2193,8 @@ function strikeAim() {
   const ok = !!o && o !== PLAYER && !isAllied(battle, PLAYER, o);
   if (armed.kind === 'ability' && armed.id !== 'rally') return { x, y, r: (armed.id === 'emp' ? 10 : 7) * mapScale(battle), ok: armed.id === 'emp' || ok };
   if (armed.kind !== 'weapon') return null;
-  const src = strikeSource(battle, PLAYER, armed.id, x, y).hive;
-  const aim = { x, y, r: strikeRadius(battle, armed.id), ok: ok && !!src, from: src, flat: armed.id === 'raid' };
+  const from = strikeSource(battle, PLAYER, armed.id, x, y), src = from.hive, spread = STRIKES[armed.id].spread;
+  const aim = { x, y, r: spread ? spread * mapScale(battle) : strikeRadius(battle, armed.id), ok: ok && !!(src || from.orbital), from: src, flat: armed.id === 'raid' };
   if (src && armed.id === 'raid') { const s = { x0: src.x, y0: src.y, x1: x, y1: y, dist: Math.max(1, Math.hypot(x - src.x, y - src.y)) }; aim.points = Array.from({ length: STRIKES.raid.bombs }, (_, k) => bombPoint(battle, s, k)); }
   return aim;
 }
@@ -2309,12 +2383,19 @@ function frame(ts) {
 // ---------- Wiring ----------
 
 async function init() {
+  const art = loadArt();
   await initPlatform();
+  await art;
   loadingStart();
   storage = platformStorage();
   campaign = loadCampaign(storage) || null;
+  // Battles saved before the packed worlds play by the old rules: drop them.
+  if (campaign) for (const k of ['campaign', 'skirmish']) if (campaign.saves[k] && !campaign.saves[k].packed) campaign.saves[k] = null;
   const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (campaign && prefersReduced && !campaign.settings.motion) campaign.settings.motion = true;
+  // Testing off the portal: ?coins=500 adds coins once per visit.
+  const gift = platformActive() ? 0 : Math.min(5000, Number(new window.URLSearchParams(window.location.search).get('coins')) || 0);
+  if (gift) { campaign = campaign || newCampaign(); campaign.cores += gift; }
   setSound(campaign ? campaign.settings.sound : true);
   if (campaign) setVolumes(campaign.settings.volume);
   onAudioSettings(setPortalMute);
@@ -2360,11 +2441,13 @@ async function init() {
   $('#btn-resume-title').onclick = () => { sfx.click(); resumeBattle(); };
   $('#btn-reinforce').onclick = watchReinforce;
   $('#btn-continue').onclick = () => { if (!campaign) { campaign = newCampaign(); persist(); } sfx.click(); show('campaign'); };
+  $('#btn-bazaar').onclick = () => { if (!campaign) { campaign = newCampaign(); persist(); } sfx.click(); $('#screen-upgrades [data-nav]').dataset.nav = 'title'; $('#screen-upgrades [data-nav]').textContent = '< Menu'; show('upgrades'); };
+  $('#btn-bazaar-close').onclick = () => { $('#overlay-bazaar').classList.add('hidden'); resumeUnlessPaused(); };
   $('#btn-tutorial').onclick = () => show('tutorial');
   $('#btn-skirmish').onclick = () => { if (!campaign) { campaign = newCampaign(); persist(); } show('skirmish'); };
   $('#btn-skirmish-reroll').onclick = () => { skirmishSeed = 1 + Math.floor(Math.random() * 99999); $('#skirmish-seed').value = skirmishSeed; };
   $('#btn-new').onclick = async () => {
-    if (!(await confirmBox('Start a new game? Your campaign progress, upgrades, cores and any saved battle will be lost.'))) return;
+    if (!(await confirmBox('Start a new game? Your campaign progress, upgrades, coins and any saved battle will be lost.'))) return;
     const settings = campaign?.settings;
     campaign = newCampaign();
     if (settings) campaign.settings = settings; // keep sound, colour and accessibility choices
@@ -2372,7 +2455,7 @@ async function init() {
     launch({ configId: PLANETS[0].id });
   };
   $('#btn-resume-campaign').onclick = () => resumeBattle(campaign.saves.campaign);
-  $('#btn-upgrades').onclick = () => show('upgrades');
+  $('#btn-upgrades').onclick = () => { $('#screen-upgrades [data-nav]').dataset.nav = 'campaign'; $('#screen-upgrades [data-nav]').textContent = '< Campaign'; show('upgrades'); };
   // One difficulty setting, offered on both the campaign and skirmish screens.
   for (const id of ['#sel-difficulty', '#skirmish-difficulty']) $(id).onchange = e => { campaign.settings.difficulty = e.target.value; persist(); };
   $('#btn-reset').onclick = async () => { if (await confirmBox('Reset the whole campaign? Every conquered world, upgrade and Stellar Core is lost. This cannot be undone.', 'Reset everything', 'Keep my campaign')) { campaign = newCampaign(); persist(); renderCampaign(); } };
@@ -2445,7 +2528,8 @@ async function init() {
         break;
       }
       case 'research': activateTool('research', 'research'); break;
-      case 'tool': if (worldHasTool(act.id)) activateTool(BUILDINGS[act.id] ? 'build' : 'weapon', act.id); break;
+      case 'bazaar': if (!config(battle).tutorialWorld) openBazaar(); break;
+      case 'tool': if (worldHasTool(act.id) && (!STRIKES[act.id]?.shop || battle.factions[PLAYER].arsenal?.includes(act.id))) activateTool(BUILDINGS[act.id] ? 'build' : 'weapon', act.id); break;
       case 'pause': togglePause(); break;
       case 'cancel': if (drag?.active) dragEndedAt = performance.now(); drag = null; armed = null; inspectTile = -1; closeRadial(); break;
       case 'board': $('#btn-board').click(); break;

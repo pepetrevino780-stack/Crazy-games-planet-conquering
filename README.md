@@ -32,6 +32,14 @@ npm start            # http://localhost:8080
 - **Battle screen:** resource bar, ranking, war log and the arsenal in labelled groups; every civilization has its own sigil (`js/art/sigils.js`).
 - Balance probe for packed worlds: `node tools/packedbot.js vulkara 3 600`.
 
+### 3D art, species and the Void Bazaar
+
+- **Art:** every building, capital, unit, alien, weapon, icon and piece of scenery is modelled in 3D in `tools/art3d/models.js` and rendered to `assets/art/*.webp`. To change one: `npm i three@0.170` in any folder, `node tools/art3d/render.cjs <that folder> <out>`, then `python3 tools/art3d/pack.py <out>`. `js/art/hd.js` tints and draws them.
+- **All-in attacks:** a click commits its troops until none are left. They besiege what they cannot storm; only a fully conquered nation sends leftovers home. Every fight kills defenders, and nations under attack recruit slowly.
+- **Species** (`CIVS` in `js/progression.js`): eight, each with its own soldiers and buffs. Rival nations get one too (looks only).
+- **Void Bazaar:** species, six extra weapons (Swarm Rockets, Cryo Bomb, Spore Pod, Solar Lance, Meteor Storm, Mass Abduction) and powers, for coins or by watching ads. Opens from the title or mid-battle (`I`).
+- **Coins:** every match pays by result and ranking (`rankCoins`). Off the portal, `?coins=500` adds coins for testing.
+
 ### How it plays
 
 1. **Land.** Click open ground on the main continent to choose your landing site. You have 10 seconds; if you don't choose, you land automatically.

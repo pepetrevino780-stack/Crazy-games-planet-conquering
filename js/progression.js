@@ -1,6 +1,7 @@
 // Permanent progression: rewards, upgrades, civilizations and the save file.
 import { PLANETS, SKIRMISH_MODES } from './campaign.js';
 import { THEME_IDS } from './world/themes.js';
+import { STRIKES, SHOP_STRIKES } from './sim/strikes.js';
 
 export const SAVE_KEY = 'planet-conquest-campaign';
 export const SAVE_VERSION = 1;
@@ -18,11 +19,16 @@ export const UPGRADES = [
 ];
 
 export const CIVS = [
-  { id: 'terran', name: 'Terran Coalition', desc: 'Balanced and adaptable.', cost: 0, color: '#3fd0ff', mods: {} },
-  { id: 'kryll', name: 'Kryll Hive', desc: '+15% production, -5% defense.', cost: 40, color: '#3fe0c0', mods: { growth: 1.15, def: 0.95 } },
-  { id: 'vexari', name: 'Vexari Ascendancy', desc: '+12% attack strength, attacks advance 20% faster, -10% troop growth.', cost: 50, color: '#4f8bff', mods: { atk: 1.12, speed: 1.2, growth: 0.9 } },
-  { id: 'lumen', name: 'Lumen Wardens', desc: '+18% defense, abilities recharge 25% faster.', cost: 60, color: '#9ae8ff', mods: { def: 1.18, cooldown: 0.75 } },
+  { id: 'terran', name: 'The Greys', kind: 'Classic grey', desc: 'Big heads, bigger plans. Balanced: no strengths, no weaknesses.', buffs: ['Balanced'], cost: 0, ads: 0, color: '#3fd0ff', mods: {} },
+  { id: 'draxid', name: 'Draxid Raiders', kind: 'Reptilian', desc: 'Fast, scaly and always hungry.', buffs: ['+30% attack speed', '-5% defence'], cost: 40, ads: 3, color: '#35d6b0', mods: { speed: 1.3, def: 0.95 } },
+  { id: 'kryll', name: 'Kryll Hive', kind: 'Insectoid, six legs', desc: 'For every one you squash, two more hatch.', buffs: ['+20% troop growth', '-5% defence'], cost: 50, ads: 3, color: '#3fe0c0', mods: { growth: 1.2, def: 0.95 } },
+  { id: 'oculon', name: 'Oculon Watchers', kind: 'Five eyes', desc: 'They see everything, especially your minerals.', buffs: ['+30% minerals', 'Sees enemy attack sizes'], cost: 60, ads: 3, color: '#4fc3ff', mods: { income: 1.3, scouting: 2 } },
+  { id: 'vexari', name: 'Vexari Ascendancy', kind: 'Tentacled', desc: 'Nine arms, all of them armed.', buffs: ['+15% attack', '+10% attack speed', '-5% troop growth'], cost: 75, ads: 4, color: '#4f8bff', mods: { atk: 1.15, speed: 1.1, growth: 0.95 } },
+  { id: 'lumen', name: 'Lumen Wardens', kind: 'Living crystal', desc: 'Older than their star, and just as patient.', buffs: ['+20% defence', 'Orbital strikes recharge 25% faster'], cost: 90, ads: 4, color: '#9ae8ff', mods: { def: 1.2, cooldown: 0.75 } },
+  { id: 'oozari', name: 'Oozari Mass', kind: 'Slime', desc: 'Cut it in half and you have two problems.', buffs: ['+20% max troops', '+8% troop growth'], cost: 110, ads: 5, color: '#5fe0f0', mods: { maxMult: 1.2, growth: 1.08 } },
+  { id: 'gorath', name: 'Gorath Breakers', kind: 'Four arms', desc: 'Two hands for the hammer, two for you.', buffs: ['+25% attack', '-8% attack speed'], cost: 130, ads: 5, color: '#5aa0ff', mods: { atk: 1.25, speed: 0.92 } },
 ];
+export const SPECIES_IDS = CIVS.map(c => c.id);
 
 export const ABILITIES = {
   strike: { name: 'Orbital Strike', cooldown: 45, key: '7' },
@@ -52,6 +58,8 @@ export function newCampaign() {
     // played most recently (the title's Continue).
     saves: { tutorial: null, campaign: null, skirmish: null },
     lastSlot: null,
+    arsenal: [],  // weapons bought in the Bazaar
+    ads: {},      // ads watched so far toward each item
     daily: { date: null, won: false }, // today's daily challenge
   };
 }
@@ -112,6 +120,8 @@ export function normalizeCampaign(raw) {
   // Older saves had a single slot.
   if (okSave(raw.battle)) { c.saves[slotOf(raw.battle.configId)] = raw.battle; c.lastSlot = slotOf(raw.battle.configId); }
   if (SAVE_SLOTS.includes(raw.lastSlot)) c.lastSlot = raw.lastSlot;
+  if (Array.isArray(raw.arsenal)) c.arsenal = SHOP_STRIKES.filter(k => raw.arsenal.includes(k));
+  if (raw.ads && typeof raw.ads === 'object') for (const [k, n] of Object.entries(raw.ads)) if (/^[a-z]{2,12}$/.test(k) && Number.isInteger(n) && n > 0 && n < 20) c.ads[k] = n;
   if (raw.daily && typeof raw.daily.date === 'string') c.daily = { date: raw.daily.date.slice(0, 10), won: !!raw.daily.won };
   return c;
 }
@@ -188,6 +198,49 @@ export function buyUpgrade(campaign, id) {
   return true;
 }
 
+// ---------- The Bazaar ----------
+// Every item (alien species, weapon, ability) can be bought with coins or
+// earned by watching its number of ads; ads watched are kept between visits.
+export function shopItem(id) {
+  const civ = CIVS.find(c => c.id === id);
+  if (civ) return { id, type: 'alien', name: civ.name, coins: civ.cost, ads: civ.ads };
+  if (STRIKES[id]?.shop) return { id, type: 'weapon', name: STRIKES[id].name, ...STRIKES[id].shop };
+  if (ABILITIES[id]) return { id, type: 'ability', name: ABILITIES[id].name, coins: UPGRADES.find(u => u.id === id).costs[0], ads: 3 };
+  return null;
+}
+export function ownsItem(c, id) {
+  return c.civsUnlocked.includes(id) || c.arsenal.includes(id) || (!!ABILITIES[id] && c.upgrades[id] > 0);
+}
+function grant(c, item) {
+  delete c.ads[item.id];
+  if (item.type === 'alien') c.civsUnlocked.push(item.id);
+  else if (item.type === 'weapon') c.arsenal.push(item.id);
+  else c.upgrades[item.id] = 1;
+}
+export function buyItem(c, id) {
+  const item = shopItem(id);
+  if (!item || ownsItem(c, id) || c.cores < item.coins) return false;
+  c.cores -= item.coins;
+  grant(c, item);
+  return true;
+}
+// One ad watched for an item: true when that unlocked it.
+export function creditAd(c, id) {
+  const item = shopItem(id);
+  if (!item || ownsItem(c, id)) return false;
+  c.ads[id] = (c.ads[id] || 0) + 1;
+  if (c.ads[id] < item.ads) return false;
+  grant(c, item);
+  return true;
+}
+
+// Coins for where you finished: every match pays, win or lose.
+export function rankCoins(rank, of, won) {
+  if (won) return rank === 1 ? 15 : rank <= 3 ? 10 : rank <= 10 ? 5 : 2;
+  const outlived = of > 1 ? 1 - (rank - 1) / (of - 1) : 0;
+  return 3 + Math.round(outlived * 17);
+}
+
 export function unlockCiv(campaign, id) {
   const civ = CIVS.find(c => c.id === id);
   if (!civ || campaign.civsUnlocked.includes(id) || campaign.cores < civ.cost) return false;
@@ -229,10 +282,12 @@ export function playerLoadout(campaign) {
     atk: m.atk || 1,
     def: (m.def || 1) * (1 + 0.08 * u.fortify),
     speed: m.speed || 1,
-    income: 1 + 0.25 * u.income,
+    income: (m.income || 1) * (1 + 0.25 * u.income),
+    maxMult: m.maxMult || 1,
+    arsenal: [...(campaign.arsenal || [])],
     cooldown: m.cooldown || 1,
     reserves: u.reserves,
-    scouting: u.scouting,
+    scouting: Math.max(u.scouting, m.scouting || 0),
     abilities: ['strike', 'rally', 'emp'].filter(a => u[a] > 0),
   };
 }
@@ -279,6 +334,11 @@ export function computeRewards(campaign, planet, result) {
     lines.push({ label: 'Lost less than a third of your peak land', value: 5 });
     total += 5;
   }
+  if (result.rank) {
+    const v = rankCoins(result.rank, result.of, true);
+    lines.push({ label: `Finished #${result.rank} of ${result.of}`, value: v });
+    total += v;
+  }
   return { lines, total };
 }
 
@@ -295,9 +355,13 @@ export function applyVictory(campaign, planet, result, rewards) {
   campaign.saves.campaign = null;
 }
 
-export function applyDefeat(campaign, planet) {
+export function applyDefeat(campaign, planet, result = null) {
+  // Losing pays too, by how many rivals you outlived (not for instant exits).
+  const coins = result?.rank && result.time >= 45 ? rankCoins(result.rank, result.of, false) : 0;
+  campaign.cores += coins; campaign.totalEarned += coins;
   if (campaign.planets[planet.id]) campaign.planets[planet.id].defeats += 1;
   campaign.saves.campaign = null;
+  return coins;
 }
 
 // Adaptive assist: each defeat on a planet makes its NPCs slightly slower

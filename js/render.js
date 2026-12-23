@@ -2,13 +2,15 @@
 // so pixels stay crisp. Terrain is painted once; the ownership layer is
 // updated only where tiles changed; everything else is drawn per frame.
 import { paintWorld } from './world/paint.js';
-import { isLand } from './world/themes.js';
+import { isLand, T as TT } from './world/themes.js';
 import { SITE_TYPES } from './campaign.js';
 import { spriteCanvas, spriteCanvasHi, glyphCanvas, spriteAccent, CAPITAL_SPRITE, mixHex, shadeHex } from './art/sprites.js';
 import { backdropCanvas } from './art/backdrop.js';
 import { spawnBattleFx, pushCapped } from './battlefx.js';
 import { StrikeFx } from './strikefx.js';
 import { sigilCanvas } from './art/sigils.js';
+import { drawArt, hasArt } from './art/hd.js';
+import { hash2 } from './world/noise.js';
 import { rt, world, config, borders, siteOwner, isShielded, isPowered, empActive, eventPhase, mapScale, PLAYER } from './sim/core.js';
 
 // Floating numbers stay readable (spec G4: at least 14 px), and freshly
@@ -72,8 +74,41 @@ export class MapRenderer {
     this.labelTime = -10;
     this.particles = []; this.fx = []; this.pops = []; this.shakeT = 0; this.holdOwner = 0; this.landing = 0; this.reveal = null;
     this.strikes.clear(); this.seen = null;
+    this.placeProps();
     for (const s of state.scorch || []) this.strikes.scorch(s.x, s.y, s.r, s.kind);
     this.fit();
+  }
+
+  // Mountains, trees and other scenery, scattered once per world.
+  placeProps() {
+    const w = world(this.state), lin = mapScale(this.state), C = Math.max(4, Math.round(3.6 * lin)), th = this.state.theme;
+    this.props = [];
+    for (let cy = 0; cy * C < this.H; cy++) for (let cx = 0; cx * C < this.W; cx++) {
+      const x = Math.floor(cx * C + hash2(cx, cy, 201) * C), y = Math.floor(cy * C + hash2(cx, cy, 202) * C), t = w.terrain[y * this.W + x], r = hash2(cx, cy, 203);
+      if (x >= this.W || y >= this.H || !isLand(t ?? 0)) continue;
+      const kind = t === TT.MOUNTAIN ? (r < 0.5 ? 'mountain' : '') : t === TT.WILD ? (r < 0.45 ? 'tree' : '') : t === TT.HIGHLAND ? (r < 0.04 ? 'mountain' : r < 0.22 ? 'tree' : '') : t === TT.PLAINS && r < 0.07 ? 'tree' : '';
+      if (kind) this.props.push({ x, y, n: `${kind}_${th}`, s: (kind === 'mountain' ? 0.62 : 0.6) + hash2(cx, cy, 204) * 0.4, f: r * 100 % 2 < 1 });
+    }
+    this.props.sort((a, b) => a.y - b.y);
+  }
+
+  // Sprite scale on the map: grows with the zoom, never too small to read.
+  artScale() { const d = this.dpr, z = this.cam.zoom / d; return Math.max(0.15, Math.min(0.72, z * 0.092)) * d; }
+
+  drawProps(T, now) {
+    const z = this.cam.zoom / this.dpr;
+    if (z < 2.2 || this.simple || !hasArt(`tree_${this.state.theme}`)) return;
+    const s = this.artScale() * 0.8, st = this.state, cw = this.canvas.width, ch = this.canvas.height, m = 60 * this.dpr;
+    const near = [...st.sites, ...st.buildings], clear = 4.4 * mapScale(st);
+    if (!this.propsAt || now - this.propsAt > 0.7 || this.propsN !== near.length) {
+      this.propsAt = now; this.propsN = near.length;
+      this.shownProps = this.props.filter(p => !near.some(b => Math.abs(b.x - p.x) < clear && Math.abs(b.y - p.y) < clear) && !(st.scorch || []).some(c => (c.x - p.x) ** 2 + (c.y - p.y) ** 2 < c.r * c.r));
+    }
+    for (const p of this.shownProps) {
+      const q = T(p.x + 0.5, p.y + 0.5);
+      if (q.x < -m || q.y < -m || q.x > cw + m || q.y > ch + m) continue;
+      drawArt(this.ctx, p.n, '#ffffff', q.x, q.y, s * p.s, p.f);
+    }
   }
 
   landAt(x, y) { return x >= 0 && y >= 0 && x < this.W && y < this.H && isLand(world(this.state).terrain[y * this.W + x]); }
@@ -535,9 +570,16 @@ export class MapRenderer {
   }
 
   // A small column of survivors walking from a front back to the capital.
-  march(x0, y0, x1, y1, color, n = 3) {
+  march(x0, y0, x1, y1, color, n = 3, species = 'terran') {
     const dur = Math.min(1.8, 0.6 + Math.hypot(x1 - x0, y1 - y0) / (60 * mapScale(this.state)));
-    this.marches.push({ x0, y0, x1, y1, color, t: 0, dur, n });
+    this.marches.push({ x0, y0, x1, y1, color, t: 0, dur, n, species });
+  }
+
+  // An alien soldier of its species: pose 0-1 walks, 2 attacks.
+  alien(x, y, s, color, species, pose, flip = false) {
+    const n = `a_${species}_${pose}`;
+    if (!hasArt(n)) return this.walker(Math.round(x), Math.round(y), Math.max(1, Math.round(s * 9)), color, pose);
+    return drawArt(this.ctx, n, color, x, y, s, flip);
   }
 
   // An alien war walker: a domed cockpit in its owner's colour on three legs.
@@ -550,7 +592,6 @@ export class MapRenderer {
 
   drawMarches(T, dt) {
     const d = this.dpr;
-    const u = Math.max(2, Math.round(2 * d));
     this.marches = this.marches.filter(m => (m.t += dt) < m.dur);
     for (const m of this.marches) {
       const L = Math.hypot(m.x1 - m.x0, m.y1 - m.y0) || 1, nx = -(m.y1 - m.y0) / L, ny = (m.x1 - m.x0) / L;
@@ -559,7 +600,7 @@ export class MapRenderer {
         if (f <= 0 || f >= 1) continue;
         const side = ((k % 3) - 1) * 2.4;
         const p = T(m.x0 + 0.5 + (m.x1 - m.x0) * f + nx * side, m.y0 + 0.5 + (m.y1 - m.y0) * f + ny * side);
-        this.walker(Math.round(p.x), Math.round(p.y), u, m.color, Math.floor(m.t * 12 + k));
+        this.alien(p.x, p.y - Math.abs(Math.sin(m.t * 11 + k)) * 3 * d, this.artScale() * 0.62, m.color, m.species, Math.floor(m.t * 9 + k) % 2, m.x1 < m.x0);
       }
     }
   }
@@ -621,7 +662,8 @@ export class MapRenderer {
       const spr = spriteCanvas('fleet', f.color);
       const sc = Math.max(1, Math.round((z / 2) * (f.small ? 1 : 2)));
       const p = T(sx + 0.5, sy + 0.5);
-      ctx.drawImage(spr, Math.round(p.x - (spr.width * sc) / 2), Math.round(p.y - (spr.height * sc) / 2), spr.width * sc, spr.height * sc);
+      if (hasArt('fleet')) drawArt(ctx, 'fleet', f.color, p.x, p.y, this.artScale() * (f.small ? 1 : 2));
+      else ctx.drawImage(spr, Math.round(p.x - (spr.width * sc) / 2), Math.round(p.y - (spr.height * sc) / 2), spr.width * sc, spr.height * sc);
       // Target marker on the ground.
       this.dotCircle(T(f.x + 0.5, f.y + 0.5), (f.small ? 3 : 6) * z * (1 - k * 0.6), '#ffe066', Math.max(1, d));
     }
@@ -834,8 +876,16 @@ export class MapRenderer {
     // Lights blink out of step with each other.
     const frameAt = (x, y) => (motion ? Math.floor(now * 2 + ((x * 7 + y * 13) % 10) / 10) % 2 : 0);
     this.drawRails(T, z, now, motion, near);
+    const as = this.artScale();
+    this.drawProps(T, now);
     const drawStructure = (name, x, y, color, opts = {}) => {
       const p = T(x + 0.5, y + 0.5);
+      if (hasArt(name)) {
+        const k = Math.min(1, opts.rise ?? 1), s = as * (opts.big || 1) * (k < 1 ? 0.35 + 0.65 * (1 - (1 - k) ** 3) * (1 + 0.25 * Math.sin(k * Math.PI)) : 1);
+        const e = drawArt(ctx, name, color, p.x, p.y, s);
+        if (opts.level > 1 && near) this.levelTag(Math.round(p.x - 62 * s), Math.round(p.y - 62 * s), opts.level);
+        return { p: { x: p.x, y: p.y + e.h * 0.2 }, w: Math.min(e.w, 150 * s), h: e.ay * 0.9 };
+      }
       if (!near) return this.drawBadge(p, opts.badge || 'site', color, spriteAccent(name), opts.level);
       const spr = spriteCanvasHi(name, color, frameAt(x, y));
       const w = spr.width * ps, h = spr.height * ps;
@@ -886,7 +936,7 @@ export class MapRenderer {
       const color = so ? st.factions[so].color : NEUTRAL;
       if (this.landing && so === this.landing) continue;
       let name = s.type;
-      if (s.type === 'capital') name = s.id === 'enemy-capital' ? CAPITAL_SPRITE[st.theme] : s.id === 'player-capital' ? 'fortress' : 'normal';
+      if (s.type === 'capital') name = s.id === 'enemy-capital' ? CAPITAL_SPRITE[st.theme] : s.id === 'player-capital' ? 'fortress' : ['normal', 'normal', 'normal', 'normal_2', 'normal_2', 'normal_3'][st.factions[s.faction]?.tier || 1];
       const r = drawStructure(name, s.x, s.y, color, { badge: s.type === 'capital' || s.type === 'citadel' ? 'capital' : 'site' });
       if (empActive(st, s)) {
         ctx.strokeStyle = '#7fd8ff'; ctx.lineWidth = Math.max(1, d);
@@ -912,6 +962,7 @@ export class MapRenderer {
       }
     }
     const drawSprite = (name, x, y, color) => {
+      if (hasArt(name)) { const q = T(x + 0.5, y + 0.5); drawArt(ctx, name, color, q.x, q.y, as * 1.1); return; }
       const spr = spriteCanvas(name, color);
       const p = T(x + 0.5, y + 0.5);
       ctx.drawImage(spr, Math.round(p.x - (spr.width * sc) / 2), Math.round(p.y - (spr.height * sc) / 2), spr.width * sc, spr.height * sc);
@@ -939,6 +990,7 @@ export class MapRenderer {
     // Battleships with a hit-point bar; shells in flight.
     for (const sh of st.ships || []) {
       // Never smaller than a badge, and bigger up close.
+      const hd = hasArt('ship');
       const spr = spriteCanvas('ship', st.factions[sh.owner].color), ss = Math.max(Math.round(3 * d), sc, Math.round(z * 0.75));
       const sp = T(sh.x + 0.5, sh.y + 0.5);
       const sw = spr.width * ss, shh = spr.height * ss;
@@ -953,9 +1005,10 @@ export class MapRenderer {
           ctx.fillRect(Math.round(q.x - u / 2), Math.round(q.y + shh * 0.2), u, u);
         }
       }
+      if (hd) drawArt(ctx, 'ship', st.factions[sh.owner].color, sp.x, sp.y, as * 1.15, wp && wp.x < sh.x);
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(Math.round(sp.x - sw / 2) + ss, Math.round(sp.y + shh / 2 - ss), sw - ss, ss * 2);
-      ctx.drawImage(spr, Math.round(sp.x - sw / 2), Math.round(sp.y - shh / 2), sw, shh);
+      if (!hd) ctx.fillRect(Math.round(sp.x - sw / 2) + ss, Math.round(sp.y + shh / 2 - ss), sw - ss, ss * 2);
+      if (!hd) ctx.drawImage(spr, Math.round(sp.x - sw / 2), Math.round(sp.y - shh / 2), sw, shh);
       if (sh.hp < 100) {
         const bw = Math.max(Math.round(12 * d), Math.round(sw * 0.8)), bh = Math.max(2, Math.round(2 * d));
         const by = Math.round(sp.y - shh / 2 - 4 * d);
@@ -1004,7 +1057,10 @@ export class MapRenderer {
       if (q.x < -20 || q.y < -20 || q.x > cw + 20 || q.y > chh + 20) continue;
       const qx = Math.round(q.x), qy = Math.round(q.y);
       if (p.kind === 'soldier') {
-        this.walker(qx, qy, Math.max(1, Math.round(u * 0.8)), p.color, Math.floor(p.life * 12));
+        // They run up, then strike for the last third of their time.
+        const hit = p.life < p.max * 0.45;
+        if (hit) { p.vx *= 0.8; p.vy *= 0.8; }
+        this.alien(q.x, q.y - (hit ? 0 : Math.abs(Math.sin(p.life * 16)) * 2.5 * d), this.artScale() * 0.55 * (hit ? 1.12 : 1), p.color, p.species || 'terran', hit ? 2 : Math.floor(p.life * 9) % 2, p.flip);
       } else if (p.kind === 'bolt') {
         // A laser bolt from the walker into the defenders.
         const e = T(p.x1, p.y1);

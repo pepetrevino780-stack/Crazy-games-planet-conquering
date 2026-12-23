@@ -7,6 +7,28 @@
 //   l  blinking light  m/n  dark / light metal   g  glass
 // Icons use the same grammar with a fixed per-icon colour set.
 
+import { iconArt, artURL } from './hd.js';
+
+// Smooth onboarding pictures (hands, mouse), drawn as vectors.
+const GESTURES = {
+  mouse: g => { g.r(18, 6, 28, 50, 14, '#e8ecf8'); g.p('M32 6h0a14 14 0 0 0-14 14v8h14z', '#ffd25e'); g.p('M32 6v22M18 28h28', null, '#2a2348'); },
+  wheel: g => { g.r(18, 6, 28, 50, 14, '#e8ecf8'); g.p('M18 28h28', null, '#2a2348'); g.r(28, 12, 8, 14, 4, '#ffd25e'); },
+  hand: g => g.p('M24 34V12a4.500 4.500 0 0 1 9 0v16l15 4a7 7 0 0 1 5 8l-3 12a9 9 0 0 1-9 7H30a10 10 0 0 1-8-4L10 40a4.500 4.500 0 0 1 7-6l7 6z', '#ffe2c4'),
+  drag: g => { GESTURES.hand(g); g.p('M42 14h16m-6-6l6 6-6 6', null, '#ffd25e', 4); },
+  eye: g => { g.p('M4 32Q32 6 60 32Q32 58 4 32z', '#f4f7ff'); g.c(32, 32, 11, '#3fd0ff'); g.c(32, 32, 5, '#140c28'); g.c(36, 28, 2.500, '#fff'); },
+  slider: g => { g.r(4, 28, 56, 8, 4, '#38f5c0'); g.c(38, 32, 11, '#ffd25e'); },
+};
+function gestureURL(name) {
+  const key = 'g' + name;
+  if (iconCache.has(key)) return iconCache.get(key);
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'); x.scale(2, 2); x.lineJoin = x.lineCap = 'round';
+  const done = (path, fill, line, w) => { if (fill) { x.strokeStyle = '#1a1030'; x.lineWidth = 5; x.stroke(path); x.fillStyle = fill; x.fill(path); } if (line) { x.strokeStyle = line; x.lineWidth = w || 3; x.stroke(path); } };
+  GESTURES[name]({ p: (d, f, l, w) => done(new window.Path2D(d), f, l, w), r: (a, b, w, h, r, f) => { const p = new window.Path2D(); p.roundRect(a, b, w, h, r); done(p, f); }, c: (a, b, r, f) => { const p = new window.Path2D(); p.arc(a, b, r, 0, 7); done(p, f); } });
+  iconCache.set(key, c.toDataURL());
+  return iconCache.get(key);
+}
+
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const toHex = ([r, g, b]) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 export const shadeHex = (h, k) => toHex(hex(h).map(v => v * k));
@@ -454,6 +476,9 @@ const iconCache = new Map();
 
 // PNG data URL for an icon at an integer scale (for <img> in the HUD).
 export function iconURL(name, scale = 3) {
+  const art = iconArt(name);
+  if (art) return artURL(art);
+  if (GESTURES[name] && typeof document !== 'undefined') return gestureURL(name);
   const key = name + scale;
   if (iconCache.has(key)) return iconCache.get(key);
   const def = ICONS[name];

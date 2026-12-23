@@ -2,7 +2,8 @@
 // squadrons and their bombs, the singularity, orbital beams, EMP arcs, drop
 // pods and Shield Dome interceptions. Cosmetic only: positions of flights come
 // from the simulation (sim/strikes.js), the rest is timed here.
-import { STRIKES } from './sim/strikes.js';
+import { STRIKES, impactsOf } from './sim/strikes.js';
+import { artAt, drawArt } from './art/hd.js';
 import { mapScale, PLAYER } from './sim/core.js';
 import { hash2 } from './world/noise.js';
 
@@ -11,6 +12,11 @@ export const FIRE = {
   missile: ['#ffffff', '#c8fff0', '#38f5c0', '#0f9a90', '#20303c'],
   raid: ['#ffffff', '#ffe3ff', '#d06bff', '#6a2fc0', '#2a2140'],
   nova: ['#ffffff', '#ffd0f4', '#ff4fc0', '#7a1a9a', '#1c1030'],
+  cluster: ['#ffffff', '#fff0b0', '#ff9a2e', '#d8401a', '#33242a'],
+  cryo: ['#ffffff', '#e6fbff', '#8fe6ff', '#3f9fe0', '#c8ecff'],
+  spore: ['#ffffff', '#f0ffb0', '#a8f03c', '#3f9a2a', '#27401c'],
+  lance: ['#ffffff', '#fff6c0', '#ffd23c', '#ff8a1a', '#3a2a1c'],
+  meteor: ['#ffffff', '#ffe0a0', '#ff7a1a', '#c02a10', '#2c1c20'],
   strike: ['#ffffff', '#fff3b8', '#ffb02e', '#e0481a', '#33242a'],
 };
 const TAU = Math.PI * 2;
@@ -30,20 +36,21 @@ function glow(color) {
 
 export class StrikeFx {
   constructor(renderer) { this.r = renderer; this.clear(); }
-  clear() { this.vis = new Map(); this.blasts = []; this.beams = []; this.arcs = []; this.pods = []; this.locks = []; this.zaps = []; }
+  clear() { this.vis = new Map(); this.blasts = []; this.beams = []; this.arcs = []; this.pods = []; this.locks = []; this.zaps = []; this.frost = []; }
 
   // ---------- Triggers ----------
   blast(kind, x, y, r) {
     const seed = Math.floor(Math.random() * 1e6), rd = this.r;
     this.blasts.push({ kind, x, y, r, t: 0, dur: kind === 'nova' ? 1.9 : kind === 'raid' ? 0.85 : 1.15, seed });
-    const F = FIRE[kind] || FIRE.missile, n = kind === 'nova' ? 60 : kind === 'raid' ? 12 : 26;
+    const F = FIRE[kind] || FIRE.missile, n = kind === 'nova' ? 60 : ['raid', 'cluster', 'lance'].includes(kind) ? 12 : 26;
     for (let k = 0; k < n; k++) {
       const a = Math.random() * TAU, v = (0.8 + Math.random() * 2.2) * r;
       rd.addParticle({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - r * 0.8, life: 0.6 + Math.random() * 0.8, color: F[1 + Math.floor(Math.random() * 3)] });
     }
     for (let k = 0; k < n / 2; k++) rd.addParticle({ kind: 'smoke', x: x + (Math.random() - 0.5) * r * 1.4, y: y + (Math.random() - 0.5) * r * 1.4, vx: (Math.random() - 0.5) * 2, vy: -2 - Math.random() * 3, life: 1.6 + Math.random() * 1.2, max: 2.8, color: F[4] });
-    rd.shake(kind === 'nova' ? 1 : 0.35, kind === 'nova' ? 10 : kind === 'raid' ? 3 : 5);
-    this.scorch(x, y, r, kind);
+    rd.shake(kind === 'nova' ? 1 : 0.35, kind === 'nova' ? 10 : ['raid', 'cluster', 'lance'].includes(kind) ? 3 : 5);
+    if (kind === 'cryo') this.frost.push({ x, y, r, t: 0, dur: 25 });
+    else if (kind !== 'spore') this.scorch(x, y, r, kind);
   }
   // The orbital strike ability: a beam from space, then a fireball.
   beam(x, y, r) { this.beams.push({ x, y, r, t: 0, dur: 1.1, hit: false }); }
@@ -72,16 +79,13 @@ export class StrikeFx {
   }
 
   // ---------- Drawing helpers ----------
-  disc(p, rad, color, u) {
-    const ctx = this.r.ctx, n = Math.max(1, Math.round(rad / u));
-    ctx.fillStyle = color;
-    const cx = Math.round(p.x / u) * u, cy = Math.round(p.y / u) * u;
-    for (let y = -n; y <= n; y++) { const h = Math.floor(Math.sqrt(n * n + n * 0.8 - y * y)); if (h >= 0) ctx.fillRect(cx - h * u, cy + y * u, (h * 2 + 1) * u, u); }
+  disc(p, rad, color) {
+    const ctx = this.r.ctx;
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.5, rad), 0, 7); ctx.fill();
   }
   ring(p, rad, color, u, thick = 1) {
-    const ctx = this.r.ctx, n = Math.max(12, Math.floor(rad * TAU / u / 1.1));
-    ctx.fillStyle = color;
-    for (let k = 0; k < n; k++) { const a = (k / n) * TAU; ctx.fillRect(Math.round((p.x + Math.cos(a) * rad) / u) * u, Math.round((p.y + Math.sin(a) * rad) / u) * u, u * thick, u * thick); }
+    const ctx = this.r.ctx;
+    ctx.strokeStyle = color; ctx.lineWidth = u * thick; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.5, rad), 0, 7); ctx.stroke();
   }
   light(p, rad, color, alpha) {
     const ctx = this.r.ctx;
@@ -100,11 +104,17 @@ export class StrikeFx {
       let v = this.vis.get(s.id);
       if (!v) this.vis.set(s.id, v = { t: s.t, trail: [] });
       v.t = clamp(v.t + dt * speed, s.t - 0.12, s.t + 0.12); // smooth between simulation ticks
-      if (s.kind === 'raid') this.drawRaid(s, v, T, z, u, lin, now); else this.drawMissile(s, v, T, z, u, d, lin, now);
+      if (s.kind === 'raid') this.drawRaid(s, v, T, z, u, lin, now);
+      else if (s.kind === 'lance') this.drawLance(s, v, T, z, u, now);
+      else if (s.kind === 'meteor') this.drawMeteors(s, v, T, z, u, now);
+      else if (s.kind === 'abduct') this.drawAbduct(s, v, T, z, u, d, now);
+      else if (s.kind === 'cluster' && v.t > s.dur * 0.72) this.drawSplit(s, v, T, z, u, lin);
+      else this.drawMissile(s, v, T, z, u, d, lin, now);
     }
     for (const id of this.vis.keys()) if (!live.has(id)) this.vis.delete(id);
 
     const run = (list, fn) => list.filter(f => { f.t += dt; if (f.t >= f.dur) return false; if (f.t >= 0) fn(f, f.t / f.dur); return true; });
+    this.frost = run(this.frost, (f, k) => this.drawFrost(f, k, T, z, u, now));
     this.blasts = run(this.blasts, (b, k) => this.drawBlast(b, k, T, z, u));
     this.beams = run(this.beams, (b, k) => this.drawBeam(b, k, T, z, u));
     this.arcs = run(this.arcs, (a, k) => this.drawEmp(a, k, T, z, u, now));
@@ -174,15 +184,9 @@ export class StrikeFx {
     ctx.globalAlpha = 1;
     this.light(q, u * (big ? 34 : 24), F[2], 0.75);
     const n = at(Math.min(s.dur, v.t + 0.03)).q, ang = Math.atan2(n.y - q.y, n.x - q.x);
-    ctx.save(); ctx.translate(Math.round(q.x), Math.round(q.y)); ctx.rotate(ang); ctx.scale(u, u);
-    if (big) { // A caged black hole.
-      ctx.fillStyle = '#0a0612'; ctx.fillRect(-6, -5, 12, 10); ctx.fillStyle = '#4b3f78'; ctx.fillRect(-5, -4, 10, 8);
-      ctx.fillStyle = '#ff4fc0'; ctx.fillRect(-3, -3, 6, 6); ctx.fillStyle = '#05020a'; ctx.fillRect(-2, -2, 4, 4); ctx.fillStyle = '#c9b8ff'; ctx.fillRect(4, -2, 4, 4);
-    } else { // Organic shell with fins and a hot nose.
-      ctx.fillStyle = '#0a0612'; ctx.fillRect(-6, -3, 13, 6); ctx.fillRect(-7, -5, 4, 10); ctx.fillStyle = '#7d6bd6'; ctx.fillRect(-5, -2, 9, 4); ctx.fillStyle = '#c9b8ff'; ctx.fillRect(-4, -2, 7, 1);
-      ctx.fillStyle = s.owner === PLAYER ? '#3fd0ff' : '#ff4b3e'; ctx.fillRect(-6, -4, 2, 8); ctx.fillStyle = F[1]; ctx.fillRect(4, -2, 3, 4);
-    }
-    ctx.restore();
+    const e = artAt('f_' + s.kind, s.owner === PLAYER ? '#3fd0ff' : '#ff4b3e', Math.max(0.3, Math.min(0.75, z / d * 0.085)) * d * (big ? 0.75 : 0.9));
+    ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(s.kind === 'spore' || big ? now * 5 : ang); if (Math.abs(ang) > Math.PI / 2 && !big) ctx.scale(1, -1);
+    ctx.drawImage(e.c, -e.w / 2, -e.h / 2); ctx.restore();
     if (v.t < 0.35) { const h = T(s.x0 + 0.5, s.y0 + 0.5); this.disc(h, u * 9 * (1 - v.t / 0.35), F[1], u); this.light(h, u * 40, F[2], 1 - v.t / 0.35); }
   }
 
@@ -212,11 +216,8 @@ export class StrikeFx {
       const gx = s.x0 + ux * (run - back * lin / 1.6) - uy * side * lin / 1.6, gy = s.y0 + uy * (run - back * lin / 1.6) + ux * side * lin / 1.6;
       const g = T(gx + 0.5, gy + 0.5), h = alt * z + Math.sin(now * 7 + side) * u * 1.5, U = u * (lead1 ? 1.25 : 1);
       ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.fillRect(Math.round(g.x - 8 * u), Math.round(g.y - u), 16 * u, 3 * u); ctx.globalAlpha = 1;
-      const x = g.x, y = g.y - h, R = (a, b, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a * U), Math.round(y + b * U), Math.ceil(w * U), Math.ceil(hh * U)); };
-      this.light({ x, y: y + 4 * U }, u * 26, '#d06bff', 0.6);
-      R(-5, -6, 10, 6, '#0a0612'); R(-4, -5, 8, 5, '#7fe8ff'); R(-3, -5, 3, 2, '#ffffff');
-      R(-11, -1, 22, 5, '#0a0612'); R(-10, 0, 20, 3, '#a79cd8'); R(-10, 0, 20, 1, '#e9e2ff'); R(-6, 3, 12, 2, '#5b4d92');
-      for (let k = 0; k < 5; k++) R(-9 + k * 4, 1, 2, 1, (k + Math.floor(now * 9)) % 3 ? '#d06bff' : s.owner === PLAYER ? '#aef8ff' : '#ff7a6a');
+      this.light({ x: g.x, y: g.y - h + 4 * U }, u * 26, '#d06bff', 0.6);
+      drawArt(ctx, 'saucer', s.owner === PLAYER ? '#3fd0ff' : '#ff4b3e', g.x, g.y - h, this.r.artScale() * (lead1 ? 0.95 : 0.75));
     }
     // Bombs falling from the leader.
     for (let k = 0; k < spec.bombs; k++) {
@@ -228,9 +229,77 @@ export class StrikeFx {
     }
   }
 
+  // Swarm rockets: one becomes nine, each on its own little arc.
+  drawSplit(s, v, T, z, u, lin) {
+    const p0 = this.arc(s, s.dur * 0.72, lin), ctx = this.r.ctx, t0 = s.dur * 0.72;
+    for (const h of impactsOf(this.r.state, s)) {
+      const k = (v.t - t0) / (h.at - t0);
+      if (k >= 1) continue;
+      const pos = f => { const g = Math.max(0, Math.min(1, f)); return T(p0.x + (h.x - p0.x) * g + 0.5, p0.y - p0.h * (1 - g * g) + (h.y - p0.y) * g + 0.5); };
+      const q = pos(k), n = pos(k + 0.03);
+      for (let j = 6; j > 0; j--) { const w = pos(k - j * 0.03); ctx.globalAlpha = 1 - j / 7; ctx.fillStyle = j < 3 ? '#fff0b0' : '#ff9a2e'; ctx.fillRect(w.x - u, w.y - u, u * 2, u * 2); }
+      ctx.globalAlpha = 1;
+      const e = artAt('f_cluster', s.owner === PLAYER ? '#3fd0ff' : '#ff4b3e', this.r.artScale() * 0.8);
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.atan2(n.y - q.y, n.x - q.x)); ctx.drawImage(e.c, -e.w / 2, -e.h / 2); ctx.restore();
+      this.ring(T(h.x + 0.5, h.y + 0.5), 2.4 * lin * z, '#ff9a2e', u);
+    }
+  }
+
+  // Solar lance: aim points light up, then sunfire sweeps along the line.
+  drawLance(s, v, T, z, u, now) {
+    const L = impactsOf(this.r.state, s), ctx = this.r.ctx, a = L[0], b = L[L.length - 1], A = T(a.x + 0.5, a.y + 0.5), B = T(b.x + 0.5, b.y + 0.5);
+    const k = clamp((v.t - s.dur) / (b.at - s.dur));
+    if (v.t < s.dur) { const f = v.t / s.dur; ctx.setLineDash([u * 5, u * 4]); ctx.lineWidth = u * 1.5; ctx.strokeStyle = '#ffd23c'; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(A.x + (B.x - A.x) * f, A.y + (B.y - A.y) * f); ctx.stroke(); ctx.setLineDash([]); return; }
+    const x = A.x + (B.x - A.x) * k, y = A.y + (B.y - A.y) * k, w = u * (7 + Math.sin(now * 40) * 1.5), sky = x + (x - A.x) * 0.2 + 60;
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [m, c, al] of [[3.4, '#ff8a1a', 0.3], [2, '#ffd23c', 0.55], [0.9, '#ffffff', 1]]) { ctx.globalAlpha = al; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(sky - w * m * 0.35, 0); ctx.lineTo(sky + w * m * 0.35, 0); ctx.lineTo(x + w * m, y); ctx.lineTo(x - w * m, y); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    this.light({ x, y }, u * 60, '#ffd23c', 0.9);
+  }
+
+  drawMeteors(s, v, T, z, u, now) {
+    const ctx = this.r.ctx, lin = mapScale(this.r.state);
+    for (const [j, h] of impactsOf(this.r.state, s).entries()) {
+      const left = h.at - v.t, q = T(h.x + 0.5, h.y + 0.5);
+      if (left <= 0 || left > 1) { if (left > 1 && v.t < s.dur) this.ring(q, 3.4 * lin * z * 0.5, '#ff7a1a', u); continue; }
+      this.ring(q, 3.4 * lin * z * (0.5 + left * 0.6), '#ff7a1a', u);
+      const D = Math.max(420, this.r.canvas.height * 0.7), x = q.x - D * 0.62 * left, y = q.y - D * left, e = artAt('f_meteor', '#ffffff', this.r.artScale() * (1.1 + hash2(j, s.id, 3) * 0.7));
+      this.light({ x, y }, u * 34, '#ff7a1a', 0.8);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(1, 0.62)); ctx.drawImage(e.c, -e.w * 0.62, -e.h / 2); ctx.restore();
+    }
+    void now;
+  }
+
+  // The mothership glides in, drops its beam, and up they go.
+  drawAbduct(s, v, T, z, u, d, now) {
+    const ctx = this.r.ctx, q = T(s.x1 + 0.5, s.y1 + 0.5), k = v.t / s.dur, out = clamp((v.t - s.dur - 1.5) / 0.7), H = 150 * d;
+    const inn = 1 - clamp(k), x = q.x + (inn ** 2) * -700 * d + out ** 2 * 900 * d, y = q.y - H - inn * 120 * d - out ** 2 * 260 * d + Math.sin(now * 3) * 4 * d, sc = this.r.artScale() * 2;
+    ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x, q.y, 70 * d, 20 * d, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    if (k > 0.85 && !out) {
+      const open = clamp((v.t - s.dur * 0.85) / 0.3), w = STRIKES.abduct.radius * mapScale(this.r.state) * z * open;
+      const g = ctx.createLinearGradient(0, y, 0, q.y); g.addColorStop(0, 'rgba(180,255,140,0.75)'); g.addColorStop(1, 'rgba(120,255,160,0.18)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 16 * d, y); ctx.lineTo(x + 16 * d, y); ctx.lineTo(q.x + w, q.y); ctx.ellipse(q.x, q.y, w, w * 0.4, 0, 0, Math.PI); ctx.lineTo(x - 16 * d, y); ctx.fill();
+      this.ring(q, w, '#c8ff9a', u);
+      const f = this.r.state.factions[s.target];
+      for (let j = 0; j < 14; j++) { const p = (now * (0.5 + hash2(j, 2, 7) * 0.4) + hash2(j, 1, 7)) % 1, off = (hash2(j, 3, 7) - 0.5) * w * 1.5 * (1 - p); this.r.alien(q.x + (x - q.x) * p + off, q.y + (y - q.y) * p, this.r.artScale() * 0.5 * (1 - p * 0.6), f?.color || '#fff', f?.species || 'terran', j % 2); }
+    }
+    this.light({ x, y }, 90 * d, '#a8ff8a', 0.45);
+    const e = artAt('mothership', s.owner === PLAYER ? '#3fd0ff' : '#ff4b3e', sc); ctx.drawImage(e.c, Math.round(x - e.w / 2), Math.round(y - e.h / 2));
+  }
+
+  drawFrost(f, k, T, z, u, now) {
+    const ctx = this.r.ctx, q = T(f.x + 0.5, f.y + 0.5), R = f.r * z * Math.min(1, k * 30), a = k > 0.9 ? (1 - k) * 10 : 1;
+    ctx.save(); ctx.globalAlpha = 0.42 * a; const g = ctx.createRadialGradient(q.x, q.y, R * 0.2, q.x, q.y, R); g.addColorStop(0, '#f4fdff'); g.addColorStop(0.8, '#9fe2ff'); g.addColorStop(1, 'rgba(159,226,255,0.1)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.9 * a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = u; ctx.beginPath();
+    for (let j = 0; j < 9; j++) { const t = j * 0.7 + 0.2; let r = R * 0.1, x = q.x + Math.cos(t) * r, y = q.y + Math.sin(t) * r; ctx.moveTo(x, y); for (let m = 1; m < 5; m++) { r = R * (0.1 + m * 0.21); const b = t + (hash2(j, m, 5) - 0.5) * 0.5; x = q.x + Math.cos(b) * r; y = q.y + Math.sin(b) * r; ctx.lineTo(x, y); } }
+    ctx.stroke(); ctx.restore();
+    for (let j = 0; j < 12; j++) { const p = (now * 0.5 + hash2(j, 4, 6)) % 1, t = hash2(j, 5, 6) * 7, r = R * hash2(j, 6, 6); ctx.globalAlpha = Math.sin(p * Math.PI) * a; ctx.fillStyle = '#fff'; ctx.fillRect(q.x + Math.cos(t) * r, q.y + Math.sin(t) * r - p * 14 * u, u * 1.5, u * 1.5); }
+    ctx.globalAlpha = 1;
+  }
+
   drawBlast(b, k, T, z, u) {
     const F = FIRE[b.kind] || FIRE.missile, q = T(b.x + 0.5, b.y + 0.5), R = b.r * z, ctx = this.r.ctx, big = b.kind === 'nova';
-    this.light(q, R * (3.2 - k), F[2], (1 - k) * (b.kind === 'raid' ? 0.3 : 0.7));
+    this.light(q, R * (3.2 - k), F[2], (1 - k) * (['raid', 'cluster', 'lance', 'meteor'].includes(b.kind) ? 0.3 : 0.7));
     if (big && k < 0.12) { ctx.globalAlpha = 0.8 * (1 - k / 0.12); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, this.r.canvas.width, this.r.canvas.height); ctx.globalAlpha = 1; }
     if (k < 0.16) this.disc(q, R * (0.5 + 4.2 * k), F[0], u);
     else {

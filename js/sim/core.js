@@ -194,7 +194,9 @@ export function regen(state, f) {
   // The refill term grows with the cap: an army far below a big cap (right
   // after a large conquest) climbs back quickly instead of looking stranded.
   const calm = f.id !== PLAYER && state.time < calmTime(state) ? calmRegen(state) : 1;
-  return (k * (6 + Math.pow(Math.max(0, f.troops) / k, 0.7) * 0.5) + max * REFILL) * (1 - f.troops / max) * growthMult(state, f) * calm;
+  // An army under attack is too busy to recruit.
+  const pinned = state.packed && f.id !== PLAYER && state.attacks.some(a => a.target === f.id) ? 0.35 : 1;
+  return pinned * (k * (6 + Math.pow(Math.max(0, f.troops) / k, 0.7) * 0.5) + max * REFILL) * (1 - f.troops / max) * growthMult(state, f) * calm;
 }
 
 export function income(state, f) {
@@ -251,6 +253,7 @@ export function tileDefense(state, i) {
     const r = bastionRadius(state, b);
     if ((b.x - x) ** 2 + (b.y - y) ** 2 <= r * r) d *= eclipse ? 1.3 : 1.8;
   }
+  if (state.frozen?.length && state.frozen.some(z => z.until > state.time && z.owner !== o && (z.x - x) ** 2 + (z.y - y) ** 2 <= z.r * z.r)) d *= 0.33;
   return d * (state.factions[o]?.def || 1);
 }
 

@@ -133,7 +133,7 @@ export const PLANETS = [
       'Your troop cap grows with territory. Troops regrow fastest when your army is well below its cap, so keep attacking.',
       'Mountains, rivers and volcanoes are slow and costly to cross. Plains are fast.',
     ],
-    lessons: ['Expand into wilderness', 'Grow your troop cap', 'Build an Extractor', 'Capture an enemy capital'],
+    lessons: ['Overrun your weakest neighbours', 'Grow your troop cap', 'Build an Extractor', 'Capture an enemy capital'],
     rewards: { base: 30 },
   },
   {
@@ -325,6 +325,7 @@ const TOOL_STEPS = [
   ['spire', 'research', 'rally', 'nova'],
   ['ship', 'emp'],
 ];
+// Weapons you bought in the Bazaar come along to every world.
 export const WORLD_TOOLS = Object.fromEntries(['vulkara', 'cryonis', 'xythera', 'mycelion'].map((id, i) => [id, TOOL_STEPS.slice(0, i + 1).flat()]));
 
 export const TUTORIAL_LESSONS = [

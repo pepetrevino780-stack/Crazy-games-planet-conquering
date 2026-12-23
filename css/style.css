@@ -649,3 +649,54 @@ kbd.cap { display: inline-block; min-width: 22px; padding: 2px 5px 4px; font-fam
   .log { width: 230px; } .hud-status { width: 215px; } .hud-status .status-row { flex-wrap: nowrap; }
 }
 @media (max-width: 760px) { .controls-help { left: 6px; transform: none; max-width: calc(100vw - 240px); } }
+
+/* 3D art: smooth, never pixel-doubled */
+img[data-icon], .px-icon, .tool img, .empire .stat img, .empire .nation img, .board .sig, .vs, .tut-icon, .tut-controls img, .controls-help img, .debrief-head img, .radial .ritem img { image-rendering: auto !important; }
+#screen-battle .tool img:not(.lockmark) { height: 42px; max-width: 54px; margin: -6px 0 -3px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
+#screen-battle .tool { background: radial-gradient(circle at 50% 32%, #32296a, #120e26 72%); }
+.empire .stat img { width: 32px; height: 32px; }
+.btn.icon img { width: 26px; height: 26px; }
+.board .sig { width: 20px; height: 20px; }
+.radial .ritem img { width: 30px; height: 30px; }
+@media (max-width: 1100px), (max-height: 560px) { #screen-battle .tool img:not(.lockmark) { height: 34px; } .empire .stat img { width: 25px; height: 25px; } }
+@media (max-width: 760px) { .empire .stat img { width: 20px; height: 20px; } }
+@media (max-height: 420px) { #screen-battle .tool img:not(.lockmark) { height: 26px; } }
+
+/* Coins and the Void Bazaar */
+.coins { display: inline-flex; align-items: center; gap: 5px; color: #ffe89a; margin-left: 10px; } .coins img, .res-inline img, .coin-btn img { width: 24px; height: 24px; }
+.bazaar-btn { border-color: #ff6ad2; background: linear-gradient(90deg, #3a1450, #1b1738); } .bazaar-btn > img { width: 30px; height: 30px; margin: -4px 0; }
+.card-list.aliens { grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); } .card-list.weapons { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.aliens .card { align-items: stretch; background: linear-gradient(180deg, #2a2158, #120e26 60%); } .weapons .card { display: grid; grid-template-columns: 84px minmax(0, 1fr); background: linear-gradient(120deg, #2a2158, #120e26 60%); }
+.card-text h4 { font-size: 16px; color: #fff; } .tagk { display: block; color: #38f5c0; font-size: 14px; margin: 2px 0 5px; } .aliens .card-text { flex: 1; }
+.card-art { display: grid; place-items: center; } .weapons .card-art img { width: 78px; height: 78px; }
+.card-art.alien { height: 150px; position: relative; background: radial-gradient(ellipse at 50% 88%, rgba(56, 245, 192, .35), transparent 60%); }
+.card-art.alien img { position: absolute; height: 150px; width: 150px; object-fit: contain; }
+.card-art.alien .f1, .card-art.alien .f2 { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .card-art.alien .f0 { animation: f0 1.8s steps(1) infinite; } .card-art.alien .f1 { animation: f1 1.8s steps(1) infinite; } .card-art.alien .f2 { animation: f2 1.8s steps(1) infinite; }
+}
+@keyframes f0 { 0% { opacity: 1 } 14% { opacity: 0 } 28% { opacity: 1 } 42% { opacity: 0 } 56% { opacity: 1 } 70% { opacity: 0 } }
+@keyframes f1 { 0% { opacity: 0 } 14% { opacity: 1 } 28% { opacity: 0 } 42% { opacity: 1 } 56% { opacity: 0 } }
+@keyframes f2 { 0% { opacity: 0 } 70% { opacity: 1 } 100% { opacity: 1 } }
+.buffs { list-style: none; margin: 8px 0 0; padding: 0; } .buffs li { color: #8dffc8; font-size: 14px; line-height: 1.4; } .buffs li.down { color: #ff9a8e; }
+.shop-row { display: flex; gap: 6px; margin-top: 8px; min-height: 34px; align-items: center; } .weapons .shop-row { grid-column: 1 / -1; } .shop-row .btn { flex: 1; white-space: nowrap; padding: 4px 8px; }
+.have { color: #38f5c0; font-size: 15px; } .card.owned { border-color: #2f7a68; } .card.selected { border-color: #ffd25e; }
+.dialog.bazaar { max-width: 960px; } .dialog.bazaar h2 { display: flex; align-items: center; }
+.payout { display: flex; align-items: center; gap: 14px; margin: 14px 0; padding: 12px 16px; background: linear-gradient(90deg, #4a3510, #1b1738); border: 2px solid #ffd25e; } .payout img { width: 52px; height: 52px; } .payout b { font-size: 24px; color: #ffe89a; display: block; } .payout div { flex: 1; }
+
+/* The duel in each battle row */
+.clash { position: relative; height: 40px; margin: 2px 0; background: linear-gradient(180deg, rgba(90, 74, 160, .25), rgba(90, 74, 160, .02)); overflow: hidden; }
+.fighter { position: absolute; bottom: -4px; width: 46px; height: 46px; } .fighter img { position: absolute; width: 46px; height: 46px; } .fighter .p2 { opacity: 0; }
+.fighter.l { left: calc(50% - 58px); } .fighter.r { right: calc(50% - 58px); } .fighter.r img { transform: scaleX(-1); }
+.spark { position: absolute; left: calc(50% - 9px); top: 9px; width: 18px; height: 18px; background: radial-gradient(circle, #fff 15%, #ffd25e 40%, transparent 70%); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .fighter.l { animation: lungeL .9s ease-in-out infinite; } .fighter.r { animation: lungeR .9s ease-in-out .45s infinite; }
+  .fighter.l .p0 { animation: poseA .9s steps(1) infinite; } .fighter.l .p2 { animation: poseB .9s steps(1) infinite; } .fighter.r .p0 { animation: poseA .9s steps(1) .45s infinite; } .fighter.r .p2 { animation: poseB .9s steps(1) .45s infinite; }
+  .spark { animation: spark .45s ease-out infinite; }
+}
+@keyframes lungeL { 0%, 60%, 100% { transform: translateX(-10px); } 30% { transform: translateX(12px); } } @keyframes lungeR { 0%, 60%, 100% { transform: translateX(10px); } 30% { transform: translateX(-12px); } }
+@keyframes poseA { 0% { opacity: 1 } 18% { opacity: 0 } 50% { opacity: 1 } } @keyframes poseB { 0% { opacity: 0 } 18% { opacity: 1 } 50% { opacity: 0 } }
+@keyframes spark { 0%, 40% { opacity: 0; transform: scale(.3); } 60% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(.8); } }
+@media (min-width: 1001px) { .title-wrap { padding: 16px 28px; } .menu { gap: 6px; } }
+@media (min-width: 1101px) { .empire .stat, .empire .nation { padding: 1px 9px; column-gap: 6px; } }
+@media (min-width: 1101px) and (max-width: 1400px) { .hud-top { padding-right: 236px; } }

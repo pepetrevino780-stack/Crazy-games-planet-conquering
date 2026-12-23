@@ -53,11 +53,11 @@ export function spawnBattleFx(state, view, list, dt, colorOf, rand = Math.random
     const front = a.frontier?.v;
     if (!front || !front.length) continue;
     // Busier fronts are livelier, but every front gets a few events a second.
-    const rate = Math.min(36, 8 + Math.sqrt(Math.max(0, a.troops)) / 5);
+    const rate = Math.min(26, 7 + Math.sqrt(Math.max(0, a.troops)) / 7);
     let n = Math.floor(rate * dt + rand());
     if (n <= 0) continue;
     const forts = a.target ? strongpoints(state, a.target) : [];
-    const color = colorOf(a.attacker);
+    const color = colorOf(a.attacker), species = state.factions[a.attacker]?.species || 'terran', foe = state.factions[a.target]?.species;
     const end = Math.min(front.length, 200);
     while (n-- > 0 && list.length < MAX_PARTICLES) {
       const i = front[Math.floor(rand() * end)];
@@ -71,8 +71,10 @@ export function spawnBattleFx(state, view, list, dt, colorOf, rand = Math.random
         if (j >= 0 && j < state.owner.length && state.owner[j] === a.attacker) { sx = x + dx * 2; sy = y + dy * 2; break; }
       }
       const tx = x + 0.5 + (rand() - 0.5), ty = y + 0.5 + (rand() - 0.5);
-      const dur = 0.5 + rand() * 0.4;
-      pushCapped(list, { kind: 'soldier', x: sx + 0.5, y: sy + 0.5, vx: (tx - sx - 0.5) / dur, vy: (ty - sy - 0.5) / dur, life: dur, max: dur, color, mine: a.attacker === PLAYER });
+      const dur = 0.7 + rand() * 0.5;
+      pushCapped(list, { kind: 'soldier', x: sx + 0.5, y: sy + 0.5, vx: (tx - sx - 0.5) / dur, vy: (ty - sy - 0.5) / dur, life: dur, max: dur, color, species, flip: tx < sx, mine: a.attacker === PLAYER });
+      // Defenders fight back from their side of the line.
+      if (foe && rand() < 0.4) pushCapped(list, { kind: 'soldier', x: tx + (tx - sx) * 1.6, y: ty + (ty - sy) * 1.6, vx: 0, vy: 0, life: dur, max: dur, color: colorOf(a.target), species: foe, flip: tx > sx });
       pushCapped(list, { kind: 'bolt', x: sx + 0.5, y: sy + 0.5, x1: tx, y1: ty, vx: 0, vy: 0, life: 0.16, max: 0.16, color });
       pushCapped(list, { kind: 'flash', x: tx, y: ty, vx: 0, vy: 0, life: 0.09, max: 0.09, color: '#fff6c8' });
       shots++;

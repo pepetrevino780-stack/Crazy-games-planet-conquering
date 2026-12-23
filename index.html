@@ -28,6 +28,7 @@
           <button id="btn-continue" class="btn">Campaign map</button>
           <button id="btn-tutorial" class="btn">Tutorial</button>
           <button id="btn-skirmish" class="btn">Skirmish</button>
+          <button id="btn-bazaar" class="btn bazaar-btn"><img data-icon="shop" alt="">Void Bazaar<span class="coins"><img data-icon="coin" alt=""><b id="cores-title">0</b></span></button>
           <button id="btn-new" class="btn ghost hidden">New game</button>
           <button class="btn ghost" data-open="settings">Settings</button>
         </div>
@@ -40,13 +41,13 @@
       <header class="bar">
         <button class="btn small" data-nav="title">&lt; Menu</button>
         <h2>Campaign</h2>
-        <div class="res-inline" title="Stellar Cores: spend them on permanent upgrades"><img data-icon="exotic" alt=""><b id="cores-campaign">0</b></div>
+        <div class="res-inline" title="Coins: spend them in the Void Bazaar"><img data-icon="coin" alt=""><b id="cores-campaign">0</b></div>
       </header>
       <div class="campaign-body">
         <ol id="planet-list" class="planet-list"></ol>
         <div class="campaign-side panel">
           <button id="btn-resume-campaign" class="btn primary wide hidden">Resume battle</button>
-          <button id="btn-upgrades" class="btn primary wide">Command upgrades</button>
+          <button id="btn-upgrades" class="btn primary wide">Void Bazaar</button>
           <label class="field">Difficulty
             <select id="sel-difficulty">
               <option value="cadet">Cadet (slower enemies)</option>
@@ -56,7 +57,7 @@
           </label>
           <button class="btn wide" data-open="settings">Settings</button>
           <div class="danger-zone">
-            <p class="note">Danger zone: wipes every world, upgrade and Stellar Core.</p>
+            <p class="note">Danger zone: wipes every world, upgrade and coin.</p>
             <button id="btn-reset" class="btn small danger">Reset campaign…</button>
           </div>
         </div>
@@ -71,7 +72,7 @@
         <span id="tutorial-progress" class="note"></span>
       </header>
       <div class="scroll narrow">
-        <p class="note">Seven short lessons on a small, calm world. Nobody attacks you and the game waits for each step. Play them in order or pick any one; finish all seven for a bonus of Stellar Cores.</p>
+        <p class="note">Seven short lessons on a small, calm world. Nobody attacks you and the game waits for each step. Play them in order or pick any one; finish all seven for a bonus of coins.</p>
         <ol id="lesson-list" class="lesson-list"></ol>
       </div>
     </section>
@@ -105,15 +106,17 @@
     <section id="screen-upgrades" class="screen">
       <header class="bar">
         <button class="btn small" data-nav="campaign">&lt; Campaign</button>
-        <h2>Command Upgrades</h2>
-        <div class="res-inline"><img data-icon="exotic" alt=""><b id="cores-upgrades">0</b></div>
+        <h2>Void Bazaar</h2>
+        <div class="res-inline"><img data-icon="coin" alt=""><b id="cores-upgrades">0</b></div>
       </header>
       <div class="scroll">
-        <p class="note">Permanent upgrades carry into every world. They give an edge, never a win.</p>
+        <p class="note">Every match pays coins, win or lose: the higher you finish in the ranking, the more you get. What you buy is yours forever.</p>
+        <h3>Alien species</h3>
+        <ul id="civ-list" class="card-list aliens"></ul>
+        <h3>Weapons and powers</h3>
+        <ul id="weapon-list" class="card-list weapons"></ul>
         <h3>Doctrine</h3>
         <ul id="upgrade-list" class="card-list"></ul>
-        <h3>Alien civilizations</h3>
-        <ul id="civ-list" class="card-list"></ul>
       </div>
     </section>
 
@@ -159,7 +162,7 @@
       <div id="objectives" class="hud-box objectives hidden"></div>
 
 
-      <div id="log" class="hud-box log"><button id="log-toggle" class="log-head"><span>War log</span><i></i></button><div id="battles" class="battles hidden" aria-live="polite"></div><div id="log-list"></div></div>
+      <div id="log" class="hud-box log"><button id="log-toggle" class="log-head"><span>Transmissions</span><i></i></button><div id="battles" class="battles hidden" aria-live="polite"></div><div id="log-list"></div></div>
       <button id="btn-reinforce" class="btn ad-btn reinforce hidden" data-tip="Watch a short video ad: +50% troops right now. Once per battle."></button>
       <button id="battles-chip" class="btn small battles-chip hidden"></button>
       <div id="inspector" class="hud-box inspector hidden"></div>
@@ -169,7 +172,7 @@
 
       <div id="toasts" class="toasts"></div>
 
-      <div class="dock"><label id="ratio-box" class="hud-box ratio" data-tip-fn="stat" data-stat="ratio"><span>Attack force</span><b id="ratio-label">35%</b><input id="ratio" type="range" min="5" max="100" step="5" value="35"></label><div class="toolbar" id="toolbar"></div></div>
+      <div class="dock"><label id="ratio-box" class="hud-box ratio" data-tip-fn="stat" data-stat="ratio"><span>Invasion force</span><b id="ratio-label">35%</b><input id="ratio" type="range" min="5" max="100" step="5" value="35"></label><div class="toolbar" id="toolbar"></div></div>
       <div id="spawn-banner" class="spawn-banner hidden"></div>
       <div id="banner" class="banner hidden" aria-live="polite"></div>
       <div id="pulse" class="pulse hidden" aria-hidden="true"></div>
@@ -188,6 +191,13 @@
           <h2 id="help-title">Field manual</h2>
           <div id="help-body" class="help-body"></div>
           <button id="btn-help-close" class="btn primary wide">Back to battle</button>
+        </div>
+      </div>
+      <div id="overlay-bazaar" class="overlay hidden">
+        <div class="panel dialog bazaar">
+          <h2>Void Bazaar <span class="coins"><img data-icon="coin" alt=""><b id="cores-battle">0</b></span></h2>
+          <ul id="weapon-list-battle" class="card-list weapons"></ul>
+          <button id="btn-bazaar-close" class="btn primary wide">Back to battle</button>
         </div>
       </div>
       <div id="overlay-research" class="overlay hidden">

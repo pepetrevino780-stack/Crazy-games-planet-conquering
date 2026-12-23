@@ -3,7 +3,7 @@ import { isLand, T, TERRAIN } from '../world/themes.js';
 import { placePoints } from '../world/generate.js';
 import { rng } from '../world/noise.js';
 import { AI_PROFILES, SITE_TYPES, BUILDINGS, RESEARCH, nationName, NATION_COLORS, MAX_LEVEL } from '../campaign.js';
-import { DIFFICULTIES, ABILITIES } from '../progression.js';
+import { DIFFICULTIES, ABILITIES, SPECIES_IDS } from '../progression.js';
 import {
   TICK, PLAYER, world, config, setOwner, launchAttack, notice, siteOwner, isShielded, isPowered,
   maxTroops, regen, income, tileCost, tileLocked, neighbors4, TileHeap, eventPhase, sitesOf, countSites, buildCost,
@@ -121,7 +121,7 @@ export function createBattle(configId, loadout, opts = {}) {
     time: 0, rng: (opts.seed ?? 12345) | 0, status: 'spawn', spawnLeft: opts.spawnTime ?? 10,
     difficulty: opts.difficulty || 'commander', assist,
     owner: new Uint8Array(state.w * state.h),
-    factions: [null], sites: [], buildings: [], attacks: [], dropships: [], ships: [], strikes: [], scorch: [], nextId: 1,
+    factions: [null], sites: [], buildings: [], attacks: [], dropships: [], ships: [], strikes: [], scorch: [], frozen: [], nextId: 1,
     cooldowns: { strike: 0, rally: 0, emp: 0 }, hold: cfg.victory.conds.map(() => 0),
     objectivesDone: [], flags: {}, notices: [], ai: {}, eventWasActive: false,
     tutorial: cfg.tutorial && opts.tutorial !== false ? 0 : -1,
@@ -143,7 +143,7 @@ export function createBattle(configId, loadout, opts = {}) {
     name: loadout.name || 'You', color: loadout.color, kind: 'player', civ: loadout.civ,
     troops: (600 + 150 * loadout.reserves) * k, growth: loadout.growth, atk: loadout.atk, def: loadout.def,
     speed: loadout.speed, income: loadout.income, cooldown: loadout.cooldown, scouting: loadout.scouting,
-    abilities: loadout.abilities, minerals: 150, energy: 30,
+    abilities: loadout.abilities, arsenal: [...(loadout.arsenal || [])], maxMult: loadout.maxMult || 1, species: loadout.civ, minerals: 150, energy: 30,
     profile: opts.playerProfile ? { ...AI_PROFILES[opts.playerProfile] } : null,
   }));
 
@@ -230,6 +230,8 @@ export function createBattle(configId, loadout, opts = {}) {
     pts.forEach((p, k) => state.sites.push({ id: `${spec.type}${k + 1}`, type: spec.type, x: p.x, y: p.y, name: `${SITE_TYPES[spec.type].label} ${'ABCDEFG'[k]}` }));
   }
 
+  // Everyone else gets a species too: it shows in their soldiers.
+  for (const f of state.factions) if (f && f.id !== PLAYER) f.species = SPECIES_IDS[(f.id * 5 + (state.seed % 7)) % SPECIES_IDS.length];
   for (const f of state.factions) if (f && f.profile) state.ai[f.id] = { next: (f.kind === 'enemy' ? e.startDelay * lin : 2) + f.profile.interval * R(), lastTarget: null };
   if (state.factions[PLAYER].profile) state.ai[PLAYER] = { next: 0.5, lastTarget: null };
   if (opts.autoSpawn) autoSpawn(state);
@@ -666,7 +668,7 @@ function endAttack(state, a, i, loss = 0) {
   const k = areaScale(state);
   if (a.attacker === PLAYER || a.target === PLAYER) {
     notice(state, 'ended', {
-      attacker: a.attacker, target: a.target, conquered: a.conquered, returned: alive(f) ? home : 0,
+      attacker: a.attacker, target: a.target, conquered: a.conquered, killed: Math.round(a.killed || 0), returned: alive(f) ? home : 0,
       retreat: loss > 0, won: a.conquered >= 5 * k, x: a.lx ?? a.ox ?? null, y: a.ly ?? a.oy ?? null,
       repelled: a.target === PLAYER && a.conquered < 12 * k && a.initial >= 20 * k,
     });
@@ -825,7 +827,7 @@ function advanceAttacks(state, dt) {
     if (att.research.includes('swift')) speed *= 1.3;
     // Your fronts sweep; wars between computer civilizations grind on longer,
     // so the planet stays crowded.
-    if (state.packed) speed *= a.attacker === PLAYER ? 1.7 : 0.65;
+    if (state.packed) speed *= a.attacker === PLAYER ? 1.35 : 0.65;
     a.progress += speed * dt;
     let ended = false;
     while (a.progress >= 1) {
@@ -835,12 +837,21 @@ function advanceAttacks(state, dt) {
       if (a.target === 0 && inLandingReserve(state, a.attacker, i)) continue;
       if (tileLocked(state, i)) { if (a.attacker === PLAYER) state.stats.shieldBlocked++; continue; }
       const cost = tileCost(state, att, i);
-      if (a.troops < cost) { ended = true; break; }
+      if (a.troops < cost) {
+        if (!state.packed) { ended = true; break; }
+        // All in: too strong for now (a capital, a fortress). Keep it for
+        // later and take what else can be taken; see the siege below.
+        (a.siege = a.siege || []).push(i);
+        if (!a.frontier.size) break;
+        continue;
+      }
       a.progress -= 1;
       a.troops -= cost;
       if (def) {
         const density = def.troops / Math.max(1, def.tiles);
-        def.troops = Math.max(0, def.troops - Math.min(def.troops, density * 0.9));
+        // Taking ground kills its garrison, and the fighting costs more.
+        const k = Math.min(def.troops, density * 0.9 + (state.packed ? cost * (a.target === PLAYER ? 0.1 : 0.4) : 0));
+        def.troops -= k; a.killed = (a.killed || 0) + k; a.fresh = (a.fresh || 0) + k;
       }
       setOwner(state, i, a.attacker);
       a.lx = i % state.w; a.ly = (i - a.lx) / state.w;
@@ -856,6 +867,26 @@ function advanceAttacks(state, dt) {
       const site = state.sites.find(s => s.y * state.w + s.x === i);
       if (site) notice(state, 'site', { site: site.id, owner: a.attacker, prev: a.target });
       for (const j of neighbors4(state, i)) if (state.owner[j] === a.target && isLand(terrain[j])) a.frontier.push(frontKey(state, a, j, ring), j);
+    }
+    if (state.packed) {
+      // Siege: nothing left that the army can afford, so it throws itself at
+      // the walls until they give or nobody is left. No one goes home early.
+      if (!ended && !a.frontier.size && a.siege?.length && def) {
+        a.progress = 0;
+        const d = Math.min(a.troops, Math.max(4 * ks, a.troops * 0.35) * dt);
+        a.troops -= d;
+        const k = Math.min(def.troops, d * (a.target === PLAYER ? 0.45 : 0.75));
+        def.troops -= k; a.killed = (a.killed || 0) + k; a.fresh = (a.fresh || 0) + k;
+        for (const j of a.siege) a.frontier.push(0, j);
+        a.siege = [];
+        if (a.troops < 1) ended = true;
+      } else if (ended && a.siege?.length && def) { for (const j of a.siege) a.frontier.push(0, j); a.siege = []; ended = false; }
+      else if (!def && a.siege?.length && !a.frontier.size) { a.troops = 0; ended = true; }
+      // Losses, called out about once a second.
+      if ((a.attacker === PLAYER || a.target === PLAYER) && (a.fresh || 0) >= 1 && (ended || state.time - (a.told || 0) >= 0.9)) {
+        notice(state, 'losses', { attacker: a.attacker, target: a.target, n: a.fresh, x: a.lx ?? a.ox, y: a.ly ?? a.oy });
+        a.fresh = 0; a.told = state.time;
+      }
     }
     if (ended) endAttack(state, a, k);
   }
@@ -1230,6 +1261,14 @@ export function currentObjective(state) {
   return config(state).objectives.find(o => !state.objectivesDone.includes(o.id)) || null;
 }
 
+// Where the player finished: by land among the living, or, once wiped out,
+// right behind everyone who outlived them.
+export function ranking(state) {
+  const all = state.factions.filter(Boolean), me = state.factions[PLAYER];
+  const ahead = all.filter(f => f.id !== PLAYER && f.alive && (!me.alive || f.tiles > me.tiles)).length;
+  return { rank: ahead + 1, of: all.length };
+}
+
 export function battleResult(state) {
   return {
     time: Math.round(state.time),
@@ -1239,6 +1278,7 @@ export function battleResult(state) {
     battlesWon: state.stats.battlesWon || 0,
     defeated: state.stats.defeated || 0,
     repelled: state.stats.repelled,
+    ...ranking(state),
   };
 }
 
@@ -1327,7 +1367,7 @@ export function deserialize(data) {
       }
     }
     if (!Array.isArray(state.history)) { state.history = []; state.historyAt = state.time; }
-    for (const k of ['ships', 'strikes', 'scorch']) if (!Array.isArray(state[k])) state[k] = [];
+    for (const k of ['ships', 'strikes', 'scorch', 'frozen']) if (!Array.isArray(state[k])) state[k] = [];
     state.attacks = (state.attacks || []).map(a => {
       if (!a.frontier || !Array.isArray(a.frontier.k)) return { ...a, frontier: null };
       const h = new TileHeap();
