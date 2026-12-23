@@ -47,14 +47,21 @@ export function palettes(theme) {
   // so borders, sites and nation colours stand out on top.
   const mute = MUTE[theme];
   if (mute) for (const key of LAND) out[key] = out[key].map(c => scale(desaturate(c, mute.desat), mute.dark));
+  // No biome sinks into the dark: every ground tone keeps a floor.
+  for (const key of ['plains', 'wild', 'highland']) {
+    const low = Math.min(...out[key].map(luma));
+    if (low < 0.27) out[key] = out[key].map(c => scale(c, 0.27 / Math.max(0.02, low)));
+  }
   // Seas: desaturated, and never brighter than SEA_MAX_RATIO of the darkest ground tone.
   const darkGround = Math.min(...['plains', 'wild', 'highland'].map(key => Math.min(...out[key].map(luma))));
   const cap = darkGround * SEA_MAX_RATIO;
   for (const key of WATER) {
     out[key] = out[key].map(c => {
-      const d = desaturate(c, 0.45);
-      const l = luma(d);
-      return l > cap ? scale(d, cap / Math.max(0.001, l)) : d;
+      // Rich seas: lifted out of black, but never past the cap.
+      const d = desaturate(c, 0.08), l = Math.max(0.001, luma(d));
+      const want = Math.max(cap * (key === 'deep' ? 0.62 : 0.8), Math.min(cap, l));
+      const v = scale(d, want / l), over = luma(v) / cap;
+      return over > 1 ? scale(v, 1 / over) : v;
     });
   }
   out.shore = mix(out.plains[2], out.coast, 0.35); // the soft shoreline highlight
@@ -84,13 +91,20 @@ export function paintWorld(world, simple = false, s = 1) {
       if (simple) c = isLand(tt) ? (tt === T.MOUNTAIN || tt === T.VOLCANO ? P.mountain[1] : P.plains[1]) : P.deep[0];
       else {
         c = tileColor(world, P, tt, x, y, fx, fy, seed | 0);
-        if (tt === T.DEEP) c = far[i] > 6 ? P.deep[0] : P.deep[1];
+        // Seas step down from bright shallows in rings that hug the coast, with
+        // broad lighter patches far out.
+        if (!isLand(tt)) {
+          const f = far[i] + (hash2(ox, oy, seed) - 0.5) * 1.6;
+          c = far[i] === 1 ? mix(P.shallow[P.shallow.length - 1], P.coast, 0.42) : f < 2.6 ? P.shallow[P.shallow.length - 1] : f < 5 ? P.shallow[Math.floor(P.shallow.length / 2)] : f < 8.5 ? P.shallow[0] : fbm(fx * 0.02, fy * 0.02, seed + 5, 2) > 0.56 ? P.deep[1] : P.deep[0];
+          if (f >= 5 && hash2(ox >> 2, oy >> 1, seed + 6) > 0.985) c = scale(c, 1.12);
+        }
         else if (isLand(tt) && tt !== T.RIVER) {
           // Shoreline: the whole tile softly, the sub-pixel facing the water more.
           const wx = fx - x < 0.5 ? x - 1 : x + 1, wy = fy - y < 0.5 ? y - 1 : y + 1;
           const facing = !landAt(t, W, H, wx, y) || !landAt(t, W, H, x, wy);
           if (facing) c = mix(c, P.shore, s > 1 ? 0.55 : 0.4);
           else if (touchesWater(t, W, H, x, y)) c = mix(c, P.shore, 0.2);
+          else if (tt !== T.VOLCANO) c = scale(c, relief(world, x, y, ox, oy, seed | 0));
         }
       }
       const p = (oy * OW + ox) * 4;
@@ -123,6 +137,16 @@ function seaDistance(t, W, H, cap) {
     q = next;
   }
   return d;
+}
+
+// Light from the top-left over the whole land, in five flat steps, plus a
+// little grain, so plains read as ground and not as a fill.
+function relief(world, x, y, ox, oy, s) {
+  const { w: W, h: H, elev } = world, at = (a, b) => elev[Math.max(0, Math.min(H - 1, b)) * W + Math.max(0, Math.min(W - 1, a))];
+  const slope = at(x, y) - at(x - 2, y - 2) + (fbm(x * 0.16, y * 0.16, s + 71, 2) - fbm((x - 1.5) * 0.16, (y - 1.5) * 0.16, s + 71, 2)) * 0.22;
+  const k = Math.max(-2, Math.min(2, Math.round(slope * 34)));
+  const g = hash2(ox, oy, s + 72);
+  return 1 + k * 0.085 + (g > 0.93 ? 0.07 : g < 0.07 ? -0.07 : 0);
 }
 
 function landAt(t, W, H, x, y) {

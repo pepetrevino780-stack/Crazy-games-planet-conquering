@@ -7,6 +7,8 @@ import { SITE_TYPES } from './campaign.js';
 import { spriteCanvas, spriteCanvasHi, glyphCanvas, spriteAccent, CAPITAL_SPRITE, mixHex, shadeHex } from './art/sprites.js';
 import { backdropCanvas } from './art/backdrop.js';
 import { spawnBattleFx, pushCapped } from './battlefx.js';
+import { StrikeFx } from './strikefx.js';
+import { sigilCanvas } from './art/sigils.js';
 import { rt, world, config, borders, siteOwner, isShielded, isPowered, empActive, eventPhase, mapScale, PLAYER } from './sim/core.js';
 
 // Floating numbers stay readable (spec G4: at least 14 px), and freshly
@@ -38,6 +40,7 @@ export class MapRenderer {
     this.marches = [];  // survivors walking home
     this.aims = [];     // short-lived arrows showing where a push is headed
     this.shells = [];   // battleship shells in flight
+    this.strikes = new StrikeFx(this);
     this.shakeT = 0; this.shakeAmp = 0;
     this.holdOwner = 0; // territory hidden until a landing ship touches down...
     this.landing = 0;   // ...and its capital and label until the impact
@@ -68,8 +71,13 @@ export class MapRenderer {
     this.labels.clear();
     this.labelTime = -10;
     this.particles = []; this.fx = []; this.pops = []; this.shakeT = 0; this.holdOwner = 0; this.landing = 0; this.reveal = null;
+    this.strikes.clear(); this.seen = null;
+    for (const s of state.scorch || []) this.strikes.scorch(s.x, s.y, s.r, s.kind);
     this.fit();
   }
+
+  landAt(x, y) { return x >= 0 && y >= 0 && x < this.W && y < this.H && isLand(world(this.state).terrain[y * this.W + x]); }
+  addParticle(p) { return pushCapped(this.particles, p); }
 
   makeCanvas(w, h) {
     const c = document.createElement('canvas');
@@ -246,6 +254,7 @@ export class MapRenderer {
   // Recompute ownership pixels for changed tiles (and their neighbours).
   updateOverlay() {
     const st = this.state, c = rt(st), W = this.W, H = this.H;
+    if (c.allDirty) this.colors.clear(); // colours may have been dealt out on landing
     const img = this.overImg.data;
     const owner = st.owner, terrain = world(st).terrain;
     // Each tile is 2x2 texels: a solid tint inside, and a bright border
@@ -254,7 +263,7 @@ export class MapRenderer {
     const put = (q, rgb, a) => { img[q] = rgb[0]; img[q + 1] = rgb[1]; img[q + 2] = rgb[2]; img[q + 3] = a; };
     // Fairly solid fills (no see-through look); your own empire is the
     // most solid, with a bright edge and a soft glow on the land around it.
-    const fillA0 = this.simple ? 215 : 140, mineA = this.simple ? 230 : 175;
+    const fillA0 = this.simple ? 215 : 142, mineA = this.simple ? 230 : 158;
     const me = this.colorOf(PLAYER);
     const paint = i => {
       const o = owner[i];
@@ -283,8 +292,12 @@ export class MapRenderer {
     // What each tile last showed: tiles that just became ours flash (spec G4).
     if (!this.seen || this.seen.length !== W * H) { this.seen = new Uint8Array(owner); this.flashes = []; }
     const seen = this.seen;
+    // Only the 64-tile blocks that changed are sent to the canvas.
+    const B = 64, BW = Math.ceil(W / B), blocks = new Set();
+    const touch = i => blocks.add(Math.floor(Math.floor(i / W) / B) * BW + Math.floor((i % W) / B));
     if (c.allDirty) {
       for (let i = 0; i < W * H; i++) paint(i);
+      for (let k = 0; k < BW * Math.ceil(H / B); k++) blocks.add(k);
       seen.set(owner);
       c.allDirty = false;
       c.dirty.length = 0;
@@ -295,17 +308,17 @@ export class MapRenderer {
           if (owner[i] === PLAYER && fresh.length < 4000) fresh.push(i);
           seen[i] = owner[i];
         }
-        paint(i);
+        paint(i); touch(i);
         const x = i % W;
-        if (x > 0) paint(i - 1);
-        if (x < W - 1) paint(i + 1);
-        if (i >= W) paint(i - W);
-        if (i + W < W * H) paint(i + W);
+        if (x > 0) { paint(i - 1); touch(i - 1); }
+        if (x < W - 1) { paint(i + 1); touch(i + 1); }
+        if (i >= W) { paint(i - W); touch(i - W); }
+        if (i + W < W * H) { paint(i + W); touch(i + W); }
       }
       c.dirty.length = 0;
       if (fresh.length) { this.flashes.push({ tiles: fresh, life: FLASH }); if (this.flashes.length > 12) this.flashes.shift(); }
     } else return;
-    this.overCtx.putImageData(this.overImg, 0, 0);
+    for (const k of blocks) this.overCtx.putImageData(this.overImg, 0, 0, (k % BW) * B * 2, Math.floor(k / BW) * B * 2, B * 2, B * 2);
   }
 
   // Bright outline of one civilization's whole territory (hover/inspect).
@@ -522,21 +535,31 @@ export class MapRenderer {
   }
 
   // A small column of survivors walking from a front back to the capital.
-  march(x0, y0, x1, y1, color) {
+  march(x0, y0, x1, y1, color, n = 3) {
     const dur = Math.min(1.8, 0.6 + Math.hypot(x1 - x0, y1 - y0) / (60 * mapScale(this.state)));
-    this.marches.push({ x0, y0, x1, y1, color, t: 0, dur });
+    this.marches.push({ x0, y0, x1, y1, color, t: 0, dur, n });
+  }
+
+  // An alien war walker: a domed cockpit in its owner's colour on three legs.
+  walker(x, y, u, color, step) {
+    const ctx = this.ctx, R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a * u, y + b * u, w * u, h * u); };
+    const s = step & 1;
+    R(-3, -6, 6, 5, '#0a0612'); R(-2, -5, 4, 3, color); R(-2, -5, 2, 1, '#ffffff'); R(0, -4, 1, 1, '#0a0612');
+    R(s ? -3 : -2, -2, 1, s ? 2 : 3, '#d8d2f0'); R(0, -2, 1, s ? 3 : 2, '#d8d2f0'); R(s ? 2 : 1, -2, 1, s ? 2 : 3, '#d8d2f0');
   }
 
   drawMarches(T, dt) {
-    const ctx = this.ctx, d = this.dpr;
+    const d = this.dpr;
     const u = Math.max(2, Math.round(2 * d));
     this.marches = this.marches.filter(m => (m.t += dt) < m.dur);
     for (const m of this.marches) {
-      for (let k = 0; k < 3; k++) {
-        const f = Math.max(0, Math.min(1, m.t / m.dur - k * 0.05));
-        const p = T(m.x0 + 0.5 + (m.x1 - m.x0) * f, m.y0 + 0.5 + (m.y1 - m.y0) * f);
-        ctx.fillStyle = '#0a0a14'; ctx.fillRect(Math.round(p.x) - u, Math.round(p.y) - u, u * 2 + 2, u * 2 + 2);
-        ctx.fillStyle = m.color; ctx.fillRect(Math.round(p.x) - u + 1, Math.round(p.y) - u + 1, u * 2, u * 2);
+      const L = Math.hypot(m.x1 - m.x0, m.y1 - m.y0) || 1, nx = -(m.y1 - m.y0) / L, ny = (m.x1 - m.x0) / L;
+      for (let k = 0; k < m.n; k++) {
+        const f = m.t / m.dur * 1.25 - k * 0.03;
+        if (f <= 0 || f >= 1) continue;
+        const side = ((k % 3) - 1) * 2.4;
+        const p = T(m.x0 + 0.5 + (m.x1 - m.x0) * f + nx * side, m.y0 + 0.5 + (m.y1 - m.y0) * f + ny * side);
+        this.walker(Math.round(p.x), Math.round(p.y), u, m.color, Math.floor(m.t * 12 + k));
       }
     }
   }
@@ -981,13 +1004,13 @@ export class MapRenderer {
       if (q.x < -20 || q.y < -20 || q.x > cw + 20 || q.y > chh + 20) continue;
       const qx = Math.round(q.x), qy = Math.round(q.y);
       if (p.kind === 'soldier') {
-        // A tiny trooper: head, body in the attacker's colour, stepping legs.
-        const step = Math.floor(p.life * 10) % 2;
-        ctx.fillStyle = '#05040a';
-        ctx.fillRect(qx - u, qy - 4 * u, u * 3, u * 5);
-        ctx.fillStyle = '#ffe2c4'; ctx.fillRect(qx, qy - 4 * u, u, u);
-        ctx.fillStyle = p.color; ctx.fillRect(qx, qy - 3 * u, u, u * 2);
-        ctx.fillStyle = '#c9d4e8'; ctx.fillRect(qx - (step ? u : 0), qy - u, u, u); ctx.fillRect(qx + (step ? u : 0), qy - u, u, u);
+        this.walker(qx, qy, Math.max(1, Math.round(u * 0.8)), p.color, Math.floor(p.life * 12));
+      } else if (p.kind === 'bolt') {
+        // A laser bolt from the walker into the defenders.
+        const e = T(p.x1, p.y1);
+        ctx.globalAlpha = Math.min(1, p.life / p.max * 1.5);
+        ctx.strokeStyle = p.color; ctx.lineWidth = u * 1.6; ctx.beginPath(); ctx.moveTo(q.x, q.y - 3 * u); ctx.lineTo(e.x, e.y); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, u * 0.6); ctx.stroke(); ctx.globalAlpha = 1;
       } else if (p.kind === 'flash') {
         ctx.fillStyle = p.color; ctx.fillRect(qx - u, qy - u, u * 3, u * 3);
         ctx.fillStyle = '#ffd25e'; ctx.fillRect(qx - 2 * u, qy, u * 5, u);
@@ -1003,6 +1026,8 @@ export class MapRenderer {
     }
 
     this.drawFx(T, z, dt, motion);
+    this.strikes.draw(T, z, Math.max(1, Math.round(Math.max(d, z / 2.6))), dt, ui.speed ?? 1, now);
+    if (ui.aimStrike) this.strikes.drawAim(ui.aimStrike, T, z, Math.max(1, Math.round(1.5 * d)), now, d);
     if (motion) this.drawMarches(T, dt); else this.marches = [];
     this.drawPops(T, dt);
 
@@ -1089,7 +1114,7 @@ export class MapRenderer {
   // tutorial map has none: there it is just "the tutorial".
   drawContinents(o, z) {
     const ctx = this.ctx, d = this.dpr;
-    if (config(this.state).tutorialWorld) return;
+    if (config(this.state).tutorialWorld || this.state.packed) return;
     const list = world(this.state).continents || [];
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const c of list) {
@@ -1149,7 +1174,7 @@ export class MapRenderer {
     // Biggest empires first; skip labels that would overlap one already drawn.
     // Only your own name, the main enemy and the nations you border: the rest
     // stay unlabelled (hover a nation to see its card).
-    const shown = id => id === PLAYER || st.factions[id].kind === 'enemy' || borders(st, PLAYER, id);
+    const shown = id => st.packed || id === PLAYER || st.factions[id].kind === 'enemy' || borders(st, PLAYER, id);
     const order = [...this.labels.keys()].filter(id => st.factions[id]?.alive && id !== this.landing && shown(id))
       .sort((a, b) => (a === PLAYER ? -1 : b === PLAYER ? 1 : st.factions[b].tiles - st.factions[a].tiles));
     const placed = [];
@@ -1162,8 +1187,8 @@ export class MapRenderer {
       const pos = this.labels.get(id);
       const f = st.factions[id];
       const base = Math.sqrt(f.tiles) * z * 0.2;
-      const size = Math.max(10 * d, Math.min((id === PLAYER ? 20 : 16) * d, base));
-      if (id !== PLAYER && base < 6 * d) continue;
+      const size = Math.max(10 * d, Math.min((id === PLAYER ? 24 : 19) * d, base));
+      if (id !== PLAYER && base < (st.packed ? 7.5 : 6) * d) continue;
       const p = { x: o.x + (pos.x + 0.5) * z, y: o.y + (pos.y + 0.5) * z };
       const name = f.name;
       const big = id === PLAYER || f.kind === 'enemy';
@@ -1180,8 +1205,11 @@ export class MapRenderer {
       if (!box) continue;
       placed.push(box);
       ctx.lineWidth = Math.max(2, size / 5);
-      ctx.strokeStyle = 'rgba(5,4,12,0.85)';
-      ctx.fillStyle = id === PLAYER ? '#e6fbff' : '#f2ecff';
+      ctx.strokeStyle = 'rgba(8,5,18,0.92)';
+      ctx.fillStyle = id === PLAYER ? '#ffe89a' : '#f7f3ff';
+      // Its sigil flies beside the name, like a flag.
+      const sg = Math.round(size * 1.15), sx = Math.round(p.x - ctx.measureText(name).width / 2 - sg - 4 * d);
+      if (size >= 12 * d) { ctx.fillStyle = '#0a0612'; ctx.fillRect(sx - d, Math.round(p.y - size * 1.12) - d, sg + 2 * d, sg + 2 * d); ctx.drawImage(sigilCanvas(id, f.color), sx, Math.round(p.y - size * 1.12), sg, sg); ctx.fillStyle = id === PLAYER ? '#ffe89a' : '#f7f3ff'; }
       ctx.strokeText(name, p.x, p.y - size * 0.55);
       ctx.fillText(name, p.x, p.y - size * 0.55);
       const troops = fmt(f.troops);

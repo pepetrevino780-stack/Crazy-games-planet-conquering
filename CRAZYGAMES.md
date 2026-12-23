@@ -39,7 +39,16 @@ Upload the zip as an **HTML5** game in the CrazyGames developer portal.
 
 ### Resubmission note (paste into the portal)
 
-Latest changes (launch review and revision plan, November 2026):
+Latest changes (Conquest edition, December 2026):
+- Worlds are packed: 45 to 70 rival civilizations of different strength fill all the land, fight each other and surrender to whoever beats them.
+- Attacks press along the whole shared border, with marching war walkers and laser fire.
+- New animated strikes: Plasma Missile, Saucer Raid, Singularity, and Shield Domes that shoot them down.
+- Brighter planets with relief and coloured seas; every civilization has its own emblem.
+- New battle screen: resource bar, ranking, war log and a grouped arsenal.
+- New players land straight in the first world.
+- TODO before uploading: the covers, screenshots and preview videos in `assets/crazygames/` still show the old look. Re-record them.
+
+Earlier changes (launch review and revision plan, November 2026):
 - Renamed to Dominion: First Contact (formerly Planetfall Conquest), because "Planetfall" is a registered video-game trademark. Worlds, civilizations and art are unchanged.
 - Map tooltips wait 0.5 s and sit in a top corner, never next to the cursor; the current goal has an arrow at the screen edge.
 - Building: tap the tool, then tap your land (dragging also works); a building you can afford glows, and tool tiles are bigger.

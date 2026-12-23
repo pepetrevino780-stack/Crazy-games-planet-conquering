@@ -231,6 +231,12 @@ const effects = {
   // Gunfire on the fronts (the caller limits it to about 4 a second).
   skirmish: () => crack(),
   thud: () => boom(140, 50, 0.3, 'event'),
+  // Strikes: a rising launch, saucers humming in, a black hole winding down.
+  launch: () => boom(70, 420, 0.7, 'event'),
+  saucers: () => tone([[300, 0.09], [360, 0.09], [300, 0.09], [360, 0.09], [420, 0.16]], 'triangle', 'event'),
+  nova: () => boom(900, 28, 1.4, 'big'),
+  blast: () => boom(240, 32, 0.8, 'big'),
+  zap: () => tone([[1800, 0.04], [900, 0.05], [2200, 0.08]], 'sawtooth', 'event'),
   rumble: () => boom(90, 30, 0.9, 'big'),
   // A quiet tick while your border advances; rate-limited and slightly varied.
   tick: () => {

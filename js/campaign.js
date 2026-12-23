@@ -72,6 +72,8 @@ export const BUILDINGS = {
   starport: { key: '3', name: 'Starport', desc: 'Expeditions launched from it are 40% faster per level, and it can build battleships. Must be near the coast.', cost: 400, coastal: true },
   bastion: { key: '4', name: 'Bastion', desc: 'Your nearby land defends at 1.8x. Each upgrade widens its reach by a fifth.', cost: 300, radius: 10 },
   spire: { key: '5', name: 'Research Spire', desc: '+0.5 exotic matter/s per level, for research.', cost: 350 },
+  silo: { key: 'T', name: 'Launch Hive', desc: 'Launches strikes at any spot on the planet. Level 1: Plasma Missile. Level 2: Saucer Raid. Level 3: Singularity.', cost: 350 },
+  dome: { key: 'Y', name: 'Shield Dome', desc: 'Shoots down the next strike aimed at land in its range, then recharges. Upgrades widen it and recharge it faster.', cost: 300, radius: 12 },
 };
 
 // Buildings stack: click one of your own with the same tool to raise its level.
@@ -103,8 +105,8 @@ export const PLANETS = [
     events: { type: 'eruption', period: 45, duration: 8, warn: 5 },
     victory: { mode: 'all', conds: [{ type: 'capture', site: 'enemy-capital', label: 'Capture the Ember Throne' }] },
     objectives: [
-      { id: 'v1', type: 'tiles', n: 1200, label: 'Expand to 1,200 tiles', reward: 5,
-        tip: 'Click unclaimed land next to your border. Wilderness is cheap to take.' },
+      { id: 'v1', type: 'tiles', n: 12000, label: 'Conquer 12,000 tiles of land', reward: 5,
+        tip: 'Click a neighbour to press your whole border into it. Start with the weakest.' },
       { id: 'v2', type: 'build', building: 'extractor', label: 'Build an Extractor', reward: 5,
         tip: 'Extractors pay minerals every second: more buildings, sooner.' },
       { id: 'v3', type: 'ownType', site: 'vent', n: 1, label: 'Seize a magma vent', reward: 5, highlight: 'vent',
@@ -118,16 +120,16 @@ export const PLANETS = [
     // Habitat, take the enemy capital. Each step is one short line plus a
     // picture (icon, keys). Everything else unlocks with the last step.
     tutorial: [
-      { id: 'expand', label: 'Tap the land next to your border', point: 'frontier', waitFor: { type: 'attack' },
-        icon: 'click', text: 'Tap the land next to your border.' },
+      { id: 'expand', label: 'Invade a neighbour', point: 'frontier', waitFor: { type: 'attack' },
+        icon: 'click', text: 'Tap a neighbour to invade it.' },
       { id: 'habitat', label: 'Build a Habitat', point: 'tool:habitat', unlock: ['habitat'], waitFor: { type: 'build', building: 'habitat' },
         icon: 'click', keys: ['1'], ensureBuild: 'habitat', text: 'Tap Habitat, then tap your land (or drag it).' },
       { id: 'capital', label: 'Capture the Ember Throne', point: 'site:enemy-capital',
-        unlock: ['extractor', 'starport', 'bastion', 'spire', 'dropship', 'ship', 'research', 'exotic', 'energy', 'abilities'],
+        unlock: ['extractor', 'starport', 'bastion', 'spire', 'silo', 'dome', 'weapon', 'dropship', 'ship', 'research', 'exotic', 'energy', 'abilities'],
         icon: 'click', text: 'Capture the Ember Throne to win.' },
     ],
     briefing: [
-      'Pick your landing site, then click land next to your border to attack it. Your border advances tile by tile until the attack runs out of troops.',
+      'Pick your landing site, then click a neighbour. Your whole shared border advances until the attack runs out of troops. Take the capital of a nation that has lost enough land and it surrenders everything to you.',
       'Your troop cap grows with territory. Troops regrow fastest when your army is well below its cap, so keep attacking.',
       'Mountains, rivers and volcanoes are slow and costly to cross. Plains are fast.',
     ],
@@ -173,7 +175,7 @@ export const PLANETS = [
     title: 'The World of Ancient Machines',
     lesson: 'Learn to Plan',
     tagline: 'A ruined machine world. Axiom defenses still hum with relay power.',
-    theme: 'xythera', seed: 7417, size: [1140, 690], scale: 3, aiShips: true,
+    theme: 'xythera', seed: 7417, size: [1140, 690], scale: 3, aiShips: true, aiStrikes: 300,
     enemy: { name: 'Axiom Directorate', color: '#ffae3d', profile: 'tactical', radius: 9, troops: 950, capitalName: 'Core Foundry', startDelay: 8,
       sites: [{ type: 'relay', count: 2, ring: [20, 30], name: 'Relay' }, { type: 'turret', count: 4, ring: [9, 15], name: 'Defense' }],
       powers: true },
@@ -240,7 +242,7 @@ export const PLANETS = [
     title: 'The Eternal Eclipse',
     lesson: 'Prove Your Mastery',
     tagline: 'A world under a dead sun. The Umbral Dominion strikes on every front.',
-    theme: 'noctyra', seed: 8521, size: [1230, 750], scale: 3, aiShips: true,
+    theme: 'noctyra', seed: 8521, size: [1230, 750], scale: 3, aiShips: true, aiStrikes: 200,
     enemy: { name: 'Umbral Dominion', color: '#ff3355', profile: 'mastermind', radius: 9, troops: 1200, capitalName: 'Eclipse Citadel', capitalType: 'citadel', startDelay: 3,
       sites: [{ type: 'command', count: 3, ring: [20, 34], name: 'Command Node' }, { type: 'hub', count: 1, ring: [12, 18], name: 'Umbral Hub' },
         { type: 'relay', count: 1, ring: [22, 28], name: 'Shade Relay' }, { type: 'turret', count: 2, ring: [10, 14], name: 'Shade Defense' }],
@@ -284,7 +286,7 @@ export function skirmishConfig(theme, seed, mode = 'classic') {
   const cfg = {
     id: 'skirmish', name: 'Skirmish', title: 'Uncharted World', lesson: SKIRMISH_MODES[m].name,
     tagline: 'A procedurally generated world. Conquer it your way.',
-    theme, seed, mode: m, size: [1140, 690], scale: 3, skirmish: true,
+    theme, seed, mode: m, size: [1140, 690], scale: 3, skirmish: true, aiStrikes: 270,
     enemy: { name: 'Hostile Dominion', color: '#ff4b3e', profile: profiles[theme] || 'aggressive', radius: 9, troops: 1000, capitalName: 'Enemy Capital', startDelay: 8 },
     nations: { count: 18, radius: 5, troops: 500, profiles: ['tribe', 'opportunist', 'aggressive', 'cautious'] },
     sites: [{ type: 'crystal', count: 2, where: 'middle' }, { type: 'factory', count: 2, where: 'middle' }, { type: 'vent', count: 2, where: 'any' }, { type: 'ruin', count: 3, where: 'any' }],
@@ -314,20 +316,20 @@ const step = (id, label, waitFor, text, extra = {}) => ({ id, label, waitFor, te
 const flag = name => ({ type: 'flag', flag: name });
 
 // Tools shown on each campaign world (quality spec U4): the first world shows
-// only Habitat, Extractor and Strike; each later world adds a few. The first
-// tutorial lesson shows the first world's set; the other lessons and
+// Habitat, Extractor, the Launch Hive and its missile; each later world adds a
+// few. The first tutorial lesson shows only Habitat and Extractor; the other lessons and
 // skirmishes show everything.
 const TOOL_STEPS = [
-  ['habitat', 'extractor', 'strike'],
-  ['bastion', 'starport', 'dropship'],
-  ['spire', 'research', 'rally'],
+  ['habitat', 'extractor', 'silo', 'missile', 'strike'],
+  ['bastion', 'dome', 'starport', 'dropship', 'raid'],
+  ['spire', 'research', 'rally', 'nova'],
   ['ship', 'emp'],
 ];
 export const WORLD_TOOLS = Object.fromEntries(['vulkara', 'cryonis', 'xythera', 'mycelion'].map((id, i) => [id, TOOL_STEPS.slice(0, i + 1).flat()]));
 
 export const TUTORIAL_LESSONS = [
   // The very first launch: three steps on the small map, won in under two minutes.
-  { id: 1, name: 'First landing', desc: 'Take land, build a Habitat, capture a capital.', setup: { minerals: 400 }, boost: { troops: 2, speed: 1.5 }, win: true, tools: WORLD_TOOLS.vulkara,
+  { id: 1, name: 'First landing', desc: 'Take land, build a Habitat, capture a capital.', setup: { minerals: 400 }, boost: { troops: 2, speed: 1.5 }, win: true, tools: ['habitat', 'extractor'],
     steps: [
       step('attack', 'Tap the land next to your border', { type: 'attack' }, 'Tap the land next to your border.', { point: 'frontier', icon: 'click' }),
       step('build', 'Build a Habitat', { type: 'build', building: 'habitat' }, 'Tap Habitat, then tap your land (or drag it).', { point: 'tool:habitat', icon: 'click', keys: ['1'] }),
@@ -406,6 +408,6 @@ export function nationName(theme, r) {
   return `${word} ${SUFFIX[Math.floor(r() * SUFFIX.length)]}`;
 }
 
-// Muted colours for independent nations: distinct from the player (cyan),
-// from bright enemy civilizations, and from each other.
-export const NATION_COLORS = ['#b07a6a', '#8a8f5a', '#7a6aa0', '#a0708e', '#6a8a86', '#a08a5e', '#8a6a5a', '#6e7aa0', '#9a7e9e', '#7e9a6e', '#a07a5a', '#8e8e9e'];
+// Strong colours for independent nations: distinct from the player (cyan),
+// from the main enemies, and from each other.
+export const NATION_COLORS = ['#f08a3c', '#9b5de5', '#8ecb3a', '#ef5da8', '#2fae8e', '#e6c229', '#5a78f0', '#c4553f', '#c79bff', '#4f9d4a', '#d98f6a', '#8a93b8'];

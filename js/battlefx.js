@@ -73,6 +73,7 @@ export function spawnBattleFx(state, view, list, dt, colorOf, rand = Math.random
       const tx = x + 0.5 + (rand() - 0.5), ty = y + 0.5 + (rand() - 0.5);
       const dur = 0.5 + rand() * 0.4;
       pushCapped(list, { kind: 'soldier', x: sx + 0.5, y: sy + 0.5, vx: (tx - sx - 0.5) / dur, vy: (ty - sy - 0.5) / dur, life: dur, max: dur, color, mine: a.attacker === PLAYER });
+      pushCapped(list, { kind: 'bolt', x: sx + 0.5, y: sy + 0.5, x1: tx, y1: ty, vx: 0, vy: 0, life: 0.16, max: 0.16, color });
       pushCapped(list, { kind: 'flash', x: tx, y: ty, vx: 0, vy: 0, life: 0.09, max: 0.09, color: '#fff6c8' });
       shots++;
       const fort = forts.find(f => Math.hypot(f.x - x, f.y - y) <= f.r);

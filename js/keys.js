@@ -15,6 +15,7 @@ const BY_CODE = {
   BracketLeft: 'ratioDown', BracketRight: 'ratioUp',
   Space: 'pause', Backspace: 'cancel', KeyX: 'cancel',
 };
+const TOOL_KEYS = { t: 'silo', y: 'dome', f: 'missile', g: 'raid', v: 'nova' };
 const BY_CHAR = { r: 'research', l: 'board', o: 'objectives', c: 'capital', '+': 'zoomIn', '-': 'zoomOut' };
 
 /**
@@ -30,6 +31,7 @@ export function keyAction(e) {
   if (BY_CODE[e.code]) return { action: BY_CODE[e.code] };
   const ch = (e.key || '').toLowerCase();
   if (BY_CHAR[ch]) return { action: BY_CHAR[ch] };
+  if (TOOL_KEYS[ch]) return { action: 'tool', id: TOOL_KEYS[ch] };
   return null;
 }
 

@@ -124,7 +124,7 @@ export function inLandingReserve(state, attacker, i) {
 }
 
 // Seconds left in the no-attack grace period after landing.
-export const graceLeft = state => Math.max(0, (config(state).grace ?? 75) - state.time);
+export const graceLeft = state => Math.max(0, (config(state).grace ?? (state.packed ? 30 : 75)) - state.time);
 
 export const bastionRadius = (state, b) => (BUILDINGS.bastion.radius + 2 * ((b.level || 1) - 1)) * mapScale(state);
 
@@ -272,7 +272,7 @@ export function tileCost(state, attacker, i) {
   const base = TERRAIN[t].cost;
   const o = state.owner[i];
   let cost;
-  if (o === 0) cost = base;
+  if (o === 0) cost = base * (state.scorch?.length && state.scorch.some(s => s.until > state.time && (s.x - i % state.w) ** 2 + (s.y - Math.floor(i / state.w)) ** 2 <= s.r * s.r) ? 3 : 1);
   else {
     const def = state.factions[o];
     const density = Math.max(1, def.troops / Math.max(1, def.tiles));

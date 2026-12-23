@@ -24,6 +24,14 @@ No build step and no dependencies. Serve the folder over HTTP (ES modules don't 
 npm start            # http://localhost:8080
 ```
 
+### Conquest edition (December 2026)
+
+- **Packed worlds** (`js/sim/packed.js`): on landing, 45 to 70 nations of five strengths fill every tile of land. The weakest ones start next to you. Tutorial lessons keep the calm, open map.
+- **Whole-border attacks:** one click presses your entire shared border forward until the troops run out. Take the capital of a nation that has lost 40% of its land and it surrenders everything to you; take it earlier and it loses a third of its army and moves its capital.
+- **Strikes** (`js/sim/strikes.js`, drawn by `js/strikefx.js`): a Launch Hive (`T`) fires Plasma Missiles (`F`, level 1), Saucer Raids (`G`, level 2) and Singularities (`V`, level 3). Shield Domes (`Y`) shoot strikes down. On Xythera, Noctyra and in skirmish the enemy uses missiles too.
+- **Battle screen:** resource bar, ranking, war log and the arsenal in labelled groups; every civilization has its own sigil (`js/art/sigils.js`).
+- Balance probe for packed worlds: `node tools/packedbot.js vulkara 3 600`.
+
 ### How it plays
 
 1. **Land.** Click open ground on the main continent to choose your landing site. You have 10 seconds; if you don't choose, you land automatically.

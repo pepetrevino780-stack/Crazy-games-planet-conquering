@@ -1,5 +1,5 @@
 // Battle setup, simulation loop, player commands, victory and saving.
-import { isLand, T } from '../world/themes.js';
+import { isLand, T, TERRAIN } from '../world/themes.js';
 import { placePoints } from '../world/generate.js';
 import { rng } from '../world/noise.js';
 import { AI_PROFILES, SITE_TYPES, BUILDINGS, RESEARCH, nationName, NATION_COLORS, MAX_LEVEL } from '../campaign.js';
@@ -14,6 +14,8 @@ import { isAllied, relation, onPlayerAttack, driftTrust } from './diplomacy.js';
 import { planRoute } from './path.js';
 import { think } from './ai.js';
 import { advanceShips, buildShip, orderFleet } from './ships.js';
+import { advanceStrikes, launchStrike } from './strikes.js';
+import { packWorld, packedCount, tierFor, resolveNation } from './packed.js';
 
 export const STATE_VERSION = 4;
 export { TICK, PLAYER };
@@ -99,6 +101,9 @@ export function createBattle(configId, loadout, opts = {}) {
     configId: base ? configId : 'skirmish',
     theme: null, seed: 0, w: 0, h: 0,
   };
+  // Packed: nations fill the whole planet on landing (packed.js). The game
+  // always plays this way, except in the calm tutorial lessons.
+  if (opts.packed && configId !== 'tutorial') state.packed = true;
   if (configId === 'tutorial') state.lesson = opts.lesson || 1;
   const cfgSeed = opts.worldSeed;
   // Resolve the config (skirmish worlds are defined by theme + seed).
@@ -116,7 +121,7 @@ export function createBattle(configId, loadout, opts = {}) {
     time: 0, rng: (opts.seed ?? 12345) | 0, status: 'spawn', spawnLeft: opts.spawnTime ?? 10,
     difficulty: opts.difficulty || 'commander', assist,
     owner: new Uint8Array(state.w * state.h),
-    factions: [null], sites: [], buildings: [], attacks: [], dropships: [], ships: [], nextId: 1,
+    factions: [null], sites: [], buildings: [], attacks: [], dropships: [], ships: [], strikes: [], scorch: [], nextId: 1,
     cooldowns: { strike: 0, rally: 0, emp: 0 }, hold: cfg.victory.conds.map(() => 0),
     objectivesDone: [], flags: {}, notices: [], ai: {}, eventWasActive: false,
     tutorial: cfg.tutorial && opts.tutorial !== false ? 0 : -1,
@@ -180,19 +185,28 @@ export function createBattle(configId, loadout, opts = {}) {
   state.factions[enemyId].troops = Math.max(state.factions[enemyId].troops, 1);
 
   // Independent nations spread over the land.
-  const avoid = [{ x: capPt.x, y: capPt.y, r: (e.radius + 22) * lin }];
-  const natPts = placePoints(w, cfg.nations.count, { rand: R, minDist: 22 * lin, avoid, accept: cfg.nations.mainOnly ? (x, y, i) => w.comp[i] === main : undefined });
+  const avoid = [{ x: capPt.x, y: capPt.y, r: (e.radius + (state.packed ? 6 : 22)) * lin }];
+  const natCount = state.packed ? packedCount(state) : cfg.nations.count, natRadius = state.packed ? 3 : cfg.nations.radius;
+  const natPts = placePoints(w, natCount, { rand: R, minDist: (state.packed ? 9 : 22) * lin, avoid, accept: state.packed ? (x, y, i) => state.owner[i] === 0 : cfg.nations.mainOnly ? (x, y, i) => w.comp[i] === main : undefined });
+  const names = new Set();
+  const newName = () => {
+    let n = nationName(state.theme, R);
+    if (!state.packed) return n;
+    for (let t = 0; t < 40; t++) { n = n.split(' ')[0]; if (!names.has(n)) break; n = nationName(state.theme, R); }
+    names.add(n);
+    return n;
+  };
   natPts.forEach((p, k) => {
     const id = state.factions.length;
     // Nations get a mix of personalities, cycling through the planet's list.
     const persona = cfg.nations.profiles ? cfg.nations.profiles[k % cfg.nations.profiles.length] : cfg.nations.profile;
     state.factions.push(makeFaction(id, {
-      name: nationName(state.theme, R), color: NATION_COLORS[k % NATION_COLORS.length], kind: 'nation',
+      name: newName(), tier: state.packed ? tierFor(k) : undefined, color: NATION_COLORS[k % NATION_COLORS.length], kind: 'nation',
       troops: cfg.nations.troops * k, minerals: 100, persona,
       profile: { ...AI_PROFILES[persona], interval: AI_PROFILES[persona].interval * (0.85 + R() * 0.3) },
     }));
     state.sites.push({ id: `nation${id}`, type: 'capital', x: p.x, y: p.y, name: state.factions[id].name, faction: id });
-    claimBlob(state, p.x, p.y, cfg.nations.radius * lin, id);
+    claimBlob(state, p.x, p.y, natRadius * lin, id);
   });
 
   // Teams mode: alternate nations join the player's side or the Dominion's.
@@ -241,7 +255,7 @@ export function canSpawnAt(state, x, y) {
   if (!config(state).skirmish && w.comp[i] !== main) return false;
   if (state.owner[i] && state.owner[i] !== PLAYER) return false;
   // Land well clear of every other civilization: nations by 24 base tiles, the main enemy by 45.
-  return state.sites.every(s => s.faction === PLAYER || Math.hypot(s.x - x, s.y - y) >= (s.id === 'enemy-capital' ? 45 : s.faction ? 24 : 14) * mapScale(state));
+  return state.sites.every(s => s.faction === PLAYER || Math.hypot(s.x - x, s.y - y) >= (s.id === 'enemy-capital' ? 45 : state.packed ? 7 : s.faction ? 24 : 14) * mapScale(state));
 }
 
 export function spawnPlayer(state, x, y) {
@@ -265,6 +279,7 @@ export function autoSpawn(state) {
   }
   state.status = 'playing';
   state.spawnLeft = 0;
+  if (state.packed) packWorld(state);
   notice(state, 'start');
 }
 
@@ -280,6 +295,14 @@ export function playerAttack(state, tileIndex, ratio) {
   const f = state.factions[PLAYER];
   // Troops never teleport: if the nearest land we hold there is cut off from
   // our capital (a beachhead), they sail there first, then attack.
+  if (state.packed) {
+    if (borders(state, PLAYER, target)) return attackNow(state, tileIndex, f.troops * ratio, ratio);
+    // Nobody marches through a neighbour: far-off nations are reached by sea.
+    if (!canDropship(state)) return { ok: false, reason: 'notBordering' };
+    const res = launchExpedition(state, PLAYER, tileIndex, f.troops * ratio);
+    if (res.ok) { res.expedition = true; state.flags.attacked = true; }
+    return res;
+  }
   const src = nearestOwn(state, PLAYER, tileIndex);
   if (src >= 0 && !isConnected(state, src) && state.sites.some(s => s.id === 'player-capital')) {
     const res = launchExpedition(state, PLAYER, src, f.troops * ratio, { focus: tileIndex });
@@ -455,6 +478,11 @@ export function playerBuildShip(state, tileIndex) {
   const res = buildShip(state, PLAYER, tileIndex);
   if (res.ok) state.flags.ship = true;
   return res;
+}
+
+export function playerStrike(state, kind, tileIndex) {
+  if (state.status !== 'playing') return { ok: false, reason: 'notStarted' };
+  return launchStrike(state, PLAYER, kind, tileIndex);
 }
 
 export function playerMoveFleet(state, tileIndex) {
@@ -666,8 +694,15 @@ function attackOrigin(state, a) {
 // nearest the click along a line toward it (distance along the line plus 3x
 // the sideways distance, so it only widens a little), then spreads out around
 // the click once it gets there. Other attacks grow outward from their origin.
-function frontKey(state, a, i) {
+function frontKey(state, a, i, from) {
   const x = i % state.w, y = (i - x) / state.w;
+  // Packed worlds: the whole border rolls forward together, ring by ring,
+  // slower over rough ground, and a little sooner near the click.
+  if (state.packed) {
+    const jit = (((i * 2654435761) >>> 0) % 1000) / 1000;
+    if (from === undefined) return a.focus == null ? jit * 2 : jit * 2 + Math.min(14, Math.hypot(x - a.focus % state.w, y - Math.floor(a.focus / state.w)) * 0.12);
+    return from + 0.6 + jit * 0.8 + (TERRAIN[world(state).terrain[i]].cost - 1) * 0.7;
+  }
   const jitter = (((i * 2654435761) >>> 0) % 1000) / 1000;
   if (a.fx !== undefined && a.fx !== null) {
     const vx = a.fx - a.ox, vy = a.fy - a.oy, L = Math.hypot(vx, vy);
@@ -699,7 +734,8 @@ function buildFrontier(state, a) {
       const d = (i % W - fx) ** 2 + (Math.floor(i / W) - fy) ** 2;
       if (d < bd) { bd = d; best = i; }
     }
-    a.ox = best % W; a.oy = Math.floor(best / W); a.fx = fx; a.fy = fy;
+    a.ox = best % W; a.oy = Math.floor(best / W);
+    if (!state.packed) { a.fx = fx; a.fy = fy; }
     if (Math.hypot(fx - a.ox, fy - a.oy) >= 8 * mapScale(state)) state.flags.spearhead = true;
   } else {
     const o = attackOrigin(state, a);
@@ -787,11 +823,14 @@ function advanceAttacks(state, dt) {
     const ks = areaScale(state);
     let speed = ks * (7 + Math.sqrt(a.troops / ks) * 0.55) * (a.target ? 1 : 1.6) * (att.speed || 1);
     if (att.research.includes('swift')) speed *= 1.3;
+    // Your fronts sweep; wars between computer civilizations grind on longer,
+    // so the planet stays crowded.
+    if (state.packed) speed *= a.attacker === PLAYER ? 1.7 : 0.65;
     a.progress += speed * dt;
     let ended = false;
     while (a.progress >= 1) {
       if (!a.frontier.size) { ended = true; break; }
-      const i = a.frontier.pop();
+      const ring = a.frontier.k[0], i = a.frontier.pop();
       if (state.owner[i] !== a.target || !adjacentTo(state, i, a.attacker)) continue;
       if (a.target === 0 && inLandingReserve(state, a.attacker, i)) continue;
       if (tileLocked(state, i)) { if (a.attacker === PLAYER) state.stats.shieldBlocked++; continue; }
@@ -816,7 +855,7 @@ function advanceAttacks(state, dt) {
       if (a.target === PLAYER) state.stats.lost++;
       const site = state.sites.find(s => s.y * state.w + s.x === i);
       if (site) notice(state, 'site', { site: site.id, owner: a.attacker, prev: a.target });
-      for (const j of neighbors4(state, i)) if (state.owner[j] === a.target && isLand(terrain[j])) a.frontier.push(frontKey(state, a, j), j);
+      for (const j of neighbors4(state, i)) if (state.owner[j] === a.target && isLand(terrain[j])) a.frontier.push(frontKey(state, a, j, ring), j);
     }
     if (ended) endAttack(state, a, k);
   }
@@ -858,7 +897,13 @@ function advanceDropships(state, dt) {
   }
 }
 
-function collapse(state, fid, by) {
+function lastAttacker(state, f) {
+  let best = 0, at = -1;
+  for (const [k, t] of Object.entries(f.attackedBy)) if (t > at && state.factions[k]?.alive) { at = t; best = Number(k); }
+  return best;
+}
+
+function collapse(state, fid, by, surrendered = false) {
   const f = state.factions[fid];
   if (!alive(f)) return;
   f.alive = false;
@@ -873,7 +918,7 @@ function collapse(state, fid, by) {
   state.ships = (state.ships || []).filter(s => s.owner !== fid);
   if (fid === PLAYER) state.stats.lostTo = by || state.stats.lostTo;
   else if (by === PLAYER) state.stats.defeated = (state.stats.defeated || 0) + 1;
-  notice(state, 'collapse', { faction: fid, by });
+  notice(state, 'collapse', { faction: fid, by, surrendered });
 }
 
 // ---------- Capitals ----------
@@ -939,6 +984,11 @@ function checkCapitals(state) {
     const f = state.factions[s.faction];
     if (!alive(f)) continue;
     const o = siteOwner(state, s);
+    if (state.packed && f.kind === 'nation') {
+      const by = o && o !== f.id ? o : lastAttacker(state, f);
+      if (resolveNation(state, f, by, pickSeat)) collapse(state, f.id, by, true);
+      continue;
+    }
     if (o === s.faction) { if (f.exile) capitalRestored(state, f, s); continue; }
     if (f.kind === 'nation') collapse(state, s.faction, o);
     else if (!f.exile) capitalFalls(state, f, o, s);
@@ -1057,6 +1107,7 @@ export function step(state, dt = TICK) {
   advanceAttacks(state, dt);
   advanceDropships(state, dt);
   advanceShips(state, dt);
+  advanceStrikes(state, dt);
 
   for (const f of state.factions) {
     if (!alive(f) || !f.profile) continue;
@@ -1075,7 +1126,7 @@ export function step(state, dt = TICK) {
   if (enemy && alive(enemy)) state.stats.enemyFrontsPeak = Math.max(state.stats.enemyFrontsPeak, (enemy.profile?.fronts || 1) + countSites(state, 'command', enemy.id));
   if (state.history && state.time >= state.historyAt) {
     state.history.push(state.factions.map(f => (f ? f.tiles : 0)));
-    state.historyAt += 5;
+    state.historyAt += state.packed ? 15 : 5;
   }
   if (state.tickCount % 3 === 0) {
     checkCapitals(state);
@@ -1276,7 +1327,7 @@ export function deserialize(data) {
       }
     }
     if (!Array.isArray(state.history)) { state.history = []; state.historyAt = state.time; }
-    if (!Array.isArray(state.ships)) state.ships = [];
+    for (const k of ['ships', 'strikes', 'scorch']) if (!Array.isArray(state[k])) state[k] = [];
     state.attacks = (state.attacks || []).map(a => {
       if (!a.frontier || !Array.isArray(a.frontier.k)) return { ...a, frontier: null };
       const h = new TileHeap();

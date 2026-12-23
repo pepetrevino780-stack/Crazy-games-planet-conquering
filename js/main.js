@@ -9,9 +9,11 @@ import {
   createBattle, step, spawnPlayer, canSpawnAt, playerAttack, playerDropship, playerBuild,
   playerResearch, useAbility, abilityReady, ABILITY_ENERGY, DROPSHIP_COST, canDropship, currentObjective, playerRetreat, expeditionPlan,
   condProgress, battleResult, serialize, deserialize, analyzeDefeat, TICK, PLAYER,
-  tutorialStep, tutorialSteps, tutorialUnlocked, skipTutorial, revivePlayer, reinforce, playerBuildShip, playerMoveFleet, buildPreview,
+  tutorialStep, tutorialSteps, tutorialUnlocked, skipTutorial, revivePlayer, reinforce, playerBuildShip, playerMoveFleet, buildPreview, playerStrike,
 } from './sim/engine.js';
 import { SHIP_COST } from './sim/ships.js';
+import { STRIKES, strikeSource, strikeRadius, bombPoint, domeRadius } from './sim/strikes.js';
+import { sigilURL } from './art/sigils.js';
 import {
   config, world, maxTroops, regen, income, buildCost, siteOwner, isShielded, isPowered, countSites,
   eventPhase, tileDefense, attackFronts, sitesOf, borders, graceLeft, upgradeCost as levelUpCost, mapScale, bastionRadius,
@@ -70,6 +72,9 @@ const PROFILE_TEXT = {
   mastermind: 'Coordinated. Attacks on one front per command node and times its moves to the eclipse.',
 };
 const REASONS = {
+  noHive: 'Build a Launch Hive first (T).',
+  hiveLevel: 'That strike needs a higher-level Launch Hive: use the Launch Hive tool on yours to upgrade it.',
+  reloading: 'Your Launch Hive is still reloading.',
   noPath: 'There is no way through: allied or shielded land blocks every route.',
   water: 'Troops cannot land on water.',
   allied: 'You are allied with them. Break the alliance first (right-click or long-press their land).',
@@ -77,7 +82,7 @@ const REASONS = {
   traitor: 'Nobody trusts a traitor. Wait until your traitor mark fades.',
   locked: 'Teammates cannot be betrayed.',
   notAllied: 'You are not allied with them.',
-  notBordering: 'You do not border that land.',
+  notBordering: 'You do not border them yet. Conquer the nations in between, or reach a coast and sail.',
   noCoast: 'You hold no coast to launch an expedition from.',
   noTroops: 'Not enough troops. Raise the attack ratio or wait for your army to regrow.',
   fronts: 'Too many attacks at once. Wait for one to finish.',
@@ -95,7 +100,7 @@ const REASONS = {
   noStarport: 'Build a Starport first: battleships are launched from one.',
   noSea: 'That Starport has no open sea nearby for a battleship.',
   noShips: 'You have no battleships.',
-  target: 'Target enemy land.',
+  target: 'Aim at a rival\'s land.',
   notStarted: 'Choose your landing site first.',
   invalid: 'You cannot do that there.',
 };
@@ -342,7 +347,7 @@ function startBattle(ref) {
     difficulty: campaign.settings.difficulty,
     assist: rec ? assistLevel(campaign, ref.configId) : 0,
     seed: Date.now() & 0x7fffffff,
-    theme: ref.theme, worldSeed: ref.worldSeed, mode: ref.mode,
+    theme: ref.theme, worldSeed: ref.worldSeed, mode: ref.mode, packed: true, autoSpawn: !!ref.land,
     // The training steps run until the planet has been cleared once
     // (a short version for players who finished the standalone tutorial).
     tutorial: rec?.completed ? false : campaign.tutorial.done.length >= TUTORIAL_REWARD.lessons ? 'short' : true,
@@ -357,14 +362,17 @@ function enterBattle() {
   seenTips = new Set(battle.objectivesDone);
   seenAttacks = new Set(battle.attacks.map(a => a.id));
   armed = null; hoverTile = -1; inspectTile = -1; paused = false; speed = 1; endTimer = 0;
-  ['#overlay-pause', '#overlay-help', '#overlay-research', '#board', '#objectives', '#banner'].forEach(s => $(s).classList.add('hidden'));
+  ['#overlay-pause', '#overlay-help', '#overlay-research', '#objectives', '#banner'].forEach(s => $(s).classList.add('hidden'));
   lastConquered = battle.stats.conquered;
   lastMassing.clear(); intents = [];
-  $('#toasts').innerHTML = '';
+  $('#toasts').innerHTML = ''; $('#log-list').innerHTML = '';
+  document.querySelectorAll('#speeds button').forEach(b => b.classList.toggle('on', b.dataset.speed === '1'));
+  $('#log').classList.toggle('closed', smallScreen());
   const cfg = config(battle);
   const idx = PLANETS.indexOf(cfg);
   $('#hud-planet').textContent = cfg.skirmish ? `Skirmish · ${THEMES[battle.theme].name}` : cfg.name;
   $('#hud-sub').textContent = cfg.lessonId ? `Lesson ${cfg.lessonId}: ${cfg.lesson}` : `${idx >= 0 ? `World ${idx + 1}/5 · ` : ''}${cfg.lesson} · ${battle.difficulty}`;
+  $('#board').classList.toggle('hidden', smallScreen() || !battle.packed);
   buildToolbar();
   show('battle');
   $('#empire').classList.remove('collapsed');
@@ -420,7 +428,7 @@ function landChart(state) {
     ctx.fillStyle = '#8f88b0'; ctx.fillText(`${Math.round((top * 100 * k) / 2)}%`, pad.l - 4, y);
   }
   ctx.textAlign = 'left'; ctx.fillText('0:00', pad.l, H - 8);
-  ctx.textAlign = 'right'; ctx.fillText(fmtTime(Math.max(0, (hist.length - 1) * 5)), W - pad.r, H - 8);
+  ctx.textAlign = 'right'; ctx.fillText(fmtTime(Math.max(0, (hist.length - 1) * (state.packed ? 15 : 5))), W - pad.r, H - 8);
   if (hist.length < 2) return cvs;
   const n = hist[0].length;
   // Draw nations first, then the main enemy, then you on top.
@@ -579,7 +587,7 @@ function endBattle() {
 // card, the controls card or the opened battle list is on screen, and only one
 // toast shows at once. Waiting toasts keep their order; old ones drop out.
 const toastQueue = [];
-const transientBusy = () => ['#tutorial', '#controls-help', '#battles'].some(s => !$(s).classList.contains('hidden'));
+const transientBusy = () => ['#controls-help'].some(s => !$(s).classList.contains('hidden'));
 function toast(html, kind = '', ms = 4200) {
   const box = $('#toasts');
   const live = [...box.children].filter(c => !c.classList.contains('out'));
@@ -598,6 +606,18 @@ function toast(html, kind = '', ms = 4200) {
   box.appendChild(el);
   setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); flushToasts(); }, 300); }, ms);
 }
+// The war log: who fell to whom, what was launched, what was hit.
+function news(html, kind = '') {
+  const el = document.createElement('div');
+  el.className = 'news ' + kind;
+  el.innerHTML = html;
+  const list = $('#log-list');
+  list.prepend(el);
+  while (list.children.length > 7) list.lastChild.remove();
+}
+const smallScreen = () => window.innerWidth < 1000 || window.innerHeight < 560;
+const fname = id => (id ? (id === PLAYER ? 'You' : `<b style="color:${battle.factions[id].color}">${esc(battle.factions[id].name)}</b>`) : 'Raiders');
+
 function flushToasts() {
   // A card that opens over a showing toast wins: the toast fades out.
   if (battle && transientBusy()) for (const c of $('#toasts').children) if (!c.classList.contains('bad')) c.classList.add('out');
@@ -685,21 +705,27 @@ function tip(key, text) {
 // Tools come in three groups. With more than a handful available, only one
 // group shows at a time behind tabs (fewer buttons in view); hotkeys and the
 // tutorial switch tabs by themselves.
-const TOOL_GROUPS = [['build', 'Build'], ['fleet', 'Fleet'], ['powers', 'Powers']];
-const FLAT_TOOLS = 5;
-let toolTab = 'build';
+const TOOL_GROUPS = [['empire', 'Empire'], ['economy', 'Economy'], ['military', 'Military'], ['fleet', 'Fleet'], ['strikes', 'Strikes']];
+let toolTab = 'economy';
 
 function toolGroups() {
   const f = battle.factions[PLAYER];
+  const ability = id => ({ kind: 'ability', id, key: ABILITIES[id].key, label: { strike: 'Orbital', rally: 'Muster', emp: 'EMP' }[id], icon: iconURL(`t_${id}`, 2), locked: !f.abilities.includes(id) });
+  const building = id => ({ kind: 'build', id, key: BUILDINGS[id].key, label: { spire: 'Spire', silo: 'Launch Hive', dome: 'Shield Dome' }[id] || BUILDINGS[id].name, icon: spriteIcon(id) });
   const groups = {
-    build: Object.entries(BUILDINGS).map(([id, b]) => ({ kind: 'build', id, key: b.key, label: id === 'spire' ? 'Spire' : b.name, icon: spriteIcon(id) })),
-    fleet: [
-      { kind: 'dropship', id: 'dropship', key: '6', label: 'Expedition', icon: iconURL('fleet', 3) },
-      { kind: 'ship', id: 'ship', key: '0', label: 'Battleship', icon: iconURL('ship', 3) },
+    empire: [
+      { kind: 'research', id: 'research', key: 'R', label: 'Research', icon: iconURL('t_research', 2) },
+      ability('rally'),
     ],
-    powers: [
-      { kind: 'research', id: 'research', key: 'R', label: 'Research', icon: iconURL('research', 3) },
-      ...Object.entries(ABILITIES).map(([id, a]) => ({ kind: 'ability', id, key: a.key, label: a.name.split(' ')[1], icon: iconURL(id, 3), locked: !f.abilities.includes(id) })),
+    economy: ['habitat', 'extractor', 'starport', 'spire'].map(building),
+    military: ['bastion', 'silo', 'dome'].map(building),
+    fleet: [
+      { kind: 'dropship', id: 'dropship', key: '6', label: 'Dropship', icon: iconURL('t_dropship', 2) },
+      { kind: 'ship', id: 'ship', key: '0', label: 'Battleship', icon: iconURL('t_ship', 2) },
+    ],
+    strikes: [
+      ...Object.entries(STRIKES).map(([id, s]) => ({ kind: 'weapon', id, key: s.key, label: s.label, icon: iconURL(`t_${id}`, 2) })),
+      ability('strike'), ability('emp'),
     ],
   };
   // Only this world's tools (spec U4).
@@ -715,16 +741,19 @@ function showToolTab(id) {
   if (g && g !== toolTab && $('#toolbar').classList.contains('tabbed')) { toolTab = g; buildToolbar(); }
 }
 
+let toolbarWidth = 0;
 function buildToolbar() {
   const bar = $('#toolbar');
   const groups = toolGroups();
   const total = Object.values(groups).reduce((n, g) => n + g.length, 0);
-  const tabbed = total > FLAT_TOOLS;
+  // Everything on one bar when it fits, else one group at a time behind tabs.
+  const tabbed = total > 5 && total * 65 + 230 > window.innerWidth;
+  toolbarWidth = window.innerWidth;
   bar.innerHTML = '';
   bar.classList.toggle('tabbed', tabbed);
   let shown;
   if (tabbed) {
-    if (!groups[toolTab]?.length) toolTab = TOOL_GROUPS.find(([k]) => groups[k].length)[0];
+    if (!groups[toolTab]?.length) toolTab = (TOOL_GROUPS.find(([k]) => groups[k].length && k !== 'empire') || TOOL_GROUPS[0])[0];
     const tabs = document.createElement('div');
     tabs.className = 'tool-tabs';
     for (const [k, name] of TOOL_GROUPS) {
@@ -740,16 +769,23 @@ function buildToolbar() {
     shown = groups[toolTab];
   } else {
     shown = [];
-    for (const [k] of TOOL_GROUPS) if (groups[k].length) { if (shown.length) shown.push('sep'); shown.push(...groups[k]); }
+    for (const [k, name] of TOOL_GROUPS) if (groups[k].length) shown.push({ head: k, name }, ...groups[k]);
   }
+  let holder = bar;
   for (const t of shown) {
-    if (t === 'sep') { const s = document.createElement('span'); s.className = 'tool-sep'; bar.appendChild(s); continue; }
+    if (t.head) {
+      const g = document.createElement('div');
+      g.className = 'tool-group g-' + t.head;
+      g.innerHTML = `<span class="tool-head">${t.name}</span><div class="tool-row"></div>`;
+      bar.appendChild(g); holder = g.lastChild;
+      continue;
+    }
     const b = document.createElement('button');
     b.className = 'btn tool' + (t.locked ? ' locked' : '');
     b.dataset.kind = t.kind; b.dataset.id = t.id;
     b.dataset.tipFn = 'tool';
     b.setAttribute('aria-label', t.kind === 'build' ? `${BUILDINGS[t.id].name}: ${BUILDINGS[t.id].desc}` : t.label);
-    b.innerHTML = `<span class="key">${t.key}</span><img src="${t.icon}" alt="" draggable="false"><span class="label">${esc(t.label)}</span><span class="cost"></span>${t.kind === 'ability' ? '<span class="cd"></span>' : ''}<img class="lockmark" src="${iconURL('lock', 2)}" alt="">`;
+    b.innerHTML = `<span class="key">${t.key}</span><img src="${t.icon}" alt="" draggable="false"><span class="label">${esc(t.label)}</span><span class="cost"></span>${t.kind === 'ability' || t.kind === 'weapon' ? '<span class="cd"></span>' : ''}<img class="lockmark" src="${iconURL('lock', 2)}" alt="">`;
     b.onclick = () => {
       if (performance.now() - dragEndedAt <= 350) return;
       const why = battle && toolUnlocked(t.kind, t.id) ? toolBlockReason(t.kind, t.id) : '';
@@ -757,7 +793,7 @@ function buildToolbar() {
       activateTool(t.kind, t.id);
     };
     if (t.kind === 'build') b.addEventListener('pointerdown', e => { if (!toolBlockReason('build', t.id)) startDrag(e, t.id); });
-    bar.appendChild(b);
+    holder.appendChild(b);
   }
 }
 
@@ -862,12 +898,15 @@ function toolUseful(id) {
   }
 }
 function toolRevealed(id) {
+  // Packed battles show the world's whole arsenal from the start, padlocks and
+  // all: something to grow into.
+  if (battle?.packed) return true;
   if (!battle || config(battle).tutorialWorld || ALWAYS_TOOLS.includes(id)) return true;
   return (battle.revealedTools || []).includes(id);
 }
 // Called with the HUD refresh: reveal tools that just became useful.
 function revealTools() {
-  if (!battle || battle.status !== 'playing' || config(battle).tutorialWorld) return;
+  if (!battle || battle.packed || battle.status !== 'playing' || config(battle).tutorialWorld) return;
   const cfg = config(battle), list = cfg.tools || WORLD_TOOLS[cfg.id];
   const fresh = [...Object.keys(BUILDINGS), 'dropship', 'ship', 'research', ...Object.keys(ABILITIES)]
     .filter(id => !ALWAYS_TOOLS.includes(id) && (!list || list.includes(id)) && !(battle.revealedTools || []).includes(id) && toolUseful(id));
@@ -899,6 +938,7 @@ function activateTool(kind, id) {
   if (armed && armed.kind === kind && armed.id === id) { armed = null; return; }
   armed = { kind, id };
   const hints = {
+    weapon: `${STRIKES[id]?.name}: pick a target anywhere on the planet.`,
     build: touchFirst() ? `Tap your land to build a ${BUILDINGS[id]?.name}. Tap the tool again to cancel.` : `Click your land to build a ${BUILDINGS[id]?.name}. Right-click or ${keyLabel('KeyX')} to cancel.`,
     ship: 'Click the sea (or any spot) to build a battleship at your nearest Starport and send it there.',
     dropship: canDropship(battle) ? 'Click land anywhere to send an expedition from your nearest coast.' : 'You need land on a coast to launch expeditions.',
@@ -931,6 +971,12 @@ function updateToolbar() {
     else if (kind === 'dropship') cost.textContent = DROPSHIP_COST;
     else if (kind === 'ship') cost.textContent = SHIP_COST.minerals;
     else if (kind === 'research') { cost.textContent = fmt(f.exotic); }
+    else if (kind === 'weapon') {
+      const src = strikeSource(battle, PLAYER, id, 0, 0), locked = src.reason === 'noHive' || src.reason === 'hiveLevel';
+      b.classList.toggle('locked', locked);
+      cost.textContent = locked ? `Hive ${'I'.repeat(STRIKES[id].level)}` : src.left ? `${Math.ceil(src.left)}s` : fmt(STRIKES[id].minerals);
+      b.querySelector('.cd').style.width = `${locked ? 0 : 100 * (1 - (src.left || 0) / STRIKES[id].reload)}%`;
+    }
     else if (kind === 'ability') {
       cost.textContent = `${ABILITY_ENERGY[id]}E`;
       if (!f.abilities.includes(id)) return;
@@ -939,7 +985,7 @@ function updateToolbar() {
       b.querySelector('.cd').style.width = `${100 * (1 - left / total)}%`;
     }
     setOff(b, !!toolBlockReason(kind, id));
-    b.classList.toggle('ready', kind === 'build' && !b.classList.contains('off'));
+    b.classList.toggle('ready', (kind === 'build' || kind === 'weapon') && !b.classList.contains('off'));
   });
 }
 
@@ -955,6 +1001,13 @@ function toolBlockReason(kind, id) {
   const f = battle.factions[PLAYER];
   const need = (n, what, have) => `Need ${fmt(n)} ${what} (you have ${fmt(have)}).`;
   if (kind === 'build') { const c = buildCost(battle, PLAYER, id); return f.minerals < c ? need(c, 'minerals', f.minerals) : ''; }
+  if (kind === 'weapon') {
+    const s = STRIKES[id], src = strikeSource(battle, PLAYER, id, 0, 0);
+    if (src.reason === 'reloading') return `Reloading: ready in ${Math.ceil(src.left)} s.`;
+    if (src.reason === 'hiveLevel') return `Needs a level ${s.level} Launch Hive. Use the Launch Hive tool on yours to upgrade it.`;
+    if (src.reason) return REASONS[src.reason];
+    return f.minerals < s.minerals ? need(s.minerals, 'minerals', f.minerals) : f.energy < s.energy ? need(s.energy, 'energy', f.energy) : '';
+  }
   if (kind === 'dropship') return !canDropship(battle) ? 'You hold no coast to launch from.' : f.minerals < DROPSHIP_COST ? need(DROPSHIP_COST, 'minerals', f.minerals) : '';
   if (kind === 'ship') return !hasPort() ? 'Build a Starport first.' : f.minerals < SHIP_COST.minerals ? need(SHIP_COST.minerals, 'minerals', f.minerals) : f.energy < SHIP_COST.energy ? need(SHIP_COST.energy, 'energy', f.energy) : '';
   if (kind === 'ability' && f.abilities.includes(id) && !abilityReady(battle, id)) {
@@ -1031,6 +1084,10 @@ function toolTipBody(kind, id, f) {
     const b = BUILDINGS[id], c = buildCost(battle, PLAYER, id);
     return `<b>${esc(b.name)}</b> <kbd>${b.key}</kbd><br>${esc(b.desc)}<br><span class="${f.minerals >= c ? 'ok' : 'no'}">Cost ${fmt(c)} minerals</span> (you have ${fmt(f.minerals)}). Each one you own costs more.<br><span class="dim">Use it on one of your own ${esc(b.name)}s to upgrade it (up to level 3).</span>`;
   }
+  if (kind === 'weapon') {
+    const s = STRIKES[id];
+    return `<b>${esc(s.name)}</b> <kbd>${s.key}</kbd><br>${esc(s.desc)}<br>Cost ${s.minerals} minerals${s.energy ? ` + ${s.energy} energy` : ''}. Reload ${s.reload} s. Launch Hive level ${s.level}.<br><span class="dim">Scorched land belongs to no one: march in before your rival does. Shield Domes can shoot strikes down.</span>`;
+  }
   if (kind === 'dropship') return `<b>Expedition</b> <kbd>6</kbd><br>Send your attack ratio of troops to land anywhere, even across the sea. Launches from your fastest coast; each Starport level makes it 40% faster.${canDropship(battle) ? '' : ' <span class="no">You hold no coast.</span>'}<br>Cost ${DROPSHIP_COST} minerals. Clicking land on another continent sends one automatically.`;
   if (kind === 'ship') {
     const n = battle.ships.filter(x => x.owner === PLAYER).length;
@@ -1047,7 +1104,7 @@ const TIP_FNS = {
     const { kind, id } = el.dataset;
     const f = battle.factions[PLAYER];
     if (!toolUnlocked(kind, id) && !(kind === 'ability' && !f.abilities.includes(id))) {
-      const name = kind === 'build' ? BUILDINGS[id].name : kind === 'ability' ? ABILITIES[id].name : kind === 'dropship' ? 'Expedition' : kind === 'ship' ? 'Battleship' : 'Research';
+      const name = kind === 'build' ? BUILDINGS[id].name : kind === 'weapon' ? STRIKES[id].name : kind === 'ability' ? ABILITIES[id].name : kind === 'dropship' ? 'Expedition' : kind === 'ship' ? 'Battleship' : 'Research';
       return `<b>${esc(name)}</b><br><span class="no">Locked: the tutorial unlocks it in a later step.</span>`;
     }
     // Greyed out? Say why first.
@@ -1094,7 +1151,7 @@ function tileTip(i) {
   if (f) {
     const p = persona(f);
     const att = o !== PLAYER && attitude(battle, o);
-    parts.push(`<b style="color:${f.color}">${esc(o === PLAYER ? 'Your empire' : f.name)}</b>${p ? ` · ${esc(p.name)}` : ''}<br>${fmt(f.tiles)} tiles · ${fmt(f.troops)} troops`);
+    parts.push(`<b style="color:${f.color}">${esc(o === PLAYER ? 'Your empire' : f.name)}</b>${f.tier ? ` <span class="warn" title="Strength">${'&#9670;'.repeat(f.tier)}</span><span class="dim">${'&#9671;'.repeat(5 - f.tier)}</span>` : ''}${p ? ` · ${esc(p.name)}` : ''}<br>${fmt(f.tiles)} tiles · ${fmt(f.troops)} troops`);
     if (p) parts.push(`<span class="dim">${esc(p.desc)}</span>`);
     if (att) parts.push(`Attitude to you: <span class="${att.cls}">${esc(att.label)}</span>${att.label === 'At war' || att.label === 'Teammate' ? '' : ` (trust ${att.trust})`}`);
   } else if (isLand(t)) parts.push('<b>Unclaimed wilderness</b>');
@@ -1142,7 +1199,7 @@ function placeMapTooltip(x, y) {
   // reinforcements button when they show.
   const right = x < window.innerWidth / 2;
   const below = sel => { const e = $(sel); return e && !e.classList.contains('hidden') && e.offsetParent ? e.getBoundingClientRect().bottom + 4 : 0; };
-  const t = Math.max(top + 4, right ? below('#battles-chip') : below('#btn-reinforce'), right ? below('#battles') : 0);
+  const t = Math.max(top + 4, right ? below('.hud-status') : Math.max(below('#btn-reinforce'), below('#board')));
   el.style.left = `${Math.round(right ? window.innerWidth - r.width - 6 : 6)}px`;
   el.style.top = `${Math.round(t)}px`;
 }
@@ -1249,7 +1306,7 @@ function updateRoutePreview() {
   const now = performance.now();
   if (i === routeTile || now - routeAt < 250) return;
   routeTile = i; routeAt = now;
-  const r = planRoute(battle, PLAYER, i);
+  const r = battle.packed ? (canDropship(battle) ? { kind: 'sea' } : null) : planRoute(battle, PLAYER, i);
   routePath = r && r.kind === 'land' ? r.path : null;
   routeKind = r ? r.kind : null;
   routeEta = r && r.kind === 'sea' ? expeditionPlan(battle, PLAYER, i)?.eta || 0 : 0;
@@ -1341,7 +1398,6 @@ function closeRadial() {
 // Incoming. Finished battles flash their result, then fade out.
 
 let finishedBattles = [];
-let battlesOpen = false;
 let battlesKey = '';
 
 function battleGroups() {
@@ -1405,15 +1461,13 @@ function updateBattles() {
   const total = groups.length + finishedBattles.length;
   // A summary chip that opens the list (one transient layer at a time: the
   // list closes while a training card is up).
-  const compact = true;
-  if (!$('#tutorial').classList.contains('hidden')) battlesOpen = false;
-  chip.classList.toggle('hidden', !compact || !groups.length);
+  chip.classList.add('hidden');
   chip.innerHTML = `<img class="vs" src="${iconURL('attack', 2)}" alt=""> ${groups.length} battle${groups.length === 1 ? '' : 's'}`;
-  const show = total > 0 && (!compact || battlesOpen);
+  const show = total > 0;
   box.classList.toggle('hidden', !show);
   if (!show) return;
   const me = battle.factions[PLAYER];
-  const rows = groups.slice(0, 5).map(g => {
+  const rows = groups.slice(0, smallScreen() ? 2 : 4).map(g => {
     const f = g.other ? battle.factions[g.other] : null;
     const theirName = f ? f.name : 'Wilderness';
     const share = g.theirs === null ? 1 : g.mine / Math.max(1, g.mine + g.theirs);
@@ -1421,7 +1475,8 @@ function updateBattles() {
       <div class="line"><span class="who" style="color:${me.color}">${esc(me.name)}</span><b>${fmt(g.mine)}</b><img class="vs" src="${iconURL('attack', 2)}" alt="vs"><b>${g.theirs === null ? '—' : fmt(g.theirs)}</b><span class="who" style="color:${f ? f.color : 'var(--muted)'}">${esc(theirName)}</span>${g.out ? `<button class="btn small retreat" data-retreat="${g.other}" data-tip="Recall this attack: survivors come home minus 25%.">Retreat</button>` : '<span class="tag">INCOMING</span>'}</div>
       <div class="bbar"><i style="width:${(share * 100).toFixed(0)}%;background:${me.color}"></i></div></div>`;
   });
-  if (groups.length > 5) rows.push(`<div class="more">+${groups.length - 5} more</div>`);
+  const cut = smallScreen() ? 2 : 4;
+  if (groups.length > cut) rows.push(`<div class="more">+${groups.length - cut} more</div>`);
   for (const f of finishedBattles) rows.push(`<div class="brow done ${f.cls}${f.until - now < 800 ? ' fade' : ''}">${esc(f.text)}</div>`);
   const html = rows.join('');
   if (html !== battlesKey) { battlesKey = html; box.innerHTML = html; }
@@ -1444,7 +1499,7 @@ function initBattlePanel() {
     const p = g && battleFront(g);
     if (p) { renderer.centerOn(p.x, p.y); sfx.click(); }
   });
-  $('#battles-chip').onclick = () => { battlesOpen = !battlesOpen; updateBattles(); };
+  $('#log-toggle').onclick = () => { $('#log').classList.toggle('closed'); sfx.click(); };
   // Any press outside the radial menu closes it.
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#radial')) closeRadial(); }, true);
 }
@@ -1565,17 +1620,20 @@ function findPointer(step) {
   // Keep pointing at the same tile while it is still a valid target.
   const touches = i => st.owner[i - 1] === PLAYER || st.owner[i + 1] === PLAYER || st.owner[i - W] === PLAYER || st.owner[i + W] === PLAYER;
   const terrain = world(st).terrain;
-  if (tutPointer) { const i = tutPointer.y * W + tutPointer.x; if (st.owner[i] === 0 && touches(i)) return tutPointer; }
+  if (tutPointer) { const i = tutPointer.y * W + tutPointer.x; if (st.owner[i] !== PLAYER && touches(i)) return tutPointer; }
   // Otherwise unclaimed land on the border near the middle of the visible map
   // (never under a HUD panel), preferring cheap terrain.
   const r = $('#canvas').getBoundingClientRect(), ins = renderer.insets;
   const mid = renderer.screenToTileF((ins.left + r.width - ins.right) / 2, (ins.top + r.height - ins.bottom) / 2);
   const ax = (cap.x + mid.x) / 2, ay = (cap.y + mid.y) / 2;
   let best = -1, bd = Infinity;
+  // On a packed world the first target is the weakest neighbour's border.
+  let prey = 0;
+  if (st.packed) prey = st.factions.filter(f => f && f.alive && f.id !== PLAYER && borders(st, PLAYER, f.id)).sort((a, b) => a.troops / a.tiles - b.troops / b.tiles)[0]?.id || 0;
   for (let y = 1; y < st.h - 1; y++) {
     for (let x = 1; x < W - 1; x++) {
       const i = y * W + x;
-      if (st.owner[i] !== 0 || !isLand(terrain[i]) || !touches(i)) continue;
+      if (st.owner[i] !== prey || !isLand(terrain[i]) || !touches(i)) continue;
       const dd = Math.hypot(x - ax, y - ay) + (TERRAIN[terrain[i]].cost - 1) * 6;
       if (dd < bd) { bd = dd; best = i; }
     }
@@ -1609,15 +1667,21 @@ function updateTutorial() {
   if (p.startsWith('el:')) document.querySelector(p.slice(3))?.classList.add('glow');
   if (p.startsWith('tool:')) { showToolTab(p.slice(5)); document.querySelector(`.tool[data-id="${p.slice(5)}"]`)?.classList.add('glow'); }
   if (p === 'ratio') {
-    $('#empire .ratio').classList.add('glow');
+    $('#ratio-box').classList.add('glow');
   }
 }
 
 function updateBoard() {
-  if ($('#board').classList.contains('hidden')) return;
+  $('#board').classList.toggle('waiting', battle.status === 'spawn');
+  if ($('#board').classList.contains('hidden') || battle.status === 'spawn') return;
   const land = world(battle).landCount;
-  const rows = battle.factions.filter(f => f && f.alive).sort((a, b) => b.tiles - a.tiles).slice(0, 10);
-  $('#board').innerHTML = `<table><tr><th>#</th><th>Civilization</th><th>Land</th><th>Troops</th></tr>${rows.map((f, i) => `<tr class="${f.id === PLAYER ? 'me' : ''}"><td>${i + 1}</td><td><span class="sw" style="background:${f.color}"></span>${esc(f.id === PLAYER ? `${f.name} (you)` : f.name)}${persona(f) ? `<small class="persona" data-tip="${esc(persona(f).desc)}">${esc(persona(f).name)}${f.id !== PLAYER && isAllied(battle, PLAYER, f.id) ? ' · <span class="ally">ally</span>' : ''}</small>` : ''}</td><td>${((f.tiles / land) * 100).toFixed(1)}%</td><td>${fmt(f.troops)}</td></tr>`).join('')}</table>`;
+  const rows = battle.factions.filter(f => f && f.alive).sort((a, b) => b.tiles - a.tiles);
+  const all = rows.length, meAt = rows.findIndex(f => f.id === PLAYER);
+  rows.forEach((f, i) => { f.rank = i + 1; });
+  const mine = rows[meAt];
+  rows.length = Math.min(rows.length, 8);
+  if (meAt >= 8) rows[7] = mine;
+  $('#board').innerHTML = `<div class="board-head">Civilizations <span>${all} alive</span></div><table>${rows.map(f => `<tr class="${f.id === PLAYER ? 'me' : ''}"><td>${f.rank}</td><td><img class="sig" src="${sigilURL(f.id, f.color)}" alt="">${esc(f.id === PLAYER ? `${f.name} (you)` : f.name)}${persona(f) && !battle.packed ? `<small class="persona" data-tip="${esc(persona(f).desc)}">${esc(persona(f).name)}${f.id !== PLAYER && isAllied(battle, PLAYER, f.id) ? ' · <span class="ally">ally</span>' : ''}</small>` : ''}</td><td>${((f.tiles / land) * 100).toFixed(1)}%</td><td>${fmt(f.troops)}</td></tr>`).join('')}</table>`;
 }
 
 function updateInspector() {
@@ -1681,10 +1745,10 @@ function updateHud(force = false) {
   const max = maxTroops(battle, f);
   const inc = income(battle, f);
   // Before landing there is no territory yet, so no meaningful cap to show.
-  $('#st-troops').textContent = battle.status === 'spawn' ? fmt(f.troops) : `${fmt(f.troops)} / ${fmt(max)}`;
+  $('#st-troops').textContent = fmt(f.troops);
   // Over the cap (e.g. survivors coming home): shown in amber, growth pauses.
   $('#st-troops').classList.toggle('over', battle.status === 'playing' && f.troops > max);
-  $('#st-troops-sub').textContent = `+${fmt(regen(battle, f))}/s growth`;
+  $('#st-troops-sub').textContent = `/${fmt(max)} +${fmt(regen(battle, f))}/s`;
   $('#st-minerals').textContent = fmt(f.minerals);
   $('#st-minerals-rate').textContent = `+${inc.minerals.toFixed(1)}/s`;
   $('#st-energy').textContent = fmt(f.energy);
@@ -1694,6 +1758,10 @@ function updateHud(force = false) {
   $('#st-land').textContent = fmt(f.tiles);
   $('#st-land-share').textContent = `${((f.tiles / world(battle).landCount) * 100).toFixed(1)}%`;
   $('#ratio-label').textContent = `${Math.round(ratio * 100)}% · ${fmt(f.troops * ratio)}`;
+  $('#hud-sigil').src = sigilURL(PLAYER, f.color);
+  $('#hud-name').textContent = f.name;
+  const live = battle.factions.filter(x => x && x.alive);
+  $('#hud-rank').textContent = `#${1 + live.filter(x => x.tiles > f.tiles).length} of ${live.length}`;
   $('#hud-time').textContent = battle.status === 'spawn' ? `Landing ${Math.ceil(battle.spawnLeft)}s` : fmtTime(battle.time);
   // (The tutorial world is peaceful throughout: no countdown there.)
   const grace = battle.status === 'playing' && !config(battle).tutorialWorld ? graceLeft(battle) : 0;
@@ -1766,13 +1834,13 @@ function processNotices() {
           pulse();
           if (n.loot) renderer.pop(n.x, n.y - 3, `+${fmt(n.loot)} minerals`, '#c9b8ff');
           sfx.fanfare(); renderer.ring(n.x, n.y, '#ffffff', 28); renderer.shake(0.3, 3);
-        } else toast(`${esc(f.name)} lost its capital to ${by ? esc(by.name) : 'raiders'}.`);
+        } else news(`${fname(f.id)} lost its capital to ${by ? fname(by.id) : 'raiders'}`);
         break;
       }
       case 'capitalRestored':
         renderer.ring(n.x, n.y, '#7ff0c8', 14);
         if (n.faction === PLAYER) { banner('Capital retaken', 'Your empire recovers', true); toast(`You retook ${esc(n.name)}: full growth, income and fronts are back.`, 'good', 4000); sfx.objective(); }
-        else toast(`${esc(battle.factions[n.faction].name)} retook its capital.`, 'tip', 3000);
+        else news(`${fname(n.faction)} retook its capital`);
         break;
       case 'seatFounded':
         if (n.faction === PLAYER) { renderer.ring(n.x, n.y, '#ffd25e', 10); toast('Provisional capital set up deep in your land: your supply lines hold again. Retake your capital to recover fully.', 'tip', 5000); }
@@ -1782,7 +1850,7 @@ function processNotices() {
         break;
       case 'collapse': {
         const f = battle.factions[n.faction];
-        if (n.faction === PLAYER) break;
+        if (n.faction === PLAYER || n.surrendered) break;
         const cap = battle.sites.find(s => s.faction === n.faction && (s.type === 'capital' || s.type === 'citadel'));
         if (n.by === PLAYER) {
           banner(`${cap ? cap.name : f.name} captured`, `${f.name} has collapsed`, f.kind === 'enemy');
@@ -1831,14 +1899,16 @@ function processNotices() {
       }
       case 'dropReturn': if (n.owner === PLAYER) toast('Expedition turned back: its target changed hands. The troops are coming home.', 'tip', 3000); break;
       case 'ended': battleEnded(n); break;
-      case 'gain': renderer.pop(n.x, n.y - 2, n.text, { minerals: '#c9b8ff', troops: '#7fe8ff', energy: '#ffe066' }[n.res] || '#ffffff'); break;
+      case 'gain':
+        if (n.res === 'troops' && !n.text.includes('vent') && armed?.id === 'rally') renderer.strikes.muster(n.x, n.y, battle.factions[PLAYER].color);
+        renderer.pop(n.x, n.y - 2, n.text, { minerals: '#c9b8ff', troops: '#7fe8ff', energy: '#ffe066' }[n.res] || '#ffffff'); break;
       case 'research': toast(`Research complete: ${esc(RESEARCH[n.id].name)}.`, 'good'); break;
       case 'landed':
         if (n.owner === PLAYER) { toast('Expedition landed. Beachhead established.', 'good'); renderer.crashLanding(n.x, n.y, { small: true, color: battle.factions[PLAYER].color }); }
         break;
       case 'shipBuilt':
         if (n.owner === PLAYER) { sfx.build(); renderer.ring(n.x, n.y, '#3fd0ff', 5); }
-        else toast(`<b>${esc(battle.factions[n.owner].name)}</b> launched a battleship.`, 'bad', 3000);
+        else news(`${fname(n.owner)} launched a battleship`, 'bad');
         break;
       case 'shell':
         renderer.shell(n.x0, n.y0, n.x, n.y);
@@ -1850,8 +1920,35 @@ function processNotices() {
         else toast(`An enemy battleship went down.`, 'good', 2200);
         break;
       case 'dropFailed': if (n.owner === PLAYER) toast('The expedition was beaten back on landing. Send more troops.', 'bad'); break;
-      case 'strike': renderer.burst(n.x, n.y, '#ff7a1f', 40); renderer.ring(n.x, n.y, '#ffd25e', 8); sfx.ability(); break;
-      case 'emp': renderer.ring(n.x, n.y, '#7fd8ff', 10); sfx.ability(); break;
+      case 'strike': renderer.strikes.beam(n.x, n.y, 7 * mapScale(battle)); sfx.blast(); break;
+      case 'emp': renderer.strikes.emp(n.x, n.y, 10 * mapScale(battle)); sfx.zap(); break;
+      case 'launch':
+        if (n.owner === PLAYER) { sfx[n.strike === 'raid' ? 'saucers' : 'launch'](); news(`${esc(STRIKES[n.strike].name)} launched at ${fname(n.target)}`, 'good'); }
+        else if (n.target === PLAYER) { sfx.alarm(); banner('Incoming strike', `${battle.factions[n.owner].name} launched a ${STRIKES[n.strike].name}`); news(`${fname(n.owner)} fired a ${esc(STRIKES[n.strike].name)} at you!`, 'bad'); }
+        break;
+      case 'singularity': sfx.nova(); break;
+      case 'blast':
+        renderer.strikes.blast(n.strike, n.x, n.y, n.r);
+        sfx[n.strike === 'nova' ? 'crash' : 'blast']();
+        if (n.owner === PLAYER && n.killed >= 1) renderer.pop(n.x, n.y - 4, `-${fmt(n.killed)} troops`, '#ffd25e');
+        if (n.mine >= 1) renderer.pop(n.x, n.y - 4, `-${fmt(n.mine)} troops`, '#ff6b5e');
+        if (n.razed && n.owner === PLAYER) news(`${n.razed} enemy building${n.razed > 1 ? 's' : ''} destroyed`, 'good');
+        break;
+      case 'intercepted':
+        renderer.strikes.zap(n.x, n.y, n.tx, n.ty, n.id); sfx.zap();
+        if (n.by === PLAYER) { toast('Your Shield Dome shot down an incoming strike.', 'good', 2600); news('Shield Dome: strike shot down', 'good'); }
+        else if (n.owner === PLAYER) toast(`${esc(battle.factions[n.by].name)}'s Shield Dome shot your strike down. It is recharging: strike again.`, 'bad', 3500);
+        break;
+      case 'surrender':
+        news(`${fname(n.faction)} surrendered to ${n.by === PLAYER ? 'you' : fname(n.by)}`, n.by === PLAYER ? 'good' : '');
+        if (n.by === PLAYER) {
+          banner(`${battle.factions[n.faction].name} surrenders`, `+${fmt(n.tiles)} land, +${fmt(n.spare)} troops`);
+          renderer.ring(n.x, n.y, '#ffd25e', 40); renderer.ring(n.x, n.y, '#ffffff', 70); renderer.burst(n.x, n.y, '#ffd25e', 40); renderer.shake(0.3, 3); pulse(); sfx.fanfare();
+        } else if (n.faction === PLAYER) sfx.lost();
+        break;
+      case 'capitalMoved':
+        if (n.by === PLAYER) { toast(`<b>${esc(battle.factions[n.faction].name)}</b> lost its capital and a third of its army, but fights on. Take more land and it will surrender.`, 'good', 4200); renderer.ring(n.x, n.y, '#ffd25e', 20); sfx.capture(); }
+        break;
       case 'start': {
         // Bring the camera in over the landing zone and crash-land the colony ship.
         // Glide in over the landing zone.
@@ -1969,6 +2066,10 @@ function clickTile(i) {
   if (battle.status !== 'playing') return;
   let res;
   if (armed?.kind === 'build') res = playerBuild(battle, armed.id, i);
+  else if (armed?.kind === 'weapon') {
+    res = playerStrike(battle, armed.id, i);
+    if (res.ok) { const b = document.querySelector(`.tool[data-id="${armed.id}"]`); b?.classList.remove('fired'); void b?.offsetWidth; b?.classList.add('fired'); }
+  }
   else if (armed?.kind === 'ability') res = useAbility(battle, armed.id, i);
   else if (armed?.kind === 'ship') { res = playerBuildShip(battle, i); if (res.ok) toast('Battleship launched. Right-click the sea to move your fleet.', 'good', 2500); }
   else if (armed?.kind === 'dropship') { res = playerDropship(battle, i, ratio); if (res.ok) { toast(`Expedition of ${fmt(res.sent)} troops launched: arrives in ${Math.ceil(res.eta)} s.`, 'good', 2500); sfx.attack(); } }
@@ -1978,20 +2079,50 @@ function clickTile(i) {
   else {
     // The first automatic expedition asks first (it costs minerals and sails
     // off with troops); after that the cursor chip says what a click does.
-    if (!campaign.settings.expeditionAsked && planRoute(battle, PLAYER, i)?.kind === 'sea') {
+    if (!campaign.settings.expeditionAsked && (battle.packed ? !borders(battle, PLAYER, battle.owner[i]) && canDropship(battle) : planRoute(battle, PLAYER, i)?.kind === 'sea')) {
       campaign.settings.expeditionAsked = true; persist();
-      confirmBox(`That land is across the sea. Clicking it sends an expedition of ${fmt(battle.factions[PLAYER].troops * ratio)} troops for ${DROPSHIP_COST} minerals. Send it?`, 'Send expedition', 'Cancel')
+      confirmBox(`You do not border them. Clicking sends an expedition of ${fmt(battle.factions[PLAYER].troops * ratio)} troops for ${DROPSHIP_COST} minerals. Send it?`, 'Send expedition', 'Cancel')
         .then(ok => { if (ok && battle && battle.status === 'playing') clickTile(i); });
       return;
     }
     res = playerAttack(battle, i, ratio);
     if (res.ok && res.expedition) toast(`Across the sea: expedition of ${fmt(res.sent)} troops launched, arrives in ${Math.ceil(res.eta)} s.`, 'good', 3000);
     if (res.ok && res.reinforce) toast(`Reinforcements sailing to your beachhead: they attack on arrival in ${Math.ceil(res.eta)} s.`, 'good', 3000);
+    if (res.ok) {
+      renderer.strikes.lock(x, y);
+      const cap = capitalOf(battle, PLAYER);
+      if (cap && !res.expedition) { const to = nearestBorder(i) || { x, y }; renderer.march(cap.x, cap.y, to.x, to.y, battle.factions[PLAYER].color, 9); }
+    }
     if (res.ok) { sfx.attack(); renderer.pop(x, y, `-${fmt(res.sent)}`, '#ffe9a8'); if (res.aim) renderer.aim(res.aim.x0, res.aim.y0, res.aim.x1, res.aim.y1, '#fff2a8'); tip('ratio', 'Troops regrow fastest when your army is well below its cap. Big attacks are not wasted.'); }
   }
   if (res && !res.ok) { sfx.error(); toast(REASONS[res.reason] || 'You cannot do that.', 'bad', 2600); }
   else if (res && res.ok && armed && armed.kind !== 'dropship') armed = null;
   else if (res && res.ok && armed?.kind === 'dropship') armed = null;
+}
+
+// Where the player's border comes closest to tile i (walkers march there).
+function nearestBorder(i) {
+  const W = battle.w, x = i % W, y = Math.floor(i / W), o = battle.owner;
+  let best = null, bd = Infinity;
+  for (let j = 0; j < o.length; j++) {
+    if (o[j] !== PLAYER) continue;
+    const jx = j % W, d = (jx - x) ** 2 + (Math.floor(j / W) - y) ** 2;
+    if (d < bd) { bd = d; best = { x: jx, y: Math.floor(j / W) }; }
+  }
+  return best;
+}
+
+// What the armed strike or ability would hit under the cursor.
+function strikeAim() {
+  if (!armed || hoverTile < 0 || battle.status !== 'playing') return null;
+  const x = hoverTile % battle.w, y = Math.floor(hoverTile / battle.w), o = battle.owner[hoverTile];
+  const ok = !!o && o !== PLAYER && !isAllied(battle, PLAYER, o);
+  if (armed.kind === 'ability' && armed.id !== 'rally') return { x, y, r: (armed.id === 'emp' ? 10 : 7) * mapScale(battle), ok: armed.id === 'emp' || ok };
+  if (armed.kind !== 'weapon') return null;
+  const src = strikeSource(battle, PLAYER, armed.id, x, y).hive;
+  const aim = { x, y, r: strikeRadius(battle, armed.id), ok: ok && !!src, from: src, flat: armed.id === 'raid' };
+  if (src && armed.id === 'raid') { const s = { x0: src.x, y0: src.y, x1: x, y1: y, dist: Math.max(1, Math.hypot(x - src.x, y - src.y)) }; aim.points = Array.from({ length: STRIKES.raid.bombs }, (_, k) => bombPoint(battle, s, k)); }
+  return aim;
 }
 
 function dragGhost() {
@@ -2000,7 +2131,7 @@ function dragGhost() {
   const level = p.upgrade ? p.level : 1;
   return {
     type: drag.type, x, y, level, ok: p.ok, label: ghostLabel(p, drag.type),
-    radius: drag.type === 'bastion' ? bastionRadius(battle, { level }) : 0,
+    radius: drag.type === 'bastion' ? bastionRadius(battle, { level }) : drag.type === 'dome' ? domeRadius(battle, { level }) : 0,
   };
 }
 
@@ -2037,14 +2168,14 @@ function openHelp() {
     ${assist ? `<p class="note">Adaptive assist ${assist}/3: after your earlier defeats, enemy commanders here react a little slower.</p>` : ''}
     <h4>Field notes</h4><ul>${cfg.briefing.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
     <h4>Controls</h4><ul>
-      <li>Click enemy or unclaimed land next to your border to attack it with your attack ratio of troops.</li>
+      <li>Click a neighbour to attack: your whole shared border pushes forward with your attack force until those troops run out.</li>
       <li>Drag or ${panKeys()} to pan the map. Mouse wheel, pinch or ${keyLabel('KeyQ')} / ${keyLabel('KeyE')} to zoom smoothly. C glides to your capital. Right-click or ${keyLabel('KeyX')} cancels a tool.</li>
       <li>Zoomed out, buildings show as badges with their level; zoom in to see them up close.</li>
-      <li>1–5 build, 6 expedition, 0 battleship, R research, 7–9 abilities, Space pause, L leaderboard, O objectives.</li>
+      <li>1–5, T and Y build, F missile, G saucer raid, V singularity, 6 expedition, 0 battleship, R research, 7–9 abilities, Space pause, L leaderboard, O objectives.</li>
       <li>On touch screens, a drag never attacks: only a clean tap does.</li>
       <li>Oceans separate the continents. Click land across the sea to send an expedition from your nearest coast (Starports make them faster). Cut-off land grows troops at half rate.</li></ul>
     <h4>Capitals</h4><ul>
-      <li>Take a small nation's capital and it collapses. Empires (you and the main enemy) survive losing theirs, but it hurts: 40% of troops and half the minerals lost at once, then slower growth, less income, a lower troop cap and one attack front fewer until the capital is retaken.</li>
+      <li>Take a nation's capital after it has lost 40% of its land and it surrenders everything to you. Take it earlier and it loses a third of its army and moves its capital. Empires (you and the main enemy) survive losing theirs, but it hurts: 40% of troops and half the minerals lost at once, then slower growth, less income, a lower troop cap and one attack front fewer until the capital is retaken.</li>
       <li>After ${EXILE.disarray} s of disarray, a provisional capital is set up deep in the remaining land. You are defeated only when you lose all your land.</li></ul>
     <h4>Terrain (attack cost · defense)</h4><ul>${['plains', 'wild', 'highland', 'mountain', 'river', 'volcano', 'ruins'].map(k => { const t = TERRAIN.find(x => x.id === k); return `<li>${esc(names[k])}: ×${t.cost} · ×${t.defense}</li>`; }).join('')}</ul>
     <h4>Sites on this world</h4><ul>${sitesHere.map(t => `<li><b>${esc(SITE_TYPES[t].label)}</b>: ${esc(SITE_TYPES[t].desc)}</li>`).join('')}</ul>`;
@@ -2087,9 +2218,11 @@ function closeSettings() {
 function layoutHud() {
   const scr = $('#screen-battle');
   const H = window.innerHeight;
-  const top = Math.round($('.hud-top').getBoundingClientRect().bottom + 6);
+  const top = Math.round($('#empire').getBoundingClientRect().bottom + 6);
+  const right = Math.round($('.hud-status').getBoundingClientRect().bottom + 6);
+  scr.style.setProperty('--right-top', `${Math.max(top, right)}px`);
   const bar = $('#toolbar');
-  const bottom = bar.classList.contains('hidden') ? 8 : Math.round(H - bar.getBoundingClientRect().top + 6);
+  const bottom = bar.classList.contains('hidden') ? 8 : Math.round(H - $('.dock').getBoundingClientRect().top + 6);
   scr.style.setProperty('--hud-top', `${top}px`);
   scr.style.setProperty('--hud-bottom', `${bottom}px`);
   // On narrow screens the battle chip and panel sit below the training card.
@@ -2102,7 +2235,8 @@ function layoutHud() {
   scr.style.setProperty('--board-max', `${Math.max(120, H - bottom - top - 8)}px`);
   // The pinned inspector sits under the battle panel.
   const bat = $('#battles');
-  scr.style.setProperty('--insp-top', `${bat.classList.contains('hidden') ? top : Math.round(bat.getBoundingClientRect().bottom + 6)}px`);
+  void bat;
+  scr.style.setProperty('--insp-top', `${Math.max(top, right)}px`);
   const insp = $('#inspector');
   const inspBottom = insp.classList.contains('hidden') ? top : insp.getBoundingClientRect().bottom + 6;
   scr.style.setProperty('--toast-max', `${Math.max(60, H - bottom - inspBottom)}px`);
@@ -2165,6 +2299,7 @@ function frame(ts) {
     intents,
     route: (updateCursorChip(), drag?.active ? null : (updateRoutePreview(), routePath)),
     ghost: dragGhost(),
+    aimStrike: strikeAim(), speed: paused || adPlaying ? 0 : speed,
     pointer: battle.status === 'playing' && !renderer.holdOwner && tutorialStep(battle) ? tutPointer : null,
   });
   updateHud();
@@ -2195,6 +2330,7 @@ async function init() {
     resume: () => { adPlaying = false; setAdMute(false); lastFrame = 0; },
   });
   renderer = new MapRenderer($('#canvas'));
+  window.addEventListener('resize', () => { if (battle && window.innerWidth !== toolbarWidth) { buildToolbar(); updateHud(true); } });
   renderer.onImpact = small => (small ? sfx.thud() : sfx.crash());
   // Gunfire on the fronts you can see: at most 4 cracks a second.
   const skirmishOk = rateLimiter(4);
@@ -2255,7 +2391,15 @@ async function init() {
   const resumeUnlessPaused = () => { paused = !$('#overlay-pause').classList.contains('hidden'); };
   $('#btn-help-close').onclick = () => { $('#overlay-help').classList.add('hidden'); resumeUnlessPaused(); };
   $('#btn-research-close').onclick = () => { $('#overlay-research').classList.add('hidden'); resumeUnlessPaused(); };
-  $('#btn-speed').onclick = () => { speed = speed === 1 ? 2 : 1; toast(`Game speed ${speed}×`, '', 1200); };
+  $('#speeds').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    // On a small screen only the current speed shows: tapping it cycles.
+    const v = Number(b.dataset.speed);
+    speed = v === speed ? (v % 3) + 1 : v;
+    document.querySelectorAll('#speeds button').forEach(x => x.classList.toggle('on', Number(x.dataset.speed) === speed));
+    sfx.click();
+  };
   $('#btn-sound').onclick = () => { campaign.settings.sound = !campaign.settings.sound; setSound(campaign.settings.sound); $('#btn-sound img').src = iconURL(campaign.settings.sound ? 'sound' : 'mute', 3); persist(); };
   $('#btn-board').onclick = () => { $('#board').classList.toggle('hidden'); updateBoard(); };
   $('#obj-toggle').onclick = () => $('#objectives').classList.toggle('hidden');
@@ -2301,6 +2445,7 @@ async function init() {
         break;
       }
       case 'research': activateTool('research', 'research'); break;
+      case 'tool': if (worldHasTool(act.id)) activateTool(BUILDINGS[act.id] ? 'build' : 'weapon', act.id); break;
       case 'pause': togglePause(); break;
       case 'cancel': if (drag?.active) dragEndedAt = performance.now(); drag = null; armed = null; inspectTile = -1; closeRadial(); break;
       case 'board': $('#btn-board').click(); break;
@@ -2323,8 +2468,9 @@ async function init() {
   document.addEventListener('visibilitychange', () => { setHidden(document.hidden); if (document.hidden) saveBattle(); });
   window.addEventListener('pagehide', saveBattle);
 
-  // The very first launch skips every menu: the first lesson lands at once.
-  if (!campaign) { campaign = newCampaign(); persist(); startTutorial(1); } else show('title');
+  // The very first launch skips every menu: you crash-land on the first world,
+  // crowded with rivals, and its three-step training starts at once.
+  if (!campaign) { campaign = newCampaign(); persist(); startBattle({ configId: PLANETS[0].id, land: true }); } else show('title');
   // The menu appears only once its fonts have loaded, so no button moves
   // under the pointer after it shows (at most a short wait).
   Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]).then(() => $('#screen-title').classList.add('ready'));

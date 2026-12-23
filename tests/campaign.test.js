@@ -1290,8 +1290,8 @@ test('terrain: land and sea read apart in grayscale; flat tones; 2x texels for t
   }
 });
 
-test('progressive tools: the first world shows Habitat, Extractor and Strike; each world adds more', () => {
-  assert.deepEqual(WORLD_TOOLS.vulkara, ['habitat', 'extractor', 'strike']);
+test('progressive tools: the first world shows a short set; each world adds more', () => {
+  assert.deepEqual(WORLD_TOOLS.vulkara, ['habitat', 'extractor', 'silo', 'missile', 'strike']);
   const order = ['vulkara', 'cryonis', 'xythera', 'mycelion'];
   for (let i = 1; i < order.length; i++) {
     const prev = WORLD_TOOLS[order[i - 1]], cur = WORLD_TOOLS[order[i]];
@@ -1299,7 +1299,7 @@ test('progressive tools: the first world shows Habitat, Extractor and Strike; ea
     assert.ok(cur.length > prev.length, `${order[i]} adds a tool`);
   }
   assert.equal(WORLD_TOOLS.noctyra, undefined, 'the last world has every tool');
-  assert.deepEqual(TUTORIAL_LESSONS[0].tools, WORLD_TOOLS.vulkara, 'the first lesson shows the first world\'s tools');
+  assert.deepEqual(TUTORIAL_LESSONS[0].tools, ['habitat', 'extractor'], 'the first lesson shows two tools');
 });
 
 test('first landing: double troops and faster attacks; the first click takes land within a second', () => {
@@ -1455,4 +1455,101 @@ test('daily challenge: the same world for everyone on a day, a new one the next 
   assert.equal(days.size, 7);
   const c = normalizeCampaign(JSON.parse(JSON.stringify({ ...newCampaign(), daily: { date: a.date, won: true } })));
   assert.deepEqual(c.daily, { date: a.date, won: true });
+});
+
+// ---------- Strikes ----------
+
+async function strikeSetup(level = 3) {
+  const s = battle('noctyra', { tutorial: false });
+  freezeAI(s);
+  advance(s, 0.5);
+  const cap = site(s, 'player-capital'), e = enemyOf(s), ecap = site(s, 'enemy-capital');
+  s.buildings.push({ id: 900, type: 'silo', x: cap.x + 5, y: cap.y, level });
+  give(s, cap.x + 5, cap.y, PLAYER);
+  Object.assign(s.factions[PLAYER], { minerals: 5000, energy: 200 });
+  // A target well inside enemy land, clear of the capital tile.
+  const t = { x: ecap.x + 8, y: ecap.y };
+  for (let dy = -14; dy <= 14; dy++) for (let dx = -14; dx <= 14; dx++) if (isLand(world(s).terrain[(t.y + dy) * s.w + t.x + dx])) setOwner(s, (t.y + dy) * s.w + t.x + dx, e.id);
+  return { s, e, t, i: t.y * s.w + t.x };
+}
+
+test('strikes: each kind flies, lands, scorches land and kills its garrison', async () => {
+  const { STRIKES } = await import('../js/sim/strikes.js');
+  const { playerStrike } = await import('../js/sim/engine.js');
+  for (const kind of Object.keys(STRIKES)) {
+    const { s, e, t, i } = await strikeSetup();
+    const tiles = e.tiles;
+    assert.ok(playerStrike(s, kind, i).ok, kind);
+    assert.equal(s.factions[PLAYER].minerals, 5000 - STRIKES[kind].minerals);
+    assert.equal(playerStrike(s, kind, i).reason, 'reloading');
+    advance(s, 1);
+    assert.equal(e.tiles, tiles, `${kind} is still in the air`);
+    advance(s, 25);
+    assert.equal(s.strikes.length, 0);
+    assert.ok(e.tiles < tiles, `${kind} took ${tiles - e.tiles} tiles`);
+    assert.ok(s.scorch.length >= 1);
+    assert.equal(site(s, 'enemy-capital') && s.owner[site(s, 'enemy-capital').y * s.w + site(s, 'enemy-capital').x], e.id, 'the capital stands');
+    assert.equal(s.owner[i], 0, `${kind} hit (${t.x}, ${t.y})`);
+  }
+});
+
+test('strikes: hive levels gate them, own land and allies are refused, a dome shoots one down', async () => {
+  const { playerStrike } = await import('../js/sim/engine.js');
+  const a = await strikeSetup(1);
+  assert.equal(playerStrike(a.s, 'raid', a.i).reason, 'hiveLevel');
+  const cap = site(a.s, 'player-capital');
+  assert.equal(playerStrike(a.s, 'missile', cap.y * a.s.w + cap.x).reason, 'target');
+  a.s.buildings.push({ id: 901, type: 'dome', x: a.t.x + 2, y: a.t.y + 2, level: 1 });
+  const tiles = a.e.tiles;
+  assert.ok(playerStrike(a.s, 'missile', a.i).ok);
+  advance(a.s, 13);
+  assert.equal(a.e.tiles, tiles, 'intercepted');
+  a.s.time += 2;
+  assert.ok(playerStrike(a.s, 'missile', a.i).ok);
+  advance(a.s, 9);
+  assert.ok(a.e.tiles < tiles, 'the dome is still recharging: the second one lands');
+});
+
+test('strikes: a flight in progress survives a save', async () => {
+  const { playerStrike } = await import('../js/sim/engine.js');
+  const { s, i } = await strikeSetup();
+  playerStrike(s, 'nova', i);
+  advance(s, 1);
+  const copy = deserialize(JSON.parse(JSON.stringify(serialize(s))));
+  advance(s, 8); advance(copy, 8);
+  assert.deepEqual(serialize(copy), serialize(s));
+});
+
+// ---------- Packed worlds ----------
+
+test('packed worlds: no empty land, dozens of nations of mixed strength, weak ones next door', () => {
+  for (const p of PLANETS) {
+    const s = createBattle(p.id, loadout(), { seed: 7, autoSpawn: true, packed: true });
+    const w = world(s), nations = s.factions.filter(f => f && f.kind === 'nation');
+    let free = 0;
+    for (let i = 0; i < s.owner.length; i++) if (isLand(w.terrain[i]) && !s.owner[i]) free++;
+    assert.ok(free / w.landCount < 0.01, `${p.id}: ${free} free tiles`);
+    assert.ok(nations.length >= 30, `${p.id}: ${nations.length} nations`);
+    assert.equal(new Set(nations.map(f => f.name)).size, nations.length, 'names are unique');
+    assert.ok(nations.some(f => f.tier === 1) && nations.some(f => f.tier === 5), 'weak and strong');
+    const near = nations.filter(f => borders(s, PLAYER, f.id));
+    assert.ok(near.length === 0 || near.some(f => f.tier <= 2), `${p.id}: someone weak to start on`);
+  }
+});
+
+test('packed conquest: the whole border advances, and a beaten nation surrenders its land', () => {
+  const s = createBattle('vulkara', loadout(), { seed: 7, autoSpawn: true, packed: true, tutorial: false });
+  freezeAI(s);
+  const me = s.factions[PLAYER], prey = s.factions.find(f => f && f.kind === 'nation' && borders(s, PLAYER, f.id));
+  const front = [];
+  for (let i = 0; i < s.owner.length; i++) if (s.owner[i] === prey.id && [1, -1, s.w, -s.w].some(d => s.owner[i + d] === PLAYER)) front.push(i);
+  me.troops = 20000;
+  assert.ok(playerAttack(s, front[0], 0.5).ok);
+  advance(s, 4);
+  const taken = front.filter(i => s.owner[i] === PLAYER).length / front.length;
+  assert.ok(taken > 0.6, `${Math.round(taken * 100)}% of the border moved`);
+  for (let k = 0; k < 40 && prey.alive; k++) { me.troops = 60000; const i = s.owner.indexOf(prey.id); playerAttack(s, i, 0.6); advance(s, 3); }
+  assert.ok(!prey.alive, 'it fell');
+  assert.equal(s.owner.indexOf(prey.id), -1);
+  assert.ok(me.tiles > prey.home * 0.9, 'its land is ours, not empty');
 });

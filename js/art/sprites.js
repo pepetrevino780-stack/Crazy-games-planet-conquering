@@ -249,6 +249,25 @@ export const SPRITES = {
     '.oxyxyxyxo.',
     'oooooooooo.',
   ] },
+  silo: { accent: ['#38f5c0', '#ff4fc0'], rows: [
+    '....o....',
+    '...oxo...',
+    '...oxo...',
+    '.o.oho.o.',
+    'oaooaooao',
+    'oahaaahao',
+    'oaakkkaao',
+    'ooooooooo',
+  ] },
+  dome: { accent: ['#8dfcff', '#ffffff'], rows: [
+    '..ooooo..',
+    '.oxyxxxo.',
+    'oxyxxxxxo',
+    'oxxxoxxxo',
+    'oxxoaoxxo',
+    'oaaaaaaao',
+    'ooooooooo',
+  ] },
   ship: { accent: ['#ffffff', '#000000'], rows: [
     '....o....',
     '...ooo...',
@@ -318,6 +337,37 @@ export const ICONS = {
   close: { c: ['#e9f1ff', '#ffffff'], rows: ['.........', '.oo...oo.', '.oao.oao.', '..oaoao..', '...oao...', '..oaoao..', '.oao.oao.', '.oo...oo.', '.........'] },
   enemy: { c: ['#ff4b3e', '#ffc4be'], rows: ['..ooooo..', '.oaaaaao.', 'oaaaaaaao', 'oaoaaaoao', 'oaoaaaoao', 'oaaahaaao', '.oaaaaao.', '..oaoao..', '..ooooo..'] },
 };
+
+// 15x15 tool icons with their own palettes.
+Object.assign(ICONS, {
+  t_missile: { c: ['#7d6bd6', '#c9b8ff'], p: { g: '#c8fff0', t: '#38f5c0', d: '#0f9a90', c: '#3fd0ff' }, rows: [
+    '..........oooo.', '.........oggwo.', '........ohagwo.', '.......ohaaggo.', '......ohaaaoo..', '.....ohaaabo...', '..ooohaaabo....', '.occhaaabo.....',
+    '.oocoaabo......', '..toobbooo.....', '.ttgoooco......', 't.gwt.oco......', '.tgg.t.o.......', 'dt.t...........', '.d.............'] },
+  t_raid: { c: ['#a79cd8', '#e9e2ff'], p: { g: '#7fe8ff', t: '#d06bff', d: '#5b4d92' }, rows: [
+    '......ooo......', '....oowgggoo...', '...owggggggo...', '..ooggggggoo...', '.ohhhhhhhhhhoo.', 'ohataatataatado', 'oddddddddddddo.', '.ooooooooooooo.',
+    '....t..t..t....', '...tt..t..tt...', '......ooo......', '..o...owo...o..', '.owo..oto..owo.', '.oto...o...oto.', '..o.........o..'] },
+  t_nova: { c: ['#ff4fc0', '#ffd0f4'], p: { t: '#9b5de5', d: '#5a1a8a', k: '#05020a' }, rows: [
+    '......ttt......', '...dttaaatt....', '..dta.....at...', '.dt...hhh..at..', '.d..hhwwwhh.t..', '...hwwkkkwwh.t.', 't.hhwkkkkkwhht.', 'tahwkkkkkkkwhat',
+    '.thhwkkkkkwhh.t', '.t.hwwkkkwwh...', '..t.hhwwwhh..d.', '..ta..hhh...td.', '...ta.....atd..', '....ttaaattd...', '......ttt......'] },
+  t_strike: { c: ['#ffb02e', '#fff3b8'], p: { d: '#e0481a', g: '#8a93b8' }, rows: [
+    '....ogggggo....', '...ogwwgggdo...', '....oogggoo....', '......oho......', '......awa......', '......awa......', '......awa......', '......awa......',
+    '......awa......', '.....dawad.....', '.d..dahwhad..d.', '..ddaahwhaadd..', '.d.dahwwwhad.d.', '..ddaaahaaadd..', '....ddddddd....'] },
+  t_emp: { c: ['#3ad8ff', '#a8f4ff'], p: { d: '#1a6a9a' }, rows: [
+    '....ddddddd....', '..dd..aaa..dd..', '.d..aa...aa..d.', '.d.a...hh..a.d.', 'd.a...hwo...a.d', 'd.a..hwo....a.d', 'da..hwwhhh...ad', 'da...hhwwho..ad',
+    'da.....hwo...ad', 'd.a...hwo...a.d', 'd.a...ho....a.d', '.d.a..o....a.d.', '.d..aa...aa..d.', '..dd..aaa..dd..', '....ddddddd....'] },
+  t_rally: { c: ['#7ff0c8', '#e0fff4'], p: { d: '#2f9a80', p: '#d8d2f0' }, rows: [
+    '......h.h......', '......hwh......', '......hwh......', '..d...hwh...d..', '..h...hwh...h..', '..w.ooooooo.w..', '..woahhaaaaow..', '...oahaokoao...',
+    '...oaaaaaaao...', '....ooooooo....', '....p..p..p....', '...pp..p..pp...', '...p...p...p...', '..pp..pp...pp..', '.dddddddddddd..'] },
+  t_research: { c: ['#ff6ad2', '#ffd6f4'], p: { g: '#7fe8ff', d: '#8a93b8', t: '#5b4d92' }, rows: [
+    '.....ooooo.....', '....odddddo....', '.....ogggo.....', '.....ogwgo.....', '.....ogggo.....', '....ogwgggo....', '...oggggggo....', '...ohhhaaaao...',
+    '..ohahaaaaao...', '..oaaawaahaao..', '.oaahaaaaaaao..', '.oaaaaahaawao..', '.ottttttttttto.', '..ooooooooooo..', '...............'] },
+  t_dropship: { c: ['#3fd0ff', '#bff2ff'], p: { d: '#1a6a9a', t: '#ffb02e', g: '#e6ffff' }, rows: [
+    '.......o.......', '......oho......', '.....ohaao.....', '.....ogwgo.....', '....ohggaao....', '....ohaaado....', '.oo.ohaaado.oo.', '.oaoohaaadooao.',
+    '.oaaohaaadoaao.', 'ohaaahaaadaaado', 'oaaddooooodaado', 'ooooo.twt.ooooo', '.twt..tht..twt.', '..t....t....t..', '.......t.......'] },
+  t_ship: { c: ['#3fd0ff', '#bff2ff'], p: { d: '#1a6a9a', g: '#8a93b8', m: '#454b5e', t: '#2f6ab0' }, rows: [
+    '.......o.......', '......ogo......', '......ogo..o...', '.....oogoooo...', '....ogggggo....', 'oooo.ogwgo.oooo', 'gggooggggggoggg', 'oooohaaaaaaoooo',
+    'ohhhhhhhhhhhhao', '.oaaaaaaaaaaado', '.oadadadadadao.', '..odddddddddo..', 't..ooooooooo..t', '.tt.tt.tt.tt.tt', 't..t..t..t..t..'] },
+});
 
 function colorFor(ch, base, accent, frame = 0) {
   switch (ch) {
@@ -408,10 +458,11 @@ export function iconURL(name, scale = 3) {
   if (iconCache.has(key)) return iconCache.get(key);
   const def = ICONS[name];
   const c = document.createElement('canvas');
-  c.width = 9 * scale; c.height = 9 * scale;
+  const pal = def.p || {};
+  c.width = def.rows[0].length * scale; c.height = def.rows.length * scale;
   const ctx = c.getContext('2d');
   def.rows.forEach((row, y) => [...row].forEach((ch, x) => {
-    const col = ch === 'o' ? '#05050c' : ch === 'w' ? '#ffffff' : ch === 'a' ? def.c[0] : ch === 'h' ? def.c[1] : ch === 'b' ? shadeHex(def.c[0], 0.6) : ch === 'y' ? '#ff4b3e' : null;
+    const col = pal[ch] ? pal[ch] : ch === 'o' ? '#05050c' : ch === 'w' ? '#ffffff' : ch === 'a' ? def.c[0] : ch === 'h' ? def.c[1] : ch === 'b' ? shadeHex(def.c[0], 0.6) : ch === 'y' ? '#ff4b3e' : null;
     if (!col) return;
     ctx.fillStyle = col;
     ctx.fillRect(x * scale, y * scale, scale, scale);
@@ -510,6 +561,53 @@ const DETAIL = {
     'ooooooooooo',
   ] },
 };
+Object.assign(DETAIL, {
+  // A living launch tube: ribs around a glowing missile.
+  silo: { accent: ['#38f5c0', '#c8fff0'], rows: [
+    '........o........',
+    '.......oyo.......',
+    '......oxyxo......',
+    '......oxxxo......',
+    '..oo..onnno..oo..',
+    '.ohao.onlno.oabo.',
+    '.ohaoonnnnnooabo.',
+    'ohaaoonnnnnooaabo',
+    'ohaaaoxnnnxoaaabo',
+    'oaaaaaokkkoaaaabo',
+    'oaalaaaokoaaalabo',
+    'obbbbbbbbbbbbbbbo',
+    'ooooooooooooooooo',
+  ] },
+  // A rival capital: three domed towers and a beacon.
+  normal: { accent: ['#ffe066', '#ffffff'], rows: [
+    '........o........',
+    '.......olo.......',
+    '.......ono.......',
+    '......ooooo......',
+    '.....ohhaabo.....',
+    '.....oalalbo.....',
+    '.ooo.oaaaabo.ooo.',
+    'ohhboohhaaboohhbo',
+    'oalaoaaaaaaaoalao',
+    'oaaaoalaaalaoaaao',
+    'obbbobbokobbobbbo',
+    'ooooooookoooooooo',
+  ] },
+  // An energy bubble over its projector.
+  dome: { accent: ['#5ce9f5', '#e6ffff'], rows: [
+    '......ooooo......',
+    '....ooxyyxxoo....',
+    '...oxyyxxxxxxo...',
+    '..oxyxxxxxxxxxo..',
+    '.oxyxxxxoxxxxxxo.',
+    '.oxyxxxolnxxxxxo.',
+    '.oxxxxxonnxxxxxo.',
+    '.oxxxxoahaoxxxxo.',
+    '.ohhhhhhhhhhhhbo.',
+    '.oalaaalaaalaabo.',
+    'ooooooooooooooooo',
+  ] },
+});
 // Keep every detailed grid rectangular.
 for (const d of Object.values(DETAIL)) {
   const w = Math.max(...d.rows.map(r => r.length));
@@ -568,6 +666,8 @@ export const MINI = {
   starport: ['...o.', 'o.oxo', 'oaoao', 'ooooo', 'oaaao'],
   bastion: ['oaoao', 'ooooo', 'onnno', 'onkno', 'ooooo'],
   spire: ['..x..', '.oxo.', '.oao.', 'oaaao', 'ooooo'],
+  silo: ['..x..', '.xxx.', '.xxx.', 'x.x.x', '.....'],
+  dome: ['.xxx.', 'xxxxx', 'x.x.x', 'xxxxx', '.....'],
   capital: ['oaoao', 'oaaao', 'oaxao', 'oaaao', 'ooooo'],
   site: ['.ooo.', 'oxxxo', 'oxyxo', 'oxxxo', '.ooo.'],
 };

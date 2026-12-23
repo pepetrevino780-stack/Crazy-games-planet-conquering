@@ -8,6 +8,7 @@ import {
 import { npcBuild, npcUpgrade, launchExpedition, coastalTiles } from './engine.js';
 import { isAllied } from './diplomacy.js';
 import { aiShips, nearestSeaCell } from './ships.js';
+import { launchStrike, aiStrikeTarget } from './strikes.js';
 
 const VALUE = { capital: 3, citadel: 3, hub: 2.5, relay: 2.2, command: 2.2, factory: 1.6, crystal: 1.4, vent: 1.2, turret: 0.6, ruin: 0.6 };
 
@@ -30,6 +31,7 @@ export function think(state, fid, rand) {
   if (rand() < p.build) tryBuild(state, fid, rand);
   // On sea worlds the enemy commander raises a navy.
   if (rand() < 0.25) tryNavy(state, fid, rand);
+  tryStrike(state, fid, rand);
 
   if (f.troops < max * p.attackAt) return;
   // Smart commanders send expeditions against weak, isolated civilizations.
@@ -130,6 +132,27 @@ export function tryNavy(state, fid, rand) {
   if (!coast.length) return false;
   const i = coast[Math.floor(rand() * coast.length)];
   return npcBuild(state, fid, 'starport', i);
+}
+
+// Late in the war, on worlds with `aiStrikes`, the enemy commander raises a
+// Launch Hive and fires a missile at your buildings now and then. A Shield
+// Dome stops it. Never during your ceasefire.
+export function tryStrike(state, fid, rand) {
+  const f = state.factions[fid], start = config(state).aiStrikes;
+  if (!start || f.kind !== 'enemy' || fid === PLAYER || state.time < start || graceLeft(state) > 0) return false;
+  const hive = state.buildings.find(b => b.type === 'silo' && state.owner[b.y * state.w + b.x] === fid);
+  if (!hive) {
+    if (f.minerals < buildCost(state, fid, 'silo')) return false;
+    const cap = capitalOf(state, fid);
+    if (!cap) return false;
+    const i = randomOwnTile(state, fid, rand, j => { const t = world(state).terrain[j]; return isLand(t) && t !== T.MOUNTAIN && t !== T.VOLCANO && t !== T.RIVER; });
+    return i >= 0 && npcBuild(state, fid, 'silo', i);
+  }
+  if (state.time < (f.nextStrike || 0)) return false;
+  const i = aiStrikeTarget(state, fid, rand);
+  if (i < 0 || !launchStrike(state, fid, 'missile', i).ok) return false;
+  f.nextStrike = state.time + 45 + rand() * 30;
+  return true;
 }
 
 function tryBuild(state, fid, rand) {

@@ -15,10 +15,10 @@ for (const p of PLANETS) {
   const out = [];
   for (let seed = 1; seed <= seeds; seed++) {
     const t0 = Date.now();
-    const s = createBattle(p.id, playerLoadout(camp), { seed, playerProfile: profile, autoSpawn: true });
-    advance(s, 900);
+    const s = createBattle(p.id, playerLoadout(camp), { seed, playerProfile: profile, autoSpawn: true, packed: true });
+    advance(s, 1500);
     const me = s.factions[1];
-    out.push(`${s.status[0]}${Math.round(s.time)}(${me.tiles}t/${s.objectivesDone.length}o ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+    out.push(`${s.status[0]}${Math.round(s.time)}(${me.tiles}t/${s.factions.filter(f => f && f.alive).length}alive/${s.objectivesDone.length}o ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   }
   console.log(p.id.padEnd(9), out.join(' '));
 }
