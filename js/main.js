@@ -12,6 +12,7 @@ import {
   tutorialStep, tutorialSteps, tutorialUnlocked, skipTutorial, revivePlayer, reinforce, playerBuildShip, playerMoveFleet, buildPreview, playerStrike,
 } from './sim/engine.js';
 import { SHIP_COST } from './sim/ships.js';
+import { CONTINENTS } from './world/continents.js';
 import { STRIKES, strikeSource, strikeRadius, bombPoint, domeRadius } from './sim/strikes.js';
 import { sigilURL } from './art/sigils.js';
 import { loadArt, hasArt, artURL } from './art/hd.js';
@@ -232,14 +233,17 @@ function renderSkirmish() {
   }
   $('#skirmish-mode-desc').textContent = SKIRMISH_MODES[sel.value].desc;
   $('#skirmish-difficulty').value = campaign.settings.difficulty;
+  const mapSel = $('#skirmish-map'), own = mapSel.value === 'own';
+  mapSel.onchange = renderSkirmish;
+  $('#skirmish-seed').closest('.field').classList.toggle('hidden', own);
   const list = $('#skirmish-list');
   list.innerHTML = '';
   for (const theme of THEME_IDS) {
     const li = document.createElement('li');
     li.className = 'planet panel';
-    li.innerHTML = `<h3>${esc(THEMES[theme].name)}</h3><div class="lesson">${esc(getPlanet(theme)?.name || '')} world</div><button class="btn primary">Generate &amp; play</button>`;
+    li.innerHTML = `<h3>${esc(THEMES[theme].name)}</h3><div class="lesson">${own ? `${CONTINENTS[theme].lands.length} continents` : `Random ${esc(getPlanet(theme)?.name || '')} world`}</div><button class="btn primary">${own ? 'Play' : 'Generate &amp; play'}</button>`;
     li.insertBefore(orbCanvas(theme), li.querySelector('h3'));
-    li.querySelector('button').onclick = () => launch({ configId: 'skirmish', theme, worldSeed: Number($('#skirmish-seed').value) || 1, mode: $('#skirmish-mode').value });
+    li.querySelector('button').onclick = () => launch({ configId: 'skirmish', theme, worldSeed: Number($('#skirmish-seed').value) || 1, mode: $('#skirmish-mode').value, map: $('#skirmish-map').value === 'own' });
     list.appendChild(li);
   }
 }
@@ -382,7 +386,15 @@ async function watchReinforce() {
 // results screen (Next world, Retry, Replay): never mid-battle or from menus.
 async function beginBattle(ref, fromResults = false) {
   if (fromResults && battlesEnded > 0) await midgameAd();
-  startBattle(ref);
+  // The planets are big: say where we are going while the world is built.
+  const theme = ref.theme || getPlanet(ref.configId)?.theme, load = $('#world-load');
+  if (theme) {
+    const own = ref.configId !== 'skirmish' || ref.map, names = own && CONTINENTS[theme] ? CONTINENTS[theme].lands.map(l => l[0]).join(' · ') : 'Uncharted world';
+    $('#world-load-text').innerHTML = `<small>APPROACHING</small><b>${esc(getPlanet(theme)?.name || THEMES[theme].name)}</b><span>${esc(names)}</span>`;
+    load.classList.remove('hidden');
+    await new Promise(ok => setTimeout(ok, 60)); // let it paint first
+  }
+  try { startBattle(ref); } finally { load.classList.add('hidden'); }
 }
 
 function startBattle(ref) {
@@ -392,7 +404,7 @@ function startBattle(ref) {
     difficulty: campaign.settings.difficulty,
     assist: rec ? assistLevel(campaign, ref.configId) : 0,
     seed: Date.now() & 0x7fffffff,
-    theme: ref.theme, worldSeed: ref.worldSeed, mode: ref.mode, packed: true, autoSpawn: !!ref.land,
+    theme: ref.theme, worldSeed: ref.worldSeed, mode: ref.mode, packed: true, map: ref.configId !== 'skirmish' || !!ref.map, autoSpawn: !!ref.land,
     // The training steps run until the planet has been cleared once
     // (a short version for players who finished the standalone tutorial).
     tutorial: rec?.completed ? false : campaign.tutorial.done.length >= TUTORIAL_REWARD.lessons ? 'short' : true,
@@ -557,7 +569,7 @@ function endBattle() {
   const body = $('#debrief-body');
   const result = battleResult(battle);
   const chart = landChart(battle);
-  const replayRef = cfg.skirmish ? { configId: 'skirmish', theme: battle.theme, worldSeed: battle.seed, mode: battle.mode } : { configId: cfg.id };
+  const replayRef = cfg.skirmish ? { configId: 'skirmish', theme: battle.theme, worldSeed: battle.seed, mode: battle.mode, map: battle.map } : { configId: cfg.id };
   $('#btn-debrief-replay').onclick = () => launch(replayRef, true);
   $('#debrief-icon').src = iconURL(won ? 'victory' : 'defeat', 4);
   if (won) {
@@ -613,7 +625,7 @@ function endBattle() {
         toast('Revived: you landed again at your capital.', 'good', 3000);
       } else reviveBtn.textContent = 'No ad available right now';
     };
-    const ref = { configId: battle.configId, theme: battle.theme, worldSeed: battle.seed, mode: battle.mode };
+    const ref = { configId: battle.configId, theme: battle.theme, worldSeed: battle.seed, mode: battle.mode, map: battle.map };
     $('#btn-debrief-primary').textContent = 'Retry';
     $('#btn-debrief-primary').onclick = () => beginBattle(ref, true);
     $('#btn-debrief-secondary').textContent = cfg.skirmish ? 'Skirmish menu' : 'Campaign';
@@ -2459,7 +2471,7 @@ async function init() {
   $('#btn-resume-battle').onclick = () => togglePause(false);
   $('#btn-restart').onclick = async () => {
     if (await confirmBox('Restart this world? Current battle progress will be lost.')) {
-      const ref = { configId: battle.configId, theme: battle.theme, worldSeed: battle.seed, mode: battle.mode };
+      const ref = { configId: battle.configId, theme: battle.theme, worldSeed: battle.seed, mode: battle.mode, map: battle.map };
       campaign.saves[slotOf(ref.configId)] = null;
       startBattle(ref);
     }

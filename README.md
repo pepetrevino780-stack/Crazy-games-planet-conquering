@@ -32,6 +32,14 @@ npm start            # http://localhost:8080
 - **Battle screen:** resource bar, ranking, war log and the arsenal in labelled groups; every civilization has its own sigil (`js/art/sigils.js`).
 - Balance probe for packed worlds: `node tools/packedbot.js vulkara 3 600`.
 
+### Planet maps and mushroom clouds
+
+- **Every planet has its own continents** (`js/world/continents.js`): six or seven named, hand-drawn land masses per planet on a 1740x957 map, with 90 to 110 nations. The campaign always uses them. To reshape a planet, edit its outlines; `generate.js` adds coasts, rivers and biomes.
+- **Random worlds** are a separate choice in Skirmish (Map: Random worlds). The daily challenge uses them too.
+- **Strikes** (`js/strikefx.js`): vapour trails, a star flash, shock rings and a mushroom cloud that cools from white to grey smoke (`CLOUD`). The **Doomsday Salvo** (`P`) fires six missiles at once.
+- The strongest nations fire missiles at each other, never at you, and no nation attacks a planet's ruler: that battle is yours.
+- Balance probe: `node tools/packedbot.js vulkara 1 300` (`OLDMAP=1` for a random world).
+
 ### 3D art, species and the Void Bazaar
 
 - **Art:** every building, capital, unit, alien, weapon, icon and piece of scenery is modelled in 3D in `tools/art3d/models.js` and rendered to `assets/art/*.webp`. To change one: `npm i three@0.170` in any folder, `node tools/art3d/render.cjs <that folder> <out>`, then `python3 tools/art3d/pack.py <out>`. `js/art/hd.js` tints and draws them. The title scene, logo, planets and space backdrop come from `tools/art3d/title.cjs`.

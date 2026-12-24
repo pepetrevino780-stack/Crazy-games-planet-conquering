@@ -7,7 +7,7 @@ import { newCampaign, playerLoadout } from '../js/progression.js';
 
 const [,, id = 'vulkara', seeds = 2, secs = 900, difficulty = 'commander'] = process.argv;
 for (let seed = 1; seed <= +seeds; seed++) {
-  const s = createBattle(id, playerLoadout(newCampaign()), { seed, autoSpawn: true, packed: true, tutorial: false, difficulty });
+  const s = createBattle(id, playerLoadout(newCampaign()), { seed, autoSpawn: true, packed: true, map: !process.env.OLDMAP, tutorial: false, difficulty });
   const me = s.factions[PLAYER], log = [];
   for (let t = 0; t < +secs && s.status === 'playing'; t += 4) {
     if (me.troops > maxTroops(s, me) * 0.45) {

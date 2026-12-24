@@ -1291,7 +1291,7 @@ test('terrain: land and sea read apart in grayscale; flat tones; 2x texels for t
 });
 
 test('progressive tools: the first world shows a short set; each world adds more', () => {
-  assert.deepEqual(WORLD_TOOLS.vulkara, ['habitat', 'extractor', 'silo', 'missile', 'strike']);
+  assert.deepEqual(WORLD_TOOLS.vulkara, ['habitat', 'extractor', 'starport', 'dropship', 'silo', 'missile', 'salvo', 'strike']);
   const order = ['vulkara', 'cryonis', 'xythera', 'mycelion'];
   for (let i = 1; i < order.length; i++) {
     const prev = WORLD_TOOLS[order[i - 1]], cur = WORLD_TOOLS[order[i]];

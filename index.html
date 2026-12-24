@@ -78,6 +78,7 @@
       </div>
     </section>
 
+    <div id="world-load" class="hidden" role="status"><div id="world-load-text"></div></div>
     <section id="screen-skirmish" class="screen">
       <header class="bar">
         <button class="btn small" data-nav="title">&lt; Menu</button>
@@ -86,8 +87,14 @@
       </header>
       <div class="scroll narrow">
         <div id="daily" class="daily panel"></div>
-        <p class="note">A new procedurally generated world every time. Set up the match, then pick a world type.</p>
+        <p class="note">Fight on a planet's own continents, or switch to a random world that is new every time.</p>
         <div class="skirmish-setup panel">
+          <label class="field">Map
+            <select id="skirmish-map">
+              <option value="own">Planet maps (fixed continents)</option>
+              <option value="random">Random worlds</option>
+            </select>
+          </label>
           <label class="field">Mode <select id="skirmish-mode"></select></label>
           <label class="field">Difficulty
             <select id="skirmish-difficulty">

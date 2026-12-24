@@ -1,4 +1,5 @@
 // Battle setup, simulation loop, player commands, victory and saving.
+import { MAP_SIZE } from '../world/continents.js';
 import { isLand, T, TERRAIN } from '../world/themes.js';
 import { placePoints } from '../world/generate.js';
 import { rng } from '../world/noise.js';
@@ -111,7 +112,9 @@ export function createBattle(configId, loadout, opts = {}) {
   const cfg0 = base ? config(state) : null;
   if (cfg0) { state.theme = cfg0.theme; state.seed = cfgSeed ?? cfg0.seed; }
   const cfg = config(state);
-  [state.w, state.h] = cfg.size;
+  // map: the planet's own hand-drawn continents (world/continents.js), not a random world.
+  if (opts.map && configId !== 'tutorial') state.map = 1;
+  [state.w, state.h] = state.map ? MAP_SIZE : cfg.size;
 
   const diff = DIFFICULTIES[opts.difficulty || 'commander'];
   const assist = opts.assist || 0;

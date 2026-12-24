@@ -15,7 +15,7 @@ const BY_CODE = {
   BracketLeft: 'ratioDown', BracketRight: 'ratioUp',
   Space: 'pause', Backspace: 'cancel', KeyX: 'cancel',
 };
-const TOOL_KEYS = { t: 'silo', y: 'dome', f: 'missile', g: 'raid', v: 'nova', b: 'cluster', n: 'cryo', m: 'spore', h: 'lance', j: 'meteor', k: 'abduct' };
+const TOOL_KEYS = { t: 'silo', y: 'dome', f: 'missile', p: 'salvo', g: 'raid', v: 'nova', b: 'cluster', n: 'cryo', m: 'spore', h: 'lance', j: 'meteor', k: 'abduct' };
 const BY_CHAR = { r: 'research', l: 'board', o: 'objectives', i: 'bazaar', c: 'capital', '+': 'zoomIn', '-': 'zoomOut' };
 
 /**

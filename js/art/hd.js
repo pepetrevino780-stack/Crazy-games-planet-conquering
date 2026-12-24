@@ -64,5 +64,5 @@ export function artURL(name, own = '#3fd0ff', size = 0) {
 }
 
 // Old icon names -> 3D icons. Anything missing falls back to the pixel icon.
-const ALIAS = { strike: 't_strike', rally: 't_rally', emp: 't_emp', fleet: 't_dropship', ship: 't_ship', research: 't_research', exotic: 'exotic', objectives: 'territory', upgrades: 'shop' };
+const ALIAS = { t_salvo: 't_missile', strike: 't_strike', rally: 't_rally', emp: 't_emp', fleet: 't_dropship', ship: 't_ship', research: 't_research', exotic: 'exotic', objectives: 'territory', upgrades: 'shop' };
 export const iconArt = n => { const k = 'i_' + (ALIAS[n] || n); return hasArt(k) ? k : null; };

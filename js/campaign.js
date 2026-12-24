@@ -320,8 +320,8 @@ const flag = name => ({ type: 'flag', flag: name });
 // few. The first tutorial lesson shows only Habitat and Extractor; the other lessons and
 // skirmishes show everything.
 const TOOL_STEPS = [
-  ['habitat', 'extractor', 'silo', 'missile', 'strike'],
-  ['bastion', 'dome', 'starport', 'dropship', 'raid'],
+  ['habitat', 'extractor', 'starport', 'dropship', 'silo', 'missile', 'salvo', 'strike'],
+  ['bastion', 'dome', 'raid'],
   ['spire', 'research', 'rally', 'nova'],
   ['ship', 'emp'],
 ];

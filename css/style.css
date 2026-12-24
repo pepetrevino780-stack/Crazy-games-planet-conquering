@@ -721,3 +721,11 @@ img[data-icon], .px-icon, .tool img, .empire .stat img, .empire .nation img, .bo
 }
 @media (min-width: 1101px) { .empire .stat, .empire .nation { padding: 1px 9px; column-gap: 6px; } }
 @media (min-width: 1101px) and (max-width: 1400px) { .hud-top { padding-right: 236px; } }
+
+/* While a world is being built */
+#world-load { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #2a1650, #0a0616 70%); text-align: center; }
+#world-load.hidden { display: none; }
+#world-load-text { display: grid; gap: 8px; padding: 0 24px; }
+#world-load small { color: #7ff0c8; letter-spacing: 3px; }
+#world-load b { font-size: clamp(30px, 7vw, 60px); color: #ffe89a; }
+#world-load span { color: #c9b8ff; }

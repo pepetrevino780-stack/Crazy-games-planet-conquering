@@ -1,7 +1,8 @@
 // Long-range strikes launched from a Launch Hive, and the Shield Domes that
 // shoot them down. Flights are part of the simulation (deterministic, saved);
 // everything you see of them is drawn by js/strikefx.js.
-import { PLAYER, setOwner, notice, alive, mapScale, tileLocked, isCapitalSite, empActive } from './core.js';
+import { isLand } from '../world/themes.js';
+import { PLAYER, world, setOwner, notice, alive, mapScale, tileLocked, isCapitalSite, empActive } from './core.js';
 import { isAllied, onPlayerAttack } from './diplomacy.js';
 import { BUILDINGS } from '../campaign.js';
 import { hash2 } from '../world/noise.js';
@@ -13,6 +14,7 @@ import { hash2 } from '../world/noise.js';
 // hits/every: several impacts; effect: what an impact does (default: blast).
 export const STRIKES = {
   missile: { key: 'F', name: 'Plasma Missile', label: 'Missile', level: 1, minerals: 200, energy: 0, radius: 4, hit: 0.06, speed: 34, reload: 14, desc: 'One hit anywhere on the planet. Vaporizes land, buildings and the troops on it.' },
+  salvo: { key: 'P', name: 'Doomsday Salvo', label: 'Salvo', level: 1, minerals: 700, energy: 0, radius: 4, hit: 0.03, speed: 34, reload: 40, hits: 6, every: 0.32, spread: 15, desc: 'Six plasma missiles at once: a wall of mushroom clouds.' },
   raid: { key: 'G', name: 'Saucer Raid', label: 'Saucers', level: 2, minerals: 380, energy: 15, radius: 3, hit: 0.02, speed: 27, reload: 24, bombs: 6, spacing: 4.2, desc: 'Three saucers drop a line of six bombs. Great for cutting a border open.' },
   nova: { key: 'V', name: 'Singularity', label: 'Black Hole', level: 3, minerals: 850, energy: 50, radius: 10, hit: 0.2, speed: 26, reload: 50, fuse: 1.5, desc: 'A black hole swallows a whole region, then detonates.' },
   cluster: { key: 'B', name: 'Swarm Rockets', label: 'Swarm', level: 1, minerals: 320, energy: 0, radius: 2.4, hit: 0.012, speed: 34, reload: 18, hits: 9, every: 0.09, spread: 8.5, shop: { coins: 40, ads: 2 }, desc: 'Splits into nine rockets that pepper a wide area.' },
@@ -24,6 +26,8 @@ export const STRIKES = {
 };
 export const SHOP_STRIKES = Object.keys(STRIKES).filter(k => STRIKES[k].shop);
 export const FREEZE_TIME = 25;
+// Planet-wide shots never take longer than this to arrive (hand-drawn worlds).
+const MAX_FLIGHT = 6.5;
 const ORBIT_DELAY = 1.3; // seconds from the order to the first impact
 
 // Where and when each impact of a multi-hit strike lands (deterministic).
@@ -35,6 +39,13 @@ export function impactsOf(state, s) {
     let dx, dy;
     if (s.kind === 'lance') { const d = (k / (n - 1) - 0.5) * 2 * spec.spread; dx = Math.cos(a0) * d; dy = Math.sin(a0) * d; }
     else { const a = k * 2.4 + a0, r = spec.spread * Math.sqrt((k + 0.4) / n); dx = Math.cos(a) * r; dy = Math.sin(a) * r * 0.8; }
+    // A salvo is not wasted on the sea: shots pull in towards the target.
+    if (s.kind === 'salvo') {
+      const t = world(state).terrain, land = f => { const x = Math.round(s.x1 + dx * lin * f), y = Math.round(s.y1 + dy * lin * f); return x >= 0 && y >= 0 && x < state.w && y < state.h && isLand(t[y * state.w + x]); };
+      let f = 1;
+      while (f > 0.2 && !land(f)) f -= 0.1;
+      dx *= f; dy *= f;
+    }
     return { x: Math.round(s.x1 + dx * lin), y: Math.round(s.y1 + dy * lin), at: s.dur + k * spec.every };
   });
 }
@@ -81,7 +92,7 @@ export function launchStrike(state, owner, kind, i) {
   const lead = kind === 'raid' ? ((spec.bombs - 1) / 2) * spec.spacing * lin : 0;
   const s = {
     id: state.nextId++, kind, owner, target, x0: h.x, y0: h.y, x1: x, y1: y, dist, t: 0, bombs: 0,
-    dur: spec.orbital ? ORBIT_DELAY : kind === 'raid' ? Math.max(0.6, (dist - lead) / (spec.speed * lin)) : Math.max(1.2, dist / (spec.speed * lin)),
+    dur: spec.orbital ? ORBIT_DELAY : kind === 'raid' ? Math.max(0.6, (dist - lead) / (spec.speed * lin)) : Math.max(1.2, Math.min(state.map ? MAX_FLIGHT : Infinity, dist / (spec.speed * lin))),
   };
   state.strikes = [...(state.strikes || []), s];
   state.factions[target].attackedBy[owner] = state.time;

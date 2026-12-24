@@ -21,7 +21,7 @@ export const TIERS = [null,
 const TIER_MIX = [1, 2, 1, 3, 2, 1, 4, 2, 3, 1, 2, 5, 1, 3, 2, 1, 4, 2, 1, 3];
 
 // How many nations fit: about one per 430 base tiles of land.
-export const packedCount = state => Math.max(24, Math.min(70, Math.round(world(state).landCount / areaScale(state) / 430)));
+export const packedCount = state => Math.max(24, Math.min(state.map ? 110 : 70, Math.round(world(state).landCount / areaScale(state) / 430)));
 export const tierFor = k => TIER_MIX[k % TIER_MIX.length];
 
 // Hues that never read as you (cyan) or the main enemy.

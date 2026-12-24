@@ -1170,7 +1170,7 @@ export class MapRenderer {
   // tutorial map has none: there it is just "the tutorial".
   drawContinents(o, z) {
     const ctx = this.ctx, d = this.dpr;
-    if (config(this.state).tutorialWorld || this.state.packed) return;
+    if (config(this.state).tutorialWorld || (this.state.packed && !(this.state.map && this.state.status === 'spawn'))) return;
     const list = world(this.state).continents || [];
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const c of list) {

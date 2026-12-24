@@ -53,6 +53,8 @@ export function think(state, fid, rand) {
     } else {
       const other = state.factions[o];
       if (!other || !other.alive) continue;
+      // On the planet maps nations fear the ruler: the final battle is yours.
+      if (state.map && other.kind === 'enemy' && f.kind === 'nation' && !isAllied(state, fid, PLAYER)) continue;
       // Nobody starts a war with a fresh landing (unless the player struck first),
       // and opportunists leave the player alone for longer still.
       const provoked = other.id in f.attackedBy;
@@ -94,7 +96,7 @@ export function tryExpedition(state, f, rand) {
   const mine = capOf(f.id);
   if (!mine) return false;
   const myComp = w.comp[mine.y * state.w + mine.x];
-  const prey = state.factions.filter(o => o && o.alive && o.id !== f.id && !isAllied(state, f.id, o.id) && o.troops < f.troops * 0.4)
+  const prey = state.factions.filter(o => o && o.alive && o.id !== f.id && !(state.map && o.kind === 'enemy' && f.kind === 'nation') && !isAllied(state, f.id, o.id) && o.troops < f.troops * 0.4)
     // The player's ceasefire (and an opportunist's patience) apply at sea too.
     .filter(o => o.id !== PLAYER || o.id in f.attackedBy || (graceLeft(state) <= 0 && state.time >= (f.profile.ignorePlayer || 0)))
     .filter(o => { const c = capOf(o.id); return c && w.comp[c.y * state.w + c.x] !== myComp; })
@@ -139,6 +141,7 @@ export function tryNavy(state, fid, rand) {
 // Dome stops it. Never during your ceasefire.
 export function tryStrike(state, fid, rand) {
   const f = state.factions[fid], start = config(state).aiStrikes;
+  if (state.map && f.kind === 'nation' && f.tier >= 4) return greatPowerStrike(state, f, rand);
   if (!start || f.kind !== 'enemy' || fid === PLAYER || state.time < start || graceLeft(state) > 0) return false;
   const hive = state.buildings.find(b => b.type === 'silo' && state.owner[b.y * state.w + b.x] === fid);
   if (!hive) {
@@ -152,6 +155,26 @@ export function tryStrike(state, fid, rand) {
   const i = aiStrikeTarget(state, fid, rand);
   if (i < 0 || !launchStrike(state, fid, 'missile', i).ok) return false;
   f.nextStrike = state.time + 45 + rand() * 30;
+  return true;
+}
+
+// On the great maps the strongest nations fire on each other (never on you):
+// the war goes on all over the planet, on every continent.
+function greatPowerStrike(state, f, rand) {
+  if (state.time < 60) return false;
+  f.nextStrike ??= 60 + rand() * 90;
+  if (state.time < f.nextStrike) return false;
+  const hive = state.buildings.find(b => b.type === 'silo' && state.owner[b.y * state.w + b.x] === f.id);
+  if (!hive) {
+    if (f.minerals < buildCost(state, f.id, 'silo')) return false;
+    const i = randomOwnTile(state, f.id, rand, j => { const t = world(state).terrain[j]; return isLand(t) && t !== T.MOUNTAIN && t !== T.VOLCANO && t !== T.RIVER; });
+    return i >= 0 && npcBuild(state, f.id, 'silo', i);
+  }
+  const prey = state.factions.filter(o => o && o.alive && o.kind === 'nation' && o.id !== f.id && o.tiles > 1500 && !isAllied(state, f.id, o.id));
+  if (!prey.length) return false;
+  const i = randomOwnTile(state, prey[Math.floor(rand() * prey.length)].id, rand, () => true);
+  if (i < 0 || !launchStrike(state, f.id, 'missile', i).ok) return false;
+  f.nextStrike = state.time + 70 + rand() * 70;
   return true;
 }
 

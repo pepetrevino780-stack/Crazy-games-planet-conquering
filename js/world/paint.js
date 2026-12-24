@@ -90,7 +90,7 @@ export function paintWorld(world, simple = false, s = 1) {
       let c;
       if (simple) c = isLand(tt) ? (tt === T.MOUNTAIN || tt === T.VOLCANO ? P.mountain[1] : P.plains[1]) : P.deep[0];
       else {
-        c = tileColor(world, P, tt, x, y, fx, fy, seed | 0);
+        if (isLand(tt)) c = tileColor(world, P, tt, x, y, fx, fy, seed | 0);
         // Seas step down from bright shallows in rings that hug the coast, with
         // broad lighter patches far out.
         if (!isLand(tt)) {

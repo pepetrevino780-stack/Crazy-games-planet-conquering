@@ -10,6 +10,7 @@ import { hash2 } from './world/noise.js';
 // Hot to cold: core, inner, flame, dark flame, smoke.
 export const FIRE = {
   missile: ['#ffffff', '#c8fff0', '#38f5c0', '#0f9a90', '#20303c'],
+  salvo: ['#ffffff', '#c8fff0', '#38f5c0', '#0f9a90', '#20303c'],
   raid: ['#ffffff', '#ffe3ff', '#d06bff', '#6a2fc0', '#2a2140'],
   nova: ['#ffffff', '#ffd0f4', '#ff4fc0', '#7a1a9a', '#1c1030'],
   cluster: ['#ffffff', '#fff0b0', '#ff9a2e', '#d8401a', '#33242a'],
@@ -19,6 +20,16 @@ export const FIRE = {
   meteor: ['#ffffff', '#ffe0a0', '#ff7a1a', '#c02a10', '#2c1c20'],
   strike: ['#ffffff', '#fff3b8', '#ffb02e', '#e0481a', '#33242a'],
 };
+// Strikes that raise a mushroom cloud, and its colours as it cools: each step
+// is [lit side, body, shaded side]. life: seconds from flash to last smoke.
+const CLOUD = {
+  missile: { life: 5.4, size: 1.35, heat: [['#ffffff', '#fffbe0', '#ffe98a'], ['#fff6b0', '#ffd84a', '#f39a1e'], ['#ffd25e', '#ff9a24', '#c9541a'], ['#ff9a4a', '#dd4f1e', '#8c2a1c'], ['#c9a9b4', '#8f7790', '#574763'], ['#b3a8c4', '#83789c', '#514a6b']] },
+  nova: { life: 6.6, size: 1.5, heat: [['#ffffff', '#fff0fb', '#ffc4f0'], ['#ffe0f8', '#ff9ae0', '#e04fb8'], ['#ffb0ea', '#ff5fc8', '#a82a9a'], ['#e88af0', '#a83ac0', '#5a1f80'], ['#b79ad0', '#7d5f9e', '#47346a'], ['#a898c4', '#73648f', '#403558']] },
+  spore: { life: 4.4, size: 1, heat: [['#ffffff', '#f6ffd0', '#d8ff8a'], ['#f0ffb0', '#c4f04a', '#7fb82a'], ['#d0f060', '#94d23a', '#4f8a2a'], ['#a8d060', '#64a03a', '#35662a'], ['#a9b890', '#74855f', '#465239'], ['#a0ab92', '#6d7862', '#434c3c']] },
+};
+CLOUD.salvo = CLOUD.missile;
+CLOUD.strike = { ...CLOUD.missile, size: 1.5 };
+CLOUD.meteor = { ...CLOUD.missile, life: 3.2, size: 0.9 };
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const glows = new Map();
@@ -36,18 +47,19 @@ function glow(color) {
 
 export class StrikeFx {
   constructor(renderer) { this.r = renderer; this.clear(); }
-  clear() { this.vis = new Map(); this.blasts = []; this.beams = []; this.arcs = []; this.pods = []; this.locks = []; this.zaps = []; this.frost = []; }
+  clear() { this.vis = new Map(); this.blasts = []; this.beams = []; this.arcs = []; this.pods = []; this.locks = []; this.zaps = []; this.frost = []; this.contrails = []; }
 
   // ---------- Triggers ----------
   blast(kind, x, y, r) {
     const seed = Math.floor(Math.random() * 1e6), rd = this.r;
-    this.blasts.push({ kind, x, y, r, t: 0, dur: kind === 'nova' ? 1.9 : kind === 'raid' ? 0.85 : 1.15, seed });
-    const F = FIRE[kind] || FIRE.missile, n = kind === 'nova' ? 60 : ['raid', 'cluster', 'lance'].includes(kind) ? 12 : 26;
+    this.blasts.push({ kind, x, y, r, t: 0, dur: CLOUD[kind]?.life || (kind === 'raid' ? 0.85 : 1.15), seed });
+    if (this.blasts.length > 40) this.blasts.shift();
+    const F = FIRE[kind] || FIRE.missile, n = kind === 'nova' ? 60 : ['raid', 'cluster', 'lance'].includes(kind) ? 12 : 20;
     for (let k = 0; k < n; k++) {
       const a = Math.random() * TAU, v = (0.8 + Math.random() * 2.2) * r;
       rd.addParticle({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - r * 0.8, life: 0.6 + Math.random() * 0.8, color: F[1 + Math.floor(Math.random() * 3)] });
     }
-    for (let k = 0; k < n / 2; k++) rd.addParticle({ kind: 'smoke', x: x + (Math.random() - 0.5) * r * 1.4, y: y + (Math.random() - 0.5) * r * 1.4, vx: (Math.random() - 0.5) * 2, vy: -2 - Math.random() * 3, life: 1.6 + Math.random() * 1.2, max: 2.8, color: F[4] });
+    if (!CLOUD[kind]) for (let k = 0; k < n / 2; k++) rd.addParticle({ kind: 'smoke', x: x + (Math.random() - 0.5) * r * 1.4, y: y + (Math.random() - 0.5) * r * 1.4, vx: (Math.random() - 0.5) * 2, vy: -2 - Math.random() * 3, life: 1.6 + Math.random() * 1.2, max: 2.8, color: F[4] });
     rd.shake(kind === 'nova' ? 1 : 0.35, kind === 'nova' ? 10 : ['raid', 'cluster', 'lance'].includes(kind) ? 3 : 5);
     if (kind === 'cryo') this.frost.push({ x, y, r, t: 0, dur: 25 });
     else if (kind !== 'spore') this.scorch(x, y, r, kind);
@@ -98,6 +110,8 @@ export class StrikeFx {
   draw(T, z, u, dt, speed, now) {
     const st = this.r.state, ctx = this.r.ctx, d = this.r.dpr, lin = mapScale(st);
     this.u = u;
+    // What flies past the edge of the screen must not cost anything.
+    const seen = (x, y, m) => { const q = T(x, y); return q.x > -m && q.y > -m && q.x < this.r.canvas.width + m && q.y < this.r.canvas.height + m; };
     const live = new Set();
     for (const s of st.strikes || []) {
       live.add(s.id);
@@ -108,6 +122,7 @@ export class StrikeFx {
       else if (s.kind === 'lance') this.drawLance(s, v, T, z, u, now);
       else if (s.kind === 'meteor') this.drawMeteors(s, v, T, z, u, now);
       else if (s.kind === 'abduct') this.drawAbduct(s, v, T, z, u, d, now);
+      else if (s.kind === 'salvo') this.drawSalvo(s, v, T, z, u, d, lin, now);
       else if (s.kind === 'cluster' && v.t > s.dur * 0.72) this.drawSplit(s, v, T, z, u, lin);
       else this.drawMissile(s, v, T, z, u, d, lin, now);
     }
@@ -115,7 +130,10 @@ export class StrikeFx {
 
     const run = (list, fn) => list.filter(f => { f.t += dt; if (f.t >= f.dur) return false; if (f.t >= 0) fn(f, f.t / f.dur); return true; });
     this.frost = run(this.frost, (f, k) => this.drawFrost(f, k, T, z, u, now));
-    this.blasts = run(this.blasts, (b, k) => this.drawBlast(b, k, T, z, u));
+    this.contrails = run(this.contrails, (c, k) => this.drawContrail(c.s, c.end, 1 - k, T, u, lin));
+    // Far clouds first, so nearer ones stand in front.
+    this.blasts.sort((a, b) => a.y - b.y || a.x - b.x);
+    this.blasts = run(this.blasts, (b, k) => { if (!seen(b.x, b.y, 400 * d)) return; if (CLOUD[b.kind]) this.drawMushroom(b, T, z, u, d); else this.drawBlast(b, k, T, z, u); });
     this.beams = run(this.beams, (b, k) => this.drawBeam(b, k, T, z, u));
     this.arcs = run(this.arcs, (a, k) => this.drawEmp(a, k, T, z, u, now));
     this.pods = run(this.pods, (p, k) => {
@@ -151,7 +169,7 @@ export class StrikeFx {
   // Where a missile is at time t: ground point plus height, on an arc.
   arc(s, t, lin) {
     const p = clamp(t / s.dur), x = s.x0 + (s.x1 - s.x0) * p, y = s.y0 + (s.y1 - s.y0) * p;
-    return { x, y, h: Math.min(s.dist * 0.32, 32 * lin) * Math.sin(p * Math.PI) };
+    return { x, y, h: Math.min(s.dist * 0.2, 24 * lin) * Math.sin(p * Math.PI) };
   }
 
   drawTarget(s, T, z, u, now, left) {
@@ -171,8 +189,10 @@ export class StrikeFx {
     // Shadow sliding over the ground.
     const g = T(p.x + 0.5, p.y + 0.5);
     ctx.globalAlpha = 0.35; this.disc(g, u * (big ? 5 : 3), '#000000', u); ctx.globalAlpha = 1;
-    // Trail: plasma cooling into smoke.
-    const N = 26;
+    // The long white trail it leaves across the sky, then the burning tail.
+    this.drawContrail(s, v.t, 1, T, u, lin);
+    if (!v.left && v.t > s.dur - 0.1) { v.left = true; this.contrails.push({ s, end: s.dur, t: 0, dur: 1.8 }); }
+    const N = 14;
     for (let k = N; k > 0; k--) {
       const t = v.t - k * 0.028;
       if (t < 0) continue;
@@ -184,10 +204,98 @@ export class StrikeFx {
     ctx.globalAlpha = 1;
     this.light(q, u * (big ? 34 : 24), F[2], 0.75);
     const n = at(Math.min(s.dur, v.t + 0.03)).q, ang = Math.atan2(n.y - q.y, n.x - q.x);
-    const e = artAt('f_' + s.kind, s.owner === PLAYER ? '#3fd0ff' : '#ff4b3e', Math.max(0.3, Math.min(0.75, z / d * 0.085)) * d * (big ? 0.75 : 0.9));
+    const e = artAt('f_' + (s.kind === 'salvo' ? 'missile' : s.kind), s.owner === PLAYER ? '#3fd0ff' : '#ff4b3e', Math.max(0.3, Math.min(0.75, z / d * 0.085)) * d * (big ? 0.75 : 0.9));
     ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(s.kind === 'spore' || big ? now * 5 : ang); if (Math.abs(ang) > Math.PI / 2 && !big) ctx.scale(1, -1);
     ctx.drawImage(e.c, -e.w / 2, -e.h / 2); ctx.restore();
     if (v.t < 0.35) { const h = T(s.x0 + 0.5, s.y0 + 0.5); this.disc(h, u * 9 * (1 - v.t / 0.35), F[1], u); this.light(h, u * 40, F[2], 1 - v.t / 0.35); }
+  }
+
+  // Twin vapour lines from where the shot was `span` seconds ago to where it is
+  // now: bright and thin at the head, wider, broken and fading at the tail.
+  drawContrail(s, t, alpha, T, u, lin) {
+    const ctx = this.r.ctx, span = Math.max(1.6, s.dur * 0.55), from = Math.max(0, t - span), n = 30, P = [];
+    if (t - from < 0.05) return;
+    for (let k = 0; k <= n; k++) { const p = this.arc(s, from + ((t - from) * k) / n, lin); P.push(T(p.x + 0.5, p.y + 0.5 - p.h)); }
+    const L = Math.hypot(P[n].x - P[0].x, P[n].y - P[0].y) || 1, nx = -(P[n].y - P[0].y) / L, ny = (P[n].x - P[0].x) / L;
+    ctx.strokeStyle = '#eef6ff'; ctx.lineCap = 'butt';
+    for (let k = 0; k < n; k++) {
+      const f = (k + 1) / n, gap = hash2(k, s.id, 41);
+      if (f < 0.4 && gap < 0.3) continue; // the old end breaks up
+      ctx.globalAlpha = alpha * f * 0.85; ctx.lineWidth = Math.max(1, u * (1.7 - f * 0.7));
+      const w = u * (3.2 - f * 1.6);
+      ctx.beginPath();
+      for (const q of [-1, 1]) { const j = (gap - 0.5) * u * (1 - f) * 2; ctx.moveTo(P[k].x + nx * (w * q + j), P[k].y + ny * (w * q + j)); ctx.lineTo(P[k + 1].x + nx * (w * q + j), P[k + 1].y + ny * (w * q + j)); }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Six missiles leave the hive one after another and fan out.
+  drawSalvo(s, v, T, z, u, d, lin, now) {
+    v.shots ||= impactsOf(this.r.state, s).map((h, k) => ({ s: { ...s, id: s.id * 10 + k, x1: h.x, y1: h.y, dist: Math.max(1, Math.hypot(h.x - s.x0, h.y - s.y0)) }, v: {} }));
+    for (const [k, m] of v.shots.entries()) {
+      const t = v.t - k * STRIKES.salvo.every;
+      if (t <= 0 || t >= s.dur) { if (t <= 0) this.drawTarget(m.s, T, z, u, now, s.dur - t); continue; }
+      m.v.t = t; this.drawMissile(m.s, m.v, T, z, u, d, lin, now);
+    }
+  }
+
+  // Ground zero: a star flash, shock rings rolling over the ground, and a
+  // cloud that climbs, spreads into a cap and cools from white to grey smoke.
+  drawMushroom(b, T, z, u, d) {
+    const C = CLOUD[b.kind], ctx = this.r.ctx, q = T(b.x + 0.5, b.y + 0.5), t = b.t, big = b.kind === 'nova';
+    // Never too small to enjoy, however far you are zoomed out.
+    const R = Math.max(b.r * z * (big ? 0.62 : 0.8), 13 * d) * C.size, F = FIRE[b.kind] || FIRE.missile;
+    if (big && t < 0.2) { ctx.globalAlpha = 0.7 * (1 - t / 0.2); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, this.r.canvas.width, this.r.canvas.height); ctx.globalAlpha = 1; }
+    this.light({ x: q.x, y: q.y - R * 0.6 }, R * 4.6, C.heat[2][1], Math.max(0, 0.42 - t * 0.2));
+    // Shock rings, flat on the ground, breaking up as they spread.
+    for (let j = 0; j < 4; j++) {
+      const a = t - j * 0.17, life = 1.7;
+      if (a <= 0 || a >= life) continue;
+      const g = 1 - (1 - a / life) ** 3, rx = R * (0.5 + (2.3 - j * 0.32) * g), n = 22;
+      ctx.globalAlpha = (1 - a / life) * (j === 0 ? 1 : 0.8); ctx.strokeStyle = j === 1 ? F[1] : '#ffffff'; ctx.lineWidth = Math.max(1, u * (j === 0 ? 2 : 1.3) * (1.3 - g * 0.6));
+      ctx.beginPath();
+      for (let k = 0; k < n; k++) {
+        if (hash2(k, j, b.seed) < g * 0.75 - 0.08) continue;
+        const a0 = (k / n) * TAU + j, a1 = a0 + (TAU / n) * 1.02;
+        ctx.moveTo(q.x + Math.cos(a0) * rx, q.y + Math.sin(a0) * rx * 0.42); ctx.ellipse(q.x, q.y, rx, rx * 0.42, 0, a0, a1);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // The cloud.
+    const rise = 1 - (1 - clamp((t - 0.08) / 1.3)) ** 3, H = R * 2.5 * rise + t * R * 0.09, gone = clamp((t - (C.life - 1.3)) / 1.3);
+    const heatAt = add => C.heat[Math.max(0, Math.min(5, Math.floor((t / C.life) * 6.6 + add)))];
+    const puff = (x, y, r, h) => {
+      r *= 1 - gone * 0.55;
+      if (r < 0.7) return;
+      this.disc({ x: x + r * 0.12, y: y + r * 0.16 }, r, h[2]); this.disc({ x, y }, r * 0.94, h[1]); this.disc({ x: x - r * 0.24, y: y - r * 0.28 }, r * 0.56, h[0]);
+    };
+    ctx.globalAlpha = 1 - gone ** 2;
+    if (t > 0.08) {
+      const S = (j, m) => hash2(j, m, b.seed), roll = t * 1.6;
+      // Dust skirt around the foot.
+      const skirt = R * (0.35 + 0.75 * rise);
+      for (let j = 0; j < 11; j++) { const a = (j / 11) * TAU + S(j, 1); puff(q.x + Math.cos(a) * skirt, q.y + Math.sin(a) * skirt * 0.34, R * (0.15 + 0.13 * S(j, 2)) * (0.5 + rise * 0.6), heatAt(1.4 + S(j, 3))); }
+      // Stem: narrow, hotter towards the top.
+      const m = 9;
+      for (let j = 0; j < m; j++) { const f = j / (m - 1), wob = Math.sin(j * 2.1 + roll) * R * 0.06; puff(q.x + wob, q.y - H * f * 0.92, R * (0.3 - 0.13 * Math.sin(f * Math.PI)) * (0.55 + rise * 0.45), heatAt(1.1 - f * 0.9)); }
+      // Cap: a rolling ring of lumps, back to front, then the crown.
+      const cap = R * (0.34 + 0.72 * rise), cy = q.y - H;
+      for (let j = 0; j < 9; j++) { const f = j / 8 - 0.5; puff(q.x + f * cap * 1.9, cy + R * 0.2 + Math.abs(f) * R * 0.05, cap * (0.3 + 0.08 * S(j, 5)), heatAt(1 + S(j, 6) * 0.6)); }
+      for (let j = 0; j < 13; j++) { const a = Math.PI + (j / 12) * Math.PI, k = 0.72 + 0.25 * S(j, 7); puff(q.x + Math.cos(a) * cap * k, cy + Math.sin(a) * cap * 0.5 * k + Math.sin(roll + j) * R * 0.025, cap * (0.34 + 0.12 * S(j, 8)), heatAt(S(j, 9) * 0.7)); }
+      for (let j = 0; j < 5; j++) puff(q.x + (j - 2) * cap * 0.26, cy - cap * (0.16 + 0.12 * S(j, 10)), cap * 0.36, heatAt(-0.35 + S(j, 11) * 0.5));
+    }
+    ctx.globalAlpha = 1;
+    // Flash: a white ball with a long horizontal glare.
+    if (t < 0.26) {
+      const f = 1 - t / 0.26;
+      this.disc(q, R * (0.65 + 0.75 * (1 - f)) * (0.35 + f * 0.65), '#ffffff');
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = f;
+      const w = R * 4.4 * f + R, h2 = Math.max(1, u * 1.6);
+      ctx.fillRect(q.x - w, q.y - h2 / 2, w * 2, h2); ctx.fillRect(q.x - h2 / 2, q.y - w * 0.5, h2, w);
+      ctx.globalAlpha = 1;
+    }
   }
 
   // The singularity: everything spirals in, then it blows (the blast follows).

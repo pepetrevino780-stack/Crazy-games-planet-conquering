@@ -7,6 +7,7 @@
 // same world, so only the seed needs saving.
 import { fbm, ridged, rng } from './noise.js';
 import { T, THEMES, isLand } from './themes.js';
+import { CONTINENTS } from './continents.js';
 
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -14,6 +15,7 @@ const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]
 export function generateWorld(opts) {
   // Earth-like worlds need several real continents: retry a few derived
   // seeds (deterministically) when one comes out as a single blob.
+  if (opts.map) return buildWorld(opts, 0);
   let world = null;
   for (let attempt = 0; attempt < 6; attempt++) {
     world = buildWorld(opts, attempt);
@@ -22,7 +24,7 @@ export function generateWorld(opts) {
   return world;
 }
 
-function buildWorld({ theme, seed, width = 420, height = 260, gen: overrides = {} }, attempt) {
+function buildWorld({ theme, seed, width = 420, height = 260, gen: overrides = {}, map = false }, attempt) {
   const th = THEMES[theme];
   if (!th) throw new Error(`Unknown theme ${theme}`);
   const g = { ...th.gen, ...overrides };
@@ -32,6 +34,12 @@ function buildWorld({ theme, seed, width = 420, height = 260, gen: overrides = {
   const scale = Math.min(W, H);
   const lin = scale / 220; // feature counts grow with the map
 
+  let h, sea, top;
+  if (map) {
+    // A planet with its own geography (continents.js).
+    h = drawnLand(CONTINENTS[theme], W, H, s);
+    sea = 0; top = 1;
+  } else {
   // 1. Landmass blobs. Continent 0 is the big main continent, stretched west
   // to east across the middle; the others are smaller and spread out into the
   // remaining ocean. Islands are single small blobs. Each continent is a chain
@@ -71,7 +79,7 @@ function buildWorld({ theme, seed, width = 420, height = 260, gen: overrides = {
   }
 
   for (const b of blobs) b.inv2 = 1 / (b.r * b.r);
-  const h = new Float32Array(N);
+  h = new Float32Array(N);
   const chains = g.continents + g.islands;
   const mass = new Float32Array(chains);
   for (let y = 0; y < H; y++) {
@@ -101,8 +109,9 @@ function buildWorld({ theme, seed, width = 420, height = 260, gen: overrides = {
   }
   // Sea level by quantile so each theme gets its intended land share.
   const sorted = Float32Array.from(h).sort();
-  const sea = sorted[Math.floor(N * (1 - g.land))];
-  const top = sorted[N - 1];
+  sea = sorted[Math.floor(N * (1 - g.land))];
+  top = sorted[N - 1];
+  }
 
   const t = new Uint8Array(N);
   const elev = new Float32Array(N); // 0 at the coast, 1 at the highest point
@@ -111,6 +120,8 @@ function buildWorld({ theme, seed, width = 420, height = 260, gen: overrides = {
     elev[i] = (h[i] - sea) / (top - sea);
     t[i] = T.PLAINS;
   }
+
+  const chain = map ? chainDistance(CONTINENTS[theme].ranges, W, H, s) : null;
 
   // 2. Mountain ranges: thin warped ridge lines with foothills, broken by
   // passes where a second mask is low.
@@ -124,6 +135,12 @@ function buildWorld({ theme, seed, width = 420, height = 260, gen: overrides = {
       const pass = fbm(x * 0.045, y * 0.045, s + 12, 2) < 0.34;
       const e = elev[i];
       const mThr = 0.95 - g.mountains * 0.05 - e * 0.05;
+      if (chain && e > 0.05) {
+        // The planet's own mountain chains, jagged and broken by passes.
+        const c = chain(x, y);
+        if (c < 0.5 && !pass) { t[i] = T.MOUNTAIN; continue; }
+        if (c < 1.15) { t[i] = T.HIGHLAND; continue; }
+      }
       if (r > mThr && e > 0.06 && !pass) t[i] = T.MOUNTAIN;
       else if (r > mThr - 0.07 && e > 0.04) t[i] = T.HIGHLAND;
       else if (e > 0.55 && fbm(x * 0.05, y * 0.05, s + 16, 2) > 0.5) t[i] = T.HIGHLAND;
@@ -166,7 +183,7 @@ function buildWorld({ theme, seed, width = 420, height = 260, gen: overrides = {
         const xx = x + dx, yy = y + dy;
         if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
         const j = yy * W + xx;
-        const v = toSea[j] * 0.6 + fbm(xx * 0.06, yy * 0.06, s + 14 + k, 3) * 9;
+        const v = map ? toSea[j] * 0.4 + fbm(xx * 0.035, yy * 0.035, s + 14 + k, 3) * 26 : toSea[j] * 0.6 + fbm(xx * 0.06, yy * 0.06, s + 14 + k, 3) * 9;
         if (v < bv && !path.includes(j)) { bv = v; best = j; }
       }
       if (best < 0) break;
@@ -241,14 +258,85 @@ function buildWorld({ theme, seed, width = 420, height = 260, gen: overrides = {
   const comp = components(t, W, H);
   return {
     theme, seed, w: W, h: H, terrain: t, elev, height: h, comp: comp.id, compSize: comp.size, landCount,
-    continents: namedContinents(comp, t, W, H, landCount, theme, seed),
+    continents: namedContinents(comp, t, W, H, landCount, theme, seed, map ? CONTINENTS[theme].lands : null),
+  };
+}
+
+// ---------- Hand-drawn planets ----------
+
+function inside(poly, x, y) {
+  let r = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[i], [bx, by] = poly[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) r = !r;
+  }
+  return r;
+}
+function segment(ax, ay, bx, by, x, y) {
+  const dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - dx * k, y - ay - dy * k);
+}
+// Distance to an outline: positive on the land side.
+function reach(poly, x, y) {
+  let d = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) d = Math.min(d, segment(poly[i][0], poly[i][1], poly[j][0], poly[j][1], x, y));
+  return inside(poly, x, y) ? d : -d;
+}
+
+// A field sampled on a coarse grid (3 cells per map unit) and read smoothly.
+function field(fn) {
+  const GW = 310, GH = 175, g = new Float32Array(GW * GH);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) g[y * GW + x] = fn((x - 4) / 3, (y - 4) / 3);
+  return (x, y) => {
+    const fx = Math.max(0, Math.min(GW - 1.01, x * 3 + 4)), fy = Math.max(0, Math.min(GH - 1.01, y * 3 + 4));
+    const ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy, i = iy * GW + ix;
+    return (g[i] * (1 - u) + g[i + 1] * u) * (1 - v) + (g[i + GW] * (1 - u) + g[i + GW + 1] * u) * v;
+  };
+}
+
+// Height of a drawn planet: above 0 is land, about 1 deep inland.
+function drawnLand(def, W, H, s) {
+  const solid = field((x, y) => {
+    let a = -9, b = -9; // the nearest continent and the runner-up
+    for (const [, poly] of def.lands) { const d = reach(poly, x, y); if (d > a) { b = a; a = d; } else if (d > b) b = d; }
+    for (const [ix, iy, r] of def.isles) a = Math.max(a, r - Math.hypot(x - ix, y - iy));
+    for (const poly of def.seas) a = Math.min(a, -reach(poly, x, y));
+    // Always a channel between neighbours, however ragged the coast.
+    return b > -1.3 ? Math.min(a, -b - 1.3) : a;
+  });
+  const h = new Float32Array(W * H), k = def.rough, far = 3.2 * k + 1.2;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const u = (x / W) * 100, v = (y / H) * 55;
+      const plain = solid(u, v);
+      if (plain < -far) { h[y * W + x] = plain / 5.5; continue; } // open sea
+      const wx = u + (fbm(u * 0.22, v * 0.22, s + 21, 4) - 0.5) * 4.4 * k, wy = v + (fbm(u * 0.22, v * 0.22, s + 22, 4) - 0.5) * 4.4 * k;
+      const d = solid(wx, wy) + (fbm(u * 0.9, v * 0.9, s + 3, 4) - 0.5) * 1.5 * k;
+      const edge = Math.min(u, 100 - u, v, 55 - v) - 0.8;
+      h[y * W + x] = Math.min(d, edge) / 5.5;
+    }
+  }
+  for (let i = 0; i < h.length; i++) if (h[i] > 0) h[i] = Math.min(1, h[i]) * (0.6 + 0.4 * Math.min(1, h[i]));
+  return h;
+}
+
+// Distance (map units) to the nearest mountain chain, ragged.
+function chainDistance(ranges, W, H, s) {
+  const near = field((x, y) => {
+    let d = 99;
+    for (const r of ranges) for (let i = 1; i < r.length; i++) d = Math.min(d, segment(r[i - 1][0], r[i - 1][1], r[i][0], r[i][1], x, y));
+    return d;
+  });
+  return (x, y) => {
+    const u = (x / W) * 100, v = (y / H) * 55;
+    return near(u + (fbm(u * 0.3, v * 0.3, s + 31, 3) - 0.5) * 5, v + (fbm(u * 0.3, v * 0.3, s + 32, 3) - 0.5) * 5) + (fbm(u * 1.6, v * 1.6, s + 33, 3) - 0.5) * 1.3;
   };
 }
 
 // Continents are land masses with at least 3% of the land. Each gets a name
 // (from the theme's syllables) and a label point near its middle.
-function namedContinents(comp, t, W, H, landCount, theme, seed) {
-  const min = landCount * 0.03;
+function namedContinents(comp, t, W, H, landCount, theme, seed, lands) {
+  const min = landCount * (lands ? 0.015 : 0.03);
   const out = [];
   const sx = new Float64Array(comp.size.length), sy = new Float64Array(comp.size.length);
   for (let i = 0; i < W * H; i++) {
@@ -259,6 +347,17 @@ function namedContinents(comp, t, W, H, landCount, theme, seed) {
   const R = rng(seed + 4242);
   const syl = THEMES[theme].lands || ['ar', 'en', 'os', 'ia'];
   const used = new Set();
+  // Drawn planets: each name goes to the land mass that fills its outline.
+  const named = new Map();
+  for (const [name, poly] of lands || []) {
+    const votes = new Map();
+    for (let y = 2; y < H; y += 6) for (let x = 2; x < W; x += 6) {
+      const c = comp.id[y * W + x];
+      if (c >= 0 && comp.size[c] >= min && inside(poly, (x / W) * 100, (y / H) * 55)) votes.set(c, (votes.get(c) || 0) + 1);
+    }
+    const [c] = [...votes].sort((a, b) => b[1] - a[1])[0] || [-1];
+    if (c >= 0 && !named.has(c)) named.set(c, name);
+  }
   comp.size.forEach((n, c) => {
     if (n < min) return;
     let x = Math.round(sx[c] / n), y = Math.round(sy[c] / n);
@@ -271,7 +370,7 @@ function namedContinents(comp, t, W, H, landCount, theme, seed) {
         if (d < best) { best = d; x = i % W; y = Math.floor(i / W); }
       }
     }
-    let name = '';
+    let name = named.get(c) || '';
     for (let tries = 0; tries < 10 && (!name || used.has(name)); tries++) {
       name = (syl[Math.floor(R() * syl.length)] + syl[Math.floor(R() * syl.length)] + (R() < 0.5 ? syl[Math.floor(R() * syl.length)] : '')).replace(/^./, ch => ch.toUpperCase());
     }

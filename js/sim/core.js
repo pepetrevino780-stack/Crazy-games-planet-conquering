@@ -18,7 +18,7 @@ const cache = new WeakMap();
 export function rt(state) {
   let c = cache.get(state);
   if (!c) {
-    const world = generateWorld({ theme: state.theme, seed: state.seed, width: state.w, height: state.h });
+    const world = generateWorld({ theme: state.theme, seed: state.seed, width: state.w, height: state.h, map: !!state.map });
     c = { world, dirty: [], allDirty: true, border: null, borderTime: -1 };
     cache.set(state, c);
   }
