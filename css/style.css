@@ -729,3 +729,9 @@ img[data-icon], .px-icon, .tool img, .empire .stat img, .empire .nation img, .bo
 #world-load small { color: #7ff0c8; letter-spacing: 3px; }
 #world-load b { font-size: clamp(30px, 7vw, 60px); color: #ffe89a; }
 #world-load span { color: #c9b8ff; }
+
+/* Phones: the training card has the space above the dock to itself, and tool names stay in their tiles. */
+@media (max-width: 760px) {
+  #screen-battle.training .log { display: none; }
+  #screen-battle .tool .label { letter-spacing: -1px; }
+}

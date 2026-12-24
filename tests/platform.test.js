@@ -244,6 +244,21 @@ test('phones: the map canvas never collapses, the map always covers the window, 
   assert.equal(r.snapZoom(3.2), 4);
 });
 
+test('phones: a broken gesture never loses the map', async () => {
+  const { MapRenderer } = await import('../js/render.js');
+  const r = new MapRenderer({ width: 0, height: 0, getContext: () => ({}) });
+  r.W = 1740; r.H = 957;
+  r.resize(390, 720, 2, { top: 100, right: 0, bottom: 130, left: 0 });
+  r.fit();
+  const ok = () => [r.cam, r.target].every(c => [c.zoom, c.cx, c.cy].every(Number.isFinite));
+  // Lifting one finger after a pinch used to pan by NaN: the whole map vanished.
+  r.panBy(NaN, 4); assert.ok(ok(), 'pan');
+  r.zoomByFactor(NaN, 100, 100); r.zoomByFactor(Infinity); r.zoomByFactor(0); r.ease(0.016); assert.ok(ok(), 'zoom');
+  Object.assign(r.cam, { cx: NaN, cy: NaN, zoom: NaN }); Object.assign(r.target, { cx: NaN, cy: NaN });
+  r.ease(0.016); r.ease(0.016);
+  assert.ok(ok(), 'a lost camera comes back');
+});
+
 test('readable text: no font size under 14px in the stylesheet', async () => {
   const { readFile } = await import('node:fs/promises');
   const css = await readFile(new URL('../css/style.css', import.meta.url), 'utf8');

@@ -175,6 +175,9 @@ export class MapRenderer {
   // whole window, so the space backdrop never shows past its edge.
   clampCam(cam) {
     const { W, H } = this, d = this.dpr;
+    // Whatever goes wrong, the map never disappears: back to the middle.
+    if (!Number.isFinite(cam.zoom)) cam.zoom = this.minZoom();
+    if (!Number.isFinite(cam.cx) || !Number.isFinite(cam.cy)) { cam.cx = W / 2; cam.cy = H / 2; cam.anchor = null; }
     cam.zoom = Math.max(this.minZoom(), Math.min(this.maxZoom(), cam.zoom));
     const vw = (this.cssW * d) / cam.zoom, vh = (this.cssH * d) / cam.zoom;
     cam.cx = Math.max(vw / 2, Math.min(W - vw / 2, cam.cx));
@@ -198,6 +201,7 @@ export class MapRenderer {
   // Zoom toward a target by a factor; the camera eases there over ~150 ms,
   // keeping the point under (sx, sy) fixed when given.
   zoomByFactor(f, sx, sy) {
+    if (!(f > 0 && f < Infinity)) return;
     if (!this.target) this.fit();
     const t = this.target;
     // The wheel moves a raw zoom smoothly; the camera settles on the snapped one.
@@ -221,6 +225,7 @@ export class MapRenderer {
   ease(dt) {
     const t = this.target;
     if (!t) return;
+    this.clampCam(t);
     const k = 1 - Math.exp(-dt * 14);
     const c = this.cam;
     c.zoom += (t.zoom - c.zoom) * k;
@@ -240,6 +245,7 @@ export class MapRenderer {
 
   // Dragging moves the camera directly.
   panBy(dxCss, dyCss) {
+    if (!Number.isFinite(dxCss) || !Number.isFinite(dyCss)) return;
     const d = this.dpr;
     this.cam.cx -= (dxCss * d) / this.cam.zoom;
     this.cam.cy -= (dyCss * d) / this.cam.zoom;

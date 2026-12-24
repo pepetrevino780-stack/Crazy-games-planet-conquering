@@ -2036,7 +2036,9 @@ function processNotices() {
       case 'start': {
         // Bring the camera in over the landing zone and crash-land the colony ship.
         // Glide in over the landing zone.
-        renderer.zoomTo(Math.max(renderer.target.zoom, 4 * renderer.dpr)); // default: 4 px per tile, 2 per texel
+        // Default: 4 px per tile, 2 per texel. Phones start further out, so the
+        // neighbours you can invade are on the screen.
+        renderer.zoomTo(Math.max(renderer.target.zoom, (smallScreen() ? 2 : 4) * renderer.dpr));
         centerOnCapital();
         const cap = battle.sites.find(s => s.id === 'player-capital');
         if (cap) renderer.crashLanding(cap.x, cap.y, { owner: PLAYER, color: battle.factions[PLAYER].color });
@@ -2130,6 +2132,12 @@ function onUp(e) {
   $('#canvas').classList.remove('panning');
   const g = gesture;
   if (pointers.size === 0) gesture = null;
+  else if (g?.pinch && pointers.size === 1) {
+    // One finger lifted after a pinch: the other goes on as a drag from where
+    // it is now (without a start point the camera would end up nowhere).
+    const [r] = pointers.values();
+    gesture = { x: r.x, y: r.y, lx: r.x, ly: r.y, t: performance.now(), moved: true, pinch: false, type: g.type || 'touch' };
+  }
   // A tap only counts when the finger did not move and no pinch happened:
   // panning the map never launches an attack by accident.
   if (!g || g.pinch || g.moved || g.longPress || e.button === 2 || performance.now() - g.t > 700) return;
@@ -2311,6 +2319,7 @@ function layoutHud() {
   scr.style.setProperty('--hud-bottom', `${bottom}px`);
   // On narrow screens the battle chip and panel sit below the training card.
   const tut = $('#tutorial');
+  scr.classList.toggle('training', !tut.classList.contains('hidden'));
   const tutBottom = tut.classList.contains('hidden') ? top : Math.round(tut.getBoundingClientRect().bottom + 6);
   scr.style.setProperty('--below-tut', `${tutBottom}px`);
   const emp = $('#empire');
